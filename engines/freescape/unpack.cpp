@@ -26,6 +26,8 @@ This code was modified from https://github.com/w4kfu/unEXEPACK/blob/master/unpac
 */
 
 #include "common/file.h"
+#include "common/endian.h"
+#include "common/md5.h"
 #include "common/memstream.h"
 
 #include "freescape/freescape.h"
@@ -412,10 +414,45 @@ int test_dos_header(struct memstream *ms) {
 	return 1;
 }
 
+// The THG Castle Master EGA release wraps the supported Virtual Worlds EXEPACK
+// program in a second loader. Its saved MZ header occupies the final 512 bytes.
+// Reproduce the loader's dword decryption without executing its DOS code.
+static bool unwrapCastleCopylock(struct memstream *ms) {
+	if (ms->length != 92320 || memcmp(ms->buf + 89248, "Copylock: Cracked by R. Bubba Magillicutty", 39) != 0)
+		return true;
+
+	Common::MemoryReadStream original(ms->buf, ms->length);
+	if (Common::computeStreamMD5AsString(original, 5000) != "99d8b4dbaad1fd73c9afdde550dc5195")
+		return false;
+	if (READ_LE_UINT16(ms->buf + 91808) != DOS_SIGNATURE)
+		return false;
+
+	uint16 low = 0x406d;
+	uint16 high = 0xbe0d;
+	for (uint32 offset = 512; offset < 89248; offset += 4) {
+		low <<= 1;
+		if (bool(low & 2) != bool(low & 0x2000)) {
+			uint32 incremented = uint32(low) + 1;
+			low = incremented;
+			high += incremented >> 16;
+		}
+		uint32 key = uint32(low) | (uint32(high) << 16);
+		uint32 value = READ_LE_UINT32(ms->buf + offset) + key;
+		WRITE_LE_UINT32(ms->buf + offset, value);
+		key += value;
+		low = key;
+		high = key >> 16;
+	}
+	memcpy(ms->buf, ms->buf + 91808, 512);
+	ms->length = 89248;
+	Common::MemoryReadStream decoded(ms->buf, ms->length);
+	return Common::computeStreamMD5AsString(decoded, 5000) == "d563ae1475752e6a9a81b1350abebef3";
+}
+
 Common::MemoryReadStream *unpackEXE(Common::File &file) {
 	struct memstream ms;
 	msopen(file, &ms);
-	if (test_dos_header(&ms) == 0) {
+	if (!unwrapCastleCopylock(&ms) || test_dos_header(&ms) == 0) {
 		msclose(&ms);
 		return nullptr;
 	}

@@ -224,6 +224,8 @@ void CastleEngine::loadAssetsDOSFullGame() {
 
 		file.open(isCastleMaster2() ? "CRE.EXE" : "CME.EXE");
 		stream = unpackEXE(file);
+		if (!stream)
+			error("Unable to unpack Castle Master EGA executable");
 		if (stream) {
 			_sound = loadSpeakerFxDOS(stream, 0x636d + 0x200, 0x63ed + 0x200, 30);
 

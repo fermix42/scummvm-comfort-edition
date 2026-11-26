@@ -1029,7 +1029,7 @@ const ADGameDescription gameDescriptions[] = {
 		},
 		Common::UNK_LANG,
 		Common::kPlatformDOS,
-		ADGF_PIRATED,
+		ADGF_NO_FLAGS,
 		GUIO5(GUIO_NOMIDI, GAMEOPTION_TRAVEL_ROCK, GUIO_RENDEREGA, GUIO_RENDERCGA, GAMEOPTION_WASD_CONTROLS)
 	},
 	{
