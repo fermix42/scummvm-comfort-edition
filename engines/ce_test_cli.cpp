@@ -194,6 +194,12 @@ static JSONValue *input(JSONValue &req) {
 		int x = intField(req, "x", -1), y = intField(req, "y", -1);
 		if (x < 0 || y < 0 || x >= g_system->getWidth() || y >= g_system->getHeight()) return error("invalid_coordinates");
 		event.mouse = Point(x, y); event.type = EVENT_MOUSEMOVE;
+		if (kind == "mouse_move") {
+			const int dx = intField(req, "rel_x", 0), dy = intField(req, "rel_y", 0);
+			if (dx < -32768 || dx > 32767 || dy < -32768 || dy > 32767)
+				return error("invalid_relative_coordinates");
+			event.relMouse = Point(dx, dy);
+		}
 		if (kind == "mouse_button") {
 			int b = intField(req, "button", 1);
 			if (b != 1 && b != 2) return unsupported();

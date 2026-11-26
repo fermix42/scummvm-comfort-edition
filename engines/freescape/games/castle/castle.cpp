@@ -27,6 +27,10 @@
 
 #include "backends/keymapper/action.h"
 #include "backends/keymapper/keymap.h"
+#include "backends/keymapper/keymapper.h"
+#include "common/formats/json.h"
+#include "engines/ce_test_cli.h"
+#include "engines/achievements.h"
 #include "backends/keymapper/standard-actions.h"
 #include "common/translation.h"
 
@@ -42,8 +46,21 @@
 namespace Freescape {
 
 CastleEngine::CastleEngine(OSystem *syst, const ADGameDescription *gd) : FreescapeEngine(syst, gd) {
+	if (hasControlOptions()) {
+		const auto *domain = ConfMan.getDomain(ConfMan.getActiveDomainName());
+		_modernControls = domain && domain->contains("modern_controls") ? ConfMan.getBool("modern_controls") : _useWASDControls;
+		_useWASDControls = _modernControls;
+		if (domain && domain->contains("castle_inverted_mouse_y"))
+			_invertY = !ConfMan.getBool("castle_inverted_mouse_y");
+	}
 	if (!Common::parseBool(ConfMan.get("rock_travel"), _useRockTravel))
 		error("Failed to parse bool from rock_travel option");
+	if (!isCastleMaster2()) {
+		_useRockTravel = AchMan.shouldApplyCECheat("rock_travel");
+		_disableSensors = AchMan.shouldApplyCECheat("disable_sensors");
+		_disableFalling = AchMan.shouldApplyCECheat("disable_falling");
+	}
+
 
 	_soundIndexStart = 11;
 	_soundIndexAreaChange = 24;
@@ -538,14 +555,17 @@ void CastleEngine::initKeymaps(Common::Keymap *engineKeyMap, Common::Keymap *inf
 
 	act = new Common::Action("SAVE", _("Save game"));
 	act->setCustomEngineActionEvent(kActionSave);
-	act->addDefaultInputMapping("s");
+	if (!_modernControls)
+		act->addDefaultInputMapping("s");
+	act->addDefaultInputMapping("F5");
 	infoScreenKeyMap->addAction(act);
 
 	act = new Common::Action("LOAD", _("Load game"));
 	act->setCustomEngineActionEvent(kActionLoad);
-	if (_language == Common::ES_ESP)
+	act->addDefaultInputMapping("F7");
+	if (!_modernControls && _language == Common::ES_ESP)
 		act->addDefaultInputMapping("c");
-	else
+	else if (!_modernControls)
 		act->addDefaultInputMapping("l");
 	infoScreenKeyMap->addAction(act);
 
@@ -571,19 +591,22 @@ void CastleEngine::initKeymaps(Common::Keymap *engineKeyMap, Common::Keymap *inf
 
 	act = new Common::Action("RUNMODE", _("Run"));
 	act->setCustomEngineActionEvent(kActionRunMode);
-	act->addDefaultInputMapping("r");
+	if (!_modernControls)
+		act->addDefaultInputMapping("r");
 	engineKeyMap->addAction(act);
 
 	act = new Common::Action("WALK", _("Walk"));
 	act->setCustomEngineActionEvent(kActionWalkMode);
 	act->addDefaultInputMapping("JOY_B");
-	act->addDefaultInputMapping(_useWASDControls ? "2" : "w");
+	if (!_modernControls)
+		act->addDefaultInputMapping(_useWASDControls ? "2" : "w");
 	engineKeyMap->addAction(act);
 
 	act = new Common::Action("CRAWL", _("Crawl"));
 	act->setCustomEngineActionEvent(kActionCrawlMode);
 	act->addDefaultInputMapping("JOY_Y");
-	act->addDefaultInputMapping("c");
+	if (!_modernControls)
+		act->addDefaultInputMapping("c");
 	engineKeyMap->addAction(act);
 
 	act = new Common::Action("FACEFRWARD", _("Face forward"));
@@ -602,6 +625,19 @@ void CastleEngine::initKeymaps(Common::Keymap *engineKeyMap, Common::Keymap *inf
 		act->addDefaultInputMapping("LSHIFT");
 		act->addDefaultInputMapping("RSHIFT");
 		act->addDefaultInputMapping("JOY_LEFT_TRIGGER");
+		engineKeyMap->addAction(act);
+	}
+	if (hasControlOptions()) {
+		act = new Common::Action("CONTROLS", _("Controls reference"));
+		act->setCustomEngineActionEvent(kActionControlsReference);
+		act->addDefaultInputMapping("F1");
+		engineKeyMap->addAction(act);
+	}
+	if (_modernControls) {
+		act = new Common::Action("CRAWLMOD", _("Crawl (hold)"));
+		act->setCustomEngineActionEvent(kActionCrawlModifier);
+		act->addDefaultInputMapping("LCTRL");
+		act->addDefaultInputMapping("RCTRL");
 		engineKeyMap->addAction(act);
 	}
 }
@@ -747,6 +783,7 @@ void CastleEngine::gotoArea(uint16 areaID, int entranceID) {
 }
 
 void CastleEngine::initGameState() {
+	_modernRunHeld = _modernCrawlHeld = _modernStandPending = false;
 	if (isC64()) {
 		stopAllSounds();
 		stopAllSounds(Sound::kTypeMovement);
@@ -756,6 +793,8 @@ void CastleEngine::initGameState() {
 	}
 	FreescapeEngine::initGameState();
 	_playerHeightNumber = 1;
+	if (_modernControls)
+		_playerStepIndex = 1;
 
 	// Platform-specific message strings (indices differ between DOS and Amiga)
 	if ((isAmiga() || isAtariST()) && !isCastleMaster2()) {
@@ -936,6 +975,61 @@ bool CastleEngine::hasEscaped() {
 }
 
 void CastleEngine::pressedKey(const int keycode) {
+	if (keycode == kActionControlsReference) {
+		showControlsReference();
+		return;
+	}
+	if (_modernControls && keycode == kActionRunModifier) {
+		if (!_modernRunHeld) {
+			_modernRunPreviousStep = (_modernCrawlHeld || _modernStandPending) ? _modernCrawlPreviousStep : _playerStepIndex;
+			_modernRunHeld = true;
+			if (!_modernCrawlHeld && !_modernStandPending)
+				pressedKey(kActionRunMode);
+		}
+		return;
+	}
+	if (_modernControls && keycode == kActionCrawlModifier) {
+		if (_flyMode)
+			return;
+		if (!_modernCrawlHeld) {
+			_modernCrawlPreviousHeight = MAX<int>(1, _playerHeightNumber);
+			_modernCrawlPreviousStep = _modernRunHeld ? _modernRunPreviousStep : MAX<uint32>(1, _playerStepIndex);
+			_modernCrawlHeld = true;
+			_modernStandPending = false;
+			while (_playerHeightNumber > 0)
+				lower();
+			_playerStepIndex = 0;
+			_gameStateVars[k8bitVariableCrawling] = 128;
+		}
+		return;
+	}
+	if (keycode == kActionSave || keycode == kActionLoad) {
+		// Direct save/load shortcuts use the same CE dialogs as the info menu.
+		drawFrame();
+		if (_savedScreen) {
+			_savedScreen->free();
+			delete _savedScreen;
+		}
+		_savedScreen = _gfx->getScreenshot();
+		_gfx->setViewport(_fullscreenViewArea);
+		_eventManager->purgeKeyboardEvents();
+		_eventManager->purgeMouseEvents();
+		if (keycode == kActionSave)
+			saveGameDialog();
+		else
+			loadGameDialog();
+		// Releases consumed by a modal dialog must not leave a repeating action.
+		_eventManager->purgeKeyboardEvents();
+		_eventManager->purgeMouseEvents();
+		_gfx->computeScreenViewport();
+		_gfx->setViewport(_viewArea);
+		_savedScreen->free();
+		delete _savedScreen;
+		_savedScreen = nullptr;
+		CursorMan.showMouse(false);
+		g_system->lockMouse(!_shootMode);
+		return;
+	}
 	// This code is duplicated in the DrillerEngine::pressedKey (except for the J case)
 	if (keycode == Common::KEYCODE_s) {
 		// TODO: show score
@@ -1003,6 +1097,18 @@ void CastleEngine::pressedKey(const int keycode) {
 }
 
 void CastleEngine::releasedKey(const int keycode) {
+	if (_modernControls) {
+		if (keycode == kActionRunModifier) {
+			_modernRunHeld = false;
+			if (!_modernCrawlHeld && !_modernStandPending)
+				_playerStepIndex = _modernRunPreviousStep;
+		} else if (keycode == kActionCrawlModifier) {
+			_modernCrawlHeld = false;
+			_modernStandPending = true;
+			restoreModernPosture();
+		}
+		return;
+	}
 	if (keycode == kActionRunModifier) {
 		// Shift released: restore the mode from before running
 		if (_savedPlayerStepIndex >= 0) {
@@ -1010,6 +1116,242 @@ void CastleEngine::releasedKey(const int keycode) {
 			_savedPlayerStepIndex = -1;
 		}
 	}
+}
+
+void CastleEngine::restoreModernPosture() {
+	if (!_modernStandPending || !_currentArea)
+		return;
+	if (_playerHeightNumber < _modernCrawlPreviousHeight && _gameStateVars[k8bitVariableShield] <= 3)
+		return; // Keep the original strength requirement for standing up.
+	while (_playerHeightNumber < _modernCrawlPreviousHeight) {
+		if (!rise())
+			return; // Retry after moving out from under an obstruction.
+	}
+	_modernStandPending = false;
+	_gameStateVars[k8bitVariableCrawling] = _playerHeightNumber == 0 ? 128 : 0;
+	_playerStepIndex = _modernRunHeld && _gameStateVars[k8bitVariableShield] > 3 ? 2 : _modernCrawlPreviousStep;
+}
+
+void CastleEngine::releaseModernModifiers() {
+	if (_modernRunHeld)
+		releasedKey(kActionRunModifier);
+	if (_modernCrawlHeld)
+		releasedKey(kActionCrawlModifier);
+}
+
+bool CastleEngine::handleInput(const Common::Event &event) {
+	refreshCastleCheats();
+	if (_modernControls && event.type == Common::EVENT_CUSTOM_ENGINE_ACTION_START &&
+	    (event.customType == kActionSave || event.customType == kActionLoad || event.customType == kActionEscape ||
+	     event.customType == kActionInfoMenu || event.customType == kActionControlsReference)) {
+		releaseModernModifiers();
+		stopMovement();
+	}
+	return false;
+}
+
+void CastleEngine::refreshCastleCheats() {
+	if (isCastleMaster2())
+		return;
+	_disableSensors = AchMan.shouldApplyCECheat("disable_sensors");
+	_disableFalling = AchMan.shouldApplyCECheat("disable_falling");
+	const bool rockTravel = AchMan.shouldApplyCECheat("rock_travel");
+	if (rockTravel && !_useRockTravel)
+		setGameBit(k8bitGameBitTravelRock);
+	else if (!rockTravel)
+		clearGameBit(k8bitGameBitTravelRock);
+	_useRockTravel = rockTravel;
+}
+
+void CastleEngine::updatePlayerMovement(float deltaTime) {
+	refreshCastleCheats();
+	FreescapeEngine::updatePlayerMovement(deltaTime);
+	if (_modernControls && !_modernCrawlHeld && _modernStandPending)
+		restoreModernPosture();
+}
+
+Common::String CastleEngine::controlBinding(const char *mapId, const char *id, const char *preferred) {
+	const auto *map = _system->getEventManager()->getKeymapper()->getKeymap(mapId);
+	if (!map)
+		return "UNBOUND";
+	for (const auto *action : map->getActions()) {
+		if (action->id != id)
+			continue;
+		Common::String fallback;
+		for (const auto &input : map->getActionMapping(action)) {
+			if (input.type != Common::kHardwareInputTypeKeyboard)
+				continue;
+			if (fallback.empty())
+				fallback = input.id;
+			if (preferred && input.id == preferred) {
+				fallback = input.id;
+				break;
+			}
+		}
+		fallback.toUppercase();
+		return fallback.empty() ? Common::String("UNBOUND") : fallback;
+	}
+	return "UNBOUND";
+}
+
+void CastleEngine::showControlsReference() {
+	if (!hasControlOptions() || !_fontLoaded)
+		return;
+	PauseToken pause = pauseEngine();
+	stopMovement();
+	_controlsReferenceOpen = true;
+	Common::Array<Common::String> pages[2];
+	pages[0].push_back(_modernControls ? "MODERN CONTROLS 1/2" : "ORIGINAL CONTROLS 1/2");
+	pages[0].push_back("FORWARD " + controlBinding("freescape", "UP", _modernControls ? "w" : "UP") +
+	                   " BACK " + controlBinding("freescape", "DOWN", _modernControls ? "s" : "DOWN"));
+	pages[0].push_back("STRAFE " + controlBinding("freescape", "LEFT", _modernControls ? "a" : "LEFT") +
+	                   "/" + controlBinding("freescape", "RIGHT", _modernControls ? "d" : "RIGHT"));
+	pages[0].push_back("MOUSE: LOOK / AIM");
+	if (_modernControls) {
+		pages[0].push_back("HOLD RUN: " + controlBinding("freescape", "RUNMOD", "LSHIFT"));
+		pages[0].push_back("HOLD CRAWL: " + controlBinding("freescape", "CRAWLMOD", "LCTRL"));
+	} else {
+		pages[0].push_back("RUN/WALK/CRAWL: " + controlBinding("freescape", "RUNMODE") + "/" +
+		                   controlBinding("freescape", "WALK") + "/" + controlBinding("freescape", "CRAWL"));
+		pages[0].push_back("TURN " + controlBinding("freescape", "ROTL") + "/" + controlBinding("freescape", "ROTR") +
+		                   " BACK " + controlBinding("freescape", "TURNB"));
+	}
+	pages[0].push_back("POINTER: " + controlBinding("freescape", "SWITCH"));
+	pages[0].push_back("LOOK UP/DOWN: " + controlBinding("freescape", "ROTUP") + "/" + controlBinding("freescape", "ROTDN"));
+	pages[0].push_back("RIGHT:NEXT ESC:CLOSE");
+	pages[1].push_back(_modernControls ? "MODERN CONTROLS 2/2" : "ORIGINAL CONTROLS 2/2");
+	pages[1].push_back("USE " + controlBinding("freescape", "ACTIVATE") + " / RIGHT CLICK");
+	pages[1].push_back("THROW " + controlBinding("freescape", "SHOOT", "0") + " / LEFT CLICK");
+	pages[1].push_back("INFO: " + controlBinding("freescape", "MENU", _modernControls ? "TAB" : "i"));
+	pages[1].push_back("SAVE " + controlBinding("infoscreen-keymap", "SAVE", "F5") +
+	                   " LOAD " + controlBinding("infoscreen-keymap", "LOAD", "F7"));
+	pages[1].push_back("LEVEL VIEW: " + controlBinding("freescape", "FACEFRWARD"));
+	pages[1].push_back(_invertY ? "MOUSE Y: NORMAL" : "MOUSE Y: INVERTED");
+	pages[1].push_back("CE MENU: " + controlBinding("freescape", "ESCAPE"));
+	pages[1].push_back("LEFT:BACK ESC:CLOSE");
+	Graphics::Surface surface;
+	surface.create(_screenW, _screenH, _gfx->_texturePixelFormat);
+	const uint32 black = _gfx->_texturePixelFormat.ARGBToColor(255, 0, 0, 0);
+	uint8 r, g, b;
+	_gfx->readFromPalette(isDOS() ? (_renderMode == Common::kRenderCGA ? 3 : 10) : 7, r, g, b);
+	const uint32 front = _gfx->_texturePixelFormat.ARGBToColor(255, r, g, b);
+	_controlsReferencePage = 0;
+	bool dirty = true;
+	bool done = false;
+	while (!done && !shouldQuit()) {
+		Common::Event event;
+		while (_eventManager->pollEvent(event)) {
+			if (event.type == Common::EVENT_QUIT || event.type == Common::EVENT_RETURN_TO_LAUNCHER) {
+				quitGame();
+				done = true;
+			} else if (event.type == Common::EVENT_CUSTOM_ENGINE_ACTION_START) {
+				if (event.customType == kActionMoveRight || event.customType == kActionMoveLeft) {
+					_controlsReferencePage = event.customType == kActionMoveRight ? 1 : 0;
+					dirty = true;
+				} else if (event.customType == kActionSkip || event.customType == kActionEscape ||
+				           event.customType == kActionControlsReference)
+					done = true;
+			} else if (event.type == Common::EVENT_KEYDOWN) {
+				if (event.kbd.keycode == Common::KEYCODE_RIGHT || event.kbd.keycode == Common::KEYCODE_LEFT) {
+					_controlsReferencePage = event.kbd.keycode == Common::KEYCODE_RIGHT ? 1 : 0;
+					dirty = true;
+				} else if (event.kbd.keycode == Common::KEYCODE_ESCAPE || event.kbd.keycode == Common::KEYCODE_SPACE ||
+				           event.kbd.keycode == Common::KEYCODE_RETURN || event.kbd.keycode == Common::KEYCODE_F1)
+					done = true;
+			} else if (event.type == Common::EVENT_SCREEN_CHANGED) {
+				_gfx->computeScreenViewport();
+			}
+		}
+		if (dirty) {
+			// Transparent outside the view: retain the original border texture and palette.
+			surface.fillRect(_fullscreenViewArea, 0);
+			surface.fillRect(_viewArea, black);
+			_controlsReferenceLines = pages[_controlsReferencePage];
+			const int spacing = (_viewArea.height() - _font.getFontHeight() - 8) / 8;
+			for (uint i = 0; i < _controlsReferenceLines.size(); ++i) {
+				Common::String &line = _controlsReferenceLines[i];
+				line.toUppercase();
+				Common::replace(line, "LSHIFT", "SHIFT");
+				Common::replace(line, "LCTRL", "CTRL");
+				Common::replace(line, "ESCAPE", "ESC");
+				int x = _viewArea.left + (_viewArea.width() - _font.getStringWidth(line)) / 2;
+				drawStringInSurface(line, x, _viewArea.top + 4 + i * spacing, front, black, &surface);
+			}
+			dirty = false;
+		}
+		_gfx->clear(0, 0, 0, true);
+		drawBorder();
+		drawFullscreenSurface(&surface);
+		_gfx->flipBuffer();
+		g_system->updateScreen();
+		g_system->delayMillis(15);
+	}
+	surface.free();
+	_controlsReferenceOpen = false;
+	_eventManager->purgeKeyboardEvents();
+	_eventManager->purgeMouseEvents();
+	_gfx->setViewport(_viewArea);
+}
+
+Common::JSONValue *CastleEngine::testCLIState() {
+	if (!CETestCLI::active())
+		return CETestCLI::unsupported();
+	using namespace Common;
+	JSONObject state;
+	state["ok"] = new JSONValue(true);
+	state["modern_controls"] = new JSONValue(_modernControls);
+	state["inverted_mouse_y"] = new JSONValue(!_invertY);
+	state["cheats_enabled"] = new JSONValue(AchMan.areCECheatsEnabled());
+	state["disable_sensors"] = new JSONValue(_disableSensors);
+	state["disable_falling"] = new JSONValue(_disableFalling);
+	state["rock_travel"] = new JSONValue(_useRockTravel);
+	state["rock_travel_bit"] = new JSONValue(bool(getGameBit(k8bitGameBitTravelRock)));
+	JSONArray cheats;
+	for (const auto &key : castleControlOptionKeys(ConfMan.getActiveDomainName(), true))
+		cheats.push_back(new JSONValue(key));
+	state["cheat_options"] = new JSONValue(cheats);
+	state["reference_open"] = new JSONValue(_controlsReferenceOpen);
+	state["reference_page"] = new JSONValue((long long)_controlsReferencePage);
+	JSONArray referenceLines;
+	for (const auto &line : _controlsReferenceLines)
+		referenceLines.push_back(new JSONValue(line));
+	state["reference_lines"] = new JSONValue(referenceLines);
+	state["height"] = new JSONValue((long long)_playerHeightNumber);
+	state["step"] = new JSONValue((long long)_playerStepIndex);
+	state["run_held"] = new JSONValue(_modernRunHeld);
+	state["crawl_held"] = new JSONValue(_modernCrawlHeld);
+	state["stand_pending"] = new JSONValue(_modernStandPending);
+	state["x"] = new JSONValue((double)_position.x());
+	state["y"] = new JSONValue((double)_position.y());
+	state["z"] = new JSONValue((double)_position.z());
+	state["pitch"] = new JSONValue((double)_pitch);
+	state["yaw"] = new JSONValue((double)_yaw);
+	state["playing"] = new JSONValue(_gameStateControl == kFreescapeGameStatePlaying);
+	state["forward"] = new JSONValue(_moveForward);
+	state["backward"] = new JSONValue(_moveBackward);
+	state["left"] = new JSONValue(_strafeLeft);
+	state["right"] = new JSONValue(_strafeRight);
+	JSONArray bindings;
+	for (const auto *map : _system->getEventManager()->getKeymapper()->getKeymaps()) {
+		if (map->getType() != Common::Keymap::kKeymapTypeGame)
+			continue;
+		for (const auto *action : map->getActions()) {
+			JSONObject item;
+			item["map"] = new JSONValue(map->getId());
+			item["id"] = new JSONValue(action->id);
+			JSONArray keys;
+			for (const auto &input : map->getActionMapping(action))
+				keys.push_back(new JSONValue(input.id));
+			item["keys"] = new JSONValue(keys);
+			bindings.push_back(new JSONValue(item));
+		}
+	}
+	state["bindings"] = new JSONValue(bindings);
+	JSONArray options;
+	for (const auto &option : castleControlOptionKeys(_targetName))
+		options.push_back(new JSONValue(option));
+	state["game_options"] = new JSONValue(options);
+	return new JSONValue(state);
 }
 
 void CastleEngine::setAmigaCursor(bool crosshair) {
@@ -1216,21 +1558,21 @@ void CastleEngine::drawInfoMenu() {
 			lines.push_back(centerAndPadString(Common::String::format("%s %s", strengthLabel.c_str(), strengthText.c_str()), 21));
 			lines.push_back(centerAndPadString(scoreText, 21));
 		} else if (_language == Common::EN_ANY) {
-			lines.push_back(centerAndPadString("s-save l-load q-quit", 21));
+			lines.push_back(centerAndPadString(_modernControls ? "F5-SAVE F7-LOAD Q-QUIT" : "s-save l-load q-quit", 21));
 			lines.push_back("");
 			lines.push_back(centerAndPadString(Common::String::format("keys   %d collected", _keysCollected.size()), 21));
 			lines.push_back(centerAndPadString(Common::String::format("spirits  %d destroyed", spiritsDestroyed), 21));
 			lines.push_back(centerAndPadString(Common::String::format("strength  %s", _messagesList[62 + shield / 6].c_str()), 21));
 			lines.push_back(centerAndPadString(Common::String::format("score   %07d", score), 21));
 		} else if (_language == Common::ES_ESP) {
-			lines.push_back(centerAndPadString("s-salv c-carg q-quit", 21));
+			lines.push_back(centerAndPadString(_modernControls ? "F5-SAVE F7-LOAD Q-QUIT" : "s-salv c-carg q-quit", 21));
 			lines.push_back("");
 			lines.push_back(centerAndPadString(Common::String::format("llaves %d recogidas", _keysCollected.size()), 21));
 			lines.push_back(centerAndPadString(Common::String::format("espirit %d destruidos", spiritsDestroyed), 21));
 			lines.push_back(centerAndPadString(Common::String::format("fuerza  %s", _messagesList[62 + shield / 6].c_str()), 21));
 			lines.push_back(centerAndPadString(Common::String::format("puntos   %07d", score), 21));
 		} else {
-			lines.push_back(centerAndPadString("s-save l-load q-quit", 21));
+			lines.push_back(centerAndPadString(_modernControls ? "F5-SAVE F7-LOAD Q-QUIT" : "s-save l-load q-quit", 21));
 			lines.push_back("");
 			lines.push_back(centerAndPadString(Common::String::format("keys   %d collected", _keysCollected.size()), 21));
 			lines.push_back(centerAndPadString(Common::String::format("spirits  %d destroyed", spiritsDestroyed), 21));
@@ -2301,7 +2643,7 @@ void CastleEngine::borderScreen() {
 		}
 	}
 
-	if (!isCastleMaster2())
+	if (!isCastleMaster2() && !shouldQuit())
 		selectCharacterScreen();
 }
 
@@ -2604,6 +2946,41 @@ void CastleEngine::drawDroppingGate(Graphics::Surface *surface) {
 	}
 }
 
+Common::Error CastleEngine::loadGameState(int slot) {
+	// Engine::loadGameState normally autosaves before reading the chosen file.
+	// Do not replace the very autosave the player is trying to restore.
+	const bool previous = _restoringOwnAutosave;
+	_restoringOwnAutosave = getSaveStateName(slot) == getSaveStateName(kCastleAutosaveSlot);
+	Common::Error result = Engine::loadGameState(slot);
+	_restoringOwnAutosave = previous;
+	if (_modernControls && result.getCode() == Common::kNoError) {
+		_modernRunHeld = _modernCrawlHeld = _modernStandPending = false;
+		_playerStepIndex = _playerHeightNumber == 0 ? 0 : 1;
+	}
+	return result;
+}
+
+Common::Error CastleEngine::saveGameState(int slot, const Common::String &desc, bool isAutosave) {
+	if (!isAutosave)
+		return slot < 1 || slot > 99 ? Common::kWritingFailed : Engine::saveGameState(slot, desc, false);
+	if (slot != kCastleAutosaveSlot || !canSaveAutosaveCurrently())
+		return Common::kWritingFailed;
+
+	// Timer saves do not enter either menu, so capture their own thumbnail.
+	// Preserve a menu's cached image if a save is requested just before loading.
+	Graphics::Surface *previousScreen = _savedScreen;
+	_savedScreen = _gfx->getScreenshot();
+	if (!_savedScreen) {
+		_savedScreen = previousScreen;
+		return Common::kWritingFailed;
+	}
+	Common::Error result = Engine::saveGameState(slot, desc, true);
+	_savedScreen->free();
+	delete _savedScreen;
+	_savedScreen = previousScreen;
+	return result;
+}
+
 Common::Error CastleEngine::saveGameStreamExtended(Common::WriteStream *stream, bool isAutosave) {
 	stream->writeUint32LE(_keysCollected.size());
 	for (auto &it : _keysCollected) {
@@ -2644,6 +3021,7 @@ Common::Error CastleEngine::loadGameStreamExtended(Common::SeekableReadStream *s
 		_exploredAreas[key] = stream->readUint32LE();
 	}
 
+	refreshCastleCheats();
 	if (_useRockTravel) // Enable cheat
 		setGameBit(k8bitGameBitTravelRock);
 

@@ -122,6 +122,8 @@ void FreescapeEngine::initKeymaps(Common::Keymap *engineKeyMap, Common::Keymap *
 	act = new Common::Action("MENU", _("Info menu"));
 	act->setCustomEngineActionEvent(kActionInfoMenu);
 	act->addDefaultInputMapping("i");
+	if (isCastle() && !isCastleMaster2() && (isDOS() || isSpectrum()) && _useWASDControls)
+		act->addDefaultInputMapping("TAB");
 	act->addDefaultInputMapping("JOY_GUIDE");
 	engineKeyMap->addAction(act);
 

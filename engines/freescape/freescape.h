@@ -118,7 +118,9 @@ enum FreescapeAction {
 
 	// Demo actions
 	kActionUnknownKey,
-	kActionWait
+	kActionWait,
+	kActionCrawlModifier,
+	kActionControlsReference
 };
 
 typedef Common::HashMap<uint16, Area *> AreaMap;
@@ -206,8 +208,8 @@ public:
 	bool isDark() { return _targetName.hasPrefix("darkside"); }
 	bool isEclipse() { return _targetName.hasPrefix("totaleclipse"); } // This will match Total Eclipse 1 and 2.
 	bool isEclipse2() { return _targetName.hasPrefix("totaleclipse2"); }
-	bool isCastle() { return !strcmp(_gameDescription->gameId, "castlemaster") || isCastleMaster2(); }
-	bool isCastleMaster2() { return !strcmp(_gameDescription->gameId, "castlemaster2"); }
+	bool isCastle() const { return !strcmp(_gameDescription->gameId, "castlemaster") || isCastleMaster2(); }
+	bool isCastleMaster2() const { return !strcmp(_gameDescription->gameId, "castlemaster2"); }
 	bool isAmiga() { return _gameDescription->platform == Common::kPlatformAmiga; }
 	bool isAtariST() { return _gameDescription->platform == Common::kPlatformAtariST; }
 	bool isDOS() { return _gameDescription->platform == Common::kPlatformDOS; }
@@ -394,6 +396,7 @@ public:
 	virtual void initKeymaps(Common::Keymap *engineKeyMap, Common::Keymap *infoScreenKeyMap, const char *target);
 	EventManagerWrapper *_eventManager;
 	void processInput();
+	static void quitGame();
 	virtual bool handleInput(const Common::Event &event) { return false; }
 	void resetInput();
 	void stopMovement();
@@ -651,6 +654,7 @@ public:
 	// the savegame.
 	bool canSaveGameStateCurrently(Common::U32String *msg = nullptr) override { return _gameStateControl == kFreescapeGameStatePlaying && _currentArea && !_hasFallen && !_playerWasCrushed && _gameStateVars.getValOrDefault(k8bitVariableShield) > 0; }
 	Common::Error loadGameStream(Common::SeekableReadStream *stream) override;
+	Common::String getSaveStateName(int slot) const override;
 	Common::Error saveGameStream(Common::WriteStream *stream, bool isAutosave = false) override;
 	virtual Common::Error saveGameStreamExtended(Common::WriteStream *stream, bool isAutosave = false);
 	virtual Common::Error loadGameStreamExtended(Common::SeekableReadStream *stream);

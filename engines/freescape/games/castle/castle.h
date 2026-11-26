@@ -22,7 +22,15 @@
 #ifndef FREESCAPE_CASTLE_H
 #define FREESCAPE_CASTLE_H
 
+#include "common/str-array.h"
+
 namespace Freescape {
+
+Common::StringArray castleControlOptionKeys(const Common::String &target, bool cheats = false);
+
+// Match the CE convention: autosave 0, manual saves 1..99.
+static const int kCastleAutosaveSlot = 0;
+static const int kCastleLegacyAutosaveSlot = 999;
 
 // Offsets of the assets inside a Castle Master Amiga game image
 struct CastleAmigaLayout {
@@ -144,6 +152,9 @@ public:
 	void drawDroppingGate(Graphics::Surface *surface);
 	void pressedKey(const int keycode) override;
 	void releasedKey(const int keycode) override;
+	bool handleInput(const Common::Event &event) override;
+	void updatePlayerMovement(float deltaTime) override;
+	Common::JSONValue *testCLIState() override;
 	void checkSensors() override;
 	void updateTimeVariables() override;
 	void drawBackground() override;
@@ -155,6 +166,11 @@ public:
 	void executeDestroy(FCLInstruction &instruction) override;
 	void executeRedraw(FCLInstruction &instruction) override;
 	void gotoArea(uint16 areaID, int entranceID) override;
+	bool _restoringOwnAutosave = false;
+	int getAutosaveSlot() const override { return _restoringOwnAutosave ? -1 : kCastleAutosaveSlot; }
+	bool canSaveAutosaveCurrently() override { return !_restoringOwnAutosave && !isPaused() && canSaveGameStateCurrently(); }
+	Common::Error saveGameState(int slot, const Common::String &desc, bool isAutosave = false) override;
+	Common::Error loadGameState(int slot) override;
 	Common::Error saveGameStreamExtended(Common::WriteStream *stream, bool isAutosave = false) override;
 	Common::Error loadGameStreamExtended(Common::SeekableReadStream *stream) override;
 
@@ -255,6 +271,18 @@ public:
 	bool _selectedPrincess;
 
 private:
+	bool hasControlOptions() { return !isCastleMaster2() && (isDOS() || isSpectrum()); }
+	bool _modernControls = false;
+	bool _modernRunHeld = false, _modernCrawlHeld = false, _modernStandPending = false;
+	int _modernRunPreviousStep = 1, _modernCrawlPreviousStep = 1, _modernCrawlPreviousHeight = 1;
+	bool _controlsReferenceOpen = false;
+	int _controlsReferencePage = 0;
+	Common::Array<Common::String> _controlsReferenceLines;
+	void refreshCastleCheats();
+	void restoreModernPosture();
+	void releaseModernModifiers();
+	void showControlsReference();
+	Common::String controlBinding(const char *map, const char *action, const char *preferred = nullptr);
 	Common::SeekableReadStream *decryptFile(const Common::Path &filename);
 	Common::SeekableReadStream *decompressAtari(const Common::Path &filename);
 	void loadAtariLoadingScreen();

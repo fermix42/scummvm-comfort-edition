@@ -107,6 +107,8 @@ Physical `kind:"button"` (`button` 0–31), `kind:"axis"` (`axis` 0–5,
 through the real keymapper before delivery. Otherwise the raw engine event is
 queued. Mouse commands use `kind:"mouse_move"` or `"mouse_button"`, game-space
 `x`, `y`, left/right `button` 1/2 and explicit phase. They never warp the OS cursor.
+`mouse_move` also accepts signed `rel_x` and `rel_y` (-32768..32767) for
+engines that consume relative mouse-look motion.
 
 MI4 `kind:"logical"` supports `open_menu`, `confirm`, `cancel`, `skip`, `up`,
 `down`, `left`, `right`. Windows uses the native PC keys; PS2 uses the engine's

@@ -20,6 +20,10 @@
  */
 
 #include "common/translation.h"
+#include "common/md5.h"
+#include "common/memstream.h"
+#include "common/savefile.h"
+#include "engines/ce_achievements.h"
 #include "backends/keymapper/action.h"
 #include "backends/keymapper/keymap.h"
 #include "backends/keymapper/standard-actions.h"
@@ -160,6 +164,16 @@ const ADExtraGuiOptionsMap optionsList[] = {
 		}
 	},
 	{
+		GAMEOPTION_WASD_CONTROLS,
+		{ _s("Modern Controls"), _s("WASD movement, E to interact, hold Shift to run and Ctrl to crawl"),
+		  "modern_controls", false, 0, 0 }
+	},
+	{
+		GAMEOPTION_INVERT_Y,
+		{ _s("Inverted Mouse Y"), _s("Mouse up looks down. Disable for mouse up to look up."),
+		  "castle_inverted_mouse_y", true, 0, 0 }
+	},
+	{
 		GAMEOPTION_OPL_MUSIC,
 		{
 			// I18N: Enable background music using AdLib/OPL2 FM synthesis
@@ -183,6 +197,16 @@ const ADExtraGuiOptionsMap optionsList[] = {
 			0
 		}
 	},
+	// Castle Master uses CE's gated Cheats tab; other Freescape titles retain their options.
+	{ GAMEOPTION_DISABLE_SENSORS,
+	  { _s("Disable sensors"), _s("Spirits will not attack the player"),
+	    "disable_sensors", false, 0, 0, kExtraGuiOptionFlagCheat } },
+	{ GAMEOPTION_DISABLE_FALLING,
+	  { _s("Disable falling"), _s("Prevent damage from falling over edges"),
+	    "disable_falling", false, 0, 0, kExtraGuiOptionFlagCheat } },
+	{ GAMEOPTION_TRAVEL_ROCK,
+	  { _s("Enable rock travel"), _s("Enable traveling using a rock thrown at the start"),
+	    "rock_travel", false, 0, 0, kExtraGuiOptionFlagCheat } },
 	AD_EXTRA_GUI_OPTIONS_TERMINATOR
 };
 
@@ -199,7 +223,155 @@ public:
 	Common::Error createInstance(OSystem *syst, Engine **engine, const ADGameDescription *gd) const override;
 	void getSavegameThumbnail(Graphics::Surface &thumb) override;
 	Common::KeymapArray initKeymaps(const char *target) const override;
+	bool hasFeatureForTarget(MetaEngineFeature f, const char *target) const override;
+	SaveStateDescriptor querySaveMetaInfos(const char *target, int slot) const override;
+	SaveStateList listSaves(const char *target) const override;
+	SaveStateList listSaves(const char *target, bool saveMode) const override;
+	Common::String getSavegameFile(int slot, const char *target = nullptr) const override;
+	int getAutosaveSlot() const override;
+	bool isSaveSlotAllowed(const char *target, int slot) const override;
+	bool isAdvancedExtraGuiOptionAllowedForTarget(const Common::String &target, const ADExtraGuiOptionsMap &entry) const override;
+	Common::StringArray controlOptionKeys(const Common::String &target, bool cheats = false) const {
+		Common::StringArray keys;
+		for (const auto &option : cheats ? getCheatExtraGuiOptions(target) : getRegularExtraGuiOptions(target))
+			keys.push_back(option.configOption);
+		return keys;
+	}
+
+private:
+	mutable Common::String _loadTarget;
+	mutable Common::StringArray _loadFiles;
 };
+
+Common::StringArray Freescape::castleControlOptionKeys(const Common::String &target, bool cheats) {
+	return static_cast<const FreescapeMetaEngine *>(g_engine->getMetaEngine())->controlOptionKeys(target, cheats);
+}
+
+static bool usesCastleSessions(const char *target) {
+	if (!target)
+		return false;
+	const Common::String game = ConfMan.get("gameid", target);
+	return game == "castlemaster" || game == "castlemaster2";
+}
+
+bool FreescapeMetaEngine::isAdvancedExtraGuiOptionAllowedForTarget(const Common::String &target, const ADExtraGuiOptionsMap &entry) const {
+	const Common::Platform platform = Common::parsePlatform(ConfMan.get("platform", target));
+	const bool castle = ConfMan.get("gameid", target) == "castlemaster" &&
+		(platform == Common::kPlatformDOS || platform == Common::kPlatformZX);
+	const Common::String key = entry.option.configOption;
+	const bool castleMaster = ConfMan.get("gameid", target) == "castlemaster";
+	if (castleMaster && (key == "extended_timer" || key == "disable_demo_mode"))
+		return false;
+	if (key == "disable_sensors" || key == "disable_falling" || key == "rock_travel")
+		return bool(entry.option.flags & kExtraGuiOptionFlagCheat) == castleMaster;
+
+	if (key == "modern_controls" || key == "castle_inverted_mouse_y") {
+		if (castle) {
+			// Carry explicit older preferences forward without reversing their meaning.
+			const auto *domain = ConfMan.getDomain(target);
+			const char *oldKey = key == "modern_controls" ? "wasd_controls" : "invert_y";
+			if (domain && !domain->contains(key) && domain->contains(oldKey))
+				ConfMan.setBool(key, key == "modern_controls" ? ConfMan.getBool(oldKey, target) : !ConfMan.getBool(oldKey, target), target);
+		}
+		return castle;
+	}
+	if (castle && (key == "wasd_controls" || key == "invert_y"))
+		return false;
+	return true;
+}
+
+static Common::String castleSessionPrefix(const char *target, const Common::String &session) {
+	if (session.empty())
+		return Common::String(target) + "-ce-untracked";
+	Common::MemoryReadStream id((const byte *)session.c_str(), session.size());
+	return Common::String(target) + "-ce-" + Common::computeStreamMD5AsString(id);
+}
+
+int FreescapeMetaEngine::getAutosaveSlot() const {
+	return usesCastleSessions(ConfMan.getActiveDomainName().c_str()) ? Freescape::kCastleAutosaveSlot : -1;
+}
+
+bool FreescapeMetaEngine::isSaveSlotAllowed(const char *target, int slot) const {
+	return usesCastleSessions(target) ? slot >= 1 && slot <= getMaximumSaveSlot() : AdvancedMetaEngine::isSaveSlotAllowed(target, slot);
+}
+
+bool FreescapeMetaEngine::hasFeatureForTarget(MetaEngineFeature f, const char *target) const {
+	if (f == kSavesUseCompactLoadList && usesCastleSessions(target))
+		return true;
+	return AdvancedMetaEngine::hasFeatureForTarget(f, target);
+}
+
+Common::String FreescapeMetaEngine::getSavegameFile(int slot, const char *target) const {
+	if (!usesCastleSessions(target))
+		return AdvancedMetaEngine::getSavegameFile(slot, target);
+	if (slot == kSavegameFilePattern)
+		return Common::String(target) + "*.###";
+	// Load rows identify files, independently of the currently active session.
+	// Retain this mapping until the chooser explicitly refreshes its list.
+	if (slot >= 1000) {
+		if (_loadTarget != target)
+			listSaves(target, false);
+		return uint(slot - 1000) < _loadFiles.size() ? _loadFiles[slot - 1000] : Common::String();
+	}
+	if (slot < 0 || (slot > getMaximumSaveSlot() && slot != Freescape::kCastleLegacyAutosaveSlot))
+		return Common::String();
+	const Common::String session = Common::CEAchievements().getCurrentPlaythroughForTarget(target);
+	const Common::String bank = Common::String::format("%s.%03d", castleSessionPrefix(target, session).c_str(), slot);
+	// Slot 0 used to hold manual saves. A distinct filename preserves every
+	// old .000 save and .999 autosave, including their session sidecars. Both
+	// remain loadable through file handles; new manual saves use slots 1..99.
+	if (slot == Freescape::kCastleAutosaveSlot)
+		return castleSessionPrefix(target, session) + "-autosave.000";
+	if (g_system->getSavefileManager()->exists(bank))
+		return bank;
+	// Existing saves retain their names and ownership. Only reuse one when it
+	// belongs to the current session (including the legacy untracked case).
+	const Common::String legacy = AdvancedMetaEngine::getSavegameFile(slot, target);
+	if (g_system->getSavefileManager()->exists(legacy) &&
+	    Common::CEAchievements().getSavePlaythroughForFile(legacy) == session)
+		return legacy;
+	return session.empty() && !g_system->getSavefileManager()->exists(legacy) ? legacy : bank;
+}
+
+SaveStateDescriptor FreescapeMetaEngine::querySaveMetaInfos(const char *target, int slot) const {
+	SaveStateDescriptor desc = AdvancedMetaEngine::querySaveMetaInfos(target, slot);
+	if (usesCastleSessions(target) && slot >= 1000 && desc.isValid()) {
+		const Common::String file = getSavegameFile(slot, target);
+		if (file.size() >= 4 && file[file.size() - 4] == '.')
+			desc.setDisplaySaveSlot(atoi(file.c_str() + file.size() - 3));
+	}
+	return desc;
+}
+
+SaveStateList FreescapeMetaEngine::listSaves(const char *target) const {
+	return usesCastleSessions(target) ? listSaves(target, false) : AdvancedMetaEngine::listSaves(target);
+}
+
+SaveStateList FreescapeMetaEngine::listSaves(const char *target, bool saveMode) const {
+	if (!usesCastleSessions(target))
+		return AdvancedMetaEngine::listSaves(target, saveMode);
+	SaveStateList saves;
+	if (saveMode) {
+		for (int slot = 1; slot <= getMaximumSaveSlot(); ++slot) {
+			SaveStateDescriptor desc = querySaveMetaInfos(target, slot);
+			if (desc.isValid())
+				saves.push_back(desc);
+		}
+		return saves;
+	}
+	_loadTarget = target;
+	_loadFiles = g_system->getSavefileManager()->listSavefiles(AdvancedMetaEngine::getSavegameFile(kSavegameFilePattern, target));
+	Common::StringArray bankFiles = g_system->getSavefileManager()->listSavefiles(Common::String(target) + "-ce-*.###");
+	for (const auto &file : bankFiles)
+		_loadFiles.push_back(file);
+	Common::sort(_loadFiles.begin(), _loadFiles.end());
+	for (uint i = 0; i < _loadFiles.size(); ++i) {
+		SaveStateDescriptor desc = querySaveMetaInfos(target, 1000 + i);
+		if (desc.isValid())
+			saves.push_back(desc);
+	}
+	return saves;
+}
 
 Common::Error FreescapeMetaEngine::createInstance(OSystem *syst, Engine **engine, const ADGameDescription *gd) const {
 	if (Common::String(gd->gameId) == "driller" || Common::String(gd->gameId) == "spacestationoblivion") {

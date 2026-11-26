@@ -912,6 +912,15 @@ void FreescapeEngine::warpMouseToCrossair() {
 	g_system->warpMouse(mousePos.x, mousePos.y);
 }
 
+void FreescapeEngine::quitGame() {
+	// Exit events have already been accepted by the event manager. Posting a
+	// second Quit here leaves it queued for the launcher and closes it as soon
+	// as the game returns. Preserve the accepted return/quit intent instead.
+	const auto *events = g_system->getEventManager();
+	if (!events->shouldReturnToLauncher() && !events->shouldQuit())
+		Engine::quitGame();
+}
+
 void FreescapeEngine::processInput() {
 	float currentFrame = g_system->getMillis();
 	_lastFrame = currentFrame;
@@ -1497,6 +1506,10 @@ bool FreescapeEngine::hasFeature(EngineFeature f) const {
 	       (f == kSupportsArbitraryResolutions && !softRenderer);
 }
 
+Common::String FreescapeEngine::getSaveStateName(int slot) const {
+	return isCastle() ? getMetaEngine()->getSavegameFile(slot, _targetName.c_str()) : Engine::getSaveStateName(slot);
+}
+
 Common::Error FreescapeEngine::loadGameStream(Common::SeekableReadStream *stream) {
 
 	uint16 areaID = stream->readUint16LE();
@@ -1566,8 +1579,8 @@ Common::Error FreescapeEngine::loadGameStream(Common::SeekableReadStream *stream
 }
 
 Common::Error FreescapeEngine::saveGameStream(Common::WriteStream *stream, bool isAutosave) {
-	if (isAutosave)
-		return Common::kNoError;
+	if (isAutosave && !isCastle())
+		return Common::kWritingFailed;
 
 	assert(_currentArea);
 	stream->writeUint16LE(_currentArea->getAreaID());
