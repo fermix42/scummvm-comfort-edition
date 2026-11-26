@@ -11,3 +11,9 @@ existing magenta transparency key. The three image-based bundled themes declare
 these assets directly, including the remastered themes, so their old SVG logos
 cannot override the supplied artwork. Rebuild theme ZIPs with `scummtheme.py
 makeall` before running the approved clean-environment executable build.
+
+The startup splash embeds the same 240 x 80 launcher BMP in
+`engines/logo_data.h`. Regenerate it with
+`python devtools/ce/update_splash_logo.py` after updating that BMP. The splash
+uses the same near-black matte threshold as the menu, composited onto its orange
+background before HiDPI scaling.

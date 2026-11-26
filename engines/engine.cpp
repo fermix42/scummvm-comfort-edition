@@ -440,6 +440,18 @@ void splashScreen() {
 
 	// Draw logo
 	Graphics::Surface *logo = bitmap.getSurface()->convertTo(g_system->getOverlayFormat(), bitmap.getPalette().data(), bitmap.getPalette().size());
+	// Match the launcher's black/near-black matte transparency. The overlay
+	// itself is opaque, so replace matte pixels with the splash background.
+	const uint32 background = logo->format.RGBToColor(0xcc, 0x66, 0x00);
+	for (int logoY = 0; logoY < logo->h; ++logoY) {
+		for (int logoX = 0; logoX < logo->w; ++logoX) {
+			byte r, g, b;
+			logo->format.colorToRGB(logo->getPixel(logoX, logoY), r, g, b);
+			if (r < 24 && g < 24 && b < 24)
+				logo->setPixel(logoX, logoY, background);
+		}
+	}
+
 	if (scaleFactor != 1.0f) {
 		Graphics::Surface *tmp = logo->scale(int16(logo->w * scaleFactor), int16(logo->h * scaleFactor), true);
 		logo->free();
