@@ -1042,24 +1042,14 @@ void SaveLoadChooserSimple::reflowLayout() {
 
 		if (!g_gui.xmlEval()->getWidgetData("SaveLoadChooser.Thumbnail", x, y, w, h))
 			error("Error when loading position data for Save/Load Thumbnails");
-		if (playthroughFilterHeight > 0) {
+		if (playthroughFilterHeight > 0)
 			y += playthroughFilterHeight;
-			h = MAX<int16>(kLineHeight, h - playthroughFilterHeight);
-		}
 
 		// Even if there is no thumbnail support, getWidgetData() will provide default thumbnail values
 		int thumbW = SCALEVALUE(kThumbnailWidth);
 		int thumbH = SCALEVALUE(kThumbnailHeight2);
 		int thumbX = x + (w >> 1) - (thumbW >> 1);
 		int thumbY = y + kLineHeight;
-
-		int textLines = 0;
-		if (_saveDateSupport)
-			textLines += 2;
-		if (_playTimeSupport)
-			textLines++;
-		if (textLines > 0)
-			textLines++; // add a line of padding at the bottom
 
 		if (_thumbnailSupport) {
 			_gfxWidget->resize(thumbX, thumbY, thumbW, thumbH, false);
@@ -1089,11 +1079,13 @@ void SaveLoadChooserSimple::reflowLayout() {
 		if (_playTimeSupport) {
 			_playtime->resize(thumbX, height, thumbW, kLineHeight, false);
 			_playtime->setVisible(_playTimeSupport);
+			height += kLineHeight;
 		} else {
 			_playtime->setVisible(false);
 		}
 
-		_container->resize(x, y, w, h + (kLineHeight * textLines), false);
+		// Size from the actual child positions, including all metadata and bottom padding.
+		_container->resize(x, y, w, MAX<int>(h, height - y + kLineHeight), false);
 		_container->setVisible(true);
 
 		updateSelection(false);
@@ -1212,6 +1204,11 @@ void SaveLoadChooserSimple::updateSaveList(bool external) {
 	SaveLoadChooserDialog::updateSaveList(external);
 	const bool compactLoadList = !_saveMode &&
 		_metaEngine->hasFeatureForTarget(MetaEngine::kSavesUseCompactLoadList, _target.c_str());
+	bool displaySlots = false;
+	if (compactLoadList) {
+		for (const auto &save : _saveList)
+			displaySlots |= save.getDisplaySaveSlot() != save.getSaveSlot();
+	}
 
 	int curSlot = 0;
 	int saveSlot = 0;
@@ -1247,6 +1244,8 @@ void SaveLoadChooserSimple::updateSaveList(bool external) {
 			color = x->getLocked() ? ThemeEngine::kFontColorAlternate : ThemeEngine::kFontColorNormal;
 		}
 
+		if (displaySlots)
+			description = Common::U32String::format("%d. ", x->getDisplaySaveSlot()) + description;
 		saveNames.push_back(GUI::ListWidget::getThemeColor(color) + description);
 		curSlot++;
 	}
@@ -1286,7 +1285,7 @@ void SaveLoadChooserSimple::updateSaveList(bool external) {
 	}
 	// The two-slot Classic policy uses native labels 1/2, not row indices 0/1.
 	const bool classicPair=filteredSlots&&_saveList.size()==2&&_saveList[0].getSaveSlot()==1&&_saveList[1].getSaveSlot()==2;
-	_list->setNumberingMode(classicPair?kListNumberingOne:kListNumberingZero);
+	_list->setNumberingMode(displaySlots ? kListNumberingOff : (classicPair ? kListNumberingOne : kListNumberingZero));
 	int selected = _list->getSelected();
 	_list->setList(saveNames);
 	if (selected >= 0 && selected < (int)saveNames.size())
@@ -1679,7 +1678,7 @@ void SaveLoadChooserGrid::updateSaves() {
 		} else {
 			curButton.button->setGfx(kThumbnailWidth, kThumbnailHeight2, 0, 0, 0);
 		}
-		curButton.description->setLabel(Common::U32String::format("%d. %s", saveSlot, _saveList[i].getDescription().c_str()));
+		curButton.description->setLabel(Common::U32String::format("%d. %s", _saveList[i].getDisplaySaveSlot(), _saveList[i].getDescription().c_str()));
 
 		Common::U32String tooltip(_("Name: "));
 		tooltip += _saveList[i].getDescription().decode();

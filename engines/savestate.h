@@ -78,6 +78,11 @@ public:
 	 */
 	int getSaveSlot() const { return _slot; }
 
+	/** Display-only slot number; the save slot ID still identifies the file to load/delete. */
+	int getDisplaySaveSlot() const { return _displaySlot >= 0 ? _displaySlot : _slot; }
+	void setDisplaySaveSlot(int slot) { _displaySlot = slot; }
+
+
 	/**
 	 * @param desc A human readable description of the save state.
 	 */
@@ -231,6 +236,7 @@ private:
 	 * The saveslot id, as it would be passed to the "-x" command line switch.
 	 */
 	int _slot;
+	int _displaySlot = -1;
 
 	/**
 	 * A human readable description of the save state.

@@ -358,6 +358,15 @@ void ListWidget::scrollBarRecalc() {
 	_scrollBar->_numEntries = _list.size() * lineHeight;
 	_scrollBar->_entriesPerPage = visibleHeight;
 	int maxScroll = MAX(0, _scrollBar->_numEntries - _scrollBar->_entriesPerPage);
+	// A fitting list has no scrollable content. Discard stale offsets and drag
+	// overscroll so its first row cannot remain hidden behind the top padding.
+	if (maxScroll == 0 && _scrollPos != 0) {
+		_scrollPos = 0;
+		_currentPos = 0;
+		_fluidScroller->stopAnimation();
+		_fluidScroller->setPosition(0, false);
+	}
+
 	_scrollBar->_currentPos = CLIP<int>((int)_scrollPos, 0, maxScroll);
 	_scrollBar->_singleStep = lineHeight;
 	_scrollBar->recalc();

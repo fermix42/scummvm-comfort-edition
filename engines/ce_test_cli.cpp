@@ -253,6 +253,7 @@ static JSONValue *dispatch(JSONValue &req) {
 		const String target = ConfMan.getActiveDomainName();
 		for (const auto &s : g_engine->getMetaEngine()->listSaves(target.c_str())) {
 			JSONObject entry; entry["chooser_slot"] = new JSONValue((long long)s.getSaveSlot());
+			entry["display_slot"] = new JSONValue((long long)s.getDisplaySaveSlot());
 			put(entry, "description", s.getDescription());
 			const String file = g_engine->getMetaEngine()->getSavegameFile(s.getSaveSlot(), target.c_str());
 			put(entry, "file", file); put(entry, "session", CEAchievements().getSavePlaythroughForFile(file));
