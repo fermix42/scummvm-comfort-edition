@@ -166,8 +166,11 @@ void RawPrintMessageWrapped(int xx, int yy, int wid, int font, int msgm) {
 }
 
 void RawDrawImageCore(int xx, int yy, int slot, int alpha) {
-	if ((slot < 0) || (!_GP(spriteset).DoesSpriteExist(slot)))
-		quit("!RawDrawImage: invalid sprite slot number specified");
+	if (!_GP(spriteset).DoesSpriteExist(slot)) {
+		debug_script_warn("RawDrawImage: invalid sprite slot number specified: %d", slot);
+		slot = 0;
+	}
+
 	RAW_START();
 
 	Bitmap *sprite = _GP(spriteset)[slot];
