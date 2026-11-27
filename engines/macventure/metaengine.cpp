@@ -174,6 +174,9 @@ public:
 	}
 
 	bool isAdvancedExtraGuiOptionAllowedForTarget(const Common::String &target, const ADExtraGuiOptionsMap &entry) const override;
+	bool isSaveSlotAllowed(const char *target, int slot) const override {
+		return slot != getAutosaveSlot();
+	}
 
 protected:
 	Common::Error createInstance(OSystem *syst, Engine **engine, const ADGameDescription *desc) const override;

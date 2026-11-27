@@ -71,6 +71,10 @@ Common::Error MacVentureEngine::loadGameState(int slot) {
 }
 
 Common::Error MacVentureEngine::saveGameState(int slot, const Common::String &desc, bool isAutosave) {
+	// Reserve slot 0 for automatic saves, including callers outside the chooser.
+	if (slot == getAutosaveSlot() && !isAutosave)
+		return Common::kWritingFailed;
+
 	Common::String saveFileName = getSaveStateName(slot);
 	Common::OutSaveFile *saveFile = getSaveFileManager()->openForSaving(saveFileName);
 
