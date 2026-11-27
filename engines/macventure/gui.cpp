@@ -2168,6 +2168,18 @@ bool Gui::processEvent(Common::Event &event) {
 		return true;
 	}
 
+	if (event.type == Common::EVENT_KEYDOWN &&
+			!(event.kbd.flags & (Common::KBD_CTRL | Common::KBD_ALT | Common::KBD_SHIFT | Common::KBD_META))) {
+		if (event.kbd.keycode == Common::KEYCODE_F5) {
+			saveGame();
+			return true;
+		}
+		if (event.kbd.keycode == Common::KEYCODE_F7) {
+			loadGame();
+			return true;
+		}
+	}
+
 	processed |= _cursor->processEvent(event);
 
 	if (event.type == Common::EVENT_MOUSEMOVE) {
