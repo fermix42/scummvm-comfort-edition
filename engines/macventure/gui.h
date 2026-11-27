@@ -142,6 +142,7 @@ public:
 	const Graphics::Font& getCurrentFont();
 
 	// Clicks
+	bool isContentPoint(Common::Point point);
 	void select(Common::Point cursorPosition, bool shiftPressed, bool isDoubleClick);
 	void handleSingleClick();
 	void handleDoubleClick();

@@ -237,6 +237,7 @@ public:
 	bool hasFeature(EngineFeature f) const override;
 
 	Common::Error run() override;
+	Common::JSONValue *diagnosticState() override;
 
 	bool scummVMSaveLoadDialog(bool isSave);
 	bool canLoadGameStateCurrently(Common::U32String *msg = nullptr) override;

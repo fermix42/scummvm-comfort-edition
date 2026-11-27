@@ -1,3 +1,4 @@
+#include "common/formats/json.h"
 /* ScummVM - Graphic Adventure Engine
  *
  * ScummVM is the legal property of its developers, whose names
@@ -98,6 +99,8 @@ bool ScriptEngine::resume(bool execAll) {
 
 void ScriptEngine::reset() {
 	_frames.clear();
+	_diagnosticTexts.clear();
+	_diagnosticCalls.clear();
 #ifdef MACVENTURE_TRACE_BUILD
 	_engine->traceRuntime("script.reset", "frames=0");
 #endif
@@ -182,6 +185,10 @@ bool ScriptEngine::execFrame(bool execAll) {
 }
 
 bool ScriptEngine::loadScript(EngineFrame *frame, uint32 scriptID) {
+	if (_diagnosticCalls.size() == 128)
+		_diagnosticCalls.remove_at(0);
+	_diagnosticCalls.push_back(Common::String::format("script=%u action=%d source=%u target=%u bytes=%u",
+		scriptID, frame->action, frame->src, frame->dest, _scripts->getItemByteSize(scriptID)));
 	if (_scripts->getItemByteSize(scriptID) > 0) {
 		debugC(2, kMVDebugScript, "Loading function %d", scriptID);
 		_engine->checkDejaVuAchievementScript(scriptID, frame->action, frame->src, frame->dest);
@@ -208,6 +215,74 @@ bool ScriptEngine::resumeFunc(EngineFrame *frame) {
 	if (frame->scripts.size())
 		return resumeFunc(frame);
 	return false;
+}
+
+void ScriptEngine::recordDiagnosticText(EngineFrame *frame, int16 text) {
+	if (_diagnosticTexts.size() == 64)
+		_diagnosticTexts.remove_at(0);
+	DiagnosticText entry = { frame->scripts.front().getId(), frame->scripts.front().getIP() - 1,
+		_world->getObjAttr(1, kAttrParentObject), (int)frame->action, (int)frame->src, (int)frame->dest, text };
+	for (auto &script : frame->scripts)
+		entry.callers.push_back(script.getId());
+	_diagnosticTexts.push_back(entry);
+}
+
+Common::JSONValue *ScriptEngine::diagnosticState() {
+	using namespace Common;
+	JSONObject result;
+	JSONArray frames;
+	for (auto &frame : _frames) {
+		JSONObject item;
+		item["action"] = new JSONValue((long long)frame.action);
+		item["source"] = new JSONValue((long long)frame.src);
+		item["target"] = new JSONValue((long long)frame.dest);
+		if (frame.haltedInFamily)
+			item["family_index"] = new JSONValue((long long)frame.familyIdx);
+		JSONArray stack;
+		for (int i = 0; i < frame.state.size(); ++i)
+			stack.push_back(new JSONValue((long long)frame.state.peek(i)));
+		item["stack_top_first"] = new JSONValue(stack);
+		JSONArray calls;
+		for (auto &script : frame.scripts) {
+			JSONObject call;
+			call["script"] = new JSONValue((long long)script.getId());
+			call["next_offset"] = new JSONValue((long long)script.getIP());
+			calls.push_back(new JSONValue(call));
+		}
+		item["calls"] = new JSONValue(calls);
+		JSONArray deferred;
+		for (auto &call : frame.saves) {
+			JSONObject entry;
+			entry["script"] = new JSONValue((long long)call.func);
+			entry["rank"] = new JSONValue((long long)call.rank);
+			deferred.push_back(new JSONValue(entry));
+		}
+		item["deferred_calls"] = new JSONValue(deferred);
+		frames.push_back(new JSONValue(item));
+	}
+	result["frames"] = new JSONValue(frames);
+	JSONArray calls;
+	for (const auto &call : _diagnosticCalls)
+		calls.push_back(new JSONValue(call));
+	result["recent_calls"] = new JSONValue(calls);
+	JSONArray texts;
+	for (const auto &entry : _diagnosticTexts) {
+		JSONObject item;
+		item["script"] = new JSONValue((long long)entry.script);
+		item["offset"] = new JSONValue((long long)entry.offset);
+		item["room"] = new JSONValue((long long)entry.room);
+		item["action"] = new JSONValue((long long)entry.action);
+		item["source"] = new JSONValue((long long)entry.source);
+		item["target"] = new JSONValue((long long)entry.target);
+		item["text"] = new JSONValue((long long)entry.text);
+		JSONArray callers;
+		for (auto id : entry.callers)
+			callers.push_back(new JSONValue((long long)id));
+		item["callers"] = new JSONValue(callers);
+		texts.push_back(new JSONValue(item));
+	}
+	result["recent_text"] = new JSONValue(texts);
+	return new JSONValue(result);
 }
 
 bool ScriptEngine::runFunc(EngineFrame *frame) {
@@ -1133,6 +1208,7 @@ void ScriptEngine::opc0TEXI(EngineState *state, EngineFrame *frame) {
 
 void ScriptEngine::opc1PTXT(EngineState *state, EngineFrame *frame) {
 	int16 tid = state->pop();
+	recordDiagnosticText(frame, tid);
 	_engine->enqueueText(kTextPlain, frame->dest, frame->src, tid);
 #ifdef MACVENTURE_TRACE_BUILD
 	traceScriptEvent("script.text.enqueue", frame, state, "kind=plain text=%d stack=%s", tid, state->formatStack().c_str());
@@ -1145,6 +1221,7 @@ void ScriptEngine::opc2PNEW(EngineState *state, EngineFrame *frame) {
 
 void ScriptEngine::opc3PTNE(EngineState *state, EngineFrame *frame) {
 	int16 tid = state->pop();
+	recordDiagnosticText(frame, tid);
 	_engine->enqueueText(kTextPlain, frame->dest, frame->src, tid);
 	_engine->enqueueText(kTextNewLine, frame->dest, frame->src, 0);
 #ifdef MACVENTURE_TRACE_BUILD
@@ -1154,6 +1231,7 @@ void ScriptEngine::opc3PTNE(EngineState *state, EngineFrame *frame) {
 
 void ScriptEngine::opc4PNTN(EngineState *state, EngineFrame *frame) {
 	int16 tid = state->pop();
+	recordDiagnosticText(frame, tid);
 	_engine->enqueueText(kTextNewLine, frame->dest, frame->src, 0);
 	_engine->enqueueText(kTextPlain, frame->dest, frame->src, tid);
 	_engine->enqueueText(kTextNewLine, frame->dest, frame->src, 0);

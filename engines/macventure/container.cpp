@@ -33,6 +33,21 @@
 
 namespace MacVenture {
 
+// Length codes need look-ahead, not four more bytes of actual input. The last
+// code can end in a partial word. A short read followed by seek(-4) would move
+// backwards before that word (and readUint32BE leaves unread bytes undefined).
+static uint32 peekLengthWord(Common::SeekableReadStream *stream) {
+	const int64 position = stream->pos();
+	const int64 remaining = stream->size() - position;
+	if (remaining <= 0)
+		error("CONTAINER: Truncated length table");
+	byte bytes[4] = {0, 0, 0, 0};
+	const uint32 count = remaining < 4 ? (uint32)remaining : 4;
+	if (stream->read(bytes, count) != count || !stream->seek(position, SEEK_SET))
+		error("CONTAINER: Unable to read length table");
+	return ((uint32)bytes[0] << 24) | ((uint32)bytes[1] << 16) | ((uint32)bytes[2] << 8) | bytes[3];
+}
+
 Container::Container(const Common::Path &filename) {
 	_filename = filename;
 
@@ -78,7 +93,7 @@ Container::Container(const Common::Path &filename) {
 		}
 
 		for (uint i = 0; i < numGroups; ++i) {
-			ItemGroup group;
+			ItemGroup group = {};
 
 			// Place myself in the correct position to read group
 			_res->seek(_header + (i * 6) + 0x30, SEEK_SET);
@@ -98,17 +113,16 @@ Container::Container(const Common::Path &filename) {
 			_res->seek(_header + (group.bitOffset >> 3), SEEK_SET);
 			uint32 bits = group.bitOffset & 7;
 
-			for (uint j = 0; j < 64; ++j) {
+			for (uint j = 0; j < 64 && i * 64 + j < _numObjs; ++j) {
 				uint32 length = 0;
 				uint32 mask = 0;
-				mask = _res->readUint32BE();
+				mask = peekLengthWord(_res);
 				mask >>= (16 - bits);
 				mask &= 0xFFFF;
 				debugC(4, kMVDebugContainer, "Load mask of object &%d:%d is %x", i, j, mask);
-				_res->seek(-4, SEEK_CUR);
 				// Look in the Huffman table
 				int x = 0;
-				for (x = 0; x < 16; x++) {
+				for (x = 0; x < 15; x++) {
 					if (_huff[x] > mask) {
 						break;
 					}
@@ -123,6 +137,9 @@ Container::Container(const Common::Path &filename) {
 				//This code below, taken from the implementation, seems to give the same results.
 
 				uint32 bitSize = _lens[x];
+				const uint32 codeBits = (bitSize & 0xF) + ((bitSize >> 4) ? (bitSize >> 4) - 1 : 0);
+				if (_res->pos() * 8 + bits + codeBits > _res->size() * 8)
+					error("CONTAINER: Truncated length code");
 				bits += bitSize & 0xF;
 				if (bits & 0x10) {
 					bits &= 0xF;
@@ -130,8 +147,7 @@ Container::Container(const Common::Path &filename) {
 				}
 				bitSize >>= 4;
 				if (bitSize) {
-					length = _res->readUint32BE();
-					_res->seek(-4, SEEK_CUR);
+					length = peekLengthWord(_res);
 					bitSize--;
 					if (bitSize == 0) {
 						length = 0;

@@ -28,6 +28,7 @@
  */
 
 #include "common/system.h"
+#include "common/formats/json.h"
 #include "common/debug-channels.h"
 #include "common/debug.h"
 #include "common/error.h"
@@ -419,6 +420,51 @@ Common::Error MacVentureEngine::run() {
 	traceRuntime("engine.run.end", "state=%d", _gameState);
 #endif
 	return Common::kNoError;
+}
+
+Common::JSONValue *MacVentureEngine::diagnosticState() {
+	using namespace Common;
+	JSONObject state;
+	state["available"] = new JSONValue(_world && _globalSettings);
+	state["game_state"] = new JSONValue((long long)_gameState);
+	state["selected_action"] = new JSONValue((long long)_selectedControl);
+	state["target_object"] = new JSONValue((long long)_destObject);
+	state["prepared"] = new JSONValue(_prepared);
+	state["command_ready"] = new JSONValue(_cmdReady);
+	state["halted"] = new JSONValue(_halted);
+	state["halted_at_end"] = new JSONValue(_haltedAtEnd);
+	state["halted_in_selection"] = new JSONValue(_haltedInSelection);
+	state["click_to_continue"] = new JSONValue(_clickToContinue);
+	state["text_entry_pending"] = new JSONValue(_textEntryPending);
+	state["pending_text_count"] = new JSONValue((long long)_textQueue.size());
+	state["pending_object_count"] = new JSONValue((long long)_objQueue.size());
+	const String console = _gui ? getConsoleText() : String();
+	state["console_tail"] = new JSONValue(console.size() > 16384 ? console.substr(console.size() - 16384) : console);
+	JSONArray selection;
+	for (auto id : _currentSelection)
+		selection.push_back(new JSONValue((long long)id));
+	state["selection"] = new JSONValue(selection);
+	if (_world && _globalSettings) {
+		const uint32 room = _world->getObjAttr(1, kAttrParentObject);
+		state["room"] = new JSONValue((long long)room);
+		state["room_name"] = new JSONValue(_world->getText(room, 0, 0));
+		JSONArray globals;
+		for (uint i = 0; i < _globalSettings->_numGlobals; ++i)
+			globals.push_back(new JSONValue((long long)(int16)_world->getGlobal(i)));
+		state["globals_signed16"] = new JSONValue(globals);
+		JSONArray objects;
+		for (uint id = 0; id < _globalSettings->_numObjects; ++id) {
+			JSONArray attributes;
+			for (uint attr = 0; attr < _globalSettings->_numAttributes; ++attr)
+				attributes.push_back(new JSONValue((long long)(int16)_world->getObjAttr(id, attr)));
+			objects.push_back(new JSONValue(attributes));
+		}
+		// Both arrays are indexed by their original game IDs, without filtering.
+		state["object_attributes_signed16"] = new JSONValue(objects);
+	}
+	if (_scriptEngine)
+		state["scripts"] = _scriptEngine->diagnosticState();
+	return new JSONValue(state);
 }
 
 void MacVentureEngine::refreshScreen() {

@@ -53,8 +53,8 @@ public:
 	void branch(int16 amount);
 
 	ObjID getId();
-#ifdef MACVENTURE_TRACE_BUILD
 	uint32 getIP() const { return _ip; }
+#ifdef MACVENTURE_TRACE_BUILD
 	uint32 size() const { return _instructions.size(); }
 #endif
 
@@ -172,6 +172,7 @@ public:
 	bool resume(bool execAll);
 	void reset();
 	bool cancelPendingDialogResult();
+	Common::JSONValue *diagnosticState();
 
 private:
 	bool execFrame(bool execAll);
@@ -186,6 +187,7 @@ private:
 	int16 neg8(int16 val);
 	int16 sumChildrenAttr(int16 obj, int16 attr, bool recursive);
 	void ensureNonzeroDivisor(int16 divisor, byte opcode);
+	void recordDiagnosticText(EngineFrame *frame, int16 text);
 
 	// Opcodes
 	void op80GATT(EngineState *state, EngineFrame *frame);	//get attribute
@@ -315,6 +317,13 @@ private:
 	World *_world;
 	Common::List<EngineFrame> _frames;
 	Container *_scripts;
+	struct DiagnosticText {
+		uint32 script, offset, room;
+		int action, source, target, text;
+		Common::Array<uint32> callers;
+	};
+	Common::Array<DiagnosticText> _diagnosticTexts;
+	Common::Array<Common::String> _diagnosticCalls;
 };
 
 } // End of namespace MacVenture

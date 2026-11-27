@@ -1881,6 +1881,9 @@ void Gui::handleDragRelease(bool shiftPressed, bool isDoubleClick) {
 		if (isDoubleClick) {
 			WindowData &data = findWindowData((WindowReference)destinationWindow);
 			Graphics::MacWindow *win = findWindow(destinationWindow);
+			// Border controls must never activate the window's game object.
+			if (!win->getInnerDimensions().contains(_cursor->getPos()))
+				return;
 
 			ObjID child = 0;
 			Common::Rect clickRect = calculateClickRect(_cursor->getPos() + data.scrollPos, win->getInnerDimensions());
@@ -2440,6 +2443,11 @@ bool Gui::processInventoryEvents(WindowReference ref, WindowClick click, Common:
 		_lassoStart = _lassoEnd = {0, 0};
 	}
 	return true;
+}
+
+bool Gui::isContentPoint(Common::Point point) {
+	WindowReference ref = findWindowAtPoint(point);
+	return ref != kNoWindow && findWindow(ref)->getInnerDimensions().contains(point);
 }
 
 void Gui::select(Common::Point cursorPosition, bool shiftPressed, bool isDoubleClick) {

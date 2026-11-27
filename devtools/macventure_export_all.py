@@ -335,6 +335,8 @@ def parse_container(path: Path) -> dict:
             if bit_size:
                 raw = be32(data, pos)
                 bit_size -= 1
+                if not bit_size:
+                    length = 1
                 if bit_size:
                     length = raw >> ((32 - bit_size) - bits)
                     length &= (1 << bit_size) - 1

@@ -60,11 +60,21 @@ bool Cursor::processEvent(const Common::Event &event) {
 		return true;
 	}
 	if (event.type == Common::EVENT_LBUTTONDOWN) {
+		_pos = event.mouse;
+		if (!_gui->isContentPoint(_pos)) {
+			// The window manager owns scrollbar/title/border gestures. Do not
+			// let them start or complete an object double-click, even when a
+			// content click is still waiting for its double-click timeout.
+			g_system->getTimerManager()->removeTimerProc(&cursorTimerHandler);
+			_state = kCursorIdle;
+			return false;
+		}
 		_shiftPressed = (g_system->getEventManager()->getModifierState() & Common::KBD_SHIFT) != 0;
 		changeState(kButtonDownCol);
 		return true;
 	}
 	if (event.type == Common::EVENT_LBUTTONUP) {
+		_pos = event.mouse;
 		changeState(kButtonUpCol);
 		return true;
 	}
