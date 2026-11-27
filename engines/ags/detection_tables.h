@@ -3365,6 +3365,8 @@ const PlainGameDescriptor GAME_NAMES[] = {
 	{ "theenergizer", "The Energizer" },
 	{ "theepicadventures", "The epic adventures of Barry" },
 	{ "theerrand", "The Errand" },
+	// Provisional GUID-derived ID; relationship to theescapeags is unconfirmed.
+	{ "theescapef9808572", "The Escape" },
 	{ "theeternalnight", "The Eternal Night" },
 	{ "theeverbeginningtale", "The Ever-Beginning Tale" },
 	{ "theexecutionofanneboleyn", "The Execution of Anne Boleyn" },
@@ -10043,6 +10045,7 @@ const AGSGameDescription GAME_DESCRIPTIONS[] = {
 	GAME_ENTRY_EN("theepicadventures", "Epic adventures.exe", "a524cbb1c51589903c4043b98917f1d9", 17723648),
 	GAME_ENTRY_EN("theerrand", "The Errand.ags", "1bf407b3d0396deefd5c02f4996806f4", 24822053),
 	GAME_ENTRY_EN("theerrand", "The Errand.exe", "ae2e93ae61a612dd8cad1290bd5f7443", 27934009),
+	GAME_ENTRY_EN("theescapef9808572", "The Escape.ags", "d279fd135c9a03d2ef6091c05ba6e805", 19698618), // AGS 3.6.1.32; GUID f9808572-97b4-4c98-afcc-29e3000dd07d
 	GAME_ENTRY_EN("theeverbeginningtale", "RRS.exe", "36f8b37f85f446e9aaccb18d85660cde", 5006033),
 	GAME_ENTRY_EN_PLATFORM("theeverbeginningtale", "RRS.exe", "25976a689b0f4d73eac69b1728377ecb", 4313508, "MAGS"),
 	GAME_ENTRY_EN("theexecutionofanneboleyn", "TheExecutionOfAnneBoleyn.exe", "6ee67d23067b0499eb8c6a1a9aabff8c", 8549540),
