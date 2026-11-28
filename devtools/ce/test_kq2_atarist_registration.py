@@ -95,21 +95,21 @@ def main():
         report['lifecycle_fixture']=fixture
         current=settled(c)
         modern_pose,modern_registry=pose(current),registry(current)
-        c.command('save',slot=1,description='Version13 original registration state')
+        c.command('save',slot=1,description='Version14 original registration state')
         modern=root/'saves/cli-game.001'
         modern_bytes=gzip.decompress(modern.read_bytes())
-        assert modern_bytes[35]==13 and modern_bytes[-265:-261]==b'STO1'
-        assert modern_bytes[-261]==0
+        assert modern_bytes[35]==14 and modern_bytes[-279:-275]==b'STO1'
+        assert modern_bytes[-275]==0
         c.close();c=None
         launch(args.artifacts/'modern-cold.jsonl')
         c.command('load',slot=1)
         loaded=settled(c)
         assert pose(loaded)==modern_pose and registry(loaded)==modern_registry
-        report['modern_cold_restore']=dict(pose=pose(loaded),registration=registry(loaded),version=13)
+        report['modern_cold_restore']=dict(pose=pose(loaded),registration=registry(loaded),version=14)
         # Structural registry corruption is rejected before changing live objects/list.
         malformed=[]
         for label,index,value in [('magic',0,0),('mode',4,2),('active',5,255),('size',7,255),('ego',9,1),('padding',264,1)]:
-            data=bytearray(modern_bytes);data[len(data)-265+index]=value
+            data=bytearray(modern_bytes);data[len(data)-279+index]=value
             malformed.append((label,bytes(data)))
         malformed.append(('truncated',modern_bytes[:-1]))
         for label,data in malformed:
@@ -132,7 +132,7 @@ def main():
             assert legacy['object_locations']==legacy_state['object_locations']
         c.command('save',slot=3,description='Upgraded legacy array-order compatibility')
         upgraded=gzip.decompress((root/'saves/cli-game.003').read_bytes())
-        assert upgraded[35]==13 and upgraded[-261]==1
+        assert upgraded[35]==14 and upgraded[-275]==1
         c.close();c=None
         launch(args.artifacts/'legacy-upgraded-cold.jsonl')
         c.command('load',slot=3)
@@ -144,7 +144,7 @@ def main():
         assert not registry(restarted)['legacy']
         assert (ego(restarted)['x'],ego(restarted)['y'])==(live['after_restart']['ego']['x'],live['after_restart']['ego']['y'])
         assert registry(restarted)==dict(legacy=False,count=expected_live['active_count'],slots=expected_slots)
-        report['legacy_cold_restore']=dict(pose=expected_legacy,upgraded_version=13,compatibility_preserved=True,
+        report['legacy_cold_restore']=dict(pose=expected_legacy,upgraded_version=14,compatibility_preserved=True,
             original_source_unchanged=hashlib.sha256(old_save.read_bytes()).hexdigest()==old_hash,
             restart_registration=registry(restarted))
         assert report['legacy_cold_restore']['original_source_unchanged']
@@ -156,7 +156,7 @@ def main():
         raise
     finally:
         (args.artifacts/'summary.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
-    print('PASS: original-derived retained-tail lifecycle, version13 cold restore/corruption guards, real version12 compatibility and restart')
+    print('PASS: original-derived retained-tail lifecycle, version14 cold restore/corruption guards, real version12 compatibility and restart')
 
 if __name__=='__main__':
     main()

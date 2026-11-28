@@ -134,6 +134,10 @@ Common::JSONValue *AgiEngine::testCLIState() {
 	state["print_serial"] = new JSONValue((long long)_testCLIPrintSerial);
 	if (isKQ2AtariST10()) {
 		state["st_rng_seed"] = new JSONValue((long long)_stRandom.state());
+		state["st_input_direction"] = new JSONValue((long long)_st10Direction);
+		JSONArray block;
+		for (int value : {int(_game.block.active), int(_game.block.x1), int(_game.block.y1), int(_game.block.x2), int(_game.block.y2)}) block.push_back(new JSONValue((long long)value));
+		state["st_block"] = new JSONValue(block);
 		state["st_rng_draws"] = new JSONValue((long long)_stRandom.draws());
 		state["st_registration_legacy"] = new JSONValue(_st10Objects.isLegacy());
 		state["st_registration_count"] = new JSONValue((long long)_st10Objects.count());
@@ -178,6 +182,10 @@ Common::JSONValue *AgiEngine::testCLIState() {
 		item["loop"] = new JSONValue((long long)obj.currentLoopNr);
 		item["cel"] = new JSONValue((long long)obj.currentCelNr);
 		item["cycle_time"] = new JSONValue((long long)obj.cycleTime);
+		item["cycle_count"] = new JSONValue((long long)obj.cycleTimeCount);
+		item["step_size"] = new JSONValue((long long)obj.stepSize);
+		item["previous_x"] = new JSONValue((long long)obj.xPos_prev);
+		item["previous_y"] = new JSONValue((long long)obj.yPos_prev);
 		objects.push_back(new JSONValue(item));
 	}
 	state["objects"] = new JSONValue(objects);

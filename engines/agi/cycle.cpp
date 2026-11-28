@@ -175,16 +175,23 @@ void AgiEngine::resetControllers() {
 	}
 }
 
-void AgiEngine::interpretCycle() {
+void AgiEngine::interpretCycle(bool fixture) {
+	assert(!fixture || CETestCLI::active());
 	_inInterpreterCycle = true;
-	if (CETestCLI::active())
+	if (CETestCLI::active() && !fixture)
 		++_testCLICycles;
 	ScreenObjEntry *screenObjEgo = &_game.screenObjTable[SCREENOBJECTS_EGO_ENTRY];
 
-	if (!_game.playerControl)
+	if (isKQ2AtariST10()) {
+		// Original $3834..$385a selects controller direction, then publishes
+		// current ego direction once before scripts. Motion does not republish.
+		if (_game.playerControl) screenObjEgo->direction = _st10Direction;
+		_game.vars[12] = screenObjEgo->direction;
+	} else if (!_game.playerControl) {
 		setVar(VM_VAR_EGO_DIRECTION, screenObjEgo->direction);
-	else
+	} else {
 		screenObjEgo->direction = getVar(VM_VAR_EGO_DIRECTION);
+	}
 
 	// ST $398a runs motion/animation after the script schedule, per object.
 	if (!isKQ2AtariST10())
@@ -234,7 +241,7 @@ void AgiEngine::interpretCycle() {
 	artificialDelay_CycleDone();
 	resetControllers();
 
-	screenObjEgo->direction = getVar(VM_VAR_EGO_DIRECTION);
+	if (!isKQ2AtariST10()) screenObjEgo->direction = getVar(VM_VAR_EGO_DIRECTION);
 
 	if (getVar(VM_VAR_SCORE) != oldScore || getFlag(VM_FLAG_SOUND_ON) != oldSound)
 		_game._vm->_text->statusDraw(getVar(VM_VAR_SCORE) != oldScore, getFlag(VM_FLAG_SOUND_ON) != oldSound);
@@ -255,7 +262,7 @@ void AgiEngine::interpretCycle() {
 	_gfx->updateScreen();
 	//_gfx->doUpdate();
 	_inInterpreterCycle = false;
-	if (CETestCLI::active()) {
+	if (CETestCLI::active() && !fixture) {
 		++_testCLICompletedCycles;
 		CETestCLI::frame();
 	}
@@ -383,6 +390,7 @@ uint16 AgiEngine::processAGIEvents() {
 
 void AgiEngine::playGame() {
 	if (isKQ2AtariST10()) {
+		_st10Direction = 0; // Original world initialization $2f72.
 		_st10Objects.reset();
 		// Original object identities are initialized with the object table.
 		// The generic per-room reset formerly supplied this host bookkeeping.

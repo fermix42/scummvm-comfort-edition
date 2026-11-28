@@ -11,7 +11,7 @@ import itertools
 import json
 from pathlib import Path
 import struct
-from audit_agi_atarist import IDENTITY
+from audit_agi_atarist import IDENTITY, view_inventory
 from test_cli_client import Client
 from test_kq2_atarist import enter_game
 
@@ -42,8 +42,8 @@ def capture(prg,cases):
         obj=bytearray(66)
         struct.pack_into('>HHH',obj,2,0 if case['ego'] else 1,case['candidate_x']&65535,case['candidate_y'])
         struct.pack_into('>I',obj,0x1a,0x20000)
-        struct.pack_into('>HHHH',obj,0x26,case['candidate_x']&65535,case['candidate_y'],case['width'],32)
-        struct.pack_into('>HH',obj,0x3a,4,0x5)
+        struct.pack_into('>HHHH',obj,0x26,case['candidate_x']&65535,case['candidate_y'],case['width'],case.get('height',32))
+        struct.pack_into('>HH',obj,0x3a,4,1 | (0 if case.get('value',0) else 4) | (8 if case.get('ignore_horizon',0) else 0))
         u.mem_write(ptr,bytes(obj))
         u.mem_write(0x20000,bytes([case['width']]))
         other=bytearray(66)
@@ -71,6 +71,8 @@ def main():
         ap.add_argument('--'+name,type=Path,required=True)
     ap.add_argument('--exe',type=Path)
     ap.add_argument('--original-only',action='store_true')
+    ap.add_argument('--shape-boundaries',action='store_true')
+    ap.add_argument('--reuse-original',type=Path)
     args=ap.parse_args()
     args.artifacts.mkdir(parents=True,exist_ok=False)
     prg=args.interpreter.read_bytes()
@@ -79,11 +81,24 @@ def main():
         for x,y,w,ego,scenario in itertools.product(
             (-1,0,1,74,80,90,110,153,159,160),(35,36,37,100,167,168),
             (1,6,49),(0,1),range(4))]
-    expected=capture(prg,cases)
+    if args.shape_boundaries:
+        disks=[(args.game/f'kq2st{i}.img').read_bytes() for i in (1,2)]
+        views=view_inventory(disks)
+        shapes=sorted({(c['width'],c['height']) for v in views['resources'] for loop in v['loops'] for c in loop})
+        assert len(shapes)==178
+        cases=[dict(kind='fix_position',candidate_x=x,candidate_y=y,width=w,height=h,ego=ego,resource=scene,ignore_horizon=ignore,value=auto)
+            for w,h in shapes for x,y in ((0,35),(80,36),(80,100),(160-w,167),(159,168))
+            for ego,scene,ignore,auto in itertools.product((0,1),range(4),(0,1),(0,1))]
+    if args.reuse_original:
+        saved=json.loads(args.reuse_original.read_text())
+        assert saved['original_interpreter_sha256']==IDENTITY and saved['cases']==cases
+        assert not any((args.reuse_original.parent/n).exists() for n in ('INVALID.txt','INCOMPLETE.txt'))
+        expected=saved['results']
+    else: expected=capture(prg,cases)
     # Guard the independent oracle scene: original drawn bit is1, not update16.
     collision=[r for c,r in zip(cases,expected) if c['candidate_x']==80 and
         c['candidate_y']==100 and c['width']==6 and c['resource']==3]
-    assert len(collision)==2 and all((r['x'],r['y'])!=(80,100) for r in collision)
+    assert (len(collision)==2 if not args.shape_boundaries else len(collision)>2) and all((r['x'],r['y'])!=(80,100) for r in collision)
     (args.artifacts/'original.json').write_text(json.dumps(dict(cases=cases,results=expected,
         original_interpreter_sha256=IDENTITY,stubbed_helpers=[]),indent=2)+'\n',encoding='utf-8')
     if args.original_only:
@@ -108,7 +123,7 @@ def main():
     report=dict(result='MISMATCH' if failures else 'PASS',relocation_cases=len(cases),mismatches=len(failures),
         first_divergence=failures[0] if failures else None,original_interpreter_sha256=IDENTITY,
         ce_executable_sha256=hashlib.sha256(args.exe.read_bytes()).hexdigest(),comparisons=comparisons,
-        limitations=['Selected coordinates, widths1/6/49, height32, fixed priority4, horizon36',
+        limitations=['178 actual cel shapes/selected boundaries, ignored horizon and automatic/fixed priorities' if args.shape_boundaries else 'Selected coordinates, widths1/6/49, height32, fixed priority4, horizon36',
             'Four synthetic priority/collision scenes; no full motion/rendering/cycle integration',
             'All searches must return within original instruction budget; no impossible-position cases'])
     (args.artifacts/'summary.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')

@@ -1562,6 +1562,10 @@ void cmdReverseLoopV1(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	vm->setCel(screenObj, screenObj->celCount - 1);
 	screenObj->flags |= (fDontUpdate | fUpdate | fCycling);
 	screenObj->setLoopFlag(loopFlag);
+	if (vm->isKQ2AtariST10()) {
+		vm->setFlagOrVar(loopFlag, false);
+		vm->cyclerActivated(screenObj);
+	}
 	//screenObj->parm3 = 0;
 }
 
@@ -1589,6 +1593,10 @@ void cmdEndOfLoopV1(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	vm->setCel(screenObj, 0);
 	screenObj->flags |= (fDontUpdate | fUpdate | fCycling);
 	screenObj->setLoopFlag(loopFlag);
+	if (vm->isKQ2AtariST10()) {
+		vm->setFlagOrVar(loopFlag, false);
+		vm->cyclerActivated(screenObj);
+	}
 	//screenObj->parm3 = 0;
 }
 
@@ -1602,8 +1610,13 @@ void cmdBlock(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	state->block.active = true;
 	state->block.x1 = x1;
 	state->block.y1 = y1;
-	state->block.x2 = x2;
-	state->block.y2 = y2;
+	if (vm->isKQ2AtariST10()) {
+		// Original $0794/$07a2 write both final operands to x2; y2 is retained.
+		state->block.x2 = y2;
+	} else {
+		state->block.x2 = x2;
+		state->block.y2 = y2;
+	}
 }
 
 void cmdUnblock(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
@@ -1767,6 +1780,7 @@ void cmdWander(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	if (objectNr == 0)
 		state->playerControl = false;
 
+	if (vm->isKQ2AtariST10()) screenObj->wander_count = screenObj->loop_flag;
 	screenObj->motionType = kMotionWander;
 	if (vm->getVersion() < 0x2000) {
 		screenObj->flags |= fUpdate | fAnimated;

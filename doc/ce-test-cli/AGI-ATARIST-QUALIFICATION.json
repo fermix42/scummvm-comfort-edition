@@ -1253,6 +1253,213 @@
         "Synthetic fixed2x2 cels, fixed priority4, selected registration/motion/cycle/countdown modes; no whole room/VM/save qualification implied."
       ],
       "test": "devtools/ce/agi_atarist_frames_differential.py"
+    },
+    {
+      "id": "F34",
+      "contract": "NPC completion enables player control",
+      "work_package": 2,
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent — bounded scheduler/persistence cases",
+      "original_contract": "Original40ce enables player control on NPC as well as ego completion.",
+      "implementation": "engines/agi/motion.cpp",
+      "compiled_before": {
+        "scheduler_sha256": "89126c9731645cb4a0f6c47cfb90ab129613de766428c41ba60dc933f7503539",
+        "scheduler_cases": 320,
+        "scheduler_mismatches": 136,
+        "ego_sha256": "67d6085ce14018c9beff9ec6761c3c6522c442e3b5732e2ec49716127c67c62e",
+        "ego_cases": 64,
+        "ego_mismatches": 64
+      },
+      "compiled_after": {
+        "scheduler_sha256": "6a87ff4491f12ebb09d10a27123f6ba4b1c93d9942c9985794a0795f3d13e732",
+        "scheduler_cases": 448,
+        "scheduler_frames": 3584,
+        "scheduler_mismatches": 0,
+        "persistence_sha256": "b2fe6469f060465130c916586fac69dd8bef8199fb94d9ecf6ada1472a7226de"
+      },
+      "evidence": [
+        "Private movement-scheduler-before",
+        "Private scheduler-ego-before",
+        "Private scheduler-direction-latch-base/retained/ego",
+        "Private save-movement-original.json",
+        "Private movement-save14-atomic-persistence"
+      ],
+      "limitations": [
+        "Combined baseline counts are not independent per-finding counts.",
+        "Fixed synthetic views and one persistent logic/six fixed programs; no input translation/room/resource/full lifecycle claim.",
+        "Original serializer oracle stubs file I/O only; native format is intentionally different.",
+        "Original independent previous-key latch8708 is newly under investigation; version14 is not final whole-input persistence acceptance."
+      ]
+    },
+    {
+      "id": "F35",
+      "contract": "Shared cycle/motion command parameter",
+      "work_package": 2,
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent — bounded scheduler/persistence cases",
+      "original_contract": "Original V1 end/reverse-loop clear raw notification and replace shared first parameter; wander retains that parameter.",
+      "implementation": "engines/agi/op_cmd.cpp",
+      "compiled_before": {
+        "scheduler_sha256": "89126c9731645cb4a0f6c47cfb90ab129613de766428c41ba60dc933f7503539",
+        "scheduler_cases": 320,
+        "scheduler_mismatches": 136,
+        "ego_sha256": "67d6085ce14018c9beff9ec6761c3c6522c442e3b5732e2ec49716127c67c62e",
+        "ego_cases": 64,
+        "ego_mismatches": 64
+      },
+      "compiled_after": {
+        "scheduler_sha256": "6a87ff4491f12ebb09d10a27123f6ba4b1c93d9942c9985794a0795f3d13e732",
+        "scheduler_cases": 448,
+        "scheduler_frames": 3584,
+        "scheduler_mismatches": 0,
+        "persistence_sha256": "b2fe6469f060465130c916586fac69dd8bef8199fb94d9ecf6ada1472a7226de"
+      },
+      "evidence": [
+        "Private movement-scheduler-before",
+        "Private scheduler-ego-before",
+        "Private scheduler-direction-latch-base/retained/ego",
+        "Private save-movement-original.json",
+        "Private movement-save14-atomic-persistence"
+      ],
+      "limitations": [
+        "Combined baseline counts are not independent per-finding counts.",
+        "Fixed synthetic views and one persistent logic/six fixed programs; no input translation/room/resource/full lifecycle claim.",
+        "Original serializer oracle stubs file I/O only; native format is intentionally different.",
+        "Original independent previous-key latch8708 is newly under investigation; version14 is not final whole-input persistence acceptance."
+      ]
+    },
+    {
+      "id": "F36",
+      "contract": "Block operands and target predicate",
+      "work_package": 2,
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent — bounded scheduler/persistence cases",
+      "original_contract": "Original0768 writes fourth operand over x2 and retains y2;1600 tests target interior,15d4 clears motion flag when inactive.",
+      "implementation": "engines/agi/motion.cpp",
+      "compiled_before": {
+        "scheduler_sha256": "89126c9731645cb4a0f6c47cfb90ab129613de766428c41ba60dc933f7503539",
+        "scheduler_cases": 320,
+        "scheduler_mismatches": 136,
+        "ego_sha256": "67d6085ce14018c9beff9ec6761c3c6522c442e3b5732e2ec49716127c67c62e",
+        "ego_cases": 64,
+        "ego_mismatches": 64
+      },
+      "compiled_after": {
+        "scheduler_sha256": "6a87ff4491f12ebb09d10a27123f6ba4b1c93d9942c9985794a0795f3d13e732",
+        "scheduler_cases": 448,
+        "scheduler_frames": 3584,
+        "scheduler_mismatches": 0,
+        "persistence_sha256": "b2fe6469f060465130c916586fac69dd8bef8199fb94d9ecf6ada1472a7226de"
+      },
+      "evidence": [
+        "Private movement-scheduler-before",
+        "Private scheduler-ego-before",
+        "Private scheduler-direction-latch-base/retained/ego",
+        "Private save-movement-original.json",
+        "Private movement-save14-atomic-persistence"
+      ],
+      "limitations": [
+        "Combined baseline counts are not independent per-finding counts.",
+        "Fixed synthetic views and one persistent logic/six fixed programs; no input translation/room/resource/full lifecycle claim.",
+        "Original serializer oracle stubs file I/O only; native format is intentionally different.",
+        "Original independent previous-key latch8708 is newly under investigation; version14 is not final whole-input persistence acceptance."
+      ]
+    },
+    {
+      "id": "F37",
+      "contract": "Direction publication and independent input latch",
+      "work_package": 2,
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent — bounded scheduler/persistence cases",
+      "original_contract": "Original3834..385a publishes ego direction to rawv12 once before scripts, consuming8581 only under player control; AI does not republish.",
+      "implementation": "engines/agi/cycle.cpp",
+      "compiled_before": {
+        "scheduler_sha256": "89126c9731645cb4a0f6c47cfb90ab129613de766428c41ba60dc933f7503539",
+        "scheduler_cases": 320,
+        "scheduler_mismatches": 136,
+        "ego_sha256": "67d6085ce14018c9beff9ec6761c3c6522c442e3b5732e2ec49716127c67c62e",
+        "ego_cases": 64,
+        "ego_mismatches": 64
+      },
+      "compiled_after": {
+        "scheduler_sha256": "6a87ff4491f12ebb09d10a27123f6ba4b1c93d9942c9985794a0795f3d13e732",
+        "scheduler_cases": 448,
+        "scheduler_frames": 3584,
+        "scheduler_mismatches": 0,
+        "persistence_sha256": "b2fe6469f060465130c916586fac69dd8bef8199fb94d9ecf6ada1472a7226de"
+      },
+      "evidence": [
+        "Private movement-scheduler-before",
+        "Private scheduler-ego-before",
+        "Private scheduler-direction-latch-base/retained/ego",
+        "Private save-movement-original.json",
+        "Private movement-save14-atomic-persistence"
+      ],
+      "limitations": [
+        "Combined baseline counts are not independent per-finding counts.",
+        "Fixed synthetic views and one persistent logic/six fixed programs; no input translation/room/resource/full lifecycle claim.",
+        "Original serializer oracle stubs file I/O only; native format is intentionally different.",
+        "Original independent previous-key latch8708 is newly under investigation; version14 is not final whole-input persistence acceptance."
+      ]
+    },
+    {
+      "id": "F38",
+      "contract": "Movement globals save completeness",
+      "work_package": 2,
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent — bounded scheduler/persistence cases",
+      "original_contract": "Original54dc/4fb4 saves/restores8581,8583,870a..8710. Native13 lost controller latch and block state; observed stopped save resumes one pixel after cold load.",
+      "implementation": "engines/agi/saveload.cpp",
+      "compiled_before": {
+        "scheduler_sha256": "89126c9731645cb4a0f6c47cfb90ab129613de766428c41ba60dc933f7503539",
+        "scheduler_cases": 320,
+        "scheduler_mismatches": 136,
+        "ego_sha256": "67d6085ce14018c9beff9ec6761c3c6522c442e3b5732e2ec49716127c67c62e",
+        "ego_cases": 64,
+        "ego_mismatches": 64
+      },
+      "compiled_after": {
+        "scheduler_sha256": "6a87ff4491f12ebb09d10a27123f6ba4b1c93d9942c9985794a0795f3d13e732",
+        "scheduler_cases": 448,
+        "scheduler_frames": 3584,
+        "scheduler_mismatches": 0,
+        "persistence_sha256": "b2fe6469f060465130c916586fac69dd8bef8199fb94d9ecf6ada1472a7226de"
+      },
+      "evidence": [
+        "Private movement-scheduler-before",
+        "Private scheduler-ego-before",
+        "Private scheduler-direction-latch-base/retained/ego",
+        "Private save-movement-original.json",
+        "Private movement-save14-atomic-persistence"
+      ],
+      "limitations": [
+        "Combined baseline counts are not independent per-finding counts.",
+        "Fixed synthetic views and one persistent logic/six fixed programs; no input translation/room/resource/full lifecycle claim.",
+        "Original serializer oracle stubs file I/O only; native format is intentionally different.",
+        "Original independent previous-key latch8708 is newly under investigation; version14 is not final whole-input persistence acceptance."
+      ]
+    },
+    {
+      "id": "F39",
+      "contract": "Direction keyboard previous-key latch and motion preservation",
+      "work_package": 2,
+      "original_status": "Verified — both",
+      "ce_status": "Contradicted — correction pending",
+      "original_contract": "Original real keyboard3660/373c through25dc toggles against8708, then enabled69de updates8581 only; it preserves ego direction and motion even under player control.",
+      "compiled_before": {
+        "executable_sha256": "0f4c5b527817160dbdadec49d989292da3c71c151e171d156631d0a2cd5fe0cf",
+        "cases": 576,
+        "mismatches": 405
+      },
+      "test": "devtools/ce/agi_atarist_direction_input_differential.py",
+      "evidence": [
+        "Private direction-input-before/summary.json"
+      ],
+      "limitations": [
+        "Eight mapped direction keys; TOS console BIOS records stubbed, real translation/queue/service run at base0 and observed relocated1b018.",
+        "Compiled baseline has no independent previous-key state; compares input latch, ego direction and motion, with original key latch separately recorded.",
+        "Stationary/mouse/joystick/keyboard repeat hardware cadence separate."
+      ]
     }
   ],
   "contracts": [
@@ -4771,6 +4978,24 @@
       ],
       "implementation_commit": "ab94ce2c4e8",
       "github_readback": "Issue bodies34/297/299/300/302/303 and comments34/297 read back successfully; all remain open."
+    },
+    {
+      "name": "Scheduler and movement persistence checkpoint",
+      "executable_sha256": "b2fe6469f060465130c916586fac69dd8bef8199fb94d9ecf6ada1472a7226de",
+      "results": [
+        "320 actual scheduler cases/2560 frames pass",
+        "28480 relocation cases across all178 actual shapes, ignored horizon/automatic priority pass",
+        "20 memory/10 disk movement-extension guards pass; actual native cold restore matches original globals",
+        "Genuine13 cold load/upgrade14/source preservation pass",
+        "Genuine12 cold load/upgrade14/restart and271 registry memory/7 disk guards pass",
+        "Three header-derived restore timing cases pass",
+        "Modern chooser empty/occupied slot0/manual1 pass",
+        "DOS movement/save-load/format11 pass"
+      ],
+      "limitations": [
+        "Full previous-key/input/room/graphics/save lifecycle and long/impossible relocation remain open.",
+        "All proprietary evidence private; unrelated dirty sources remain in build; no owner installations modified."
+      ]
     }
   ]
 }

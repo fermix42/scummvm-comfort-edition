@@ -49,12 +49,13 @@ void AgiEngine::changePos(ScreenObjEntry *screenObj) {
 	x += screenObj->stepSize * dx[screenObj->direction];
 	y += screenObj->stepSize * dy[screenObj->direction];
 
-	if (checkBlock(x, y) == insideBlock) {
+	// Original $1600 tests only the proposed point, not boundary crossing.
+	if (isKQ2AtariST10() ? !checkBlock(x, y) : checkBlock(x, y) == insideBlock) {
 		screenObj->flags &= ~fMotion;
 	} else {
 		screenObj->flags |= fMotion;
 		screenObj->direction = 0;
-		if (isEgoView(screenObj))
+		if (!isKQ2AtariST10() && isEgoView(screenObj))
 			setVar(VM_VAR_EGO_DIRECTION, 0);
 	}
 }
@@ -160,7 +161,7 @@ void AgiEngine::motionWander(ScreenObjEntry *screenObj) {
 	if ((originalWanderCount == 0) || stationary) {
 		screenObj->direction = st10 ? _stRandom.direction() : _rnd->getRandomNumber(8);
 
-		if (isEgoView(screenObj)) {
+		if (!isKQ2AtariST10() && isEgoView(screenObj)) {
 			setVar(VM_VAR_EGO_DIRECTION, screenObj->direction);
 		}
 
@@ -234,7 +235,7 @@ void AgiEngine::motionMoveObj(ScreenObjEntry *screenObj) {
 	screenObj->direction = getDirection(screenObj->xPos, screenObj->yPos, screenObj->move_x, screenObj->move_y, screenObj->stepSize);
 
 	// Update V6 if ego
-	if (isEgoView(screenObj))
+	if (!isKQ2AtariST10() && isEgoView(screenObj))
 		setVar(VM_VAR_EGO_DIRECTION, screenObj->direction);
 
 	if (screenObj->direction == 0)
@@ -259,7 +260,9 @@ void AgiEngine::checkMotion(ScreenObjEntry *screenObj) {
 		break;
 	}
 
-	if ((_game.block.active && (~screenObj->flags & fIgnoreBlocks)) && screenObj->direction)
+	if (isKQ2AtariST10() && !_game.block.active)
+		screenObj->flags &= ~fMotion; // Original $15d4 clears it when blocking is disabled.
+	else if ((_game.block.active && (~screenObj->flags & fIgnoreBlocks)) && screenObj->direction)
 		changePos(screenObj);
 }
 
@@ -307,6 +310,8 @@ void AgiEngine::motionMoveObjStop(ScreenObjEntry *screenObj) {
 	}
 
 	screenObj->motionType = kMotionNormal;
+	// Original $40ce sets player control even when an NPC completes move.obj.
+	if (isKQ2AtariST10()) _game.playerControl = true;
 	if (isEgoView(screenObj)) {
 		_game.playerControl = true;
 		setVar(VM_VAR_EGO_DIRECTION, 0);

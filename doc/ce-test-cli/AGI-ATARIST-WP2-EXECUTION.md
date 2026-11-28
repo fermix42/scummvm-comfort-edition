@@ -47,9 +47,9 @@ continue expanded per-frame cases, actual VM scheduling and room lifecycle.
   interpreter-cycle comparison with fixed synthetic programs remains to build.
 - Original reverse.loop at already-zero cel stays active; finite normal/end/
   reverse transitions, direction tables and script changes need expanded cases.
-- The loadGame pointer rebuild calls setView, which overwrites restored V1 step,
-  cycle period and countdown with resource headers. Establish a compiled failure
-  before fixing it, then verify movement history across warm/cold restores.
+- Restore timing investigation resolved: actual original51d4..520a/6cb0 resets
+  step/cycle/count from view headers too. Three compiled controlled cold restores
+  match. No timing-preservation correction was made; full history replay remains.
 - relocation-long-original.json records10M-instruction original searches from0,37,
   width1: isolated target158,167, isolated target0,167, all-black each remain in
   search after273638 checks (208358 after byte-counter rollover). These are censored
@@ -85,3 +85,124 @@ currently running. Inspect actual process handles, then compare --long-frames
 against the completed schema2 oracle. --step-boundaries adds0/4/255 step sizes.
 Do not treat an observation timeout as process failure. No owner installation
 has been touched. Github full-frame body/comment readbacks are verified.
+
+## Extended frame results / next build
+
+frames-long:256 cases/16384 frames,6 cases differ only in NPC border slots.
+frames-step-before:384 cases/3072 frames (steps0/4/255),107 cases differ only in
+those slots. Source global.cpp now maps exact ST BORDER_CODE to raw7 (objectID)
+and BORDER_TOUCH_OBJECT to raw8 (edge), preserving other V1 mappings.
+Build-frames-NPC-border.log is running (process handle54682 in this session).
+After completion, copy candidate under private runtime, rerun both --long-frames
+and --step-boundaries with their completed schema2 original oracles.
+restore-motion-original.json and restore-motion-cold/summary.json record original
+metadata stage and three successful compiled cold restores; this is a controlled
+serializer fixture, not whole movement-history qualification.
+
+## Actual scheduler checkpoint
+
+New fixed-program movement_scheduler fixture executes original3834..3990 through
+1516 and actual compiled interpretCycle(fixture=true). The bool only suppresses
+recursive native CLI frame callbacks/counters; ordinary production calls default
+false. All synthetic input programs are fixed in fidelity_movement_programs.h.
+320 original cases/2560 frames captured in frames-scheduler-original/original.json;
+baseline movement-scheduler-before.exe89126c9731645cb4a0f6c47cfb90ab129613de766428c41ba60dc933f7503539
+has136 failing cases. Programs0/1 (notification reads/position/reposition) pass.
+Program2 reveals shared byte lost across V1 end/reverse-loop and wander commands.
+Program3 reveals original NPC move completion sets player control globally.
+Program4 reveals original block command writes fourth operand overx2, retainsy2;
+original target test differs from inherited boundary-crossing check.
+Uncommitted corrections in op_cmd.cpp/motion.cpp plus fixture input echo/retained
+y2 cases are building in build-movement-scheduler-correction.log, handle91570.
+NOTE motion.cpp inactive-block flag clearing was written AFTER this build began
+and its object had compiled; it requires a sequential rebuild after this build
+completes. Use the intermediate candidate as pre-fix evidence for retained-block
+y2=110 cases if applicable, then rebuild. No source edits during subsequent builds.
+scheduler-retained-block-original/original.json has64 cases/512 frames, no stubs.
+Next: finish these cases, then activate ego and test original v12 publishing vs
+input-direction latch8581; motion helpers currently update v12 immediately and
+interpretCycle copies it back to ego, unlike original3834..385a (investigate with
+actual compiled ego scenarios before correction).
+Persistence TODO: original save globals include block.active/rectangle and input
+latch; CE current save omits block fields. Investigate/execute and preserve valid
+legacy12/13 compatibility if a version14 extension becomes necessary. Original
+restore timing reset is verified; do not undo it as a speculative bug.
+
+## Direction-latch scheduler result / persistence gate
+
+Candidate scheduler-direction-latch.exe6a87ff4491f12ebb09d10a27123f6ba4b1c93d9942c9985794a0795f3d13e732
+passes all schema4 scheduler suites:320 base+64 retained-block+64 active-ego cases,
+3584 frames, actual original3834..3990 vs compiled interpretCycle. Schema4 compares
+active-motion count, shared first byte, step/cycle period, controller8581 latch,
+rawv12, all other state and exact RLE planes. Prior32 inactive-field comparison
+failures are retained with NORMALIZATION-GAP.txt, not treated as engine defects.
+F37 active-ego baseline67d6085ce14018c9beff9ec6761c3c6522c442e3b5732e2ec49716127c67c62e
+failed64/64 cases at rawv12 frame0/4. Controller latch is now _st10Direction,
+published to rawv12 once before scripts, not republished by AI or post-VM copy.
+Startup/restart clears it; old12/13 restores temporarily derive it from rawv12.
+Real integration DOS passed; unskipped intro currently running handle13914.
+Native saves test FAILED one-pixel cold-restore drift109->110, with pre-save
+ego direction3 but controller latch0. This proves current13 format loses the
+independent latch: deriving from v12 resumes movement. Must implement explicit
+validated movement metadata (planned ST version14) for direction and block state,
+keeping genuine12/13 compatibility, reserved-slot policy and DOS11 unchanged.
+Do not call this candidate whole-lifecycle qualified or update owner installs.
+Current release build is terminal; no release compiler is live.
+
+Remaining production changes since300270008a9 are uncommitted, plus fixed VM
+program header and schema4 oracles. All original captures live under existing
+validation/atarist-reconstruction-20261127. Do not edit source during a live build.
+
+## Save14 and relocation-shape checkpoint
+
+Original save-movement-original.json executes54dc/4fb4, file I/O stubbed only,
+and proves direction8581,block8583,rectangle870a..8710 survive payload restore.
+Native movement-save14-atomic.exeb2fe6469f060465130c916586fac69dd8bef8199fb94d9ecf6ada1472a7226de
+passes original-derived fixed movement globals cold restore,20 memory/10 disk
+extension guards (atomic paused full object/vars/flags/list/block/latch snapshot),
+genuine13 cold-load/upgrade14 with source unchanged, genuine12 cold-load/upgrade14/
+restart plus271 registry memory/7 disk guards, three timing resets, modern chooser,
+F2/F5/F7/F9/autosave/manual0/cold restores and DOS movement/save-load/version11.
+320 actual scheduler cases/2560 frames freshly rechecked. Prior6a87 candidate has
+all448 scheduler cases/3584 frames pass. Intro on6a87 completed PASS (handle13914).
+Original relocation-shapes-original has28480 cases; relocation-shapes-compiled
+passes all, all178 actual shapes, horizon ignored/enforced, automatic/fixed4,
+selected x/y boundaries, ego/NPC and four scenes. Long/signed/impossible stillopen.
+First movement-save14-persistence atomicity attempt compared separate CLIinspect
+responses and saw only a normal animation cel advance; NORMALIZATION-GAP retained.
+Production load now tested atomically through fixed movement_reject_load fixture.
+No owner install/profile/save touched. Unrelated dirty engines preserved.
+
+## Next direction-input investigation
+
+Original25dc differentiates joystick3510 from keyboard3660 (old have-key tool
+labels reversed; fix documentation only, established empty hardware stubs unchanged).
+Keyboard repeat toggles against independent byte8708, not ego direction8581.
+Original40e4/2f78 clear8708 with controller latch; original save globals includeit.
+Current native keyboard handler uses ego.direction and sets normal motion under
+playercontrol, while original enabled69de updates only8581. Need compiled baseline.
+New direction_input fixed fixture added (production unchanged), build-direction-
+input-baseline.log live session98239. Do not edit engine sources until terminal.
+After success copy private candidate; run agi_atarist_direction_input_differential.py
+with --exe/--game/--extra/--interpreter/--artifacts (new directory). It captures
+576 original cases twice (base0 and relocated1b018), real3660/373c/25dc/69de,
+only TOS BIOS3e96 fixed console records stubbed, then compares compiledhandler.
+Original v2 report had648 cases including unmapped center scan; finaltool restricts
+8 mapped directionkeys. Initial direction-input-original is INVALID: BIOS wrapper
+stack guard expectedfunction6 beforetrap selector1; no production correctionused.
+Previous-key parameter currently has no hoststate; baseline intentionally leaves
+it unrepresented rather than substituting into ego. Compare3 observable fields;
+original key_direction is recorded independently. Capture beforefix, then implement
+separate key latch and qualify. Native14 extension is bounded/NOT final whole-input
+persistence; add backward-compatible revision if independent8708 required.
+Do not alter original verified metadata timing reset.
+
+Direction baseline build terminalPASS. runtime/direction-input-before.exe
+0f4c5b527817160dbdadec49d989292da3c71c151e171d156631d0a2cd5fe0cf
+fails405/576 cases. Firstdivergence keyboardinputforces motion3->0 underplayer
+control, original retains3. Independent8708 repeat toggle also differs.
+F39 recorded pending; next implement only evidence-supported exactST changes,
+add independent keylatch reset/save/legacy compatibility thenrerun originalmatrix.
+Unit script movement-save14-unit.log live handle16699; awaitbeforeengineedits.
+Github34/297/299/300/303 checkpointbodies and34/297/299/303 comments exactreadback
+verified; new F39 willfollow withcorrectionmilestone. Save14 remainsbounded.

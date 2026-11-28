@@ -20,6 +20,25 @@ from test_kq2_atarist import enter_game
 SEQUENCES=((0,1,2),(0,2,1),(0,1,2,1),(0,2,1,2))
 
 
+def scheduler_program(index):
+    # Identical fixed inputs in the compiled fixture; expectations come from CPU.
+    def when(frame,body): return bytes([0xff,1,20,frame,0xff,len(body)&255,len(body)>>8])+bytes(body)
+    code=bytes([1,20,4,30,7,4,31,8]) # increment frame; read prior NPC edge notification
+    if index==0: pass
+    elif index==1:
+        code+=when(1,[0x18,1,40,100])+when(3,[3,21,253,3,22,1,0x27,1,21,22])
+    elif index==2:
+        code+=when(1,[0x1d,1,40])+when(3,[0x26,1])+when(5,[0x1e,1,42])
+    elif index==3:
+        code+=when(1,[0x2e])+when(6,[0x2f])
+    elif index==4:
+        code+=when(1,[0x22,31,99,35,103])+when(4,[0x23,0x1f,1,40,100,1,45])
+    elif index==5:
+        code+=when(1,[0x1f,0,84,100,1,46])
+    else: raise ValueError(index)
+    return code+bytes(1)
+
+
 def view_bytes():
     # Four loops, three2x2 cels each; no transparency in their colored pixels.
     data=bytearray([1,1,4,0,0]+[0]*8)
@@ -87,7 +106,7 @@ def capture(prg,cases):
         u.mem_write(0x919a,struct.pack('>I',0x26000))
         u.mem_write(0x8706,struct.pack('>H',36))
         u.mem_write(0x8485,bytes(256))
-        u.mem_write(0x8583,bytes(1))
+        u.mem_write(0x8583,bytes(1));u.mem_write(0x8710,struct.pack('>H',case.get('stationary',0)))
         call(0x1bec)
         u.mem_write(0x20000,view_bytes())
         for n in range(3):
@@ -102,8 +121,8 @@ def capture(prg,cases):
             struct.pack_into('>I',obj,0x1e,struct.unpack_from('>I',obj,0x1a)[0])
             struct.pack_into('>I',obj,0x22,0x60000+n*4096)
             struct.pack_into('>HH',obj,0x26,x,100)
-            struct.pack_into('>HHHHHHH',obj,0x2e,1,1,case['old_count'],3 if n==1 else 7,case['value'] if n else 0,0 if case['value2']<2 else case['value2']-1,4)
-            flags=0 if not n else 0x55|(0x20 if case['value2'] else 0)
+            struct.pack_into('>HHHHHHH',obj,0x2e,case.get('step',1),1,case['old_count'],3 if n==1 else 7,case['value'] if n else 0,0 if case['value2']<2 else case['value2']-1,4)
+            flags=0 if not n and not case.get('ego',0) else 0x55|(0x20 if case['value2'] else 0)
             struct.pack_into('>H',obj,0x3c,flags)
             if case['value']==2: obj[0x3e:0x42]=bytes([2,40+n,255,0])
             elif case['value']==3: obj[0x3e:0x42]=bytes([x+4,100,1,40+n])
@@ -116,9 +135,20 @@ def capture(prg,cases):
         u.mem_write(0x40000,bytes(26880));u.mem_write(0x50000,bytes([4])*26880);u.mem_write(0x70000,bytes(26880))
         call(0x1376)
         u.mem_write(0x9048,struct.pack('>H',case['seed']));draws=0
+        scheduler=case.get('word_count',-1)
+        if scheduler>=0:
+            u.mem_write(0x28000,scheduler_program(scheduler))
+            u.mem_write(0x8b1a,struct.pack('>I',0x28000))
+            u.mem_write(0x86fe,struct.pack('>H',1));u.mem_write(0x8bb0,bytes(4))
+            u.mem_write(0x7b35,bytes([1]));u.mem_write(0x857f,bytes([1]));u.mem_write(0x8581,bytes([7]))
         frames=[]
-        for frame in range(8):
-            call(0x1516)
+        for frame in range(case.get('step_count',8)):
+            if scheduler>=0:
+                u.reg_write(UC_M68K_REG_SR,0x2000);u.reg_write(UC_M68K_REG_A7,0xf0000)
+                u.emu_start(0x3834,0x37fc,count=2000000)
+                assert u.reg_read(UC_M68K_REG_PC)==0x37fc,case
+            else:
+                call(0x1516)
             objects=[]
             for n in range(3):
                 obj=bytes(u.mem_read(0x26000+66*n,66))
@@ -127,11 +157,15 @@ def capture(prg,cases):
                 objects.append(dict(id=n,x=signed(4),y=signed(6),previous_x=signed(0x26),previous_y=signed(0x28),
                     direction=word(0x34),motion=word(0x36),cycle=word(0x38),cel=word(0x16),loop=word(0xe),
                     cycle_count=word(0x32),flags=word(0x3c)&0x3fff,priority=word(0x3a),
-                    count=obj[0x3e] if case['value']==1 else obj[0x40] if case['value']==2 else 0))
+                    count=obj[0x3e] if (word(0x36) if scheduler>=0 else case['value'])==1 else obj[0x40] if (word(0x36) if scheduler>=0 else case['value'])==2 else 0))
+                if scheduler>=0:objects[-1].update(shared_first=obj[0x3e],step_size=word(0x2e),cycle_time=word(0x30))
             visual=logical(u,0x40000);priority=bytes(u.mem_read(0x50000,26880))
             frames.append(dict(objects=objects,seed=struct.unpack('>H',u.mem_read(0x9048,2))[0],draws=draws,
                 variables=bytes(u.mem_read(0x8485,64)).hex(),visual=fnv(visual),priority=fnv(priority),visual_rle=rle(visual),priority_rle=rle(priority)))
-        results.append(dict(trace=frames))
+            if scheduler>=0:frames[-1].update(player_control=bool(u.mem_read(0x857f,1)[0]),input_direction=u.mem_read(0x8581,1)[0])
+        result=dict(trace=frames)
+        if scheduler>=0:result['program']=scheduler_program(scheduler).hex()
+        results.append(result)
     return results
 
 
@@ -141,20 +175,41 @@ def main():
     ap.add_argument('--exe',type=Path)
     ap.add_argument('--original-only',action='store_true')
     ap.add_argument('--reuse-original',type=Path)
+    ap.add_argument('--long-frames',action='store_true')
+    ap.add_argument('--step-boundaries',action='store_true')
+    ap.add_argument('--scheduler',action='store_true')
+    ap.add_argument('--retained-block',action='store_true')
+    ap.add_argument('--ego-frames',action='store_true')
     args=ap.parse_args();args.artifacts.mkdir(parents=True,exist_ok=False)
     prg=args.interpreter.read_bytes();assert hashlib.sha256(prg).hexdigest()==IDENTITY
     cases=[dict(kind='movement_frames',seed=seed,resource=seq,value=mode,value2=cycle,old_count=count,flags=close)
         for seed,seq,mode,cycle,count,close in itertools.product((0x1234,),range(4),range(4),range(4),(1,2),range(2))]
+    if args.long_frames:
+        cases=[dict(c,step_count=64) for c in cases]
+    if args.step_boundaries:
+        cases=[dict(c,step=step) for c in cases if c['old_count']==1 for step in (0,4,255)]
+    if args.scheduler:
+        cases=[dict(c,kind='movement_scheduler',word_count=program) for c in cases if c['old_count']==1 and c['resource'] in (0,2) for program in range(5)]
+    if args.ego_frames:
+        assert args.scheduler
+        cases=[dict(c,ego=1,word_count=5) for c in cases if c['word_count']==0]
+    if args.retained_block:
+        assert args.scheduler
+        cases=[dict(c,stationary=110) for c in cases if c['word_count']==4]
+    frame_count=sum(c.get('step_count',8) for c in cases)
     if args.reuse_original:
         saved=json.loads(args.reuse_original.read_text())
-        assert saved['original_interpreter_sha256']==IDENTITY and saved['cases']==cases and saved['trace_schema']==2
+        assert saved['original_interpreter_sha256']==IDENTITY and saved['cases']==cases and saved['trace_schema']==(4 if args.scheduler else 2)
         assert not any((args.reuse_original.parent/n).exists() for n in ('INVALID.txt','INCOMPLETE.txt'))
         expected=saved['results']
+        if args.scheduler:
+            assert all(saved['scheduler_program_sha256'][i]==hashlib.sha256(scheduler_program(i)).hexdigest() for i in {c['word_count'] for c in cases})
+            for case,result in zip(cases,expected):result.setdefault('program',scheduler_program(case['word_count']).hex())
     else:
         expected=capture(prg,cases)
-    provenance=dict(trace_schema=2,original_interpreter_sha256=IDENTITY,stubbed_helpers=[],original_frame='1516 through3ec0/12f6/1376 and actual16-color graphics helpers',synthetic_view_sha256=hashlib.sha256(view_bytes()).hexdigest())
+    provenance=dict(trace_schema=4 if args.scheduler else 2,original_interpreter_sha256=IDENTITY,stubbed_helpers=[],original_frame='3834..3990 script scheduler through1516 and actual16-color graphics' if args.scheduler else '1516 through3ec0/12f6/1376 and actual16-color graphics helpers',synthetic_view_sha256=hashlib.sha256(view_bytes()).hexdigest(),scheduler_program_sha256=[hashlib.sha256(scheduler_program(i)).hexdigest() for i in range(6)] if args.scheduler else None)
     (args.artifacts/'original.json').write_text(json.dumps(dict(cases=cases,results=expected,**provenance),indent=2)+'\n')
-    if args.original_only: print(json.dumps(dict(original_cases=len(cases),frames=len(cases)*8)));return
+    if args.original_only: print(json.dumps(dict(original_cases=len(cases),frames=frame_count)));return
     assert args.exe
     c=Client(args.exe.resolve(),args.artifacts/'run',args.extra.resolve());actual=[]
     try:
@@ -165,7 +220,7 @@ def main():
     assert len(actual)==len(expected)==len(cases)
     comparisons=[dict(input=case,original=want,ce={k:got[k] for k in want},equal=all(got[k]==v for k,v in want.items())) for case,want,got in zip(cases,expected,actual)]
     failures=[x for x in comparisons if not x['equal']]
-    report=dict(result='MISMATCH' if failures else 'PASS',cases=len(cases),frames=len(cases)*8,mismatches=len(failures),first_divergence=failures[0] if failures else None,**provenance,ce_executable_sha256=hashlib.sha256(args.exe.read_bytes()).hexdigest(),comparisons=comparisons,limitations=['Fixed synthetic4-loop3-cel2x2 views; eight complete frames; no script scheduler/input/room/save integration in this suite'])
+    report=dict(result='MISMATCH' if failures else 'PASS',cases=len(cases),frames=frame_count,mismatches=len(failures),first_divergence=failures[0] if failures else None,**provenance,ce_executable_sha256=hashlib.sha256(args.exe.read_bytes()).hexdigest(),comparisons=comparisons,limitations=['Fixed synthetic4-loop3-cel2x2 views; one persistent synthetic logic/six fixed programs; input/timer wait/room/save excluded'] if args.scheduler else ['Fixed synthetic4-loop3-cel2x2 views; no script scheduler/input/room/save integration in this suite'])
     (args.artifacts/'summary.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps({k:v for k,v in report.items() if k not in ('comparisons','first_divergence')}))
     if failures: print(json.dumps(failures[0])[:2500]);raise SystemExit(1)

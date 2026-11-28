@@ -6,6 +6,7 @@
 #define AGI_FIDELITY_TEST_H
 
 #include "agi/opcodes.h"
+#include "agi/st10_movement.h"
 #include "agi/sound.h"
 #include "agi/sound_atari_driver.h"
 #include "agi/picture.h"
@@ -18,6 +19,8 @@
 namespace Agi {
 
 namespace {
+#include "agi/fidelity_movement_programs.h"
+
 struct FixtureViewStorage {
 	AgiView view;
 	~FixtureViewStorage() {
@@ -77,9 +80,11 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		AgiGame &game;
 		byte vars[MAX_VARS], flags[MAX_FLAGS];
 		byte speed;
+		byte &direction;
+		byte savedDirection;
 		int16 horizon;
 		ScreenObjEntry ego;
-		RestoreVariables(AgiGame &g) : game(g), speed(g.speedLevel), horizon(g.horizon), ego(g.screenObjTable[0]) {
+		RestoreVariables(AgiGame &g, byte &inputDirection) : game(g), speed(g.speedLevel), direction(inputDirection), savedDirection(inputDirection), horizon(g.horizon), ego(g.screenObjTable[0]) {
 			memcpy(vars, game.vars, sizeof(vars));
 			memcpy(flags, game.flags, sizeof(flags));
 		}
@@ -87,10 +92,11 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			memcpy(game.vars, vars, sizeof(vars));
 			memcpy(game.flags, flags, sizeof(flags));
 			game.speedLevel = speed;
+			direction = savedDirection;
 			game.horizon = horizon;
 			game.screenObjTable[0] = ego;
 		}
-	} restore(_game);
+	} restore(_game, _st10Direction);
 	JSONArray results;
 	auto fail = [&results](const char *message) -> JSONValue * {
 		for (auto *value : results)
@@ -105,7 +111,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
 			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm",
 			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "condition_markers", "sound_driver", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
-			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "fix_position", "collision", "priority_check", "rng_motion_phase", "registry_lifecycle", "movement_frames"};
+			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "fix_position", "collision", "priority_check", "rng_motion_phase", "registry_lifecycle", "movement_frames", "movement_scheduler", "movement_persistence", "movement_reject_load", "direction_input"};
 		bool known = false;
 		for (const char *name : kinds)
 			known = known || kind == name;
@@ -144,6 +150,105 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 					return fail("invalid_fixture_byte");
 			}
 		}
+		if (kind == "direction_input") {
+			const int keyIndex = CETestCLI::intField(entry, "resource", 0);
+			const int latch = CETestCLI::intField(entry, "value", 0);
+			const int previous = CETestCLI::intField(entry, "value2", 0);
+			const int direction = CETestCLI::intField(entry, "old_count", 0);
+			const int motion = CETestCLI::intField(entry, "flags", 0);
+			const int control = CETestCLI::intField(entry, "ego", 0);
+			if (!isKQ2AtariST10() || keyIndex > 7 || latch > 8 || previous > 8 || direction > 8 || motion > 3 || control > 1)
+				return fail("invalid_direction_input_fixture");
+			struct RestoreControl {
+				AgiGame &game; bool control;
+				RestoreControl(AgiGame &g) : game(g), control(g.playerControl) {}
+				~RestoreControl() { game.playerControl = control; }
+			} restoreControl(_game);
+			_game.playerControl = control;
+			_game.screenObjTable[0].direction = direction;
+			_game.screenObjTable[0].motionType = static_cast<MotionType>(motion);
+			_st10Direction = latch;
+			// Baseline has no independent previous-key latch. Parameter is
+			// deliberately not substituted into ego state: that absence is tested.
+			const uint16 keys[] = {AGI_KEY_UP, AGI_KEY_UP_RIGHT, AGI_KEY_RIGHT, AGI_KEY_DOWN_RIGHT,
+				AGI_KEY_DOWN, AGI_KEY_DOWN_LEFT, AGI_KEY_LEFT, AGI_KEY_UP_LEFT};
+			handleController(keys[keyIndex]);
+			JSONObject result; result["kind"] = new JSONValue(kind);
+			result["input_direction"] = new JSONValue((long long)_st10Direction);
+			result["ego_direction"] = new JSONValue((long long)_game.screenObjTable[0].direction);
+			result["motion"] = new JSONValue((long long)_game.screenObjTable[0].motionType);
+			results.push_back(new JSONValue(result)); continue;
+		}
+		if (kind == "movement_reject_load") {
+			if (!isKQ2AtariST10() || cases->countChildren() != 1 || !canLoadGameStateCurrently())
+				return fail("invalid_reject_load_fixture");
+			Array<byte> objects; objects.resize(sizeof(_game.screenObjTable));
+			memcpy(objects.data(), _game.screenObjTable, objects.size());
+			byte vars[MAX_VARS], flags[MAX_FLAGS];
+			memcpy(vars, _game.vars, sizeof(vars)); memcpy(flags, _game.flags, sizeof(flags));
+			const AgiBlock block = _game.block;
+			const byte direction = _st10Direction;
+			MemoryWriteStreamDynamic before(DisposeAfterUse::YES), after(DisposeAfterUse::YES);
+			_st10Objects.write(before);
+			const Common::Error loaded = loadGameState(4);
+			_st10Objects.write(after);
+			const bool unchanged = memcmp(objects.data(), _game.screenObjTable, objects.size()) == 0 &&
+				memcmp(vars, _game.vars, sizeof(vars)) == 0 && memcmp(flags, _game.flags, sizeof(flags)) == 0 &&
+				direction == _st10Direction && block.active == _game.block.active &&
+				block.x1 == _game.block.x1 && block.y1 == _game.block.y1 && block.x2 == _game.block.x2 && block.y2 == _game.block.y2 &&
+				before.size() == after.size() && memcmp(before.getData(), after.getData(), before.size()) == 0;
+			JSONObject result; result["kind"] = new JSONValue(kind);
+			result["rejected"] = new JSONValue(loaded.getCode() != Common::kNoError);
+			result["unchanged"] = new JSONValue(unchanged);
+			results.push_back(new JSONValue(result)); continue;
+		}
+		if (kind == "movement_persistence") {
+			if (!isKQ2AtariST10() || cases->countChildren() != 1 || !canSaveGameStateCurrently())
+				return fail("persistence_fixture_requires_saveable_exact_st");
+			struct RestoreBlock {
+				AgiGame &game; AgiBlock saved;
+				RestoreBlock(AgiGame &g) : game(g), saved(g.block) {}
+				~RestoreBlock() { game.block = saved; }
+			} restoreBlock(_game);
+			// Fixed values independently restored by original54dc/4fb4. This
+			// writes only normal manual slot3 through the production guard.
+			_st10Direction = 7; _game.block.active = true;
+			_game.block.x1 = 31; _game.block.y1 = 99;
+			_game.block.x2 = 103; _game.block.y2 = 110;
+			ST10MovementState source;
+			source.direction = 7; source.active = true;
+			source.x1 = 31; source.y1 = 99; source.x2 = 103; source.y2 = 110;
+			MemoryWriteStreamDynamic bytes(DisposeAfterUse::YES);
+			if (!source.write(bytes)) return fail("movement_write_failed");
+			uint rejected = 0;
+			for (uint offset = 0; offset < ST10MovementState::kSerializedSize; ++offset) {
+				Array<byte> damaged; damaged.resize(bytes.size());
+				memcpy(damaged.data(), bytes.getData(), bytes.size());
+				if (offset >= 6) continue; // Every signed coordinate is valid.
+				damaged[offset] = offset < 4 ? 0 : 255;
+				MemoryReadStream input(damaged.data(), damaged.size());
+				ST10MovementState pending = source;
+				if (pending.read(input) || pending.direction != 7 || pending.x1 != 31) return fail("movement_corruption_accepted");
+				++rejected;
+			}
+			for (uint length = 0; length < bytes.size(); ++length) {
+				MemoryReadStream input(bytes.getData(), length);
+				ST10MovementState pending = source;
+				if (pending.read(input) || pending.direction != 7 || pending.x1 != 31) return fail("movement_truncation_accepted");
+				++rejected;
+			}
+			MemoryReadStream input(bytes.getData(), bytes.size());
+			ST10MovementState pending;
+			if (!pending.read(input) || pending.direction != 7 || !pending.active || pending.x1 != 31 || pending.y1 != 99 || pending.x2 != 103 || pending.y2 != 110)
+				return fail("movement_roundtrip_failed");
+			const Common::Error saved = saveGameState(3, "Original-derived movement persistence", false);
+			if (saved.getCode() != Common::kNoError) return fail("movement_save_failed");
+			JSONObject result; result["kind"] = new JSONValue(kind);
+			result["corruptions_rejected"] = new JSONValue((long long)rejected);
+			result["slot"] = new JSONValue(3LL);
+			results.push_back(new JSONValue(result));
+			continue;
+		}
 		AgiGame fixture;
 		fixture._vm = this;
 		fixture.playerControl = true;
@@ -151,14 +256,20 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		memset(_game.flags, 0, sizeof(_game.flags));
 		JSONObject result;
 		result["kind"] = new JSONValue(kind);
-		if (kind == "movement_frames") {
+		if (kind == "movement_frames" || kind == "movement_scheduler") {
 			const int sequence = CETestCLI::intField(entry, "resource", 0);
 			const int motion = CETestCLI::intField(entry, "value", 0);
 			const int cycling = CETestCLI::intField(entry, "value2", 0);
 			const int count = CETestCLI::intField(entry, "old_count", 1);
 			const int close = CETestCLI::intField(entry, "flags", 0);
+			const int frameCount = CETestCLI::intField(entry, "step_count", 8);
+			const int step = CETestCLI::intField(entry, "step", 1);
+			const int program = kind == "movement_scheduler" ? CETestCLI::intField(entry, "word_count", 0) : -1;
+			const int retainedBlockY2 = CETestCLI::intField(entry, "stationary", 0);
+			const int activeEgo = CETestCLI::intField(entry, "ego", 0);
 			if (!isKQ2AtariST10() || cases->countChildren() > 8 || sequence > 3 || motion > 3 || cycling > 3 ||
-				(count != 1 && count != 2) || close > 1 || !entry.hasChild("seed") ||
+				(count != 1 && count != 2) || close > 1 || (frameCount != 8 && frameCount != 64) ||
+				(step != 0 && step != 1 && step != 4 && step != 255) || (retainedBlockY2 != 0 && retainedBlockY2 != 110) || activeEgo > 1 || program >= int(ARRAYSIZE(movementPrograms)) || !entry.hasChild("seed") ||
 				!entry.child("seed")->isIntegerNumber() || entry.child("seed")->asIntegerNumber() < 0 ||
 				entry.child("seed")->asIntegerNumber() > 65535) {
 				delete result["kind"]; return fail("invalid_fixed_movement_frames");
@@ -173,20 +284,30 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 				AgiView savedView;
 				AgiDir savedDir;
 				AgiBlock block;
-				bool control;
-				Array<byte> objects, planes;
+				bool control, graphics, savedExit, savedTest;
+				int maxLogics, globalLogic, exclusiveLogic, logicNr;
+				AgiLogic savedLogic, *curLogic;
+				AgiDir savedLogicDir;
+				Array<byte> objects, planes, logicList, controllers;
 				RestoreFrames(AgiEngine *vm, AgiGame &g, GfxMgr &graphics, SpritesMgr *&sprites) :
 					game(g), gfx(graphics), manager(sprites), savedManager(sprites), fixtureManager(vm, &graphics),
-					savedView(g.views[254]), savedDir(g.dirView[254]), block(g.block), control(g.playerControl) {
+					savedView(g.views[254]), savedDir(g.dirView[254]), block(g.block), control(g.playerControl), graphics(g.gfxMode), savedExit(g.exitAllLogics), savedTest(g.testResult),
+					maxLogics(g.max_logics), globalLogic(g.v1GlobalLogic), exclusiveLogic(g.v1ExclusiveLogic), logicNr(g.curLogicNr),
+					savedLogic(g.logics[255]), curLogic(g._curLogic), savedLogicDir(g.dirLogic[255]) {
 					objects.resize(sizeof(g.screenObjTable)); memcpy(objects.data(), g.screenObjTable, objects.size());
 					planes.resize(SCRIPT_WIDTH * SCRIPT_HEIGHT * 2);
 					gfx.block_save(0, 0, SCRIPT_WIDTH, SCRIPT_HEIGHT, planes.data());
+					logicList.resize(sizeof(g.logic_list)); memcpy(logicList.data(), g.logic_list, logicList.size());
+					controllers.resize(sizeof(g.controllerOccurred)); memcpy(controllers.data(), g.controllerOccurred, controllers.size());
 					manager = &fixtureManager;
 				}
 				~RestoreFrames() {
 					fixtureManager.freeAllSprites(); manager = savedManager;
 					game.views[254] = savedView; game.dirView[254] = savedDir;
-					game.block = block; game.playerControl = control;
+					game.block = block; game.playerControl = control; game.gfxMode = graphics; game.exitAllLogics = savedExit; game.testResult = savedTest;
+					game.max_logics = maxLogics; game.v1GlobalLogic = globalLogic; game.v1ExclusiveLogic = exclusiveLogic;
+					game.curLogicNr = logicNr; game._curLogic = curLogic; game.logics[255] = savedLogic; game.dirLogic[255] = savedLogicDir;
+					memcpy(game.logic_list, logicList.data(), logicList.size()); memcpy(game.controllerOccurred, controllers.data(), controllers.size());
 					memcpy(game.screenObjTable, objects.data(), objects.size());
 					gfx.block_restore(0, 0, SCRIPT_WIDTH, SCRIPT_HEIGHT, planes.data());
 				}
@@ -216,24 +337,32 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 				obj.xPos = n == 0 ? 80 : n == 1 ? 30 : close ? 34 : 100; obj.yPos = 100;
 				setView(&obj, 254);
 				obj.xPos_prev = obj.xPos; obj.yPos_prev = 100; obj.xSize_prev = obj.ySize_prev = 2;
-				obj.stepSize = obj.stepTime = obj.stepTimeCount = obj.cycleTime = 1; obj.cycleTimeCount = count;
-				obj.direction = n == 1 ? 3 : 7; obj.motionType = n ? MotionType(motion) : kMotionNormal;
+				obj.stepSize = step; obj.stepTime = obj.stepTimeCount = obj.cycleTime = 1; obj.cycleTimeCount = count;
+				obj.direction = n == 1 ? 3 : 7; obj.motionType = n ? static_cast<MotionType>(motion) : kMotionNormal;
 				obj.cycle = cycling < 2 ? kCycleNormal : CycleType(cycling - 1); obj.priority = 4;
-				obj.flags = n ? fDrawn | fUpdate | fAnimated | fFixedPriority | (cycling ? fCycling : 0) : 0;
+				obj.flags = n || activeEgo ? fDrawn | fUpdate | fAnimated | fFixedPriority | (cycling ? fCycling : 0) : 0;
 				obj.wander_count = obj.loop_flag = 3;
 				obj.follow_stepSize = 2; obj.follow_flag = 40 + n; obj.follow_count = 255;
 				obj.move_x = obj.xPos + 4; obj.move_y = 100; obj.move_stepSize = 1; obj.move_flag = 40 + n;
 				if (motion == 2) obj.loop_flag = 2;
 				if (motion == 3) obj.loop_flag = obj.move_x;
 			}
-			_game.block.active = false;
+			_game.block = AgiBlock(); _game.block.y2 = retainedBlockY2;
 			_gfx->clear(0, 4);
 			_sprites->buildRegularSpriteList(); _sprites->drawRegularSpriteList();
 			_stRandom.setState(CETestCLI::intField(entry, "seed", 0));
+			if (program >= 0) {
+				_game.logics[255].reset(); _game.logics[255].data = const_cast<byte *>(movementPrograms[program].data);
+				_game.logics[255].size = movementPrograms[program].size; _game.logics[255].sIP = 0;
+				_game.dirLogic[255].flags |= RES_LOADED;
+				_game.max_logics = 1; _game.logic_list[0] = 255; _game.v1GlobalLogic = _game.v1ExclusiveLogic = -1;
+				_game.playerControl = true; _st10Direction = 7; _game.vars[12] = 7; _game.gfxMode = true;
+			}
 			JSONArray frames;
 			const char *hex = "0123456789abcdef";
-			for (int frame = 0; frame < 8; ++frame) {
-				updateScreenObjTable(); // Complete production ST frame phase, including AI.
+			for (int frame = 0; frame < frameCount; ++frame) {
+				if (program >= 0) interpretCycle(true); // Actual production VM schedule and complete movement phase.
+				else updateScreenObjTable();
 				JSONObject record; JSONArray objects;
 				for (int n = 0; n < 3; ++n) {
 					ScreenObjEntry &obj = _game.screenObjTable[n]; JSONObject state;
@@ -244,10 +373,20 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 					state["cycle"] = new JSONValue((long long)obj.cycle); state["cel"] = new JSONValue((long long)obj.currentCelNr);
 					state["loop"] = new JSONValue((long long)obj.currentLoopNr); state["cycle_count"] = new JSONValue((long long)obj.cycleTimeCount);
 					state["flags"] = new JSONValue((long long)(obj.flags & 0x3fff)); state["priority"] = new JSONValue((long long)obj.priority);
-					state["count"] = new JSONValue((long long)(motion == 1 ? obj.wander_count : motion == 2 ? obj.follow_count : 0));
+					const int activeMotion = program >= 0 ? int(obj.motionType) : motion;
+					state["count"] = new JSONValue((long long)(activeMotion == 1 ? obj.wander_count : activeMotion == 2 ? obj.follow_count : 0));
+					if (program >= 0) {
+						state["shared_first"] = new JSONValue((long long)obj.loop_flag);
+						state["step_size"] = new JSONValue((long long)obj.stepSize);
+						state["cycle_time"] = new JSONValue((long long)obj.cycleTime);
+					}
 					objects.push_back(new JSONValue(state));
 				}
 				record["objects"] = new JSONValue(objects);
+				if (program >= 0) {
+					record["player_control"] = new JSONValue(_game.playerControl);
+					record["input_direction"] = new JSONValue((long long)_st10Direction);
+				}
 				record["seed"] = new JSONValue((long long)_stRandom.state()); record["draws"] = new JSONValue((long long)_stRandom.draws());
 				String variables;
 				for (int n = 0; n < 64; ++n) { variables += hex[_game.vars[n] >> 4]; variables += hex[_game.vars[n] & 15]; }
@@ -273,6 +412,13 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 				frames.push_back(new JSONValue(record));
 			}
 			result["trace"] = new JSONValue(frames);
+			if (program >= 0) {
+				String bytes;
+				for (uint n = 0; n < movementPrograms[program].size; ++n) {
+					const byte value = movementPrograms[program].data[n]; bytes += hex[value >> 4]; bytes += hex[value & 15];
+				}
+				result["program"] = new JSONValue(bytes);
+			}
 		} else if (kind == "have_key") {
 			const int sequence = CETestCLI::intField(entry, "resource", 0);
 			const int service = CETestCLI::intField(entry, "value2", 0);
@@ -639,7 +785,9 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			const int x = CETestCLI::intField(entry, "candidate_x", 80);
 			const int y = CETestCLI::intField(entry, "candidate_y", 100);
 			if (!isKQ2AtariST10() || scenario > 3 || ego > 1 ||
-				(width != 1 && width != 6 && width != 49) || x < -1 || x > 160 || y < 35 || y > 168) {
+				width < 1 || width > 49 || x < -1 || x > 160 || y < 0 || y > 168 ||
+				CETestCLI::intField(entry, "height", 32) < 1 || CETestCLI::intField(entry, "height", 32) > 75 ||
+				CETestCLI::intField(entry, "ignore_horizon", 0) > 1 || CETestCLI::intField(entry, "value", 0) > 1) {
 				delete result["kind"]; return fail("invalid_fixed_relocation_fixture");
 			}
 			struct RestoreScene {
@@ -661,9 +809,10 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			_st10Objects.clear(); _st10Objects.append(0); _st10Objects.append(1); _st10Objects.append(2);
 			for (int n = 0; n < SCREENOBJECTS_MAX; ++n) _game.screenObjTable[n].objectNr = n;
 			ScreenObjEntry &obj = _game.screenObjTable[ego ? 0 : 1];
-			obj.xPos = x; obj.yPos = y; obj.xSize = width; obj.ySize = 32;
+			obj.xPos = x; obj.yPos = y; obj.xSize = width; obj.ySize = CETestCLI::intField(entry, "height", 32);
 			obj.xPos_prev = x; obj.yPos_prev = y;
-			obj.flags = fDrawn | fFixedPriority; obj.priority = 4;
+			obj.flags = fDrawn | (CETestCLI::intField(entry, "value", 0) ? 0 : fFixedPriority) |
+				(CETestCLI::intField(entry, "ignore_horizon", 0) ? fIgnoreHorizon : 0); obj.priority = 4;
 			ScreenObjEntry &other = _game.screenObjTable[2];
 			other.xPos = 80; other.yPos = other.yPos_prev = 100; other.xSize = 10;
 			other.flags = scenario == 3 ? fDrawn : 0;

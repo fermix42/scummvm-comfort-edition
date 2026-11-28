@@ -76,6 +76,8 @@ void AgiEngine::setVar(AgiVariable varNr, byte newValue) {
 	} else if (isKQ2AtariST10() && varNr == VM_VAR_KEY) {
 		// Original raw v15 is restart state ($4e0a/$397e), not input.
 		_st10Key = newValue != 0;
+	} else if (isKQ2AtariST10() && varNr == VM_VAR_EGO_DIRECTION) {
+		_st10Direction = newValue; // Host/controller writes do not publish raw v12.
 	} else {
 		const int slot = v1Variable(varNr, isKQ2AtariST10());
 		if (slot >= 0)

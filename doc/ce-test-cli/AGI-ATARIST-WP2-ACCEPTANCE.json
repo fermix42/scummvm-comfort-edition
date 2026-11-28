@@ -12,7 +12,8 @@
       "status": "Partially qualified; remaining scope open",
       "evidence": [
         "frames-before:256 cases/2048 frames; all256 cases contradicted",
-        "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open."
+        "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open.",
+        "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only."
       ]
     },
     {
@@ -38,7 +39,8 @@
       "requirement": "Direction and movement step",
       "status": "Partially qualified; remaining scope open",
       "evidence": [
-        "F01 immediate step108 comparisons; F10 bounds2376 comparisons; full direction scheduling remains"
+        "F01 immediate step108 comparisons; F10 bounds2376 comparisons; full direction scheduling remains",
+        "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only."
       ]
     },
     {
@@ -47,7 +49,8 @@
       "status": "Partially qualified; remaining scope open",
       "evidence": [
         "F08 controlled kernels/consumers; multi-frame follow/wander/scripted matrix now exposes differences",
-        "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open."
+        "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open.",
+        "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only."
       ]
     },
     {
@@ -56,7 +59,8 @@
       "status": "Partially qualified; remaining scope open",
       "evidence": [
         "F08 196608 finite kernels; frames-before896 RNG state/draw-count frame differences",
-        "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open."
+        "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open.",
+        "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only."
       ]
     },
     {
@@ -65,7 +69,8 @@
       "status": "Partially qualified; remaining scope open",
       "evidence": [
         "Original1516/119a raw loop/cel path vs CE full-frame contradiction",
-        "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open."
+        "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open.",
+        "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only."
       ]
     },
     {
@@ -74,7 +79,8 @@
       "status": "Partially qualified; remaining scope open",
       "evidence": [
         "Existing completion components plus full-frame cycle/motion comparison; final notifications not qualified",
-        "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open."
+        "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open.",
+        "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only."
       ]
     },
     {
@@ -82,7 +88,8 @@
       "requirement": "Player/program controlled motion",
       "status": "Partially qualified; remaining scope open",
       "evidence": [
-        "Owner shortcuts/input conditions previously qualified; integrated player/program mode remains"
+        "Owner shortcuts/input conditions previously qualified; integrated player/program mode remains",
+        "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only."
       ]
     },
     {
@@ -99,7 +106,8 @@
       "requirement": "Blocking rectangles/object interaction",
       "status": "Partially qualified; remaining scope open",
       "evidence": [
-        "Original158e/1600/16f4 identified; full matrix not executed"
+        "Original158e/1600/16f4 identified; full matrix not executed",
+        "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only."
       ]
     },
     {
@@ -107,7 +115,8 @@
       "requirement": "Position validity and relocation",
       "status": "Partially qualified; remaining scope open",
       "evidence": [
-        "F24 validity15960+13976; F28 bounded1440; expanded boundaries remain"
+        "F24 validity15960+13976; F28 bounded1440; expanded boundaries remain",
+        "28480 relocation cases pass:178 actual shapes, selected coordinates/scenes, ignored horizon and automatic priority; long/signed/impossible searches remain."
       ]
     },
     {
@@ -166,7 +175,8 @@
       "status": "Partially qualified; remaining scope open",
       "evidence": [
         "F27 ST13 and genuine legacy12 cold restore; movement current/previous fields serialized; integrated history replay remains",
-        "Original restore metadata loop51d4..520a dynamically resets step/cycle/count from view headers, preserves stored previous coordinates at that stage. Three controlled compiled cold restores match header-derived timing; no production timing fix needed. Graphics/publication/movement replay across restore remains open."
+        "Original restore metadata loop51d4..520a dynamically resets step/cycle/count from view headers, preserves stored previous coordinates at that stage. Three controlled compiled cold restores match header-derived timing; no production timing fix needed. Graphics/publication/movement replay across restore remains open.",
+        "F38 native14 movement globals cold restore, genuine12/13 compatibility and malformed-extension guards pass; previous-key8708 investigation pending."
       ]
     },
     {

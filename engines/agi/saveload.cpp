@@ -35,6 +35,7 @@
 #include "graphics/surface.h"
 
 #include "agi/agi.h"
+#include "agi/st10_movement.h"
 #include "agi/graphics.h"
 #include "agi/text.h"
 #include "agi/sprite.h"
@@ -47,7 +48,8 @@
 // V1 needs its persistent logic schedule and speed as well as loaded resources.
 // Keep V2/V3 saves byte-compatible at version 11.
 #define SAVEGAME_V1_VERSION 12
-#define SAVEGAME_ST10_VERSION 13
+#define SAVEGAME_ST10_REGISTRY_VERSION 13
+#define SAVEGAME_ST10_VERSION 14
 
 //
 // Version 0 (Sarien):   view table has 64 entries
@@ -77,7 +79,11 @@ int AgiEngine::saveGame(const Common::String &fileName, const Common::String &de
 	Common::OutSaveFile *out;
 	int result = errOK;
 
-	if (isKQ2AtariST10() && !_st10Objects.valid()) return errBadResource;
+	ST10MovementState movement;
+	movement.direction = _st10Direction; movement.active = _game.block.active;
+	movement.x1 = _game.block.x1; movement.y1 = _game.block.y1;
+	movement.x2 = _game.block.x2; movement.y2 = _game.block.y2;
+	if (isKQ2AtariST10() && (!_st10Objects.valid() || !movement.valid())) return errBadResource;
 	debugC(3, kDebugLevelSavegame, "AgiEngine::saveGame(%s, %s)", fileName.c_str(), descriptionString.c_str());
 	if (!(out = _saveFileMan->openForSaving(fileName))) {
 		warning("Can't create file '%s', game not saved", fileName.c_str());
@@ -347,7 +353,7 @@ int AgiEngine::saveGame(const Common::String &fileName, const Common::String &de
 			out->writeByte(_game.logic_list[j]);
 	}
 
-	if (isKQ2AtariST10() && !_st10Objects.write(*out)) result = errIOError;
+	if (isKQ2AtariST10() && (!_st10Objects.write(*out) || !movement.write(*out))) result = errIOError;
 	out->finalize();
 	if (out->err()) {
 		warning("Can't write file '%s'. (Disk full?)", fileName.c_str());
@@ -410,15 +416,18 @@ int AgiEngine::loadGame(const Common::String &fileName, bool checkId) {
 		warning("This save game contains no AGIPAL data, if the game is using the AGIPAL hack, it won't work correctly");
 
 	ST10ObjectRegistry loadedRegistry;
+	ST10MovementState loadedMovement;
 	int64 registryOffset = -1;
-	if (saveVersion > SAVEGAME_ST10_VERSION || (saveVersion == SAVEGAME_ST10_VERSION && !isKQ2AtariST10())) {
+	if (saveVersion > SAVEGAME_ST10_VERSION || (saveVersion >= SAVEGAME_ST10_REGISTRY_VERSION && !isKQ2AtariST10())) {
 		delete in;
 		return errBadResource;
 	}
-	if (saveVersion == SAVEGAME_ST10_VERSION) {
+	if (saveVersion >= SAVEGAME_ST10_REGISTRY_VERSION) {
 		const int64 headerPosition = in->pos();
-		registryOffset = in->size() - ST10ObjectRegistry::kSerializedSize;
-		if (registryOffset <= headerPosition || !in->seek(registryOffset) || !loadedRegistry.read(*in) || !in->seek(headerPosition)) {
+		registryOffset = in->size() - ST10ObjectRegistry::kSerializedSize -
+			(saveVersion >= SAVEGAME_ST10_VERSION ? ST10MovementState::kSerializedSize : 0);
+		if (registryOffset <= headerPosition || !in->seek(registryOffset) || !loadedRegistry.read(*in) ||
+		    (saveVersion >= SAVEGAME_ST10_VERSION && !loadedMovement.read(*in)) || !in->seek(headerPosition)) {
 			delete in;
 			return errBadResource;
 		}
@@ -731,6 +740,10 @@ int AgiEngine::loadGame(const Common::String &fileName, bool checkId) {
 		}
 	}
 
+	// Versions12/13 stored controller direction in the published v12 slot.
+	// Their missing independent latch history cannot be recovered.
+	if (isKQ2AtariST10()) _st10Direction = _game.vars[12] <= 8 ? _game.vars[12] : 0;
+
 	// Fix some pointers in screenObjTable
 
 	for (i = 0; i < SCREENOBJECTS_MAX; i++) {
@@ -788,13 +801,22 @@ int AgiEngine::loadGame(const Common::String &fileName, bool checkId) {
 	}
 
 	if (isKQ2AtariST10()) {
-		if (saveVersion == SAVEGAME_ST10_VERSION) {
+		if (saveVersion >= SAVEGAME_ST10_REGISTRY_VERSION) {
 			if (in->pos() != registryOffset) { delete in; return errBadResource; }
 			_st10Objects = loadedRegistry;
 		} else {
 			// Version12 has no order/count/tail history. Preserve explicit
 			// array-order compatibility until a new game/restart initializes it.
 			_st10Objects.legacy();
+		}
+		// Legacy12/13 did not record these independent globals. Use their
+		// published direction and a disabled empty block as explicit fallback.
+		_game.block = AgiBlock();
+		if (saveVersion >= SAVEGAME_ST10_VERSION) {
+			_st10Direction = loadedMovement.direction;
+			_game.block.active = loadedMovement.active;
+			_game.block.x1 = loadedMovement.x1; _game.block.y1 = loadedMovement.y1;
+			_game.block.x2 = loadedMovement.x2; _game.block.y2 = loadedMovement.y2;
 		}
 	}
 	delete in;

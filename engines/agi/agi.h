@@ -744,6 +744,7 @@ private:
 	int _keyQueueEnd;
 	ST10ObjectRegistry _st10Objects;
 	byte _st10Key = 0; // Host input latch; never an original bytecode variable.
+	byte _st10Direction = 0; // Original $8581 controller direction, separate from published v12.
 
 	bool _allowSynthetic;
 
@@ -855,7 +856,7 @@ public:
 	void newRoom(int16 newRoomNr);
 	void positionForRoomEntry(ScreenObjEntry *ego, byte border, int16 horizon);
 	void resetControllers();
-	void interpretCycle();
+	void interpretCycle(bool fixture = false);
 	void playGame();
 
 	void allowSynthetic(bool);

@@ -30,6 +30,9 @@ def capture(prg):
         for n in (0, 2, 1, 2, 3, None, None, None))
     u.mem_write(0x86fc, registry_before[:2])
     u.mem_write(0x8712, registry_before[2:])
+    movement_before = dict(direction=7, active=1, rectangle=[31, 99, 103, 110])
+    u.mem_write(0x8581, bytes([7])); u.mem_write(0x8583, bytes([1]))
+    u.mem_write(0x870a, struct.pack('>hhhh', *movement_before['rectangle']))
     writes = []
     payloads, reads = [], []
     restoring = False
@@ -72,6 +75,7 @@ def capture(prg):
     # Disturb count and every slot after saving; actual payload read must restore them.
     u.mem_write(0x86fc, bytes(2))
     u.mem_write(0x8712, bytes(32))
+    u.mem_write(0x8581, bytes(1)); u.mem_write(0x8583, bytes(1)); u.mem_write(0x870a, bytes(8))
     restoring = True
     u.mem_write(0x9048, struct.pack('>H', 0xabcd))
     u.reg_write(UC_M68K_REG_A7, 0x30000)
@@ -81,7 +85,9 @@ def capture(prg):
     assert u.reg_read(UC_M68K_REG_D0) & 0xffff == 0 and len(reads) == 3
     registry_after = bytes(u.mem_read(0x86fc, 2)) + bytes(u.mem_read(0x8712, 32))
     assert registry_after == registry_before
-    return {'registration_count_and_all_slots_restored': True,
+    movement_after = dict(direction=u.mem_read(0x8581,1)[0], active=u.mem_read(0x8583,1)[0], rectangle=list(struct.unpack('>hhhh',bytes(u.mem_read(0x870a,8)))))
+    assert movement_after == movement_before
+    return {'movement_before': movement_before, 'movement_after': movement_after, 'registration_count_and_all_slots_restored': True,
             'registration_active_count': 2, 'registration_slots': [0, 2, 1, 2, 3, None, None, None],
             'original_interpreter_sha256': IDENTITY, 'routine': '0x54dc',
             'writes': writes, 'seed_after_save': seed_after_save,
