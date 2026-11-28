@@ -2,6 +2,21 @@
 
 ## Current resume point: F41/F42 verified
 
+Subsequent resource observation build8225 completed successfully. Candidate
+d50f4abd6aa7e738729558e62b643155254fdc362992614d3af945942883f0a0
+adds only read-only st_loaded_views; no production behavior correction after
+7efe0d71f37. room-resource-original-bounded and room-resource-compiled PASS exact
+loaded-view sets and active logic lists for rooms2/1. room-north-boundary-original
+and room-north-boundary-compiled PASS authored128,37/direction1 limit with no
+north transition, then resource-qualified1->2->1. Initial four-border probes had
+invalid authored-route expectations and are explicitly INCOMPLETE/excluded.
+No current native handles remain live. Whole regression receipts remain tied
+to40f8b94e; do not relabel them as tests of this diagnostic executable.
+
+Owner approved GitHub disclosure after two automatic-review rejections. Detailed
+WP2 comment7244396711 and exact updated bodies34/297/300 read back successfully.
+No updates remain pending for the F41/F42 milestone; all issues remain open.
+
 The later entries below are historical. F41 guard build13334 completed; no
 native process or build from those checkpoints remains running. F41 candidate
 c4d78e6fe39df88f6cea3b257afea5c89977f781871124ea35f77b97784d0b04

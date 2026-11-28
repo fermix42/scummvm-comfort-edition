@@ -1542,7 +1542,8 @@
         "cases": 20,
         "mismatches": 0,
         "method": "Fixed and automatic priority, canary-backed logical plane; original pure validity retained"
-      }
+      },
+      "implementation_commit": "7efe0d71f37"
     },
     {
       "id": "F42",
@@ -1570,7 +1571,8 @@
         "Both native planes have allocated canary padding; no invalid host memory accesses used as evidence.",
         "Ten synthetic2x2 cases establish safe host policy, not equality with unsafe original memory.",
         "946 actual cel comparison retains its existing x8/y100,priority14/flat4 scope."
-      ]
+      ],
+      "implementation_commit": "7efe0d71f37"
     }
   ],
   "contracts": [
@@ -4878,6 +4880,40 @@
         "Original initial room-route-original stopped during loading and is excluded; readiness corrected to drawn ego with initialization complete.",
         "Two authored transitions do not establish all room/resource/cache/error paths."
       ]
+    },
+    {
+      "contract": "Authored loaded-view cache and active-logic lifecycle through1->2->1",
+      "work_package": 8,
+      "original_status": "Verified dynamic",
+      "ce_status": "Verified equivalent for recorded resource sets",
+      "ce_executable_sha256": "d50f4abd6aa7e738729558e62b643155254fdc362992614d3af945942883f0a0",
+      "coverage": "Original protected-disk room2 views[0,2,3,65,98],logics[0,2,153,151];return room1 views[0,1,65,97,98,104],logics[0,1,152,101]. Both sets and existing registration/room fields match compiled CE.",
+      "evidence": [
+        "Private room-resource-original-bounded/summary.json",
+        "Private room-resource-compiled/summary.json"
+      ],
+      "limitations": [
+        "Read-only pointer-presence diagnostics; no raw resource bytes published.",
+        "Cache identity and scheduling lists only; allocator layout/address equivalence intentionally not required.",
+        "No proof yet of all room/resource/error/retry/post-restore lifecycle paths."
+      ]
+    },
+    {
+      "contract": "Authored northern beach boundary",
+      "work_package": 2,
+      "original_status": "Verified dynamic",
+      "ce_status": "Verified equivalent for recorded settled pose",
+      "ce_executable_sha256": "d50f4abd6aa7e738729558e62b643155254fdc362992614d3af945942883f0a0",
+      "coverage": "Through protected original disks and ordinary input: stage atx128,attempt north to y37 and continue120VBL; room1,x128,y37,direction1 persist. Compiled20-frame continued attempt matches, followed by resource-qualified1->2->1.",
+      "evidence": [
+        "Private room-north-boundary-original/summary.json",
+        "Private room-north-boundary-compiled/summary.json"
+      ],
+      "limitations": [
+        "No authored north-room transition observed; earlier four-border fixtures incorrectly required one and are excluded.",
+        "No cycle-perfect timing claim; sampled boundary persistence is the contract.",
+        "Actual collision/priority controls at other routes remain scoped to their own evidence."
+      ]
     }
   ],
   "regression_checkpoints": [
@@ -5192,7 +5228,9 @@
       "limitations": [
         "Working tree includes unrelated owner changes; private provenance records source hashes.",
         "No WP2 closure, full dispatch qualification or detection promotion."
-      ]
+      ],
+      "implementation_commit": "7efe0d71f37",
+      "github_readback": "Owner explicitly approved disclosure after automatic-review rejection. Issue bodies34/297/300 exact readback and detailed297 comment7244396711 verified; all remain open."
     }
   ]
 }

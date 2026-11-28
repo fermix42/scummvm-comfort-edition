@@ -145,6 +145,10 @@ Common::JSONValue *AgiEngine::testCLIState() {
 		JSONArray slots;
 		for (uint i = 0; i < _st10Objects.count(true); ++i) slots.push_back(new JSONValue((long long)_st10Objects.at(i)));
 		state["st_registration_slots"] = new JSONValue(slots);
+		JSONArray loadedViews;
+		for (int i = 0; i < 256; ++i)
+			if (_game.dirView[i].flags & RES_LOADED) loadedViews.push_back(new JSONValue((long long)i));
+		state["st_loaded_views"] = new JSONValue(loadedViews);
 	}
 	if (getVersion() < 0x2000) {
 		JSONArray variables;

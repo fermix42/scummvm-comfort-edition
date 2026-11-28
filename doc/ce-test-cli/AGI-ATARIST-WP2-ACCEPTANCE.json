@@ -161,7 +161,8 @@
         "F05 room entry126 and F10 bounds2376; full transitions remain",
         "New F33: extended64-frame run has6 case differences, all swapped raw NPC border slots7/8. Step0/4/255 matrix384 cases has107 failures, also entirely swapped slots. Original4022..403e publishes object ID7 and edge8. Edition mapping correction building; runtime post-fix pending.",
         "Authored original/compiled1->2->1 round trip: settled room/previous/y/direction and registration count/retained slots match; x/time/animation phase excluded.",
-        "F33 completed:300270008a9;256x64-frame and384 step-boundary cases pass. Earlier building/pending description is historical."
+        "F33 completed:300270008a9;256x64-frame and384 step-boundary cases pass. Earlier building/pending description is historical.",
+        "Read-only diagnostic candidate d50f4abd: original/CE room1/2 loaded-view sets and active-logic lists exact; authored northern beach limit128,37/direction1 remains in room1 in both."
       ],
       "remaining": "Remaining entry directions and room/resource transitions; F33 border correction verified."
     },
@@ -171,7 +172,8 @@
       "status": "Partially qualified; remaining scope open",
       "evidence": [
         "F27 original initialization/room prefix and retained tail; full resource lifecycle remains",
-        "Authored original/compiled1->2->1 round trip: settled room/previous/y/direction and registration count/retained slots match; x/time/animation phase excluded."
+        "Authored original/compiled1->2->1 round trip: settled room/previous/y/direction and registration count/retained slots match; x/time/animation phase excluded.",
+        "Read-only diagnostic candidate d50f4abd: original/CE room1/2 loaded-view sets and active-logic lists exact; authored northern beach limit128,37/direction1 remains in room1 in both."
       ],
       "remaining": "Complete resource/cache/object teardown and reload; authored1->2->1 now covered."
     },
@@ -192,7 +194,8 @@
       "status": "Partially qualified; remaining scope open",
       "evidence": [
         "F23 IF/markers; original3834..3990 scheduler identified; actual integrated VM comparison remains",
-        "F34-F37 actual compiled scheduler448 cases/3584 frames PASS, including exact planes and state/RNG; one persistent synthetic logic/six programs."
+        "F34-F37 actual compiled scheduler448 cases/3584 frames PASS, including exact planes and state/RNG; one persistent synthetic logic/six programs.",
+        "Read-only diagnostic candidate d50f4abd: original/CE room1/2 loaded-view sets and active-logic lists exact; authored northern beach limit128,37/direction1 remains in room1 in both."
       ],
       "remaining": "Broader real logic scheduling and resource transition contexts; F34-F37 fixed-program scheduler verified."
     },

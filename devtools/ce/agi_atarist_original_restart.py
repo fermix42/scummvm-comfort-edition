@@ -21,6 +21,7 @@ def main():
         ap.add_argument('--' + name, type=Path, required=True)
     ap.add_argument('--skip-intro', action='store_true')
     ap.add_argument('--room-route', action='store_true', help='Observe authored beach/forest return route instead of restart')
+    ap.add_argument('--north-boundary', action='store_true', help='Observe the authored northern beach boundary before the room route')
     args = ap.parse_args()
     prg = args.interpreter.read_bytes()
     assert hashlib.sha256(prg).hexdigest() == IDENTITY
@@ -87,8 +88,15 @@ def main():
                 else:
                     slots.append('invalid:' + hex(pointer))
             status = c.command('status')
+            view_pointers = b''.join(c.peek(program + 0x8732 + offset, min(256, 1000 - offset))
+                                     for offset in range(0, 1000, 256))
+            loaded_views = [i for i, (pointer,) in enumerate(struct.iter_unpack('>I', view_pointers)) if pointer]
+            logic_count = int.from_bytes(c.peek(program + 0x86fe, 2), 'big')
+            assert 0 <= logic_count <= 16
+            active_logics = [c.peek(program + 0x8b1a + i * 10 + 8, 1)[0] for i in range(logic_count)]
             return {'frame': status['frames'], 'pc': status['pc'], 'variables': variables,
                     'room': variables[1], 'restart_flag': variables[15], 'ego': ego,
+                    'loaded_views': loaded_views, 'active_logics': active_logics,
                     'registration': dict(active_count=count, slots=slots, objects=registered)}
 
         states, rooms, settled, skipped = [], set(), 0, False
@@ -116,6 +124,44 @@ def main():
             # service. Sampling is at VBL boundaries, not interpreter entries.
             # Do not claim exact first-frame entry coordinates from these samples.
             transitions = []
+            report['north_boundary_checked'] = args.north_boundary
+            def walk_to(scan, axis, target, increasing):
+                c.key(scan)
+                for _ in range(300):
+                    disks()
+                    c.step(6)
+                    current = snapshot()
+                    assert current['room'] == 1, current
+                    value = current['ego'][axis]
+                    if (value >= target if increasing else value <= target):
+                        break
+                else:
+                    raise AssertionError(('Route staging blocked', axis, target, current))
+                c.key(scan)
+                c.step(60)
+            if args.north_boundary:
+                # The authored priority plane has a clear six-pixel northbound
+                # corridor at x128. Slow input staging avoids transport overshoot.
+                c.type_text('slow\n')
+                c.step(60)
+                walk_to(77, 'x', 128, True)
+                staged = snapshot()
+                assert staged['ego']['x'] == 128, staged
+                c.type_text('normal\n')
+                c.step(60)
+                walk_to(72, 'y', 37, False)
+                c.key(72)  # Keep attempting north for the observation interval.
+                c.step(120)
+                boundary = snapshot()
+                assert boundary['room'] == 1 and boundary['ego'] == dict(x=128, y=37, direction=1), boundary
+                report['north_boundary'] = boundary
+                c.key(72)
+                c.step(60)
+                c.type_text('slow\n')
+                c.step(60)
+                walk_to(80, 'y', 100, True)
+                c.type_text('normal\n')
+                c.step(60)
             for scan, destination in ((77, 2), (75, 1)):
                 departure = snapshot()
                 c.key(scan)
@@ -126,24 +172,26 @@ def main():
                     current = snapshot()
                     samples.append(current)
                     ready = current['registration']['objects'] and current['registration']['objects'][0]['flags'] & 1
-                    if current['room'] == destination and ready and not current['variables'][13]:
+                    arrived = current['room'] == destination if destination is not None else current['room'] != departure['room']
+                    if arrived and ready and not current['variables'][13]:
                         break
                 else:
                     raise AssertionError(('Room route did not arrive', destination, samples[-1]))
+                destination = current['room']
                 c.key(scan)
                 c.step(60)
                 arrival = snapshot()
                 assert arrival['room'] == destination and arrival['ego']['direction'] == 0, arrival
                 assert arrival['variables'][2] == departure['room'], arrival
                 assert arrival['registration']['active_count'] >= 1, arrival
-                transitions.append(dict(departure=departure, first_observed=samples[-1], settled=arrival,
+                transitions.append(dict(scan=scan, departure=departure, first_observed=samples[-1], settled=arrival,
                                         samples=samples))
                 print('Original route', departure['room'], '->', destination, flush=True)
             report['room_transitions'] = transitions
             report['result'] = 'PASS: original authored beach/forest round trip'
             report['limitations'] = ['Original-only gameplay evidence; no CE equivalence claim',
                                      'VBL sampling may observe entry after several script/motion updates',
-                                     'Two authored room transitions; not complete room/resource qualification']
+                                     'Selected authored room transitions; not complete room/resource qualification']
             c.close()
             assert before == {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in (args.disk_a, args.disk_b)}
             report['source_disks_unchanged'] = True

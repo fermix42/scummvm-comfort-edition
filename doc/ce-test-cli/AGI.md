@@ -509,3 +509,20 @@ Both are private validation copies from the authoritative working tree, which
 also contains unrelated owner changes. Neither is an owner installation update.
 Earlier sections retain their historical scope; the qualification/acceptance
 ledgers record subsequent evidence and current remaining work.
+
+The subsequent read-only diagnostic candidate
+`d50f4abd6aa7e738729558e62b643155254fdc362992614d3af945942883f0a0`
+adds `st_loaded_views` to native inspection. Original paused RAM reads record
+pointer presence and active logic IDs in bounded chunks. Actual room2 has views
+`[0,2,3,65,98]` and logics `[0,2,153,151]`; return to room1 has views
+`[0,1,65,97,98,104]` and logics `[0,1,152,101]`. Compiled CE matches both.
+These are cache/list identities, not allocator-address equivalence.
+
+Add `--north-boundary` to the original room-route command to stage at x128 and
+test the authored northern beach limit. Both original and compiled CE remain in
+room1 at `(128,37)`, direction1, during continued northward input; the tool then
+executes the ordinary east/west round trip. Earlier probes incorrectly expected
+a northward room transition or staged through blocked scene geometry; those are
+excluded fixture attempts, not production defects. The full regression results
+above belong to the F42 executable; this later executable adds only read-only
+diagnostics and has fresh resource-list and authored-boundary comparisons.
