@@ -1060,6 +1060,145 @@
       "implementation_commits": [
         "540e2e35c71"
       ]
+    },
+    {
+      "id": "F29",
+      "contract": "Previous-position publication and rollback",
+      "work_package": 2,
+      "original_addresses": [
+        "0x3f2a",
+        "0x4004",
+        "0x74d8"
+      ],
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent — bounded complete-frame matrix",
+      "original_contract": "Previous coordinates are captured only for an animated, non-update-position movement attempt. Collision rollback uses those stored coordinates. Display publication updates previous cel identity, not previous coordinates.",
+      "compiled_before": {
+        "cases": 256,
+        "mismatches": 256,
+        "executable_sha256": "a4f25f0cbd6d840327b41326c2b63bf503c3fed1dec77e1da3eccd648ac0bfd1",
+        "evidence": "Private frames-before/summary.json; combined discrepancies, not per-finding independent counts"
+      },
+      "compiled_after": {
+        "cases": 256,
+        "frames": 2048,
+        "mismatches": 0,
+        "executable_sha256": "bc0f797f69f9aff960e8b52bf2f26c66431c93324b8418044e938469833b4949",
+        "evidence": "Private frames-reverse-and-pixels/summary.json"
+      },
+      "limitations": [
+        "256 cases/eight frames each; four registration sequences including aliases, normal/wander/follow/move modes, disabled/normal/end/reverse-end cycles, initial countdown1/2 and separated/contact geometry; fixed2x2 synthetic cels in four loops.",
+        "Logical visual and priority planes compare exactly via lossless RLE:4096 planes/110100480 pixels. Object coordinates/previous coordinates/direction/loop/cel/counters/flags except host-only bit14, first64 variable bytes, RNG state and draw count also compare.",
+        "Actual original16-color dispatch selected; no helper stubs. Native compiled production frame phase runs in backed isolated fixture state.",
+        "Not yet full scheduler/input/room/save qualification. Automatic/fixed priorities beyond fixed4, flags, other views/dimensions, script mutations, renderer publication and wider signed geometry require extension."
+      ],
+      "test": "devtools/ce/agi_atarist_frames_differential.py",
+      "fixture_commit": "ef465067f26"
+    },
+    {
+      "id": "F30",
+      "contract": "Per-object motion/animation scheduling and internal metadata",
+      "work_package": 2,
+      "original_addresses": [
+        "0x1516",
+        "0x119a",
+        "0x6e60",
+        "0x6f42",
+        "0x398a"
+      ],
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent — bounded complete-frame matrix",
+      "original_contract": "Scripts precede the full phase. Each retained-list object runs motion AI then cycle countdown/advance; all active-prefix positions follow. Loop selection only occurs on an enabled cycle countdown expiry. Internal loop/cel metadata changes do not invoke script coordinate clipping/inhibition. Motion and cycle notification share the first argument byte.",
+      "compiled_before": {
+        "cases": 256,
+        "mismatches": 256,
+        "executable_sha256": "a4f25f0cbd6d840327b41326c2b63bf503c3fed1dec77e1da3eccd648ac0bfd1",
+        "evidence": "Private frames-before/summary.json; combined discrepancies, not per-finding independent counts"
+      },
+      "compiled_after": {
+        "cases": 256,
+        "frames": 2048,
+        "mismatches": 0,
+        "executable_sha256": "bc0f797f69f9aff960e8b52bf2f26c66431c93324b8418044e938469833b4949",
+        "evidence": "Private frames-reverse-and-pixels/summary.json"
+      },
+      "limitations": [
+        "256 cases/eight frames each; four registration sequences including aliases, normal/wander/follow/move modes, disabled/normal/end/reverse-end cycles, initial countdown1/2 and separated/contact geometry; fixed2x2 synthetic cels in four loops.",
+        "Logical visual and priority planes compare exactly via lossless RLE:4096 planes/110100480 pixels. Object coordinates/previous coordinates/direction/loop/cel/counters/flags except host-only bit14, first64 variable bytes, RNG state and draw count also compare.",
+        "Actual original16-color dispatch selected; no helper stubs. Native compiled production frame phase runs in backed isolated fixture state.",
+        "Not yet full scheduler/input/room/save qualification. Automatic/fixed priorities beyond fixed4, flags, other views/dimensions, script mutations, renderer publication and wider signed geometry require extension."
+      ],
+      "test": "devtools/ce/agi_atarist_frames_differential.py",
+      "fixture_commit": "ef465067f26"
+    },
+    {
+      "id": "F31",
+      "contract": "Aligned and aliased sprite background ownership",
+      "work_package": 2,
+      "original_addresses": [
+        "0x12f6",
+        "0x1376",
+        "0x7404",
+        "0x748c"
+      ],
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent — bounded complete-frame matrix",
+      "original_contract": "Original background rectangles are aligned to groups of eight logical pixels. Duplicate list pointers share the final backup of the same object; reverse restoration observes that same overwritten backup. Host buffers remain independently allocated but alias contents preserve visible behavior.",
+      "compiled_before": {
+        "cases": 256,
+        "mismatches": 256,
+        "executable_sha256": "a4f25f0cbd6d840327b41326c2b63bf503c3fed1dec77e1da3eccd648ac0bfd1",
+        "evidence": "Private frames-before/summary.json; combined discrepancies, not per-finding independent counts"
+      },
+      "compiled_after": {
+        "cases": 256,
+        "frames": 2048,
+        "mismatches": 0,
+        "executable_sha256": "bc0f797f69f9aff960e8b52bf2f26c66431c93324b8418044e938469833b4949",
+        "evidence": "Private frames-reverse-and-pixels/summary.json"
+      },
+      "limitations": [
+        "256 cases/eight frames each; four registration sequences including aliases, normal/wander/follow/move modes, disabled/normal/end/reverse-end cycles, initial countdown1/2 and separated/contact geometry; fixed2x2 synthetic cels in four loops.",
+        "Logical visual and priority planes compare exactly via lossless RLE:4096 planes/110100480 pixels. Object coordinates/previous coordinates/direction/loop/cel/counters/flags except host-only bit14, first64 variable bytes, RNG state and draw count also compare.",
+        "Actual original16-color dispatch selected; no helper stubs. Native compiled production frame phase runs in backed isolated fixture state.",
+        "Not yet full scheduler/input/room/save qualification. Automatic/fixed priorities beyond fixed4, flags, other views/dimensions, script mutations, renderer publication and wider signed geometry require extension."
+      ],
+      "test": "devtools/ce/agi_atarist_frames_differential.py",
+      "fixture_commit": "ef465067f26"
+    },
+    {
+      "id": "F32",
+      "contract": "Reverse-loop completion at zero cel",
+      "work_package": 2,
+      "original_addresses": [
+        "0x1274",
+        "0x1278",
+        "0x12a6"
+      ],
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent — bounded complete-frame matrix",
+      "original_contract": "reverse.loop at cel0 does not decrement or signal completion and stays cycling. A positive cel decrements and signals only when the decrement reaches0.",
+      "compiled_before": {
+        "cases": 256,
+        "mismatches": 256,
+        "executable_sha256": "a4f25f0cbd6d840327b41326c2b63bf503c3fed1dec77e1da3eccd648ac0bfd1",
+        "evidence": "Private frames-before/summary.json; combined discrepancies, not per-finding independent counts"
+      },
+      "compiled_after": {
+        "cases": 256,
+        "frames": 2048,
+        "mismatches": 0,
+        "executable_sha256": "bc0f797f69f9aff960e8b52bf2f26c66431c93324b8418044e938469833b4949",
+        "evidence": "Private frames-reverse-and-pixels/summary.json"
+      },
+      "limitations": [
+        "256 cases/eight frames each; four registration sequences including aliases, normal/wander/follow/move modes, disabled/normal/end/reverse-end cycles, initial countdown1/2 and separated/contact geometry; fixed2x2 synthetic cels in four loops.",
+        "Logical visual and priority planes compare exactly via lossless RLE:4096 planes/110100480 pixels. Object coordinates/previous coordinates/direction/loop/cel/counters/flags except host-only bit14, first64 variable bytes, RNG state and draw count also compare.",
+        "Actual original16-color dispatch selected; no helper stubs. Native compiled production frame phase runs in backed isolated fixture state.",
+        "Not yet full scheduler/input/room/save qualification. Automatic/fixed priorities beyond fixed4, flags, other views/dimensions, script mutations, renderer publication and wider signed geometry require extension."
+      ],
+      "test": "devtools/ce/agi_atarist_frames_differential.py",
+      "fixture_commit": "ef465067f26"
     }
   ],
   "contracts": [
@@ -4527,6 +4666,31 @@
       "implementation_commit": "540e2e35c71",
       "github_readback": "Parent34/WP1#296/WP2#297/WP9#304 exact issue bodies and parent/WP2 final comments verified; all remain open.",
       "build_boundary": "Authoritative consolidated worktree retains unrelated pre-existing dirty engine sources. Private relocation-build-provenance.json records full tracked dirty paths/hashes; executable identifies that working tree, not a clean tree containing only AGI commits."
+    },
+    {
+      "name": "F29-F32 complete-frame differential checkpoint",
+      "executable_sha256": "bc0f797f69f9aff960e8b52bf2f26c66431c93324b8418044e938469833b4949",
+      "private_evidence_prefix": "frames-",
+      "results": [
+        "256 cases/2048 complete frames PASS;4096 planes/110100480 pixels exact RLE match",
+        "3069 core cases PASS",
+        "DOS movement/native save-load/version11 PASS",
+        "Fresh intro/hat/original beach100,100/YM register trace PASS",
+        "Bell/native save-load PASS; half-swing2.94007s",
+        "F2/F5/F7/F9/autosave/manual slot0/cold restores PASS",
+        "475 CxxTest+4 CE+62 Snatcher PASS"
+      ],
+      "pending": [],
+      "limitations": [
+        "256 cases/eight frames each; four registration sequences including aliases, normal/wander/follow/move modes, disabled/normal/end/reverse-end cycles, initial countdown1/2 and separated/contact geometry; fixed2x2 synthetic cels in four loops.",
+        "Logical visual and priority planes compare exactly via lossless RLE:4096 planes/110100480 pixels. Object coordinates/previous coordinates/direction/loop/cel/counters/flags except host-only bit14, first64 variable bytes, RNG state and draw count also compare.",
+        "Actual original16-color dispatch selected; no helper stubs. Native compiled production frame phase runs in backed isolated fixture state.",
+        "Not yet full scheduler/input/room/save qualification. Automatic/fixed priorities beyond fixed4, flags, other views/dimensions, script mutations, renderer publication and wider signed geometry require extension."
+      ],
+      "rejected_candidates": [
+        "First intermediate correction build excluded because source write sequence was incomplete",
+        "frames-correction:192/256 pass;64 reverse.loop-at-zero failures, retained and corrected"
+      ]
     }
   ]
 }

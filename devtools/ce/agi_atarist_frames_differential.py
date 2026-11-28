@@ -45,6 +45,10 @@ def fnv(data):
     return h
 
 
+def rle(data):
+    return ''.join(f'{sum(1 for _ in group):04x}{value:02x}' for value,group in itertools.groupby(data))
+
+
 def logical(u,base):
     raw=bytes(u.mem_read(base,26880))
     return b''.join(colors(w) for w in struct.iter_unpack('>4H',raw))
@@ -124,8 +128,9 @@ def capture(prg,cases):
                     direction=word(0x34),motion=word(0x36),cycle=word(0x38),cel=word(0x16),loop=word(0xe),
                     cycle_count=word(0x32),flags=word(0x3c)&0x3fff,priority=word(0x3a),
                     count=obj[0x3e] if case['value']==1 else obj[0x40] if case['value']==2 else 0))
+            visual=logical(u,0x40000);priority=bytes(u.mem_read(0x50000,26880))
             frames.append(dict(objects=objects,seed=struct.unpack('>H',u.mem_read(0x9048,2))[0],draws=draws,
-                variables=bytes(u.mem_read(0x8485,64)).hex(),visual=fnv(logical(u,0x40000)),priority=fnv(bytes(u.mem_read(0x50000,26880)))))
+                variables=bytes(u.mem_read(0x8485,64)).hex(),visual=fnv(visual),priority=fnv(priority),visual_rle=rle(visual),priority_rle=rle(priority)))
         results.append(dict(trace=frames))
     return results
 
@@ -135,12 +140,19 @@ def main():
     for name in ('extra','game','interpreter','artifacts'):ap.add_argument('--'+name,type=Path,required=True)
     ap.add_argument('--exe',type=Path)
     ap.add_argument('--original-only',action='store_true')
+    ap.add_argument('--reuse-original',type=Path)
     args=ap.parse_args();args.artifacts.mkdir(parents=True,exist_ok=False)
     prg=args.interpreter.read_bytes();assert hashlib.sha256(prg).hexdigest()==IDENTITY
     cases=[dict(kind='movement_frames',seed=seed,resource=seq,value=mode,value2=cycle,old_count=count,flags=close)
         for seed,seq,mode,cycle,count,close in itertools.product((0x1234,),range(4),range(4),range(4),(1,2),range(2))]
-    expected=capture(prg,cases)
-    provenance=dict(original_interpreter_sha256=IDENTITY,stubbed_helpers=[],original_frame='1516 through3ec0/12f6/1376 and actual16-color graphics helpers',synthetic_view_sha256=hashlib.sha256(view_bytes()).hexdigest())
+    if args.reuse_original:
+        saved=json.loads(args.reuse_original.read_text())
+        assert saved['original_interpreter_sha256']==IDENTITY and saved['cases']==cases and saved['trace_schema']==2
+        assert not any((args.reuse_original.parent/n).exists() for n in ('INVALID.txt','INCOMPLETE.txt'))
+        expected=saved['results']
+    else:
+        expected=capture(prg,cases)
+    provenance=dict(trace_schema=2,original_interpreter_sha256=IDENTITY,stubbed_helpers=[],original_frame='1516 through3ec0/12f6/1376 and actual16-color graphics helpers',synthetic_view_sha256=hashlib.sha256(view_bytes()).hexdigest())
     (args.artifacts/'original.json').write_text(json.dumps(dict(cases=cases,results=expected,**provenance),indent=2)+'\n')
     if args.original_only: print(json.dumps(dict(original_cases=len(cases),frames=len(cases)*8)));return
     assert args.exe

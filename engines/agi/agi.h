@@ -923,8 +923,8 @@ private:
 
 public:
 	void setView(ScreenObjEntry *screenObj, int16 viewNr);
-	void setLoop(ScreenObjEntry *screenObj, int16 loopNr);
-	void setCel(ScreenObjEntry *screenObj, int16 celNr);
+	void setLoop(ScreenObjEntry *screenObj, int16 loopNr, bool scriptDriven = true);
+	void setCel(ScreenObjEntry *screenObj, int16 celNr, bool clipCoordinates = true);
 
 	void clipViewCoordinates(ScreenObjEntry *screenObj);
 

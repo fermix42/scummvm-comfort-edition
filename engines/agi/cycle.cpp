@@ -186,7 +186,9 @@ void AgiEngine::interpretCycle() {
 	else
 		screenObjEgo->direction = getVar(VM_VAR_EGO_DIRECTION);
 
-	checkAllMotions();
+	// ST $398a runs motion/animation after the script schedule, per object.
+	if (!isKQ2AtariST10())
+		checkAllMotions();
 
 	byte oldScore = getVar(VM_VAR_SCORE);
 	bool oldSound = getFlag(VM_FLAG_SOUND_ON);

@@ -142,6 +142,12 @@ void SpritesMgr::buildSpriteListAdd(uint16 givenOrderNr, ScreenObjEntry *screenO
 	}
 
 //	warning("list-add: %d, %d, original yPos: %d, ySize: %d", spriteEntry.xPos, spriteEntry.yPos, screenObj->yPos, screenObj->ySize);
+	if (_vm->isKQ2AtariST10()) {
+		// Original $7404 backs up complete eight-logical-pixel groups.
+		spriteEntry.xPos &= ~7;
+		spriteEntry.xSize = ((xRight + 7) & ~7) - spriteEntry.xPos;
+	}
+
 	spriteEntry.backgroundBuffer = (uint8 *)malloc(spriteEntry.xSize * spriteEntry.ySize * 2); // for visual + priority data
 	assert(spriteEntry.backgroundBuffer);
 	spriteList.push_back(spriteEntry);
@@ -209,6 +215,15 @@ void SpritesMgr::eraseSprites() {
 void SpritesMgr::drawSprites(SpriteList &spriteList) {
 	for (auto &sprite : spriteList) {
 		_gfx->block_save(sprite.xPos, sprite.yPos, sprite.xSize, sprite.ySize, sprite.backgroundBuffer);
+		if (_vm->isKQ2AtariST10()) {
+			// Original aliases share the last backup owned by the object. Keep
+			// independent host allocations, but preserve that visible behavior.
+			for (auto &alias : spriteList) {
+				if (&alias == &sprite) break;
+				if (alias.screenObjPtr == sprite.screenObjPtr && alias.xSize == sprite.xSize && alias.ySize == sprite.ySize)
+					memcpy(alias.backgroundBuffer, sprite.backgroundBuffer, sprite.xSize * sprite.ySize * 2);
+			}
+		}
 		drawCel(sprite.screenObjPtr);
 	}
 }
@@ -374,7 +389,7 @@ void SpritesMgr::showSprites(SpriteList &spriteList) {
 
 		showSprite(screenObjPtr);
 
-		if (screenObjPtr->stepTimeCount == screenObjPtr->stepTime) {
+		if (!_vm->isKQ2AtariST10() && screenObjPtr->stepTimeCount == screenObjPtr->stepTime) {
 			if ((screenObjPtr->xPos == screenObjPtr->xPos_prev) && (screenObjPtr->yPos == screenObjPtr->yPos_prev)) {
 				screenObjPtr->flags |= fDidntMove;
 			} else {

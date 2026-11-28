@@ -9,128 +9,181 @@
     {
       "id": "WP2-01",
       "requirement": "Complete per-frame movement execution",
-      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
-      "evidence": []
+      "status": "Partially qualified; remaining scope open",
+      "evidence": [
+        "frames-before:256 cases/2048 frames; all256 cases contradicted",
+        "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open."
+      ]
     },
     {
       "id": "WP2-02",
       "requirement": "Current-position and previous-position publication",
-      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
-      "evidence": []
+      "status": "Partially qualified; remaining scope open",
+      "evidence": [
+        "F29 original3f2a/4004/74d8 vs CE display publication; correction in progress",
+        "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open."
+      ]
     },
     {
       "id": "WP2-03",
       "requirement": "Registration/active-prefix/retained-tail/duplicates",
-      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
-      "evidence": []
+      "status": "Partially qualified; remaining scope open",
+      "evidence": [
+        "F27 lifecycle/phase and version13 persistence; full-frame duplicate ownership under correction",
+        "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open."
+      ]
     },
     {
       "id": "WP2-04",
       "requirement": "Direction and movement step",
-      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
-      "evidence": []
+      "status": "Partially qualified; remaining scope open",
+      "evidence": [
+        "F01 immediate step108 comparisons; F10 bounds2376 comparisons; full direction scheduling remains"
+      ]
     },
     {
       "id": "WP2-05",
       "requirement": "Follow/wander/scripted movement",
-      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
-      "evidence": []
+      "status": "Partially qualified; remaining scope open",
+      "evidence": [
+        "F08 controlled kernels/consumers; multi-frame follow/wander/scripted matrix now exposes differences",
+        "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open."
+      ]
     },
     {
       "id": "WP2-06",
       "requirement": "Movement RNG consumer order",
-      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
-      "evidence": []
+      "status": "Partially qualified; remaining scope open",
+      "evidence": [
+        "F08 196608 finite kernels; frames-before896 RNG state/draw-count frame differences",
+        "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open."
+      ]
     },
     {
       "id": "WP2-07",
       "requirement": "Movement and animation interleaving",
-      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
-      "evidence": []
+      "status": "Partially qualified; remaining scope open",
+      "evidence": [
+        "Original1516/119a raw loop/cel path vs CE full-frame contradiction",
+        "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open."
+      ]
     },
     {
       "id": "WP2-08",
       "requirement": "Completion notifications",
-      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
-      "evidence": []
+      "status": "Partially qualified; remaining scope open",
+      "evidence": [
+        "Existing completion components plus full-frame cycle/motion comparison; final notifications not qualified",
+        "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open."
+      ]
     },
     {
       "id": "WP2-09",
       "requirement": "Player/program controlled motion",
-      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
-      "evidence": []
+      "status": "Partially qualified; remaining scope open",
+      "evidence": [
+        "Owner shortcuts/input conditions previously qualified; integrated player/program mode remains"
+      ]
     },
     {
       "id": "WP2-10",
       "requirement": "Collision and rollback",
-      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
-      "evidence": []
+      "status": "Partially qualified; remaining scope open",
+      "evidence": [
+        "F25 direct1024 and stop-motion1024; full-frame rollback under correction",
+        "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open."
+      ]
     },
     {
       "id": "WP2-11",
       "requirement": "Blocking rectangles/object interaction",
-      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
-      "evidence": []
+      "status": "Partially qualified; remaining scope open",
+      "evidence": [
+        "Original158e/1600/16f4 identified; full matrix not executed"
+      ]
     },
     {
       "id": "WP2-12",
       "requirement": "Position validity and relocation",
-      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
-      "evidence": []
+      "status": "Partially qualified; remaining scope open",
+      "evidence": [
+        "F24 validity15960+13976; F28 bounded1440; expanded boundaries remain"
+      ]
     },
     {
       "id": "WP2-13",
       "requirement": "Automatic/fixed priorities",
-      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
-      "evidence": []
+      "status": "Partially qualified; remaining scope open",
+      "evidence": [
+        "Priority14736 predicate comparisons; full frame effects remain"
+      ]
     },
     {
       "id": "WP2-14",
       "requirement": "Water/land/trigger/horizon",
-      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
-      "evidence": []
+      "status": "Partially qualified; remaining scope open",
+      "evidence": [
+        "Priority water/land/trigger predicate14736; horizon F24/F28; full scenes remain"
+      ]
     },
     {
       "id": "WP2-15",
       "requirement": "Room boundaries/transitions/entry",
-      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
-      "evidence": []
+      "status": "Partially qualified; remaining scope open",
+      "evidence": [
+        "F05 room entry126 and F10 bounds2376; full transitions remain"
+      ]
     },
     {
       "id": "WP2-16",
       "requirement": "Room initialization/object lifecycle",
-      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
-      "evidence": []
+      "status": "Partially qualified; remaining scope open",
+      "evidence": [
+        "F27 original initialization/room prefix and retained tail; full resource lifecycle remains"
+      ]
     },
     {
       "id": "WP2-17",
       "requirement": "Movement graphics/background restoration",
-      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
-      "evidence": []
+      "status": "Partially qualified; remaining scope open",
+      "evidence": [
+        "946 cel corpus,4032 overlap,16384 ordering; actual full-frame duplicate/background gaps being corrected",
+        "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open."
+      ]
     },
     {
       "id": "WP2-18",
       "requirement": "Movement VM/scheduler interleaving",
-      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
-      "evidence": []
+      "status": "Partially qualified; remaining scope open",
+      "evidence": [
+        "F23 IF/markers; original3834..3990 scheduler identified; actual integrated VM comparison remains"
+      ]
     },
     {
       "id": "WP2-19",
       "requirement": "Movement save/restore/restart",
-      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
-      "evidence": []
+      "status": "Partially qualified; remaining scope open",
+      "evidence": [
+        "F27 ST13 and genuine legacy12 cold restore; movement current/previous fields serialized; integrated history replay remains",
+        "New static persistence gap: loadGame pointer reconstruction calls setView, which overwrites restored V1 stepSize/cycleTime/cycleTimeCount from resource headers. Must establish compiled pre-fix failure and qualify corrected round-trip/cold restore; not yet resolved."
+      ]
     },
     {
       "id": "WP2-20",
       "requirement": "F28 ignored horizon/automatic priority/dimensions/signed geometry/long and impossible search",
-      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
-      "evidence": []
+      "status": "Partially qualified; remaining scope open",
+      "evidence": [
+        "F28 explicit pending boundaries; original byte leg-counter identified",
+        "Private relocation-long-original.json: actual27c8, no stubs; from0,37 width1, isolated valid targets158,167 or0,167 and all-black scene each exceed10M original instructions/273638 candidate checks, including208358 checks after byte-counter rollover. No termination/equivalence claim for these censored runs; safe host termination must be qualified separately."
+      ]
     },
     {
       "id": "WP2-21",
       "requirement": "Prior Atari ST/DOS/broader regressions",
-      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
-      "evidence": []
+      "status": "Partially qualified; remaining scope open",
+      "evidence": [
+        "F28 fresh native intro/bell/console/saves/DOS and475+4+62 broad checks; rerun after material changes"
+      ]
     }
   ],
   "completion_gate": "Every row requires original and actual compiled CE evidence, resolved material discrepancies and integration coverage. Keep297 open until all requirements are demonstrated. Preserve34 open and experimental detection.",
@@ -141,6 +194,6 @@
     "evidence": "Private frames-original/original.json",
     "routine": "1516 through real animation/position/sprite paths",
     "stubs": [],
-    "comparison": "Compiled fixture building; no CE equivalence claim"
+    "comparison": "F29-F32 correction candidate bc0f797f69f9aff960e8b52bf2f26c66431c93324b8418044e938469833b4949 passes256 cases/2048 frames.4096 planes/110100480 pixels compare directly by lossless RLE; all recorded state/RNG outputs match. Expanded flags/dimensions/scheduler/room/save boundaries remain."
   }
 }

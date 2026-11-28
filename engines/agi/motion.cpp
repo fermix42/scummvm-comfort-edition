@@ -81,6 +81,18 @@ void AgiEngine::changePos(ScreenObjEntry *screenObj) {
 // - DDP: introduction when the ducks jump, Bug #14170
 // - KQ2: happened somewhere in the game, LordHoto couldn't remember exactly where
 void AgiEngine::motionActivated(ScreenObjEntry *screenObj) {
+	if (isKQ2AtariST10()) {
+		// The original shares the first motion byte with the cycle flag.
+		// It does deliver the resulting flag; later-AGI suppression is wrong here.
+		switch (screenObj->motionType) {
+		case kMotionWander: screenObj->loop_flag = screenObj->wander_count; break;
+		case kMotionFollowEgo: screenObj->loop_flag = screenObj->follow_stepSize; break;
+		case kMotionMoveObj: screenObj->loop_flag = byte(screenObj->move_x); break;
+		default: break;
+		}
+		screenObj->ignoreLoopFlag = false;
+		return;
+	}
 	if (screenObj->flags & fCycling) { // Is a cycler active?
 		switch (screenObj->cycle) {
 		case kCycleEndOfLoop: // "end.of.loop"

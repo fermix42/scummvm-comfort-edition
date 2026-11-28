@@ -233,7 +233,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			JSONArray frames;
 			const char *hex = "0123456789abcdef";
 			for (int frame = 0; frame < 8; ++frame) {
-				checkAllMotions(); updateScreenObjTable();
+				updateScreenObjTable(); // Complete production ST frame phase, including AI.
 				JSONObject record; JSONArray objects;
 				for (int n = 0; n < 3; ++n) {
 					ScreenObjEntry &obj = _game.screenObjTable[n]; JSONObject state;
@@ -253,10 +253,22 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 				for (int n = 0; n < 64; ++n) { variables += hex[_game.vars[n] >> 4]; variables += hex[_game.vars[n] & 15]; }
 				record["variables"] = new JSONValue(variables);
 				uint32 visual = 2166136261U, priority = 2166136261U;
+				String visualRLE, priorityRLE;
+				int lastV = -1, lastP = -1, countV = 0, countP = 0;
+				auto appendRun = [&hex](String &out, int count, int value) {
+					if (!count) return;
+					for (int shift = 12; shift >= 0; shift -= 4) out += hex[(count >> shift) & 15];
+					out += hex[(value >> 4) & 15]; out += hex[value & 15];
+				};
 				for (int y = 0; y < SCRIPT_HEIGHT; ++y) for (int x = 0; x < SCRIPT_WIDTH; ++x) {
-					visual = (visual ^ _gfx->getColor(x, y)) * 16777619U;
-					priority = (priority ^ _gfx->getPriority(x, y)) * 16777619U;
+					const byte v = _gfx->getColor(x, y), p = _gfx->getPriority(x, y);
+					visual = (visual ^ v) * 16777619U; priority = (priority ^ p) * 16777619U;
+					if (v != lastV) { appendRun(visualRLE, countV, lastV); lastV = v; countV = 0; }
+					if (p != lastP) { appendRun(priorityRLE, countP, lastP); lastP = p; countP = 0; }
+					++countV; ++countP;
 				}
+				appendRun(visualRLE, countV, lastV); appendRun(priorityRLE, countP, lastP);
+				record["visual_rle"] = new JSONValue(visualRLE); record["priority_rle"] = new JSONValue(priorityRLE);
 				record["visual"] = new JSONValue((long long)visual); record["priority"] = new JSONValue((long long)priority);
 				frames.push_back(new JSONValue(record));
 			}

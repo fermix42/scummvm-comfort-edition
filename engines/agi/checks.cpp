@@ -297,6 +297,11 @@ void AgiEngine::updatePosition() {
 
 		// If object has moved, update its position
 		if (!(screenObj->flags & fUpdatePos) && (!usesST10ObjectOrder() || (screenObj->flags & fAnimated))) {
+			// Original $3f2a snapshots only when this entry attempts movement.
+			if (isKQ2AtariST10()) {
+				screenObj->xPos_prev = oldX;
+				screenObj->yPos_prev = oldY;
+			}
 			const int dx[9] = { 0, 0, 1, 1, 1, 0, -1, -1, -1 };
 			const int dy[9] = { 0, -1, -1, 0, 1, 1, 1, 0, -1 };
 			x += screenObj->stepSize * dx[screenObj->direction];
@@ -309,8 +314,8 @@ void AgiEngine::updatePosition() {
 		screenObj->xPos = x;
 		screenObj->yPos = y;
 		if (checkCollision(screenObj) || !checkPriority(screenObj)) {
-			screenObj->xPos = oldX;
-			screenObj->yPos = oldY;
+			screenObj->xPos = isKQ2AtariST10() ? screenObj->xPos_prev : oldX;
+			screenObj->yPos = isKQ2AtariST10() ? screenObj->yPos_prev : oldY;
 			border = 0;
 			fixPosition(screenObj->objectNr);
 		}
@@ -322,7 +327,7 @@ void AgiEngine::updatePosition() {
 				setVar(VM_VAR_BORDER_CODE, screenObj->objectNr);
 				setVar(VM_VAR_BORDER_TOUCH_OBJECT, border);
 			}
-			if (screenObj->motionType == kMotionMoveObj) {
+			if (!isKQ2AtariST10() && screenObj->motionType == kMotionMoveObj) {
 				motionMoveObjStop(screenObj);
 			}
 		}

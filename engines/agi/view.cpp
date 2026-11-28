@@ -49,6 +49,7 @@ static const byte apple2ViewColorMap[16] = {
 void AgiEngine::updateView(ScreenObjEntry *screenObj) {
 	if (screenObj->flags & fDontUpdate) {
 		screenObj->flags &= ~fDontUpdate;
+		if (isKQ2AtariST10()) setCel(screenObj, screenObj->currentCelNr, false);
 		return;
 	}
 
@@ -77,6 +78,9 @@ void AgiEngine::updateView(ScreenObjEntry *screenObj) {
 		screenObj->cycle = kCycleNormal;
 		break;
 	case kCycleRevLoop:
+		// Original $1274 does nothing when reverse.loop is already at zero.
+		if (isKQ2AtariST10() && celNr == 0)
+			break;
 		if (celNr) {
 			celNr--;
 			if (celNr)
@@ -102,7 +106,7 @@ void AgiEngine::updateView(ScreenObjEntry *screenObj) {
 		break;
 	}
 
-	setCel(screenObj, celNr);
+	setCel(screenObj, celNr, !isKQ2AtariST10());
 	if (getVersion() < 0x2000) {
 		// V1's internal animation advance clears the inhibit bit (ST $12ca).
 		// setCel() clips coordinates and sets it again for script-driven changes;
@@ -523,7 +527,7 @@ void AgiEngine::setView(ScreenObjEntry *screenObj, int16 viewNr) {
  * @param screenObj pointer to screen object
  * @param loopNr number of loop
  */
-void AgiEngine::setLoop(ScreenObjEntry *screenObj, int16 loopNr) {
+void AgiEngine::setLoop(ScreenObjEntry *screenObj, int16 loopNr, bool scriptDriven) {
 	if (!(_game.dirView[screenObj->currentViewNr].flags & RES_LOADED)) {
 		error("setLoop() called on screen object %d, which has no loaded view resource assigned to it", screenObj->objectNr);
 		return;
@@ -563,6 +567,11 @@ void AgiEngine::setLoop(ScreenObjEntry *screenObj, int16 loopNr) {
 	screenObj->loopData = curViewLoop;
 	screenObj->celCount = curViewLoop->celCount;
 
+	if (!scriptDriven) {
+		// Original internal loop selection $6e60 does not clip or inhibit.
+		if (screenObj->currentCelNr >= screenObj->celCount) screenObj->currentCelNr = 0;
+		return;
+	}
 	if (screenObj->currentCelNr >= screenObj->celCount) {
 		setCel(screenObj, 0);
 	} else {
@@ -575,7 +584,7 @@ void AgiEngine::setLoop(ScreenObjEntry *screenObj, int16 loopNr) {
  * @param screenObj pointer to screen object
  * @param celNr number of cel
  */
-void AgiEngine::setCel(ScreenObjEntry *screenObj, int16 celNr) {
+void AgiEngine::setCel(ScreenObjEntry *screenObj, int16 celNr, bool clipCoordinates) {
 	if (!(_game.dirView[screenObj->currentViewNr].flags & RES_LOADED)) {
 		error("setCel() called on screen object %d, which has no loaded view resource assigned to it", screenObj->objectNr);
 		return;
@@ -617,8 +626,9 @@ void AgiEngine::setCel(ScreenObjEntry *screenObj, int16 celNr) {
 	screenObj->xSize   = curViewCel->width;
 	screenObj->ySize   = curViewCel->height;
 
-	// If position isn't appropriate, update it accordingly
-	clipViewCoordinates(screenObj);
+	// Original internal animation uses raw $6f42, without script clipping.
+	if (clipCoordinates)
+		clipViewCoordinates(screenObj);
 }
 
 /**
@@ -715,6 +725,29 @@ void AgiEngine::updateScreenObjTable() {
 		}
 
 		changeCount++;
+
+		if (isKQ2AtariST10()) {
+			// Original $1516 interleaves each object's AI and cycle after scripts.
+			const MotionType previousMotion = screenObj->motionType;
+			checkMotion(screenObj);
+			// Original $3e..$41 are shared by motion and animation. Keep the
+			// completion flag synchronized even when AI just ended its motion.
+			switch (previousMotion) {
+			case kMotionWander: screenObj->loop_flag = screenObj->wander_count; break;
+			case kMotionFollowEgo: screenObj->loop_flag = screenObj->follow_stepSize; break;
+			case kMotionMoveObj: screenObj->loop_flag = byte(screenObj->move_x); break;
+			default: break;
+			}
+			if ((screenObj->flags & fCycling) && screenObj->cycleTimeCount && --screenObj->cycleTimeCount == 0) {
+				loopNr = 4;
+				if (screenObj->loopCount == 2) loopNr = loopTable2[screenObj->direction];
+				else if (screenObj->loopCount == 4) loopNr = loopTable4[screenObj->direction];
+				if (loopNr != 4 && loopNr != screenObj->currentLoopNr) setLoop(screenObj, loopNr, false);
+				updateView(screenObj);
+				screenObj->cycleTimeCount = screenObj->cycleTime;
+			}
+			continue;
+		}
 
 		loopNr = 4;
 		if (!(screenObj->flags & fFixLoop)) {
