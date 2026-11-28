@@ -356,3 +356,16 @@ Original1bec initialization and1c10 predicate execute without helper stubs.
 Mixed three-pixel controls, all168 default priority rows and uniform spans for
 all39 widths present among946 actual cels are covered. Consistent cel width /
 CE xSize is required; malformed zero widths and custom-band lifecycle are separate.
+
+
+`rng_motion_phase` runs four fixed animate.obj registration sequences over dummy
+object0 and two wandering NPCs1/2. Inputs select seed, animated-bit pair, previous
+position equality and old wander count. It executes actual production animate
+commands then `checkAllMotions`; objects, block-active flag, variables/flags and
+both RNGs are restored. Cycling, blocking, resources, position update and graphics
+publication are not executed. Original1516 uses actual animate dispatch, with
+background-size22f8 / allocation3c82 helpers stubbed to private buffers and
+position/graphics3ec0 skipped. The observed registration count/pointer sequence
+is asserted before actual pre-motion execution. Native stepTimeCount is fixed1.
+This compares effects of scheduling on both NPCs and RNG, not whole-loop motion
+or save-state/register-list lifecycle completeness.

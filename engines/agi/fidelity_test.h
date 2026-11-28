@@ -98,7 +98,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
 			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm",
 			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "condition_markers", "sound_driver", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
-			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "collision", "priority_check"};
+			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "collision", "priority_check", "rng_motion_phase"};
 		bool known = false;
 		for (const char *name : kinds)
 			known = known || kind == name;
@@ -276,6 +276,61 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			_opCodesCond[11].functionPtr(&fixture, this, operands);
 			_game.controllerOccurred[nr] = saved;
 			result["result"] = new JSONValue(fixture.testResult);
+		} else if (kind == "rng_motion_phase") {
+			const int sequence = CETestCLI::intField(entry, "resource", 0);
+			const int animated = CETestCLI::intField(entry, "value", 0);
+			const int stationary = CETestCLI::intField(entry, "stationary", 0);
+			if (sequence > 3 || animated > 3 || stationary > 1) {
+				delete result["kind"]; return fail("invalid_fixed_motion_phase");
+			}
+			struct RestorePhase {
+				AgiGame &game;
+				Array<byte> objects;
+				bool blockActive;
+				RestorePhase(AgiGame &g) : game(g), blockActive(g.block.active) {
+					objects.resize(sizeof(g.screenObjTable));
+					memcpy(objects.data(), g.screenObjTable, objects.size());
+				}
+				~RestorePhase() {
+					memcpy(game.screenObjTable, objects.data(), objects.size());
+					game.block.active = blockActive;
+				}
+			} restorePhase(_game);
+			memset(_game.screenObjTable, 0, sizeof(_game.screenObjTable));
+			for (int n = 0; n < SCREENOBJECTS_MAX; ++n) _game.screenObjTable[n].objectNr = n;
+			const int sequences[][5] = {{0, 1, 2, -1, -1}, {0, 2, 1, -1, -1}, {0, 1, 2, 1, -1}, {0, 2, 1, 2, -1}};
+			for (int nr : sequences[sequence]) {
+				if (nr < 0) break;
+				byte operand[] = {byte(nr)};
+				_opCodes[0x0a].functionPtr(&_game, this, operand);
+			}
+			_game.screenObjTable[0].flags = 0;
+			for (int n = 1; n < 3; ++n) {
+				ScreenObjEntry &obj = _game.screenObjTable[n];
+				obj.xPos = n == 1 ? 30 : 100; obj.yPos = 100;
+				obj.xPos_prev = stationary ? obj.xPos : obj.xPos - 1; obj.yPos_prev = 100;
+				obj.xSize = 6; obj.ySize = 32; obj.stepSize = 1;
+				obj.direction = 3; obj.motionType = kMotionWander;
+				obj.stepTime = obj.stepTimeCount = 1;
+				obj.flags = fDrawn | fUpdate | (animated & (1 << (n - 1)) ? fAnimated : 0);
+				obj.wander_count = CETestCLI::intField(entry, "old_count", 0);
+			}
+			_game.block.active = false;
+			_stRandom.setState(CETestCLI::intField(entry, "seed", 0));
+			checkAllMotions();
+			JSONArray objects;
+			for (int n = 1; n < 3; ++n) {
+				ScreenObjEntry &obj = _game.screenObjTable[n];
+				JSONObject record;
+				record["id"] = new JSONValue((long long)n);
+				record["direction"] = new JSONValue((long long)obj.direction);
+				record["count"] = new JSONValue((long long)obj.wander_count);
+				record["flags"] = new JSONValue((long long)obj.flags);
+				objects.push_back(new JSONValue(record));
+			}
+			result["objects"] = new JSONValue(objects);
+			result["seed"] = new JSONValue((long long)_stRandom.state());
+			result["draws"] = new JSONValue((long long)_stRandom.draws());
 		} else if (kind == "priority_check") {
 			const int row = CETestCLI::intField(entry, "y", 100);
 			const int width = CETestCLI::intField(entry, "width", 3);
