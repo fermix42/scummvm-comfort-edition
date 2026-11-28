@@ -156,7 +156,7 @@ void cmdDivV(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 void cmdRandomV1(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	uint16 varNr = parameter[0];
 
-	vm->setVar(varNr, vm->_rnd->getRandomNumber(250));
+	vm->setVar(varNr, vm->isKQ2AtariST10() ? vm->_stRandom.script() : vm->_rnd->getRandomNumber(250));
 }
 
 void cmdRandom(AgiGame *state, AgiEngine *vm, uint8 *parameter) {

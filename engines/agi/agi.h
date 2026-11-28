@@ -44,6 +44,7 @@
 #include "agi/picture.h"
 #include "agi/logic.h"
 #include "agi/sound.h"
+#include "agi/random_st10.h"
 
 namespace Common {
 class RandomSource;
@@ -713,6 +714,7 @@ protected:
 	void initialize() override;
 
 public:
+	AtariST10Random _stRandom;
 	AgiEngine(OSystem *syst, const AGIGameDescription *gameDesc);
 	~AgiEngine() override;
 

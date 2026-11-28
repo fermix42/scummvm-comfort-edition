@@ -139,17 +139,21 @@ void AgiEngine::cyclerActivated(ScreenObjEntry *screenObj) {
 
 void AgiEngine::motionWander(ScreenObjEntry *screenObj) {
 	uint8 originalWanderCount = screenObj->wander_count;
+	const bool st10 = isKQ2AtariST10();
+	const bool stationary = st10 ?
+		(screenObj->xPos == screenObj->xPos_prev && screenObj->yPos == screenObj->yPos_prev) :
+		(screenObj->flags & fDidntMove) != 0;
 
 	screenObj->wander_count--;
-	if ((originalWanderCount == 0) || (screenObj->flags & fDidntMove)) {
-		screenObj->direction = _rnd->getRandomNumber(8);
+	if ((originalWanderCount == 0) || stationary) {
+		screenObj->direction = st10 ? _stRandom.direction() : _rnd->getRandomNumber(8);
 
 		if (isEgoView(screenObj)) {
 			setVar(VM_VAR_EGO_DIRECTION, screenObj->direction);
 		}
 
-		while (screenObj->wander_count < 6) {
-			screenObj->wander_count = _rnd->getRandomNumber(50);    // huh?
+		while (st10 ? int8(screenObj->wander_count) < 6 : screenObj->wander_count < 6) {
+			screenObj->wander_count = st10 ? _stRandom.next() % 51 : _rnd->getRandomNumber(50);
 		}
 	}
 }
@@ -176,10 +180,12 @@ void AgiEngine::motionFollowEgo(ScreenObjEntry *screenObj) {
 
 	if (screenObj->follow_count == 0xff) {
 		screenObj->follow_count = 0;
-	} else if (screenObj->flags & fDidntMove) {
+	} else if (isKQ2AtariST10() ?
+	           (screenObj->xPos == screenObj->xPos_prev && screenObj->yPos == screenObj->yPos_prev) :
+	           (screenObj->flags & fDidntMove) != 0) {
 		int d;
 
-		while ((screenObj->direction = _rnd->getRandomNumber(8)) == 0) {
+		while ((screenObj->direction = isKQ2AtariST10() ? _stRandom.direction() : _rnd->getRandomNumber(8)) == 0) {
 		}
 
 		d = (ABS(egoY - objY) + ABS(egoX - objX)) / 2;
@@ -189,7 +195,7 @@ void AgiEngine::motionFollowEgo(ScreenObjEntry *screenObj) {
 			return;
 		}
 
-		while ((screenObj->follow_count = _rnd->getRandomNumber(d)) < screenObj->stepSize) {
+		while ((screenObj->follow_count = isKQ2AtariST10() ? _stRandom.next() % (d + 1) : _rnd->getRandomNumber(d)) < screenObj->stepSize) {
 		}
 		return;
 	}

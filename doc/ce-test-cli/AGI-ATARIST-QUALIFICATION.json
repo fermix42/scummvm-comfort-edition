@@ -161,7 +161,9 @@
         "evidence": "Private F04b-native/summary.json",
         "result": "PASS"
       },
-      "implementation_commits": [],
+      "implementation_commits": [
+        "d73a23fdc69"
+      ],
       "remaining": "Edition-only handlers implemented; accepted input bounded evidence passes. Escape difference pending owner acceptance; indirect alias/invalid-object boundaries, no-op direct execution and full VM scheduling remain unqualified.",
       "compiled_before": {
         "executable_sha256": "51194a8aa9bbe35a8bd397d4091d623e968f9d9515def6b2b1b093ba9e1117fa",
@@ -231,27 +233,44 @@
         "executable_sha256": "35ce6e289091a67dbf6f9de3be248ae4c286a56d77a4cd7897509f734813b79d",
         "evidence": "Private F07-core/summary.json; all 3196 core cases pass"
       },
-      "implementation_commits": [],
+      "implementation_commits": [
+        "cb0f07d368a"
+      ],
       "remaining": "Stored speed byte contract qualified; full timer/cadence subsystem remains open"
     },
     {
       "id": "F08",
       "contract": "Random sequence and lifecycle",
       "work_package": 7,
-      "original_status": "Verified â€” static",
-      "ce_status": "Contradicted",
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent",
       "evidence": "doc/ce-test-cli/AGI-ATARIST-FIDELITY-AUDIT.md",
-      "compiled_equivalence": null,
+      "compiled_equivalence": {
+        "checks": 13640,
+        "mismatches": 0,
+        "raw_script_direction_outputs": 12288,
+        "startup_cases": 8,
+        "wander_cases": 144,
+        "follow_cases": 1200,
+        "executable_sha256": "2a06535011288ecf3fcd27980383fa24baca6a2f4204770ec426b24befbb6946",
+        "evidence": "Private F08-all-consumers/summary.json; F08-core all 3196 pass; F08-DOS PASS"
+      },
       "implementation_commits": [],
-      "remaining": "Capture compiled pre-fix failure, correct, independently compare, regress and document",
+      "remaining": "Controlled-seed generator/consumers qualified within matrix. Full scheduler interleaving, ego motion side effects and native persistence/restart integration still require qualification.",
       "original_additional_evidence": {
         "tool": "devtools/ce/agi_atarist_rng_oracle.py",
-        "evidence": "Private original-rng-restart.json",
+        "evidence": "Private original-rng-follow.json and original-save-restore-ranges.json",
         "startup": "XBIOS trap14/function17 supplies low-word seed; two warm-up updates",
-        "dynamic_cases": "8 controlled startup seeds, 12288 raw/script/direction outputs, 48 wander cases, 8 helper-stubbed restarts",
+        "dynamic_cases": "8 startup seeds; 12288 raw/script/direction outputs; 144 wander; 1200 follow; 8 helper-stubbed restarts",
         "restart": "Seed unchanged with confirmation/display/resource/view/input helper stubs; not full-system restart proof",
-        "save_restore": "Global state block excludes seed; full save/restore investigation still pending",
-        "ce_equivalence": "Not established"
+        "save_restore": "Original save/restore payload routines exclude seed and retain current seed; file helpers stubbed; post-restore rebuild not qualified",
+        "ce_equivalence": "13640 controlled checks PASS, scoped as above"
+      },
+      "compiled_before": {
+        "outputs": 4096,
+        "mismatches": 4073,
+        "executable_sha256": "25929a9d8aebc7a1d1d8e447c8abd59d54676c225e2defa971b270b3d89ec3a1",
+        "evidence": "Private F08-script-before/summary.json"
       }
     }
   ],
@@ -2642,7 +2661,8 @@
       "ce_status": "Unsupported",
       "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
       "limitations": [
-        "Inventory is not semantic completeness"
+        "Inventory is not semantic completeness",
+        "Current disposable test assets have no ST system-font file; runtime reports PC-BIOS fallback. Original uses BIOS console output ($58e8), so font/render fidelity needs separate original TOS evidence; not qualified by picture-plane tests."
       ],
       "implementation_commits": []
     },
@@ -2728,6 +2748,11 @@
       "contract": "Numeric input Escape leaves destination unchanged in CE; original consumes stale caller-stack text",
       "authorization": "Pending owner acceptance; explicitly not equivalent",
       "original_evidence": "Private original-numeric.json; original $0ca2/$2af8/$23aa with keyboard/display helpers stubbed"
+    },
+    {
+      "status": "Intentional CE difference",
+      "contract": "Initial entropy uses native host RandomSource low 16-bit range instead of Atari XBIOS Random; original two warmups and all subsequent shared-state consumer behavior retained",
+      "authorization": "Native CE host implementation detail; exact host entropy equivalence not claimed"
     }
   ],
   "github_pending_updates": [],
@@ -2800,6 +2825,27 @@
         "Original key/display helpers stubbed; CE uses native event pipeline",
         "No claim of pixel-identical text UI",
         "Escape deliberately excluded and pending acceptance"
+      ]
+    },
+    {
+      "id": "RNG.ST10.controlled_consumers",
+      "original_status": "Verified — dynamic",
+      "ce_status": "Verified equivalent",
+      "original_addresses": [
+        "0x4d88",
+        "0x4daa",
+        "0x03fa",
+        "0x700c",
+        "0x6fa6",
+        "0x2992"
+      ],
+      "evidence": "Private F08-all-consumers/summary.json",
+      "coverage": 13640,
+      "limitations": [
+        "Eight controlled seeds; three streams of 512 values each per seed",
+        "Wander count/sign/stationary boundaries; follow selected positions/counts/steps",
+        "Non-ego objects; no full motion scheduler or consumer interleaving qualification",
+        "Restart helpers stubbed in original; native lifecycle checks pending"
       ]
     }
   ]

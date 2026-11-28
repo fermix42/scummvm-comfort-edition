@@ -9,6 +9,7 @@
 #include "agi/sound.h"
 #include "agi/picture.h"
 #include "graphics/paletteman.h"
+#include "common/random.h"
 
 namespace Agi {
 
@@ -26,11 +27,20 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 	if (!cases || !cases->isArray() || cases->countChildren() > 128)
 		return CETestCLI::error("invalid_fixture_cases");
 	PauseToken pause = pauseEngine();
+	struct RestoreRandom {
+		Common::RandomSource &source;
+		AtariST10Random &stSource;
+		AtariST10Random savedST;
+		uint32 seed;
+		RestoreRandom(Common::RandomSource &r, AtariST10Random &s) : source(r), stSource(s), savedST(s), seed(r.getSeed()) {}
+		~RestoreRandom() { source.setSeed(seed); stSource = savedST; }
+	} restoreRandom(*_rnd, _stRandom);
 	struct RestoreVariables {
 		AgiGame &game;
 		byte vars[MAX_VARS], flags[MAX_FLAGS];
 		byte speed;
-		RestoreVariables(AgiGame &g) : game(g), speed(g.speedLevel) {
+		ScreenObjEntry ego;
+		RestoreVariables(AgiGame &g) : game(g), speed(g.speedLevel), ego(g.screenObjTable[0]) {
 			memcpy(vars, game.vars, sizeof(vars));
 			memcpy(flags, game.flags, sizeof(flags));
 		}
@@ -38,6 +48,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			memcpy(game.vars, vars, sizeof(vars));
 			memcpy(game.flags, flags, sizeof(flags));
 			game.speedLevel = speed;
+			game.screenObjTable[0] = ego;
 		}
 	} restore(_game);
 	JSONArray results;
@@ -51,12 +62,15 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		if (!entry.isObject())
 			return fail("invalid_fixture_case");
 		const String kind = CETestCLI::stringField(entry, "kind");
-		if (kind != "move_step" && kind != "distance" && kind != "speed" && kind != "parser" && kind != "room_entry" && kind != "palette" && kind != "picture")
+		if (kind != "move_step" && kind != "distance" && kind != "speed" && kind != "parser" && kind != "room_entry" && kind != "palette" && kind != "picture" && kind != "rng_script" && kind != "rng_raw" && kind != "rng_direction" && kind != "rng_startup" && kind != "rng_wander" && kind != "rng_follow")
 			return fail("unsupported_fixture");
+		if (kind.hasPrefix("rng_") && (!entry.hasChild("seed") || !entry.child("seed")->isIntegerNumber() ||
+		    entry.child("seed")->asIntegerNumber() < 0 || entry.child("seed")->asIntegerNumber() > 65535))
+			return fail("invalid_rng_seed");
 		if (kind == "parser" && CETestCLI::stringField(entry, "input").size() > 38)
 			return fail("fixture_input_too_long");
 		// All numeric inputs are bytes. No arbitrary object/variable indices.
-		for (const char *field : {"step", "value", "old_step", "x", "y", "x2", "y2", "width", "width2", "drawn", "border", "resource"}) {
+		for (const char *field : {"step", "value", "old_step", "x", "y", "x2", "y2", "width", "width2", "drawn", "border", "resource", "old_count", "stationary"}) {
 			if (entry.hasChild(field)) {
 				JSONValue *v = entry.child(field);
 				if (!v->isIntegerNumber() || v->asIntegerNumber() < 0 || v->asIntegerNumber() > 255)
@@ -70,7 +84,58 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		memset(_game.flags, 0, sizeof(_game.flags));
 		JSONObject result;
 		result["kind"] = new JSONValue(kind);
-		if (kind == "move_step") {
+		if (kind.hasPrefix("rng_")) {
+			_stRandom.setState(CETestCLI::intField(entry, "seed", 0));
+			JSONArray values, seeds, draws;
+			byte operands[] = {20};
+			if (kind == "rng_startup") {
+				_stRandom.initialize(CETestCLI::intField(entry, "seed", 0));
+			} else if (kind == "rng_wander" || kind == "rng_follow") {
+				ScreenObjEntry &obj = fixture.screenObjTable[1];
+				obj.objectNr = 1;
+				obj.xPos = CETestCLI::intField(entry, "x", 100);
+				obj.yPos = CETestCLI::intField(entry, "y", 100);
+				obj.xPos_prev = obj.xPos - !CETestCLI::intField(entry, "stationary", 0);
+				obj.yPos_prev = obj.yPos;
+				obj.direction = 3;
+				if (kind == "rng_wander") {
+					obj.wander_count = CETestCLI::intField(entry, "old_count", 0);
+					motionWander(&obj);
+					result["count"] = new JSONValue((long long)obj.wander_count);
+				} else {
+					_game.screenObjTable[0].xPos = 100;
+					_game.screenObjTable[0].yPos = 100;
+					_game.screenObjTable[0].xSize = 6;
+					obj.xSize = 10;
+					obj.stepSize = CETestCLI::intField(entry, "step", 1);
+					obj.follow_stepSize = 2;
+					obj.follow_flag = 22;
+					obj.follow_count = CETestCLI::intField(entry, "old_count", 0);
+					obj.motionType = kMotionFollowEgo;
+					motionFollowEgo(&obj);
+					result["count"] = new JSONValue((long long)obj.follow_count);
+					result["motion"] = new JSONValue((long long)obj.motionType);
+					result["completion"] = new JSONValue((long long)_game.vars[22]);
+				}
+				result["direction"] = new JSONValue((long long)obj.direction);
+			} else for (int draw = 0; draw < 512; ++draw) {
+				const uint32 before = _stRandom.draws();
+				byte value;
+				if (kind == "rng_script") {
+					cmdRandomV1(&fixture, this, operands);
+					value = _game.vars[20];
+				} else
+					value = kind == "rng_direction" ? _stRandom.direction() : _stRandom.next();
+				values.push_back(new JSONValue((long long)value));
+				seeds.push_back(new JSONValue((long long)_stRandom.state()));
+				draws.push_back(new JSONValue((long long)(_stRandom.draws() - before)));
+			}
+			result["values"] = new JSONValue(values);
+			result["seeds"] = new JSONValue(seeds);
+			result["draw_counts"] = new JSONValue(draws);
+			result["seed"] = new JSONValue((long long)_stRandom.state());
+			result["draws"] = new JSONValue((long long)_stRandom.draws());
+		} else if (kind == "move_step") {
 			const byte step = CETestCLI::intField(entry, "step", 0);
 			_game.vars[20] = 100;
 			_game.vars[21] = 80;

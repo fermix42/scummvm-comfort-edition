@@ -73,7 +73,7 @@ def capture(prg):
                     output = call(0x4daa if mode == 'raw' else 0x700c) & 255
                 stream.append({'value': output, 'seed': seed(), 'draws': draws})
             results.append({'mode': mode, 'initial_seed': value, 'startup': startup, 'stream': stream})
-        for old_count in (0, 1, 255):
+        for old_count in (0, 1, 6, 7, 8, 127, 128, 129, 255):
             for stationary in (False, True):
                 u.mem_write(0x9048, struct.pack('>H', value))
                 obj = bytearray(66)
@@ -88,6 +88,33 @@ def capture(prg):
                                 'old_count': old_count, 'stationary': stationary,
                                 'direction': int.from_bytes(u.mem_read(0x26034, 2), 'big'),
                                 'count': u.mem_read(0x2603e, 1)[0], 'seed': seed(), 'draws': draws})
+        for old_count in (0, 1, 127, 128, 255):
+            for step in (1, 2, 8):
+                for stationary in (False, True):
+                    for x, y in ((90, 100), (110, 100), (100, 100), (0, 167), (159, 0)):
+                        u.mem_write(0x9048, struct.pack('>H', value))
+                        u.mem_write(0x919a, struct.pack('>I', 0x26000))
+                        ego, obj = bytearray(66), bytearray(66)
+                        struct.pack_into('>HH', ego, 4, 100, 100)
+                        struct.pack_into('>H', ego, 0x2a, 6)
+                        struct.pack_into('>HH', obj, 4, x, y)
+                        struct.pack_into('>hh', obj, 0x26, x if stationary else x - 1, y)
+                        struct.pack_into('>H', obj, 0x2a, 10)
+                        struct.pack_into('>H', obj, 0x2e, step)
+                        struct.pack_into('>HH', obj, 0x34, 3, 2)
+                        obj[0x3e:0x41] = bytes([2, 22, old_count])
+                        u.mem_write(0x26000, bytes(ego) + bytes(obj))
+                        u.mem_write(0x8485 + 22, b'\0')
+                        draws = 0
+                        call(0x2992, struct.pack('>I', 0x26042))
+                        results.append({'mode': 'follow', 'initial_seed': value,
+                                        'old_count': old_count, 'stationary': stationary,
+                                        'step': step, 'x': x, 'y': y,
+                                        'direction': int.from_bytes(u.mem_read(0x26042 + 0x34, 2), 'big'),
+                                        'motion': int.from_bytes(u.mem_read(0x26042 + 0x36, 2), 'big'),
+                                        'count': u.mem_read(0x26042 + 0x40, 1)[0],
+                                        'completion': u.mem_read(0x8485 + 22, 1)[0],
+                                        'seed': seed(), 'draws': draws})
         restart_stubs = (0x6770, 0x6c2a, 0x254e, 0x2798, 0x3d3a,
                          0x599a, 0x2fde, 0x2bb0, 0x6c6c)
 
@@ -116,7 +143,7 @@ def capture(prg):
             'seed_source_calls': seed_calls, 'cases': results,
             'limitations': ['Seed source stubbed with controlled return values',
                             'Restart confirmation/display/resource/view/input helpers stubbed; no full-system restart/save/restore or CE-equivalence claim',
-                            'Follow consumer and complete consumer interleaving not covered']}
+                            'Complete consumer interleaving and full motion scheduler not covered']}
 
 
 def main():
@@ -130,7 +157,8 @@ def main():
     result = capture(prg)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + '\n')
-    print('Original RNG: 8 startup seeds, 12,288 consumer outputs, 48 wander cases and 8 helper-stubbed restarts captured')
+    from collections import Counter
+    print(json.dumps({'original_cases': dict(Counter(c['mode'] for c in result['cases']))}))
 
 
 if __name__ == '__main__':

@@ -532,6 +532,8 @@ const byte *AgiBase::getFontData() {
 }
 
 AgiEngine::AgiEngine(OSystem *syst, const AGIGameDescription *gameDesc) : AgiBase(syst, gameDesc) {
+	if (isKQ2AtariST10())
+		_stRandom.initialize(_rnd->getRandomNumber(65535));
 	// Setup mixer
 	syncSoundSettings();
 
