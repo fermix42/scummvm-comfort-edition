@@ -16,7 +16,7 @@ owner assignment was read from the attached pasted-text-1.txt on November28.
 - Compiled baseline frames-before.exe SHA256
   a4f25f0cbd6d840327b41326c2b63bf503c3fed1dec77e1da3eccd648ac0bfd1:
   all256 cases disagree;1816 object-state frames and896 RNG-state frames differ.
-- Uncommitted production corrections: previous snapshots at movement attempt,
+- Production corrections committed as ab94ce2c4e8: previous snapshots at movement attempt,
   rollback to previous coordinates, AI/cycle interleaving after scripts, internal
   loop/cel updates without script clipping, shared first motion/cycle byte,
   aligned original background backups and alias backup ownership.
@@ -76,3 +76,12 @@ GitHub34 and297 were updated/read back for the256-case baseline milestone.
 Affected dependent issues299/300/302/303 need milestone updates as work qualifies.
 All nine packages remain open; no owner installs, release, detection promotion,
 remote push or desktop input is authorized by this assignment.
+
+## Active extension
+
+Extended fixture/read-only inspection is uncommitted. Release build
+build-frames-extended.log and original64-frame oracle frames-long-original are
+currently running. Inspect actual process handles, then compare --long-frames
+against the completed schema2 oracle. --step-boundaries adds0/4/255 step sizes.
+Do not treat an observation timeout as process failure. No owner installation
+has been touched. Github full-frame body/comment readbacks are verified.

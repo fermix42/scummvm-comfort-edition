@@ -1093,7 +1093,10 @@
         "Not yet full scheduler/input/room/save qualification. Automatic/fixed priorities beyond fixed4, flags, other views/dimensions, script mutations, renderer publication and wider signed geometry require extension."
       ],
       "test": "devtools/ce/agi_atarist_frames_differential.py",
-      "fixture_commit": "ef465067f26"
+      "fixture_commit": "ef465067f26",
+      "implementation_commits": [
+        "ab94ce2c4e8"
+      ]
     },
     {
       "id": "F30",
@@ -1129,7 +1132,10 @@
         "Not yet full scheduler/input/room/save qualification. Automatic/fixed priorities beyond fixed4, flags, other views/dimensions, script mutations, renderer publication and wider signed geometry require extension."
       ],
       "test": "devtools/ce/agi_atarist_frames_differential.py",
-      "fixture_commit": "ef465067f26"
+      "fixture_commit": "ef465067f26",
+      "implementation_commits": [
+        "ab94ce2c4e8"
+      ]
     },
     {
       "id": "F31",
@@ -1164,7 +1170,10 @@
         "Not yet full scheduler/input/room/save qualification. Automatic/fixed priorities beyond fixed4, flags, other views/dimensions, script mutations, renderer publication and wider signed geometry require extension."
       ],
       "test": "devtools/ce/agi_atarist_frames_differential.py",
-      "fixture_commit": "ef465067f26"
+      "fixture_commit": "ef465067f26",
+      "implementation_commits": [
+        "ab94ce2c4e8"
+      ]
     },
     {
       "id": "F32",
@@ -1198,7 +1207,10 @@
         "Not yet full scheduler/input/room/save qualification. Automatic/fixed priorities beyond fixed4, flags, other views/dimensions, script mutations, renderer publication and wider signed geometry require extension."
       ],
       "test": "devtools/ce/agi_atarist_frames_differential.py",
-      "fixture_commit": "ef465067f26"
+      "fixture_commit": "ef465067f26",
+      "implementation_commits": [
+        "ab94ce2c4e8"
+      ]
     }
   ],
   "contracts": [
@@ -4690,7 +4702,9 @@
       "rejected_candidates": [
         "First intermediate correction build excluded because source write sequence was incomplete",
         "frames-correction:192/256 pass;64 reverse.loop-at-zero failures, retained and corrected"
-      ]
+      ],
+      "implementation_commit": "ab94ce2c4e8",
+      "github_readback": "Issue bodies34/297/299/300/302/303 and comments34/297 read back successfully; all remain open."
     }
   ]
 }
