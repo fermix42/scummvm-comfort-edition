@@ -28,7 +28,7 @@
       "id": 2,
       "issue": 297,
       "status": "In progress",
-      "remaining": "All issue scope not explicitly qualified remains outstanding"
+      "remaining": "Next: actual per-frame position/previous-position publication and motion/cycle/VM ordering. F28 ignored-horizon/automatic-priority/long-search and all other unqualified motion scope remain open."
     },
     {
       "id": 3,
@@ -1056,7 +1056,10 @@
         "Not full motion/cycle/VM or graphics publication qualification. Ignored horizon, automatic priority, other dimensions, signed-wrap geometry, byte leg-counter rollover/very long searches and impossible-position termination remain open.",
         "Output comparison covers final coordinates and raw water/trigger variables, not every object byte or every caller. Original CPU routine execution uses no helper stubs; list has three explicitly registered objects."
       ],
-      "excluded_evidence": "Private relocation-original/INVALID.txt: initial original fixture used update16 in place of drawn1; excluded before production change. Valid original scene guard requires peer collision displacement."
+      "excluded_evidence": "Private relocation-original/INVALID.txt: initial original fixture used update16 in place of drawn1; excluded before production change. Valid original scene guard requires peer collision displacement.",
+      "implementation_commits": [
+        "540e2e35c71"
+      ]
     }
   ],
   "contracts": [
@@ -4307,7 +4310,10 @@
         "Not full motion/cycle/VM or graphics publication qualification. Ignored horizon, automatic priority, other dimensions, signed-wrap geometry, byte leg-counter rollover/very long searches and impossible-position termination remain open.",
         "Output comparison covers final coordinates and raw water/trigger variables, not every object byte or every caller. Original CPU routine execution uses no helper stubs; list has three explicitly registered objects."
       ],
-      "ce_executable_sha256": "ecd41432861cac279b1bcc01d4fcbd45c8aafd3f2ccbc346524c76a505cf39fe"
+      "ce_executable_sha256": "ecd41432861cac279b1bcc01d4fcbd45c8aafd3f2ccbc346524c76a505cf39fe",
+      "implementation_commits": [
+        "540e2e35c71"
+      ]
     }
   ],
   "regression_checkpoints": [
@@ -4517,7 +4523,10 @@
         "Selected x -1/0/1/74/80/90/110/153/159/160 and y35/36/37/100/167/168; widths1/6/49, height32, fixed priority4, horizon36; clear/black-obstacle/trigger/drawn registered peer scenes.",
         "Not full motion/cycle/VM or graphics publication qualification. Ignored horizon, automatic priority, other dimensions, signed-wrap geometry, byte leg-counter rollover/very long searches and impossible-position termination remain open.",
         "Output comparison covers final coordinates and raw water/trigger variables, not every object byte or every caller. Original CPU routine execution uses no helper stubs; list has three explicitly registered objects."
-      ]
+      ],
+      "implementation_commit": "540e2e35c71",
+      "github_readback": "Parent34/WP1#296/WP2#297/WP9#304 exact issue bodies and parent/WP2 final comments verified; all remain open.",
+      "build_boundary": "Authoritative consolidated worktree retains unrelated pre-existing dirty engine sources. Private relocation-build-provenance.json records full tracked dirty paths/hashes; executable identifies that working tree, not a clean tree containing only AGI commits."
     }
   ]
 }
