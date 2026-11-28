@@ -98,7 +98,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
 			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm",
 			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "sound_driver", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
-			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots"};
+			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key"};
 		bool known = false;
 		for (const char *name : kinds)
 			known = known || kind == name;
@@ -144,7 +144,74 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		memset(_game.flags, 0, sizeof(_game.flags));
 		JSONObject result;
 		result["kind"] = new JSONValue(kind);
-		if (kind == "key_system_slots") {
+		if (kind == "have_key") {
+			const int sequence = CETestCLI::intField(entry, "resource", 0);
+			const int service = CETestCLI::intField(entry, "value2", 0);
+			if (!isKQ2AtariST10() || sequence > 7 || service > 1 || _debug.enabled || _restartGame || shouldQuit() ||
+				cycleInnerLoopIsActive() || _keyQueueStart != _keyQueueEnd || ConfMan.getBool("tts_enabled")) {
+				delete result["kind"]; return fail("have_key_requires_stable_idle_input");
+			}
+			// Fixed translated queues and IF programs; never caller-supplied keys/code.
+			struct RestoreInputContext {
+				AgiEngine &vm;
+				int queue[KEY_QUEUE_SIZE], start, end;
+				byte key;
+				Mouse mouse;
+				AgiLogic *logic;
+				int nr;
+				bool savedExit, savedTest, inner, prompt;
+				bool controllers[MAX_CONTROLLERS];
+				int16 innerType;
+				RestoreInputContext(AgiEngine &v) : vm(v), start(v._keyQueueStart), end(v._keyQueueEnd),
+					key(v._st10Key), mouse(v._mouse), logic(v._game._curLogic), nr(v._game.curLogicNr),
+					savedExit(v._game.exitAllLogics), savedTest(v._game.testResult),
+					inner(v._game.cycleInnerLoopActive), prompt(v._text->promptIsEnabled()), innerType(v._game.cycleInnerLoopType) {
+					memcpy(queue, v._keyQueue, sizeof(queue));
+					memcpy(controllers, v._game.controllerOccurred, sizeof(controllers));
+				}
+				~RestoreInputContext() {
+					memcpy(vm._keyQueue, queue, sizeof(queue));
+					vm._keyQueueStart = start; vm._keyQueueEnd = end; vm._st10Key = key; vm._mouse = mouse;
+					vm._game._curLogic = logic; vm._game.curLogicNr = nr;
+					vm._game.exitAllLogics = savedExit; vm._game.testResult = savedTest;
+					vm._game.cycleInnerLoopActive = inner; vm._game.cycleInnerLoopType = innerType;
+					memcpy(vm._game.controllerOccurred, controllers, sizeof(controllers));
+					if (prompt) vm._text->promptEnable(); else vm._text->promptDisable();
+				}
+			} restoreInput(*this);
+			const int queues[][4] = {{0}, {97, 0}, {13, 0}, {AGI_KEY_UP, 0}, {AGI_KEY_F5, 0},
+				{97, 98, 0}, {AGI_KEY_UP, 97, 0}, {97, AGI_KEY_F5, 98, 0}};
+			byte program[32] = {};
+			AgiLogic logic;
+			logic.data = program; logic.size = sizeof(program);
+			_game._curLogic = &logic; _game.curLogicNr = 255; _game.exitAllLogics = false;
+			JSONArray flows;
+			for (int negations = 0; negations < 3; ++negations) {
+				_keyQueueStart = _keyQueueEnd = 0; _st10Key = 0;
+				for (int key : queues[sequence]) { if (key) { keyEnqueue(key); } }
+				memset(program, 0, sizeof(program)); program[0] = 0xff;
+				for (int n = 0; n < negations; ++n) program[n + 1] = 0xfd;
+				program[negations + 1] = 14; program[negations + 2] = 0xff; program[negations + 3] = 1;
+				_game.vars[15] = CETestCLI::intField(entry, "value", 0);
+				if (service) {
+					_text->promptDisable();
+					processAGIEvents();
+				}
+				for (int call = 0; call < 4; ++call) {
+					logic.cIP = 1;
+					const bool taken = testIfCode(255);
+					JSONObject flow;
+					flow["negations"] = new JSONValue((long long)negations);
+					flow["call"] = new JSONValue((long long)call);
+					flow["result"] = new JSONValue(taken);
+					flow["ip"] = new JSONValue((long long)logic.cIP);
+					flow["remaining"] = new JSONValue((long long)((_keyQueueEnd - _keyQueueStart + KEY_QUEUE_SIZE) % KEY_QUEUE_SIZE));
+					flow["restart_byte"] = new JSONValue((long long)_game.vars[15]);
+					flows.push_back(new JSONValue(flow));
+				}
+			}
+			result["flows"] = new JSONValue(flows);
+		} else if (kind == "key_system_slots") {
 			const int confirm = CETestCLI::intField(entry, "value2", 0);
 			if (!isKQ2AtariST10() || confirm > 1) { delete result["kind"]; return fail("invalid_key_slot_fixture"); }
 			const byte savedKey = _st10Key;

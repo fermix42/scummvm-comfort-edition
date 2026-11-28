@@ -120,7 +120,7 @@ void condController(AgiGame *state, AgiEngine *vm, uint8 *p) {
 
 void condHaveKey(AgiGame *state, AgiEngine *vm, uint8 *p) {
 	// Only check for key when there is not already one set by scripts
-	if (vm->getVar(VM_VAR_KEY)) {
+	if (!vm->isKQ2AtariST10() && vm->getVar(VM_VAR_KEY)) {
 		state->testResult = true;
 #ifdef USE_TTS
 		vm->stopTextToSpeech(false);
@@ -133,7 +133,10 @@ void condHaveKey(AgiGame *state, AgiEngine *vm, uint8 *p) {
 	vm->cycleInnerLoopInactive();
 	if (key) {
 		debugC(5, kDebugLevelInput, "keypress = %02x", key);
-		vm->setVar(VM_VAR_KEY, key);
+		// ST $2044 consumes one translated event per evaluation; it has no
+		// script KEY latch. Retain the inherited latch for other editions.
+		if (!vm->isKQ2AtariST10())
+			vm->setVar(VM_VAR_KEY, key);
 		state->testResult = true;
 #ifdef USE_TTS
 		vm->stopTextToSpeech(false);
@@ -458,7 +461,11 @@ bool AgiEngine::testIfCode(int16 logicNr) {
 			skipInstruction(op);
 
 			// NOT mode is enabled only for one instruction
-			if (notMode)
+			// ST $2044 returns the event pointer (keyboard also sets bit0),
+			// and $56ac XORs its low byte with NOT before testing it. Original
+			// queue records are 2 mod4 at the verified TOS load alignment, so
+			// an existing event stays true under NOT. Empty queue still negates.
+			if (notMode && !(isKQ2AtariST10() && op == 14 && state->testResult))
 				state->testResult = !state->testResult;
 			notMode = false;
 

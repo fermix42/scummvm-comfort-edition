@@ -275,3 +275,26 @@ fixed predicate patterns with ten fixed signed offsets each, returning predicate
 result and next instruction position. Branch destinations are never executed.
 The local program and VM pointer/context are restored before gameplay resumes.
 This fixture does not qualify whole-script execution, calls or scheduling.
+
+
+`have_key` runs three fixed IF/HAVE.KEY programs with zero, one or two NOT
+markers, each evaluated four times against one of eight fixed translated queues.
+`resource` selects that fixed queue, `value` supplies raw restart byte15, and
+`value2` 0/1 selects no service or one normal disabled-input service before the
+predicates. It accepts no caller key codes or bytecode. Requires exact edition,
+silent initialized stable VM, no active inner loop, empty owner queue and TTS off.
+The queue, mouse, host key latch, controllers, prompt enable flag and VM context
+are restored, in addition to the common variable/flag/ego/RNG mementos. It pumps
+host input only within the isolated native test process; concurrent human input
+is outside this fixture's controlled-input assumptions.
+
+`agi_atarist_have_key_differential.py` executes the original complete IF path,
+condition and queue at base0 and observed full-system load base0x1b018 with PRG
+relocations applied. Keyboard3510 and joystick3660 hardware fetch return empty;
+preloaded translated events are real queue records. `--disabled-service` adds
+original69de before the predicates. This does not qualify input translation,
+enabled service draining, repeat, joystick hardware or full controller actions.
+Original event-pointer low-byte NOT behavior is preserved for the verified queue
+alignment, rather than assuming every condition returns a canonical boolean.
+`test_kq2_atarist_skip_intro.py` requires a valid original skipped-intro report;
+it compares the settled native beach target after Enter through normal input.

@@ -645,7 +645,9 @@
         "executable_sha256": "027fdb11daa1c7d85b2775387a697b5dbe9b81e0c99c727bd12293b763607c23",
         "evidence": "Private state-after-state-key-before/summary.json; all71063 fixtures pass, with20 canonical controller slots and two isolated adjacent-byte probes"
       },
-      "implementation_commits": [],
+      "implementation_commits": [
+        "40351f599dc"
+      ],
       "remaining": "Bounded object0 coordinate predicate. Full input/collision/VM scheduling scope remains open."
     },
     {
@@ -684,8 +686,89 @@
         ],
         "original_live_evidence": "Original STX Hatari F7/Return settled restart, and skipped/unskipped beach, all at room1 x100 y100. Both source disks unchanged; private original-live-restart-F7-settled and original-skipped-intro-restart-settled."
       },
-      "implementation_commits": [],
+      "implementation_commits": [
+        "40351f599dc"
+      ],
       "remaining": "Named host KEY/RESTART integration only; full have-key/event buffering remains open. Owner-requested CE F9 intentionally corresponds to original F7 restart. Original key service/raw flag writes execute; restart world/UI helpers stubbed in isolated oracle and independently exercised in live Hatari. Old lifecycle room97 expectation rejected against actual original; first original F9-action probe invalid, first F7 sample incomplete during reload, both retained."
+    },
+    {
+      "id": "F21",
+      "contract": "HAVE.KEY consumes queued events and retains original noncanonical NOT behavior",
+      "work_package": 6,
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent",
+      "original_addresses": [
+        "0x2044",
+        "0x25dc",
+        "0x56ac",
+        "0x69de"
+      ],
+      "original_contract": "Each condition evaluation pops one translated event. Any nonzero event pointer tests true, including direction/controller records. NOT XORs the low pointer byte rather than canonicalizing first: at verified queue/load alignment a present event remains true under NOT; empty queue negates normally. Raw restart v15 is untouched.",
+      "compiled_before": {
+        "cases": 384,
+        "mismatches": 200,
+        "executable_sha256": "bd76c1805587b1751843693e1686b019d73b8496d224487edcfd417fd273cdb3",
+        "evidence": "Private have-key-before/summary.json"
+      },
+      "original_evidence": "Private have-key-original-relocated/original.json:384 predicates each at text-relative base0 and independently observed original live load base0x1b018; PRG relocations applied.",
+      "implementation_commits": [],
+      "remaining": "Fixed translated queues only; keyboard/joystick hardware fetch boundaries stubbed empty. Enabled service draining/order, controller built-ins, repeat and full joystick hardware remain unqualified. CE keys and storage policy retained. Intermediate F21-only native skip failure resolves after F22; title-loop guard rejected one partial fixture attempt, preserved as INCOMPLETE; batched stable-boundary run passes.",
+      "compiled_equivalence": {
+        "cases": 384,
+        "mismatches": 0,
+        "executable_sha256": "fec95b39f77c9e8fb1a52acdfe0af8a68cdb63b3824cb46ee0e678d10b9dde34",
+        "evidence": "Private have-key-final-stable/summary.json",
+        "native_regressions": [
+          "Skipped intro matches independently observed original room1,(100,100)",
+          "Unskipped intro/hat/sound0 YM trace PASS",
+          "Chapel page acknowledgement/complete open-door echo PASS",
+          "Modern empty/occupied slot0/manual slot1 PASS",
+          "F2/F5/F7/F9, periodic autosave, manual slot0 rejection, cold restores PASS",
+          "DOS movement/native save/load/version11 PASS",
+          "Original-target RNG cold restore/restart PASS;0 and3 intervening draws",
+          "Core3196 and prior IF/NOT14520 differential comparisons PASS",
+          "475 CxxTest+CE4+Snatcher62 PASS"
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "contract": "Disabled command input must preserve the translated event queue",
+      "work_package": 6,
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent",
+      "original_addresses": [
+        "0x69de",
+        "0x69e6",
+        "0x8c6c"
+      ],
+      "original_contract": "Normal input service returns before dequeue, text editing, direction changes or controller dispatch when input-enabled byte8c6c is zero. Later HAVE.KEY consumes the preserved events. This differs from inner UI key waits, which still consume input.",
+      "compiled_before": {
+        "cases": 384,
+        "mismatches": 104,
+        "executable_sha256": "54d9e60b8a5d3493dd83c293d93ef671c8f00c870b93508ea2577a92ab626407",
+        "evidence": "Private have-key-service-before/summary.json"
+      },
+      "native_before": "Private have-key-service-before-skip: Enter remains on title room97 at timeout after isolated F21 fix, demonstrating cached key previously masked service consumption.",
+      "implementation_commits": [],
+      "remaining": "Fixed translated queues only; keyboard/joystick hardware fetch boundaries stubbed empty. Enabled service draining/order, controller built-ins, repeat and full joystick hardware remain unqualified. CE keys and storage policy retained. Intermediate F21-only native skip failure resolves after F22; title-loop guard rejected one partial fixture attempt, preserved as INCOMPLETE; batched stable-boundary run passes.",
+      "compiled_equivalence": {
+        "cases": 384,
+        "mismatches": 0,
+        "executable_sha256": "fec95b39f77c9e8fb1a52acdfe0af8a68cdb63b3824cb46ee0e678d10b9dde34",
+        "evidence": "Private have-key-service-after/summary.json",
+        "native_regressions": [
+          "Skipped intro matches independently observed original room1,(100,100)",
+          "Unskipped intro/hat/sound0 YM trace PASS",
+          "Chapel page acknowledgement/complete open-door echo PASS",
+          "Modern empty/occupied slot0/manual slot1 PASS",
+          "F2/F5/F7/F9, periodic autosave, manual slot0 rejection, cold restores PASS",
+          "DOS movement/native save/load/version11 PASS",
+          "Original-target RNG cold restore/restart PASS;0 and3 intervening draws",
+          "Core3196 and prior IF/NOT14520 differential comparisons PASS",
+          "475 CxxTest+CE4+Snatcher62 PASS"
+        ]
+      }
     }
   ],
   "contracts": [
@@ -969,7 +1052,10 @@
         "Audit source-model checks are not compiled CE execution"
       ],
       "regressions": [],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [
+        "See finding F05. Full handler/subsystem status retains its documented scope; component evidence is not full qualification."
+      ]
     },
     {
       "id": "commands.0c",
@@ -1013,7 +1099,10 @@
         "Audit source-model checks are not compiled CE execution"
       ],
       "regressions": [],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [
+        "See findings F17, F18. Full handler/subsystem status retains its documented scope; component evidence is not full qualification."
+      ]
     },
     {
       "id": "commands.0e",
@@ -1145,7 +1234,10 @@
         "Audit source-model checks are not compiled CE execution"
       ],
       "regressions": [],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [
+        "See finding F08. Full handler/subsystem status retains its documented scope; component evidence is not full qualification."
+      ]
     },
     {
       "id": "commands.14",
@@ -1463,7 +1555,10 @@
         "Audit source-model checks are not compiled CE execution"
       ],
       "regressions": [],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [
+        "See finding F08. Full handler/subsystem status retains its documented scope; component evidence is not full qualification."
+      ]
     },
     {
       "id": "commands.22",
@@ -1573,7 +1668,10 @@
         "Audit source-model checks are not compiled CE execution"
       ],
       "regressions": [],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [
+        "See finding F08. Full handler/subsystem status retains its documented scope; component evidence is not full qualification."
+      ]
     },
     {
       "id": "commands.27",
@@ -2204,7 +2302,10 @@
         "Audit source-model checks are not compiled CE execution"
       ],
       "regressions": [],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [
+        "See finding F07. Full handler/subsystem status retains its documented scope; component evidence is not full qualification."
+      ]
     },
     {
       "id": "commands.43",
@@ -2238,6 +2339,9 @@
           ],
           "limitations": "Does not qualify complete move.obj.v motion lifecycle or all side effects"
         }
+      ],
+      "established_bounded_evidence": [
+        "See finding F01. Full handler/subsystem status retains its documented scope; component evidence is not full qualification."
       ]
     },
     {
@@ -2261,7 +2365,10 @@
         "Accepted-input/authored-debug bounded integration evidence exists; full boundaries not qualified"
       ],
       "regressions": [],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [
+        "See finding F04. Full handler/subsystem status retains its documented scope; component evidence is not full qualification."
+      ]
     },
     {
       "id": "commands.45",
@@ -2284,7 +2391,10 @@
         "Accepted-input/authored-debug bounded integration evidence exists; full boundaries not qualified"
       ],
       "regressions": [],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [
+        "See finding F04. Full handler/subsystem status retains its documented scope; component evidence is not full qualification."
+      ]
     },
     {
       "id": "commands.46",
@@ -2311,7 +2421,10 @@
       ],
       "implementation_commits": [],
       "evidence": "Private VM-scalar/summary.json",
-      "ce_executable_sha256": "c35c2c81ab352b36ab3bff5e1fed59b44b70e9cbdaf3de252d2397bf9b7b3316"
+      "ce_executable_sha256": "c35c2c81ab352b36ab3bff5e1fed59b44b70e9cbdaf3de252d2397bf9b7b3316",
+      "established_bounded_evidence": [
+        "See finding F04. Full handler/subsystem status retains its documented scope; component evidence is not full qualification."
+      ]
     },
     {
       "id": "commands.47",
@@ -2334,7 +2447,10 @@
         "Accepted-input/authored-debug bounded integration evidence exists; full boundaries not qualified"
       ],
       "regressions": [],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [
+        "See findings F04, F17, F18. Full handler/subsystem status retains its documented scope; component evidence is not full qualification."
+      ]
     },
     {
       "id": "commands.48",
@@ -2434,6 +2550,9 @@
           ],
           "limitations": "Selected byte-coordinate/width boundaries; not a proof of arbitrary corrupted 16-bit object states"
         }
+      ],
+      "established_bounded_evidence": [
+        "See finding F03. Full handler/subsystem status retains its documented scope; component evidence is not full qualification."
       ]
     },
     {
@@ -2566,7 +2685,10 @@
         "Audit source-model checks are not compiled CE execution"
       ],
       "regressions": [],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [
+        "See finding F22. Full handler/subsystem status retains its documented scope; component evidence is not full qualification."
+      ]
     },
     {
       "id": "commands.52",
@@ -2589,7 +2711,10 @@
         "Accepted-input/authored-debug bounded integration evidence exists; full boundaries not qualified"
       ],
       "regressions": [],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [
+        "See finding F04. Full handler/subsystem status retains its documented scope; component evidence is not full qualification."
+      ]
     },
     {
       "id": "commands.53",
@@ -3061,22 +3186,27 @@
       "name": "have.key",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x2044",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — both",
+      "original_contract": "Each condition evaluation pops one translated event. Any nonzero event pointer tests true, including direction/controller records. NOT XORs the low pointer byte rather than canonicalizing first: at verified queue/load alignment a present event remains true under NOT; empty queue negates normally. Raw restart v15 is untouched.",
       "ce_implementation": "&condHaveKey",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Original CPU VM/condition/queue execution at base0 and relocated0x1b018",
+        "Actual compiled production testIfCode/condHaveKey/processAGIEvents"
       ],
       "static_sites": 2,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "768 predicates:8 fixed queues ×4 raw restart states ×3 NOT counts ×4 repeated evaluations, with/without disabled input service",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Hardware keyboard3510/joystick3660 fetch stubbed empty",
+        "Input translation, normal service order, repeat and full joystick behavior remain unqualified"
       ],
-      "regressions": [],
-      "implementation_commits": []
+      "regressions": [
+        "devtools/ce/agi_atarist_have_key_differential.py"
+      ],
+      "implementation_commits": [],
+      "evidence": "Private have-key-final-stable/summary.json and have-key-service-after/summary.json",
+      "ce_executable_sha256": "fec95b39f77c9e8fb1a52acdfe0af8a68cdb63b3824cb46ee0e678d10b9dde34"
     },
     {
       "id": "conditions.0f",
@@ -3292,7 +3422,8 @@
       "established_bounded_evidence": [
         "F20 named KEY/RESTART slot sequences512 cases",
         "Live original F7 restart/settled beach and owner-requested CE F9 lifecycle match",
-        "Controller slots0..19 boolean states; isolated handlers only"
+        "Controller slots0..19 boolean states; isolated handlers only",
+        "F21/F22:768 queued-event/NOT/disabled-service predicates; original relocated and text-relative; native skip/full intro and CE key/save regressions pass"
       ],
       "remaining_qualification": [
         "Original event types, buffering, consumption, controllers, joystick and have-key semantics"
@@ -3683,6 +3814,28 @@
         "Canonical controller domain0..19; slots20/21 only isolated byte-read probes, no full input/event processing",
         "Original helpers unstubbed; high-word inventory/invalid indices unqualified"
       ]
+    },
+    {
+      "contract": "HAVE.KEY event consumption and disabled-input service",
+      "work_package": 6,
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent",
+      "original_addresses": [
+        "0x2044",
+        "0x25dc",
+        "0x56ac",
+        "0x69de"
+      ],
+      "coverage": "768 fixed predicates; original executed at base0 and actual observed relocated0x1b018",
+      "ce_executable_sha256": "fec95b39f77c9e8fb1a52acdfe0af8a68cdb63b3824cb46ee0e678d10b9dde34",
+      "evidence": [
+        "Private have-key-final-stable/summary.json",
+        "Private have-key-service-after/summary.json"
+      ],
+      "limitations": [
+        "Hardware fetch3510/3660 stubbed empty; fixed translated queues only",
+        "Enabled service order/controller built-ins/repeat/joystick still open"
+      ]
     }
   ],
   "regression_checkpoints": [
@@ -3773,6 +3926,25 @@
       "limitations": [
         "Native F9 is owner-requested; original F7 maps restart",
         "Full input event consumption/scheduler and high system aliases remain open"
+      ]
+    },
+    {
+      "name": "F21/F22 input queue integration",
+      "ce_executable_sha256": "fec95b39f77c9e8fb1a52acdfe0af8a68cdb63b3824cb46ee0e678d10b9dde34",
+      "checks": [
+        "Skipped intro matches independently observed original room1,(100,100)",
+        "Unskipped intro/hat/sound0 YM trace PASS",
+        "Chapel page acknowledgement/complete open-door echo PASS",
+        "Modern empty/occupied slot0/manual slot1 PASS",
+        "F2/F5/F7/F9, periodic autosave, manual slot0 rejection, cold restores PASS",
+        "DOS movement/native save/load/version11 PASS",
+        "Original-target RNG cold restore/restart PASS;0 and3 intervening draws",
+        "Core3196 and prior IF/NOT14520 differential comparisons PASS",
+        "475 CxxTest+CE4+Snatcher62 PASS"
+      ],
+      "evidence": "Private have-key-final-*; build-unit-tests-after-have-key.log",
+      "exclusions": [
+        "have-key-final/INCOMPLETE.txt: title inner-loop guard rejected later request; no completed comparison"
       ]
     }
   ]

@@ -250,7 +250,15 @@ uint16 AgiEngine::processAGIEvents() {
 	ScreenObjEntry *screenObjEgo = &_game.screenObjTable[SCREENOBJECTS_EGO_ENTRY];
 
 	wait(10);
-	uint16 key = doPollKeyboard();
+	uint16 key = 0;
+	if (isKQ2AtariST10() && !cycleInnerLoopIsActive() && !_text->promptIsEnabled()) {
+		// Original $69de returns before dequeuing when input-enable $8c6c
+		// is clear. Keep host events queued for the script's HAVE.KEY or a
+		// later enabled input service; inner UI loops still consume input.
+		processScummVMEvents();
+	} else {
+		key = doPollKeyboard();
+	}
 
 	if (!cycleInnerLoopIsActive()) {
 		// Click-to-walk mouse interface
