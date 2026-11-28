@@ -1021,6 +1021,42 @@
         "Private F27-original-live-objects/summary.json",
         "Private F27-original-save-registration.json"
       ]
+    },
+    {
+      "id": "F28",
+      "contract": "Relocation horizon handling and ego lateral probes",
+      "work_package": 2,
+      "original_addresses": [
+        "0x27c8",
+        "0x27f8",
+        "0x2882",
+        "0x293c",
+        "0x1d62",
+        "0x1c10"
+      ],
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent — bounded relocation",
+      "original_contract": "Original27c8 first validates supplied coordinates; ego pointer alone tries X-width (negative becomes1), then originalX+width (if >159 becomes159-width); each probe short-circuits validity/collision/priority. Failed ego probes leave the right probe as spiral origin. NPC starts spiral at supplied coordinates; no horizon pre-clamp.",
+      "compiled_before": {
+        "cases": 1440,
+        "mismatches": 572,
+        "executable_sha256": "1116b86d052292b287dda7c054a9311f9aeed4245e5fb361a3fe1345781d8db4",
+        "evidence": "Private relocation-before/summary.json"
+      },
+      "compiled_after": {
+        "cases": 1440,
+        "mismatches": 0,
+        "executable_sha256": "ecd41432861cac279b1bcc01d4fcbd45c8aafd3f2ccbc346524c76a505cf39fe",
+        "evidence": "Private relocation-after/summary.json"
+      },
+      "test": "devtools/ce/agi_atarist_fix_position_differential.py",
+      "fixture_commit": "245672c4beb",
+      "limitations": [
+        "Selected x -1/0/1/74/80/90/110/153/159/160 and y35/36/37/100/167/168; widths1/6/49, height32, fixed priority4, horizon36; clear/black-obstacle/trigger/drawn registered peer scenes.",
+        "Not full motion/cycle/VM or graphics publication qualification. Ignored horizon, automatic priority, other dimensions, signed-wrap geometry, byte leg-counter rollover/very long searches and impossible-position termination remain open.",
+        "Output comparison covers final coordinates and raw water/trigger variables, not every object byte or every caller. Original CPU routine execution uses no helper stubs; list has three explicitly registered objects."
+      ],
+      "excluded_evidence": "Private relocation-original/INVALID.txt: initial original fixture used update16 in place of drawn1; excluded before production change. Valid original scene guard requires peer collision displacement."
     }
   ],
   "contracts": [
@@ -3644,7 +3680,8 @@
         "Controlled wander144/follow1200 RNG consumer cases",
         "F24 pure position-validity:15960 synthetic +13976 actual-cel-shape boundary comparisons; current predicate state unchanged. Collision/priority/fix search separate.",
         "F25 collision eligibility:1024 direct+1024 stop.motion-then-predicate cases; original registered count/pointers retained. Full active-list lifecycle separate.",
-        "Priority/water/trigger predicate:14736 cases incl all168 default bands and39 actual widths. Existing CE helper retained."
+        "Priority/water/trigger predicate:14736 cases incl all168 default bands and39 actual widths. Existing CE helper retained.",
+        "F28:1440 relocation comparisons, no original helper stubs; horizon pre-clamp removed and ego lateral probes restored for exact edition."
       ],
       "remaining_qualification": [
         "Full position validation, priority/collision/fixPosition spiral, blocks, edge flags and complete motion scheduling"
@@ -4249,6 +4286,28 @@
         "Raw v16 informational compatibility remains separately unqualified",
         "No complete allocator failure or resource-lifetime equivalence claim"
       ]
+    },
+    {
+      "contract": "Relocation search and ego-only lateral probes",
+      "work_package": 2,
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent — bounded relocation",
+      "original_addresses": [
+        "0x27c8"
+      ],
+      "original_contract": "Original27c8 first validates supplied coordinates; ego pointer alone tries X-width (negative becomes1), then originalX+width (if >159 becomes159-width); each probe short-circuits validity/collision/priority. Failed ego probes leave the right probe as spiral origin. NPC starts spiral at supplied coordinates; no horizon pre-clamp.",
+      "ce_implementation": "Exact edition fixPosition validates original position and ego probes; other AGI retains inherited horizon clamp.",
+      "coverage": "1440 original-versus-compiled cases PASS after572 pre-fix differences; no original helper stubs",
+      "evidence": [
+        "Private relocation-before/summary.json",
+        "Private relocation-after/summary.json"
+      ],
+      "limitations": [
+        "Selected x -1/0/1/74/80/90/110/153/159/160 and y35/36/37/100/167/168; widths1/6/49, height32, fixed priority4, horizon36; clear/black-obstacle/trigger/drawn registered peer scenes.",
+        "Not full motion/cycle/VM or graphics publication qualification. Ignored horizon, automatic priority, other dimensions, signed-wrap geometry, byte leg-counter rollover/very long searches and impossible-position termination remain open.",
+        "Output comparison covers final coordinates and raw water/trigger variables, not every object byte or every caller. Original CPU routine execution uses no helper stubs; list has three explicitly registered objects."
+      ],
+      "ce_executable_sha256": "ecd41432861cac279b1bcc01d4fcbd45c8aafd3f2ccbc346524c76a505cf39fe"
     }
   ],
   "regression_checkpoints": [
@@ -4437,6 +4496,28 @@
       ],
       "implementation_commit": "f9b162882db",
       "github_readback": "Parent34 and WP1-WP9 issues296-304 updated and exact body readback verified"
+    },
+    {
+      "name": "F28 relocation correction",
+      "executable_sha256": "ecd41432861cac279b1bcc01d4fcbd45c8aafd3f2ccbc346524c76a505cf39fe",
+      "private_evidence_prefix": "relocation-",
+      "results": [
+        "1440 relocation comparisons PASS after572 baseline differences",
+        "15960 position validity,1024 stop.motion/collision,14736 priority,2304 registration/pre-motion comparisons PASS",
+        "3069 core cases PASS",
+        "DOS movement/native save/load/version11 PASS",
+        "F2/F5/F7/F9/autosave/manual slot0 protection/cold restores PASS",
+        "Chapel paging/complete open-door echo PASS",
+        "Bell/save-load PASS; half swing2.93535s",
+        "475 CxxTest+4 CE+62 Snatcher tests PASS",
+        "Fresh unskipped intro/hat/original-driver YM trace/original beach100,100 and logical identities PASS"
+      ],
+      "pending": [],
+      "limitations": [
+        "Selected x -1/0/1/74/80/90/110/153/159/160 and y35/36/37/100/167/168; widths1/6/49, height32, fixed priority4, horizon36; clear/black-obstacle/trigger/drawn registered peer scenes.",
+        "Not full motion/cycle/VM or graphics publication qualification. Ignored horizon, automatic priority, other dimensions, signed-wrap geometry, byte leg-counter rollover/very long searches and impossible-position termination remain open.",
+        "Output comparison covers final coordinates and raw water/trigger variables, not every object byte or every caller. Original CPU routine execution uses no helper stubs; list has three explicitly registered objects."
+      ]
     }
   ]
 }

@@ -423,3 +423,39 @@ and 13; 271 memory and seven disk malformed-extension rejections. Original
 allocation/position/graphics helpers are stubbed in component probes. Full
 per-frame AI/cycle/VM ordering, previous-position publication and duplicate sprite
 background ownership remain unqualified; this is bounded F27 qualification.
+
+
+## Atari ST relocation search (F28)
+
+`agi_atarist_fix_position_differential.py` compares actual original `$27c8`
+with production `fixPosition`. Original `$293c` validity, `$1d62` registered
+collision and `$1c10` priority all execute without helper stubs. The PRG identity
+is checked before execution; return-PC/instruction-budget and response-count
+checks reject incomplete runs. A scene guard requires the drawn peer to cause
+relocation. The first original capture accidentally used update bit 16 for drawn
+bit 1; it is marked INVALID and excluded from qualification.
+
+The original first tests the supplied position. If it fails for the ego pointer,
+it probes original-X minus width (negative becomes 1), then original-X plus width
+(values above 159 become 159-width). Each probe uses short-circuit validity,
+collision and priority tests. If both fail, spiral search starts at the right
+probe. NPCs search from the supplied position. There is no initial horizon+1
+clamp. CE's inherited clamp and missing ego probes are F28.
+
+The fixed matrix has 1,440 cases: ego/NPC, widths 1/6/49, height 32, horizon 36,
+fixed priority 4, selected coordinates around the horizon and picture boundaries,
+and four scenes (clear, black rectangle, trigger rectangle, drawn registered
+peer). It compares final coordinates and raw water/trigger variables. The fixture
+backs up and restores all screen objects, both logical planes, registry and
+variables. The pre-fix compiled executable has 572 mismatches; raw evidence and
+executable hashes stay in the existing private reconstruction validation root.
+All 1,440 cases pass after the correction. Fresh unskipped intro/hat/YM trace
+and original beach target, bell/save-load, chapel paging/echo, CE keys/autosave/
+slot-0/cold restores, DOS save compatibility, prior predicates/registration phase
+and the 475 CxxTest + 4 CE + 62 Snatcher checks also pass.
+
+This is bounded relocation qualification, not whole-loop motion or graphics
+publication. Ignored horizon, automatic priority, other dimensions, signed-wrap
+geometry, very long searches/byte leg-counter rollover, impossible-position
+termination and caller scheduling remain separate. Original script/resources
+and owner installations are unchanged.

@@ -348,9 +348,32 @@ void AgiEngine::fixPosition(int16 screenObjNr) {
 void AgiEngine::fixPosition(ScreenObjEntry *screenObj) {
 	debugC(4, kDebugLevelSprites, "adjusting view table entry #%d (%d,%d)", screenObj->objectNr, screenObj->xPos, screenObj->yPos);
 
-	// test horizon
-	if ((!(screenObj->flags & fIgnoreHorizon)) && screenObj->yPos <= _game.horizon)
+	const bool st10 = isKQ2AtariST10();
+	if (st10) {
+		// Original $27c8: try the supplied position before any adjustment.
+		auto valid = [this, screenObj]() {
+			return checkPosition(screenObj) && !checkCollision(screenObj) && checkPriority(screenObj);
+		};
+		if (valid())
+			return;
+		// $27f8 checks the ego pointer, not its logical object number.
+		if (screenObj == &_game.screenObjTable[SCREENOBJECTS_EGO_ENTRY]) {
+			const int16 originalX = screenObj->xPos;
+			screenObj->xPos = int16(originalX - screenObj->xSize);
+			if (screenObj->xPos < 0)
+				screenObj->xPos = 1;
+			if (valid())
+				return;
+			screenObj->xPos = int16(originalX + screenObj->xSize);
+			if (screenObj->xPos > SCRIPT_WIDTH - 1)
+				screenObj->xPos = SCRIPT_WIDTH - 1 - screenObj->xSize;
+			if (valid())
+				return;
+			// If neither probe works, the spiral starts at the right probe.
+		}
+	} else if (!(screenObj->flags & fIgnoreHorizon) && screenObj->yPos <= _game.horizon) {
 		screenObj->yPos = _game.horizon + 1;
+	}
 
 	int dir = 0;
 	int count = 1;

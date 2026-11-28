@@ -43,14 +43,14 @@ def capture(prg,cases):
         struct.pack_into('>HHH',obj,2,0 if case['ego'] else 1,case['candidate_x']&65535,case['candidate_y'])
         struct.pack_into('>I',obj,0x1a,0x20000)
         struct.pack_into('>HHHH',obj,0x26,case['candidate_x']&65535,case['candidate_y'],case['width'],32)
-        struct.pack_into('>HH',obj,0x3a,4,0x14)
+        struct.pack_into('>HH',obj,0x3a,4,0x5)
         u.mem_write(ptr,bytes(obj))
         u.mem_write(0x20000,bytes([case['width']]))
         other=bytearray(66)
         struct.pack_into('>HHH',other,2,2,80,100)
         struct.pack_into('>H',other,0x28,100)
         struct.pack_into('>H',other,0x2a,10)
-        struct.pack_into('>H',other,0x3c,0x10 if case['resource']==3 else 0)
+        struct.pack_into('>H',other,0x3c,1 if case['resource']==3 else 0)
         u.mem_write(0x26084,bytes(other))
         u.mem_write(0x8706,struct.pack('>H',36))
         u.mem_write(0x8489,bytes([17])); u.mem_write(0x848f,bytes([23]))
@@ -80,6 +80,10 @@ def main():
             (-1,0,1,74,80,90,110,153,159,160),(35,36,37,100,167,168),
             (1,6,49),(0,1),range(4))]
     expected=capture(prg,cases)
+    # Guard the independent oracle scene: original drawn bit is1, not update16.
+    collision=[r for c,r in zip(cases,expected) if c['candidate_x']==80 and
+        c['candidate_y']==100 and c['width']==6 and c['resource']==3]
+    assert len(collision)==2 and all((r['x'],r['y'])!=(80,100) for r in collision)
     (args.artifacts/'original.json').write_text(json.dumps(dict(cases=cases,results=expected,
         original_interpreter_sha256=IDENTITY,stubbed_helpers=[]),indent=2)+'\n',encoding='utf-8')
     if args.original_only:
