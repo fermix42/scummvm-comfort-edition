@@ -89,7 +89,11 @@
         "evidence": "Private atarist-reconstruction-20261127/F01-move/summary.json",
         "coverage": "Immediate/variable step distinction, zero retains old, variable aliases, selected byte boundaries; destination/completion fields also compared",
         "native": "Startup, animation, movement, parser, room change, save and cold restore PASS",
-        "limitations": "Other AGI regression pending next candidate; not full motion subsystem qualification"
+        "limitations": "Not full motion subsystem qualification.",
+        "later_regression": {
+          "ce_sha256": "b6e00eab9e2e39fef27be79e92c136c1b0876c774df1c5727b34add35d0c8183",
+          "test": "DOS AGI v2 gameplay/movement/save/restore PASS"
+        }
       },
       "implementation_commits": [
         "e67da895a00"
@@ -101,11 +105,22 @@
       "contract": "Parser semantics",
       "work_package": 3,
       "original_status": "Verified — both",
-      "ce_status": "Contradicted",
+      "ce_status": "Verified equivalent",
       "evidence": "doc/ce-test-cli/AGI-ATARIST-FIDELITY-AUDIT.md",
-      "compiled_equivalence": null,
-      "implementation_commits": [],
-      "remaining": "Capture compiled pre-fix failure, correct, independently compare, regress and document"
+      "compiled_equivalence": {
+        "parser_cases": 2489,
+        "movement_regression_cases": 108,
+        "mismatches": 0,
+        "ce_executable_sha256": "b6e00eab9e2e39fef27be79e92c136c1b0876c774df1c5727b34add35d0c8183",
+        "evidence": "Private atarist-reconstruction-20261127/F02-corpus/summary.json",
+        "native": "F02-prompt accepts look tree; rejects unknown suffix and punctuation with original-style message",
+        "other_agi": "DOS AGI v2 movement and normal save/load, format 11 PASS",
+        "limitations": "Corpus and normal prompt do not qualify every said condition, alternate prompt window, input mode or character encoding"
+      },
+      "implementation_commits": [
+        "5b6c64632c9"
+      ],
+      "remaining": "Bounded parser discrepancy corrected; full WP3 said/input-state and alternate UI qualification remain open."
     },
     {
       "id": "F03",
@@ -2631,5 +2646,36 @@
       "authorization": "Owner reconstruction request / CE policy"
     }
   ],
-  "github_pending_updates": []
+  "github_pending_updates": [],
+  "behavioral_contracts": [
+    {
+      "id": "parser.ST10.acceptance",
+      "original_addresses": [
+        "0x4362",
+        "0x4428",
+        "0x4480",
+        "0x251e"
+      ],
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent",
+      "behavior": "Space-only normalization; ASCII case fold; punctuation/apostrophes significant; five significant words; zero-ID words ignored; unknown input rejects whole command.",
+      "methods": [
+        "Original M68000 parser execution",
+        "Actual compiled Words parser fixture",
+        "Normal native prompt integration"
+      ],
+      "coverage": 2489,
+      "regressions": [
+        "devtools/ce/agi_atarist_differential.py --groups parser,move_step --extended-parser",
+        "devtools/ce/test_kq2_atarist_parser.py"
+      ],
+      "implementation_commits": [
+        "5b6c64632c9"
+      ],
+      "limitations": [
+        "Unknown-word display stubbed in original parser oracle; native prompt checks cover the demonstrated error paths",
+        "Alternate command-window UI, all said conditions and full input event ordering remain unqualified"
+      ]
+    }
+  ]
 }
