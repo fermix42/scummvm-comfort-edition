@@ -105,7 +105,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
 			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm",
 			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "condition_markers", "sound_driver", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
-			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "collision", "priority_check", "rng_motion_phase", "registry_lifecycle"};
+			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "fix_position", "collision", "priority_check", "rng_motion_phase", "registry_lifecycle"};
 		bool known = false;
 		for (const char *name : kinds)
 			known = known || kind == name;
@@ -510,6 +510,53 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			memcpy(before.data(), _game.screenObjTable, before.size());
 			result["collision"] = new JSONValue(checkCollision(&_game.screenObjTable[0]));
 			result["objects_unchanged"] = new JSONValue(memcmp(before.data(), _game.screenObjTable, before.size()) == 0);
+		} else if (kind == "fix_position") {
+			const int scenario = CETestCLI::intField(entry, "resource", 0);
+			const int ego = CETestCLI::intField(entry, "ego", 0);
+			const int width = CETestCLI::intField(entry, "width", 1);
+			const int x = CETestCLI::intField(entry, "candidate_x", 80);
+			const int y = CETestCLI::intField(entry, "candidate_y", 100);
+			if (!isKQ2AtariST10() || scenario > 3 || ego > 1 ||
+				(width != 1 && width != 6 && width != 49) || x < -1 || x > 160 || y < 35 || y > 168) {
+				delete result["kind"]; return fail("invalid_fixed_relocation_fixture");
+			}
+			struct RestoreScene {
+				GfxMgr &gfx;
+				AgiGame &game;
+				Array<byte> pixels, objects;
+				RestoreScene(GfxMgr &g, AgiGame &a) : gfx(g), game(a) {
+					pixels.resize(SCRIPT_WIDTH * SCRIPT_HEIGHT * 2);
+					gfx.block_save(0, 0, SCRIPT_WIDTH, SCRIPT_HEIGHT, pixels.data());
+					objects.resize(sizeof(game.screenObjTable));
+					memcpy(objects.data(), game.screenObjTable, objects.size());
+				}
+				~RestoreScene() {
+					gfx.block_restore(0, 0, SCRIPT_WIDTH, SCRIPT_HEIGHT, pixels.data());
+					memcpy(game.screenObjTable, objects.data(), objects.size());
+				}
+			} scene(*_gfx, _game);
+			memset(_game.screenObjTable, 0, sizeof(_game.screenObjTable));
+			_st10Objects.clear(); _st10Objects.append(0); _st10Objects.append(1); _st10Objects.append(2);
+			for (int n = 0; n < SCREENOBJECTS_MAX; ++n) _game.screenObjTable[n].objectNr = n;
+			ScreenObjEntry &obj = _game.screenObjTable[ego ? 0 : 1];
+			obj.xPos = x; obj.yPos = y; obj.xSize = width; obj.ySize = 32;
+			obj.xPos_prev = x; obj.yPos_prev = y;
+			obj.flags = fDrawn | fFixedPriority; obj.priority = 4;
+			ScreenObjEntry &other = _game.screenObjTable[2];
+			other.xPos = 80; other.yPos = other.yPos_prev = 100; other.xSize = 10;
+			other.flags = scenario == 3 ? fDrawn : 0;
+			_game.horizon = 36;
+			_gfx->clear(0, 4);
+			if (scenario == 1 || scenario == 2)
+				for (int py = 98; py <= 102; ++py)
+					for (int px = 75; px <= 90; ++px)
+						_gfx->putPixel(px, py, GFX_SCREEN_MASK_PRIORITY, 0, scenario == 1 ? 0 : 2);
+			_game.vars[4] = 17; _game.vars[10] = 23;
+			fixPosition(&obj);
+			result["x"] = new JSONValue((long long)obj.xPos);
+			result["y"] = new JSONValue((long long)obj.yPos);
+			result["water"] = new JSONValue((long long)_game.vars[4]);
+			result["trigger"] = new JSONValue((long long)_game.vars[10]);
 		} else if (kind == "position_valid") {
 			if (!isKQ2AtariST10()) { delete result["kind"]; return fail("fixture_requires_exact_st_edition"); }
 			for (const char *field : {"x_word", "y_word"})
