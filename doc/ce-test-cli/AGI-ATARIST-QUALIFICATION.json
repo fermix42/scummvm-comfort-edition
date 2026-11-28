@@ -1477,7 +1477,7 @@
       "contract": "Relocation spiral byte leg counter and bounded host termination",
       "work_package": 2,
       "original_status": "Verified — both for finite ordering; censored for nonreturning scenes",
-      "ce_status": "Contradicted — correction pending",
+      "ce_status": "Verified equivalent — five finite cases; intentional safe host termination for censored/empty searches",
       "original_contract": "Original27c8 uses byte remaining steps with word leg size. With two open pixels129,37 and129,166, returns129,37 after131203 checks; inherited CE returns129,166. All-blocked original exceeds10M instruction budget; CE fails to return within5s and owned test child is aborted.",
       "compiled_before": {
         "executable_sha256": "29d9076313264ccf05645fc784d193982ebbecb53615d485f5c9f045c7d79b35",
@@ -1487,13 +1487,31 @@
       },
       "evidence": [
         "Private relocation-search-order-original.json",
-        "Private relocation-search-before/summary.json"
+        "Private relocation-search-before/summary.json",
+        "Private relocation-search-after/summary.json",
+        "Private relocation-search-shapes/summary.json"
       ],
       "limitations": [
         "Nonreturn within budget is not proof of eternal nontermination.",
         "Safe host termination is authorized, independently of original-equivalence classification.",
         "Width1/height1,NPCstart0,37,fixed4,horizon36; no graphics."
-      ]
+      ],
+      "compiled_after": {
+        "executable_sha256": "f325cdbd569256bf238ed13fcf5be9cfa09bd4b88a825518fcc6aee964a1d62d",
+        "finite_cases": 5,
+        "finite_mismatches": 0,
+        "far_only_safe_fallback": [
+          158,
+          167
+        ],
+        "all_blocked_safe_pose": [
+          0,
+          37
+        ],
+        "blocked_direction": 0,
+        "blocked_flags": "0x4005",
+        "variables_restored": true
+      }
     }
   ],
   "contracts": [
@@ -4310,6 +4328,12 @@
       "status": "Intentional CE difference",
       "contract": "Existing original save-dialog glyph0x1a overridden with CE Sierra right-arrow when loading optional font",
       "authorization": "Preserved existing CE save-dialog functionality; glyph equivalence explicitly excludes this UI character"
+    },
+    {
+      "status": "Intentional CE difference",
+      "contract": "After262144 ST relocation steps, enumerate finite safe screen baselines; if none exists retain clamped geometric pose, previous=current,direction0,host no-movement flag, preserved priority/water/trigger and no fabricated completion.",
+      "authorization": "Owner assignment explicitly preserves safe host boundaries and does not require unsafe original memory behavior; bounded host termination prevents an observed VM hang.",
+      "evidence": "Original10M-instruction scenes censored; native before all-blocked exceeds5s, after terminates; finite original ordering qualified separately."
     }
   ],
   "github_pending_updates": [],
@@ -5048,6 +5072,25 @@
       ],
       "pending": [
         "Long/signed/impossible relocation, broader room/resource lifecycle and graphics publication remain open."
+      ]
+    },
+    {
+      "name": "F40 relocation byte-counter and safe host termination",
+      "executable_sha256": "f325cdbd569256bf238ed13fcf5be9cfa09bd4b88a825518fcc6aee964a1d62d",
+      "results": [
+        "Five finite original return comparisons pass including131203-check paired-pixel case",
+        "Far-only and all-blocked host cases terminate with explicitly checked state",
+        "28480 relocation shape/horizon/automatic-priority cases pass",
+        "448 scheduler cases/3584 frames pass",
+        "3069 core cases pass",
+        "Native CE keys/autosave/slot0/cold restores pass",
+        "DOS movement/save-load/version11 pass",
+        "Bell/save-load half-swing2.93357s pass",
+        "475 CxxTest+4 CE+62 Snatcher pass"
+      ],
+      "limitations": [
+        "No equivalence claim for original censored searches; safe fallback is intentional.",
+        "Signed/unsafe priority/graphics geometry and complete resource/room lifecycle remain open."
       ]
     }
   ]

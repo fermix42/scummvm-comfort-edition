@@ -354,6 +354,9 @@ void AgiEngine::fixPosition(ScreenObjEntry *screenObj) {
 	debugC(4, kDebugLevelSprites, "adjusting view table entry #%d (%d,%d)", screenObj->objectNr, screenObj->xPos, screenObj->yPos);
 
 	const bool st10 = isKQ2AtariST10();
+	const int16 suppliedX = screenObj->xPos, suppliedY = screenObj->yPos;
+	const byte suppliedWater = _game.vars[4], suppliedTrigger = _game.vars[10];
+	const byte suppliedPriority = screenObj->priority;
 	if (st10) {
 		// Original $27c8: try the supplied position before any adjustment.
 		auto valid = [this, screenObj]() {
@@ -383,40 +386,72 @@ void AgiEngine::fixPosition(ScreenObjEntry *screenObj) {
 	int dir = 0;
 	int count = 1;
 	int size = 1;
+	uint32 stAttempts = 0;
+	auto nextStep = [&count, st10]() {
+		// Original28a0/28b6/28ce/28e4 decrement a byte. A zero
+		// remaining count means256 steps, even when word leg size exceeds256.
+		count = st10 ? byte(count - 1) : count - 1;
+		return count;
+	};
 
 	while (!checkPosition(screenObj) || checkCollision(screenObj) || !checkPriority(screenObj)) {
+		if (st10 && ++stAttempts > 262144) {
+			// Host boundary: do not freeze the VM in a cyclic/empty original
+			// search. Preserve original order for the bounded prefix, then try
+			// every safe on-screen baseline exactly once. This is intentionally
+			// separate from original finite-search equivalence.
+			const int maxX = SCRIPT_WIDTH - 1 - screenObj->xSize;
+			if (screenObj->xSize > 0 && maxX >= 0) {
+				for (int y = 0; y < SCRIPT_HEIGHT; ++y) {
+					for (int x = 0; x <= maxX; ++x) {
+						screenObj->xPos = x; screenObj->yPos = y;
+						if (checkPosition(screenObj) && !checkCollision(screenObj) && checkPriority(screenObj)) return;
+					}
+				}
+			}
+			// No walkable baseline exists. Retain a safe geometric pose and
+			// report no movement, without fabricating a completion notification.
+			screenObj->xPos = CLIP<int>(suppliedX, 0, MAX(0, maxX));
+			screenObj->yPos = CLIP<int>(suppliedY, 0, SCRIPT_HEIGHT - 1);
+			screenObj->xPos_prev = screenObj->xPos;
+			screenObj->yPos_prev = screenObj->yPos;
+			screenObj->direction = 0; screenObj->flags |= fDidntMove;
+			screenObj->priority = suppliedPriority;
+			_game.vars[4] = suppliedWater; _game.vars[10] = suppliedTrigger;
+			return;
+		}
 		switch (dir) {
 		case 0: // west
 			screenObj->xPos--;
-			if (--count)
+			if (nextStep())
 				continue;
 			dir = 1;
 			break;
 		case 1: // south
 			screenObj->yPos++;
-			if (--count)
+			if (nextStep())
 				continue;
 			dir = 2;
-			size++;
+			size = st10 ? uint16(size + 1) : size + 1;
 			break;
 		case 2: // east
 			screenObj->xPos++;
-			if (--count)
+			if (nextStep())
 				continue;
 			dir = 3;
 			break;
 		case 3: // north
 			screenObj->yPos--;
-			if (--count)
+			if (nextStep())
 				continue;
 			dir = 0;
-			size++;
+			size = st10 ? uint16(size + 1) : size + 1;
 			break;
 		default:
 			break;
 		}
 
-		count = size;
+		count = st10 ? byte(size) : size;
 	}
 
 	debugC(4, kDebugLevelSprites, "view table entry #%d position adjusted to (%d,%d)", screenObj->objectNr, screenObj->xPos, screenObj->yPos);

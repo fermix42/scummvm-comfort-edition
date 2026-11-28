@@ -69,7 +69,7 @@ def main():
         launch();c.command('load',slot=8);upgraded14=state(c)
         assert movement(upgraded14)==movement(loaded14) and a.legacy14.read_bytes()==legacy14
         report['genuine14_compatibility']=dict(source_sha256=hashlib.sha256(legacy14).hexdigest(),upgraded_version=15,source_unchanged=True,previous_key_fallback='controller latch; old14 did not record independent key history')
-        c.close();c=None;report['result']='PASS' 
+        c.close();c=None;report['result']='PASS'
     except BaseException as error:
         report['error']=str(error)
         if c:c.abort()

@@ -40,7 +40,8 @@
       "status": "Partially qualified; remaining scope open",
       "evidence": [
         "F01 immediate step108 comparisons; F10 bounds2376 comparisons; full direction scheduling remains",
-        "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only."
+        "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only.",
+        "F39:576 mapped keyboard/service cases match after189 valid baseline differences; independent previous-key latch and scripted motion preserved. Physical joystick/mouse/repeat cadence remain separate."
       ]
     },
     {
@@ -89,7 +90,8 @@
       "status": "Partially qualified; remaining scope open",
       "evidence": [
         "Owner shortcuts/input conditions previously qualified; integrated player/program mode remains",
-        "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only."
+        "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only.",
+        "F39:576 mapped keyboard/service cases match after189 valid baseline differences; independent previous-key latch and scripted motion preserved. Physical joystick/mouse/repeat cadence remain separate."
       ]
     },
     {
@@ -116,7 +118,8 @@
       "status": "Partially qualified; remaining scope open",
       "evidence": [
         "F24 validity15960+13976; F28 bounded1440; expanded boundaries remain",
-        "28480 relocation cases pass:178 actual shapes, selected coordinates/scenes, ignored horizon and automatic priority; long/signed/impossible searches remain."
+        "28480 relocation cases pass:178 actual shapes, selected coordinates/scenes, ignored horizon and automatic priority; long/signed/impossible searches remain.",
+        "F40:five finite original searches match including byte rollover131203-check paired scene. Bounded262144-step prefix plus finite scan safely terminates far/empty scenes; explicit intentional host difference. Signed/unsafe geometry remains."
       ]
     },
     {
@@ -176,7 +179,8 @@
       "evidence": [
         "F27 ST13 and genuine legacy12 cold restore; movement current/previous fields serialized; integrated history replay remains",
         "Original restore metadata loop51d4..520a dynamically resets step/cycle/count from view headers, preserves stored previous coordinates at that stage. Three controlled compiled cold restores match header-derived timing; no production timing fix needed. Graphics/publication/movement replay across restore remains open.",
-        "F38 native14 movement globals cold restore, genuine12/13 compatibility and malformed-extension guards pass; previous-key8708 investigation pending."
+        "F38 native14 movement globals cold restore, genuine12/13 compatibility and malformed-extension guards pass; previous-key8708 investigation pending.",
+        "F39:Native15 exact controller/key latches+block;22 memory/11 disk guards,genuine12/13/14 upgrade/restart checks pass; broader whole-room replay remains."
       ]
     },
     {
@@ -185,7 +189,8 @@
       "status": "Partially qualified; remaining scope open",
       "evidence": [
         "F28 explicit pending boundaries; original byte leg-counter identified",
-        "Private relocation-long-original.json: actual27c8, no stubs; from0,37 width1, isolated valid targets158,167 or0,167 and all-black scene each exceed10M original instructions/273638 candidate checks, including208358 checks after byte-counter rollover. No termination/equivalence claim for these censored runs; safe host termination must be qualified separately."
+        "Private relocation-long-original.json: actual27c8, no stubs; from0,37 width1, isolated valid targets158,167 or0,167 and all-black scene each exceed10M original instructions/273638 candidate checks, including208358 checks after byte-counter rollover. No termination/equivalence claim for these censored runs; safe host termination must be qualified separately.",
+        "F40:five finite original searches match including byte rollover131203-check paired scene. Bounded262144-step prefix plus finite scan safely terminates far/empty scenes; explicit intentional host difference. Signed/unsafe geometry remains."
       ]
     },
     {

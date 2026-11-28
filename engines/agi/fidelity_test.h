@@ -840,6 +840,12 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			result["y"] = new JSONValue((long long)obj.yPos);
 			result["water"] = new JSONValue((long long)_game.vars[4]);
 			result["trigger"] = new JSONValue((long long)_game.vars[10]);
+			if (search) {
+				result["direction"] = new JSONValue((long long)obj.direction);
+				result["flags"] = new JSONValue((long long)obj.flags);
+				result["previous_x"] = new JSONValue((long long)obj.xPos_prev);
+				result["previous_y"] = new JSONValue((long long)obj.yPos_prev);
+			}
 		} else if (kind == "position_valid") {
 			if (!isKQ2AtariST10()) { delete result["kind"]; return fail("fixture_requires_exact_st_edition"); }
 			for (const char *field : {"x_word", "y_word"})

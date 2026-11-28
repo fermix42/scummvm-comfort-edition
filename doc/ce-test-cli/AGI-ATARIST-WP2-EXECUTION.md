@@ -271,3 +271,39 @@ safehostboundary. Spritebuildalreadyrejectspartialabove-top butrightguardusesHEI
 168insteadofWIDTH160; addSTintgeometryguard. DirectdrawCel usedbyaddToPicmustskip
 SToffscreenpixels toavoidunsafeoriginalwrites. Qualifycontrolledclippingseparately.
 GitHub34/297/299/301/303 F39commentsreadbackverified; priorcommit15f3b0299dc linked.
+
+## F40 correction build active
+
+F39committed20d6c8efb0a. Github34/297/299/303commitreference+F40beforecomment
+readbackverified. Currentbuild-relocation-search-correction.log handle66481 live.
+Onlychecks.cppproductionchange:STremainingcounterbyte,legsizeuint16, cap262144
+movementsteps thenfinitesafeonscreenbaselinegrid. Ifnopoint, clampssuppliedpose,
+prev=current,direction0,fDidntMove, restorespriority/water/trigger, no fabricated
+motionnotification. Renderer/priorityunsafegeometryguards NOT yetimplemented.
+Newsearchresultreadoutdirection/flags/previousXYsupportsstrongfallbackassertions.
+DoNOTeditengineswhile66481live. Afterterminalcopyprivate runtime/relocation-search-
+after.exe, run longsearchtool; mustpreservefiniteorig(129,37), terminateimpossible.
+Strengthen test --check-safe-host for faronlyreturn158,167 andallblockedreturn0,37,
+prev0,37,direction0,flags0x4005,water17/trigger23; originalcensorednotexactequivalence.
+Then28480shapes/default1440relocation,448scheduler, core3069 etcnativeintegration.
+F39source/release/ownerinstallsunchanged exceptprivatetestbinaries; alloldsrcdirty
+preserved. Save15read12/13/14/15, ownerprofilesneverusedforwrites.
+
+## F40 validated checkpoint
+
+66481buildterminalPASS. runtime/relocation-search-after.exe
+f325cdbd569256bf238ed13fcf5be9cfa09bd4b88a825518fcc6aee964a1d62d
+PASSall5finiteoriginalreturns, paired131203-checkcase129,37. Faronlyhostfallback
+158,167 andallblocked0,37/prevsame/dir0/flags4005/water17/trigger23 checked.
+28480shapes,448scheduler/3584frames,3069core,CEkeys+saves,DOS11,bell-save-load
+2.93357s,and475+4+62unitsPASS. Alllivehandles90748/5474/80396terminal; nobuildlive.
+Originalcensoredscenesexplicitlynotreturn-equivalence. Safehostfallbackintentional.
+
+Nextgeometry-safety-original.json producedbyneworiginal-onlytoolgeometry_safety_oracle:
+20cases,nohelperstubs;8acceptednegative/signedwrapcasesreadoutsidepriority/row
+arrays (y-1,-31 andx32767width2/49,auto/fixed). This independentlyconfirmsunsafe
+originaladdresses; dosafeguards, keeppurecheckPositionpredicateequivalenceunchanged.
+Nativeguardfixture/pre-fix safetycomparisonandclippingstillpending. Neworaclefile
+untrackeduntilnextcheckpoint. Noenginegeometryguardimplementedyet. Seeprevious
+sprite/getPriorityuncheckedresearch; scopeSTonlyandclassifyhostboundaryexplicitly.
+Do notsettlehere:fullWP2room/resource/scheduler/graphicslifecycle remainsopen.

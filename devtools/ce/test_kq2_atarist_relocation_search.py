@@ -10,7 +10,7 @@ from test_kq2_atarist import enter_game
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     for n in ('exe','game','extra','artifacts','original'):ap.add_argument('--'+n,type=Path,required=True)
-    a=ap.parse_args();a.artifacts.mkdir(parents=True,exist_ok=False)
+    ap.add_argument('--check-safe-host',action='store_true');a=ap.parse_args();a.artifacts.mkdir(parents=True,exist_ok=False)
     original=json.loads(a.original.read_text());assert original['original_interpreter_sha256']==IDENTITY
     assert not any((a.original.parent/n).exists() for n in ('INVALID.txt','INCOMPLETE.txt'))
     results=[];c=None
@@ -27,6 +27,13 @@ def main():
                 c.abort();c=None
             results.append(result)
             if c is None:break
+        if a.check_safe_host:
+            far=next(r for r in results if r['index']==4)
+            blocked=next(r for r in results if r['index']==5)
+            assert far['compiled_terminated'] and [far['compiled']['x'],far['compiled']['y']]==[158,167],far
+            assert blocked['compiled_terminated'],blocked
+            got=blocked['compiled']
+            assert {k:got[k] for k in ('x','y','previous_x','previous_y','direction','flags','water','trigger')}==dict(x=0,y=37,previous_x=0,previous_y=37,direction=0,flags=0x4005,water=17,trigger=23),got
         if c:c.close();c=None
     except BaseException:
         if c:c.abort()
