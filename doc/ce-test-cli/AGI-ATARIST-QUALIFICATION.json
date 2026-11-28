@@ -98,7 +98,7 @@
       "implementation_commits": [
         "e67da895a00"
       ],
-      "remaining": "F01 operand discrepancy corrected within stated coverage. Remaining motion/collision/transition contracts and other-AGI regression still required."
+      "remaining": "F01 operand corrected within stated coverage; subsequent F02 and F03 DOS regressions pass. Full motion/collision/transition qualification remains open."
     },
     {
       "id": "F02",
@@ -127,11 +127,21 @@
       "contract": "Distance rules",
       "work_package": 2,
       "original_status": "Verified — both",
-      "ce_status": "Contradicted",
+      "ce_status": "Verified equivalent",
       "evidence": "doc/ce-test-cli/AGI-ATARIST-FIDELITY-AUDIT.md",
-      "compiled_equivalence": null,
-      "implementation_commits": [],
-      "remaining": "Capture compiled pre-fix failure, correct, independently compare, regress and document"
+      "compiled_equivalence": {
+        "cases": 216,
+        "pre_fix_mismatches": 152,
+        "post_fix_mismatches": 0,
+        "ce_executable_sha256": "1ce3f9fdba40e21494afc67de6a1d025a9362fd7311b611dc21d3377579869f3",
+        "evidence": "Private atarist-reconstruction-20261127/F03-after-expanded/summary.json",
+        "coverage": "Drawn/undrawn, both coordinate orderings, unequal widths, negative differences and byte overflow for selected byte-coordinate boundary cases",
+        "other_agi": "DOS v2 gameplay/movement/save/restore PASS"
+      },
+      "implementation_commits": [
+        "3817a9184ee"
+      ],
+      "remaining": "Bounded distance contract corrected; full motion/collision/scheduler qualification remains open."
     },
     {
       "id": "F04",
@@ -153,7 +163,12 @@
       "evidence": "doc/ce-test-cli/AGI-ATARIST-FIDELITY-AUDIT.md",
       "compiled_equivalence": null,
       "implementation_commits": [],
-      "remaining": "Capture compiled pre-fix failure, correct, independently compare, regress and document"
+      "remaining": "Capture compiled pre-fix failure, correct, independently compare, regress and document",
+      "compiled_before": {
+        "cases": 126,
+        "mismatches": 21,
+        "evidence": "Private F05-before/summary.json"
+      }
     },
     {
       "id": "F06",
@@ -186,7 +201,16 @@
       "evidence": "doc/ce-test-cli/AGI-ATARIST-FIDELITY-AUDIT.md",
       "compiled_equivalence": null,
       "implementation_commits": [],
-      "remaining": "Capture compiled pre-fix failure, correct, independently compare, regress and document"
+      "remaining": "Capture compiled pre-fix failure, correct, independently compare, regress and document",
+      "original_additional_evidence": {
+        "tool": "devtools/ce/agi_atarist_rng_oracle.py",
+        "evidence": "Private original-rng-restart.json",
+        "startup": "XBIOS trap14/function17 supplies low-word seed; two warm-up updates",
+        "dynamic_cases": "8 controlled startup seeds, 12288 raw/script/direction outputs, 48 wander cases, 8 helper-stubbed restarts",
+        "restart": "Seed unchanged with confirmation/display/resource/view/input helper stubs; not full-system restart proof",
+        "save_restore": "Global state block excludes seed; full save/restore investigation still pending",
+        "ce_equivalence": "Not established"
+      }
     }
   ],
   "contracts": [
@@ -1850,7 +1874,19 @@
         "Audit source-model checks are not compiled CE execution"
       ],
       "regressions": [],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "subcontracts": [
+        {
+          "contract": "No drawn-state guard; center-x Manhattan sum stored modulo 256",
+          "original_status": "Verified — both",
+          "ce_status": "Verified equivalent",
+          "cases": 216,
+          "implementation_commits": [
+            "3817a9184ee"
+          ],
+          "limitations": "Selected byte-coordinate/width boundaries; not a proof of arbitrary corrupted 16-bit object states"
+        }
+      ]
     },
     {
       "id": "commands.4c",
