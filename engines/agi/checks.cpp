@@ -79,8 +79,11 @@ bool AgiEngine::checkCollision(ScreenObjEntry *screenObj) {
 	if (screenObj->flags & fIgnoreObjects)
 		return false;
 
+	// Original $1d62 keeps registered drawn objects collidable after
+	// stop.motion clears the animated/motion bit ($089a).
+	const uint16 collisionFlags = isKQ2AtariST10() ? fDrawn : (fAnimated | fDrawn);
 	for (checkObj = _game.screenObjTable; checkObj < &_game.screenObjTable[SCREENOBJECTS_MAX]; checkObj++) {
-		if ((checkObj->flags & (fAnimated | fDrawn)) != (fAnimated | fDrawn))
+		if ((checkObj->flags & collisionFlags) != collisionFlags)
 			continue;
 
 		if (checkObj->flags & fIgnoreObjects)

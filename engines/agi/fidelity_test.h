@@ -98,7 +98,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
 			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm",
 			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "condition_markers", "sound_driver", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
-			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "collision"};
+			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "collision", "priority_check"};
 		bool known = false;
 		for (const char *name : kinds)
 			known = known || kind == name;
@@ -130,7 +130,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			return fail("fixture_input_too_long");
 		// Byte fields below; seeds/candidates/priorities checked separately.
 		// No arbitrary object/variable indices.
-		for (const char *field : {"step", "value", "value2", "word_count", "flags", "old_step", "x", "y", "x2", "y2", "width", "width2", "height", "horizon", "ignore_horizon", "drawn", "border", "resource", "old_count", "stationary"}) {
+		for (const char *field : {"step", "value", "value2", "word_count", "flags", "old_step", "x", "y", "x2", "y2", "width", "width2", "height", "horizon", "ignore_horizon", "drawn", "border", "resource", "old_count", "stationary", "ego"}) {
 			if (entry.hasChild(field)) {
 				JSONValue *v = entry.child(field);
 				if (!v->isIntegerNumber() || v->asIntegerNumber() < 0 || v->asIntegerNumber() > 255)
@@ -276,12 +276,57 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			_opCodesCond[11].functionPtr(&fixture, this, operands);
 			_game.controllerOccurred[nr] = saved;
 			result["result"] = new JSONValue(fixture.testResult);
+		} else if (kind == "priority_check") {
+			const int row = CETestCLI::intField(entry, "y", 100);
+			const int width = CETestCLI::intField(entry, "width", 3);
+			const int uniform = CETestCLI::intField(entry, "stationary", 0);
+			const int mode = CETestCLI::intField(entry, "resource", 0);
+			const int mask = CETestCLI::intField(entry, "flags", 0);
+			const int ego = CETestCLI::intField(entry, "ego", 0);
+			const byte pixels[] = {byte(CETestCLI::intField(entry, "value", 4)),
+				byte(CETestCLI::intField(entry, "value2", 4)), byte(CETestCLI::intField(entry, "old_count", 4))};
+			if (!isKQ2AtariST10() || _debug.ignoretriggers || row > 167 || width < 1 || width > 49 ||
+				uniform > 1 || (!uniform && width != 3) || mode > 2 || mask > 7 || ego > 1 ||
+				pixels[0] > 15 || pixels[1] > 15 || pixels[2] > 15) {
+				delete result["kind"]; return fail("invalid_fixed_priority_fixture");
+			}
+			struct RestorePriority {
+				GfxMgr &gfx;
+				int row;
+				Array<byte> pixels;
+				RestorePriority(GfxMgr &g, int y, int width) : gfx(g), row(y) {
+					pixels.resize(width);
+					for (int x = 0; x < width; ++x) pixels[x] = gfx.getPriority(8 + x, row);
+				}
+				~RestorePriority() {
+					for (uint x = 0; x < pixels.size(); ++x) gfx.putPixel(8 + x, row, GFX_SCREEN_MASK_PRIORITY, 0, pixels[x]);
+				}
+			} restorePriority(*_gfx, row, width);
+			for (int x = 0; x < width; ++x)
+				_gfx->putPixel(8 + x, row, GFX_SCREEN_MASK_PRIORITY, 0, uniform ? pixels[0] : pixels[x]);
+			ScreenObjEntry obj;
+			memset(&obj, 0, sizeof(obj));
+			obj.objectNr = ego ? 0 : 1; obj.xPos = 8; obj.yPos = row;
+			obj.xSize = width; obj.ySize = 1;
+			obj.flags = (mask & 1 ? fIgnoreBlocks : 0) | (mask & 2 ? fOnWater : 0) |
+				(mask & 4 ? fOnLand : 0) | (mode ? fFixedPriority : 0);
+			obj.priority = mode == 0 ? 12 : mode == 1 ? 4 : 15;
+			ScreenObjEntry before;
+			memcpy(&before, &obj, sizeof(obj));
+			_game.vars[4] = 17; _game.vars[10] = 23;
+			result["valid"] = new JSONValue(checkPriority(&obj));
+			result["priority"] = new JSONValue((long long)obj.priority);
+			result["water"] = new JSONValue((long long)_game.vars[4]);
+			result["trigger"] = new JSONValue((long long)_game.vars[10]);
+			before.priority = obj.priority;
+			result["object_unchanged_except_priority"] = new JSONValue(memcmp(&before, &obj, sizeof(obj)) == 0);
 		} else if (kind == "collision") {
 			const int geometry = CETestCLI::intField(entry, "value", 0);
 			const int subject = CETestCLI::intField(entry, "flags", 0);
 			const int other = CETestCLI::intField(entry, "drawn", 0);
 			const int sameID = CETestCLI::intField(entry, "value2", 0);
-			if (!isKQ2AtariST10() || geometry > 7 || subject > 7 || other > 7 || sameID > 1) {
+			const int stop = CETestCLI::intField(entry, "old_count", 0);
+			if (!isKQ2AtariST10() || geometry > 7 || subject > 7 || other > 7 || sameID > 1 || stop > 1) {
 				delete result["kind"]; return fail("invalid_fixed_collision_fixture");
 			}
 			struct RestoreObjects {
@@ -307,6 +352,11 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 				const int mask = n ? other : subject;
 				obj.flags = (mask & 1 ? fDrawn : 0) | (mask & 2 ? fAnimated : 0) | (mask & 4 ? fIgnoreObjects : 0);
 			}
+			if (stop) {
+				byte operand[] = {1};
+				_opCodes[0x28].functionPtr(&_game, this, operand);
+			}
+			result["other_flags"] = new JSONValue((long long)_game.screenObjTable[1].flags);
 			Array<byte> before;
 			before.resize(sizeof(_game.screenObjTable));
 			memcpy(before.data(), _game.screenObjTable, before.size());

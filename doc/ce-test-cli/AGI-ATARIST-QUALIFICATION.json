@@ -880,7 +880,7 @@
       "contract": "Collision eligibility includes registered drawn objects without animated flag",
       "work_package": 2,
       "original_status": "Verified — both",
-      "ce_status": "Contradicted",
+      "ce_status": "Verified equivalent",
       "original_addresses": [
         "0x1d62",
         "0x089a"
@@ -894,7 +894,35 @@
       },
       "original_evidence": "Private collision-before/original.json; original1d62 executes without helper stubs on two explicit registered-list entries.",
       "implementation_commits": [],
-      "remaining": "Correction pending; actual stop.motion-then-collision extension pending. Only two registered entries, eight fixed normal-coordinate contact/crossing geometries and all three-bit eligibility combinations. Full active-list lifecycle/unregistered drawn objects/priority/fix-position/full motion remain separate."
+      "remaining": "Two explicitly registered entries/eight fixed normal-coordinate geometries/all drawn-animated-ignore combinations/equal or distinct IDs. Original opcode28 on object1 leaves active count/pointers intact and clears only animated bit; compiled command+collision matches. Full active-list construction/order/lifecycle, unregistered drawn entries, ego stop-command integration, priority/fix-position/full motion and signed-overflow collision geometry remain separate.",
+      "baseline_reproduction_commits": [
+        "cb89d9633eb"
+      ],
+      "compiled_equivalence": {
+        "direct_predicates": 1024,
+        "stop_motion_then_predicate": 1024,
+        "mismatches": 0,
+        "executable_sha256": "11c504658c7f7b94f914dfd18f604091bfa03c483c11410324b1ef6d9ea1296f",
+        "evidence": [
+          "Private collision-after-predicate/summary.json",
+          "Private collision-after-stop/summary.json"
+        ],
+        "native_regressions": [
+          "Unskipped intro/hat/sound0 PASS",
+          "Bell/save-load PASS; half swing2.93269s",
+          "Chapel page acknowledgement/open-door echo PASS",
+          "CE keys/autosave/manual slot0 protection/cold restore PASS",
+          "Modern slot0/manual1 PASS",
+          "DOS movement/save/load/version11 PASS"
+        ],
+        "latest_fixture_build": {
+          "executable_sha256": "fa52d4d8fab7d7daca422cbe69adf7e48ddde16a14634d8e1193318fcbb2de20",
+          "stop_motion_cases": 1024,
+          "mismatches": 0,
+          "evidence": "Private priority-check-collision/summary.json"
+        },
+        "broader_tests": "475 CxxTest+CE4+Snatcher62 PASS; build-unit-tests-after-collision-priority.log"
+      }
     }
   ],
   "contracts": [
@@ -1841,7 +1869,10 @@
         "Audit source-model checks are not compiled CE execution"
       ],
       "regressions": [],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [
+        "F25: actual opcode28 on registered object1 followed by collision;1024 compiled comparisons. Other flags/ID0 and full registration/lifecycle remain separate."
+      ]
     },
     {
       "id": "commands.29",
@@ -3513,7 +3544,9 @@
         "F01 move-step, F03 distance, F05 room-entry, F09 cel clipping",
         "F10 candidate-coordinate room bounds /2376 cases; 5c62c34c20e",
         "Controlled wander144/follow1200 RNG consumer cases",
-        "F24 pure position-validity:15960 synthetic +13976 actual-cel-shape boundary comparisons; current predicate state unchanged. Collision/priority/fix search separate."
+        "F24 pure position-validity:15960 synthetic +13976 actual-cel-shape boundary comparisons; current predicate state unchanged. Collision/priority/fix search separate.",
+        "F25 collision eligibility:1024 direct+1024 stop.motion-then-predicate cases; original registered count/pointers retained. Full active-list lifecycle separate.",
+        "Priority/water/trigger predicate:14736 cases incl all168 default bands and39 actual widths. Existing CE helper retained."
       ],
       "remaining_qualification": [
         "Full position validation, priority/collision/fixPosition spiral, blocks, edge flags and complete motion scheduling"
@@ -4003,16 +4036,55 @@
       "contract": "Collision eligibility includes registered drawn objects without animated flag",
       "work_package": 2,
       "original_status": "Verified — both",
-      "ce_status": "Contradicted",
+      "ce_status": "Verified equivalent",
       "original_addresses": [
         "0x1d62",
         "0x089a"
       ],
-      "coverage": "1024 cases;20 differences",
-      "evidence": "Private collision-before/summary.json",
+      "coverage": "1024 direct +1024 actual stop.motion-then-collision cases, zero differences",
+      "evidence": [
+        "Private collision-after-predicate/summary.json",
+        "Private collision-after-stop/summary.json"
+      ],
       "limitations": [
-        "Correction pending; actual stop.motion-then-collision extension pending. Only two registered entries, eight fixed normal-coordinate contact/crossing geometries and all three-bit eligibility combinations. Full active-list lifecycle/unregistered drawn objects/priority/fix-position/full motion remain separate."
+        "Two explicitly registered entries/eight fixed normal-coordinate geometries/all drawn-animated-ignore combinations/equal or distinct IDs. Original opcode28 on object1 leaves active count/pointers intact and clears only animated bit; compiled command+collision matches. Full active-list construction/order/lifecycle, unregistered drawn entries, ego stop-command integration, priority/fix-position/full motion and signed-overflow collision geometry remain separate."
       ]
+    },
+    {
+      "contract": "Registered-object list construction/order and persistence",
+      "work_package": 2,
+      "original_status": "Verified — static",
+      "ce_status": "Unsupported",
+      "original_addresses": [
+        "0x0274",
+        "0x02c2",
+        "0x02d6"
+      ],
+      "original_contract": "animate.obj appends object pointer to active list8712 and increments count86fc, sets flags70 and clears motion/cycle/direction. Original checks legacy count8 limit. Full duplicate registration, scheduling order and lifetime still require dynamic qualification.",
+      "ce_implementation": "CE object-array traversal and inherited animate/reset logic; explicit original registration order not represented.",
+      "limitations": [
+        "Static discovery only; no new dynamic equivalence/contradiction claim",
+        "Investigate motion/RNG consumer order, collision/draw-list membership, duplicate animation and native save-state completeness",
+        "Legacy capacity8 is a hardware limit to classify under authorized CE modernization; do not reproduce automatically",
+        "If persistent registration metadata is needed, qualify old CE format11 compatibility and complete native state rather than assuming reconstruction"
+      ]
+    },
+    {
+      "contract": "Priority, water and trigger predicate",
+      "work_package": 2,
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent",
+      "original_addresses": [
+        "0x1bec",
+        "0x1c10"
+      ],
+      "coverage": "14736 original-versus-compiled cases; no differences; no production priority change required",
+      "evidence": "Private priority-check-priority/summary.json",
+      "limitations": [
+        "Consistent cel width/object size; mixed3-pixel controls and uniform39 actual widths from946 cels",
+        "All168 default bands, ego/non-ego state and fixed priority4/15; no custom-band lifecycle/malformed widths/full motion qualification"
+      ],
+      "ce_executable_sha256": "fa52d4d8fab7d7daca422cbe69adf7e48ddde16a14634d8e1193318fcbb2de20"
     }
   ],
   "regression_checkpoints": [
@@ -4139,6 +4211,25 @@
         "475 CxxTest+CE4+Snatcher62 PASS"
       ],
       "evidence": "Private position-after-*; build-unit-tests-after-position.log"
+    },
+    {
+      "name": "F25 collision and priority predicate qualification",
+      "native_regression_executable_sha256": "11c504658c7f7b94f914dfd18f604091bfa03c483c11410324b1ef6d9ea1296f",
+      "native_checks": [
+        "Unskipped intro/hat/sound0 PASS",
+        "Bell/save-load PASS; half swing2.93269s",
+        "Chapel page acknowledgement/open-door echo PASS",
+        "CE keys/autosave/manual slot0 protection/cold restore PASS",
+        "Modern slot0/manual1 PASS",
+        "DOS movement/save/load/version11 PASS"
+      ],
+      "latest_fixture_executable_sha256": "fa52d4d8fab7d7daca422cbe69adf7e48ddde16a14634d8e1193318fcbb2de20",
+      "latest_checks": [
+        "14736 priority/water/trigger comparisons PASS; inherited code retained",
+        "1024 stop.motion/collision comparisons PASS",
+        "475 CxxTest+CE4+Snatcher62 PASS"
+      ],
+      "evidence": "Private collision-after-* and priority-check-*; build-unit-tests-after-collision-priority.log"
     }
   ]
 }

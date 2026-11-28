@@ -335,3 +335,24 @@ table, calls production `checkCollision`, verifies no object changes, then
 restores exact owner object bytes/pointers. No sprites, resources, graphics or
 input are processed. Original1d62 uses two explicitly registered list entries;
 active-list construction/lifecycle and unregistered drawn objects are separate.
+
+The collision fixture's `old_count` 0/1 optionally executes the fixed production
+stop.motion command on object1 before collision. The original extension runs
+actual opcode28 dispatch, asserts that both registered pointers/count remain
+unchanged, then executes1d62. Returned other-object flags also compare command
+state. This does not qualify all active-list membership/lifecycle behavior.
+
+
+`priority_check` compares production priority/water/trigger testing on a local
+object. It backs/restores only the priority-plane span it temporarily fills;
+visual pixels, resources and owner objects stay unchanged. `value`, `value2`,
+`old_count` select three priorities0..15; `stationary`1 instead fills a uniform
+span of `width`1..49 (mixed mode requires width3). `resource` selects automatic,
+fixed4 or fixed15; `flags` selects ignore-blocks/on-water/on-land; `ego` selects
+object0 versus1; `y` is0..167. Debug ignore-triggers must be off. Raw v4/v10 are
+temporarily initialized17/23 so non-ego preservation and ego updates can compare.
+The default initialized priority table is the fixture's controlled assumption.
+Original1bec initialization and1c10 predicate execute without helper stubs.
+Mixed three-pixel controls, all168 default priority rows and uniform spans for
+all39 widths present among946 actual cels are covered. Consistent cel width /
+CE xSize is required; malformed zero widths and custom-band lifecycle are separate.
