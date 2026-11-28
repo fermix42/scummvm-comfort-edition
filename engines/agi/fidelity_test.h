@@ -97,7 +97,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		const String kind = CETestCLI::stringField(entry, "kind");
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
 			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm",
-			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "sound_driver", "sprite_overlap", "sprite_sort"};
+			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "sound_driver", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text"};
 		bool known = false;
 		for (const char *name : kinds)
 			known = known || kind == name;
@@ -457,6 +457,63 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 				bitmap += hex[font[n] & 15];
 			}
 			result["bitmap"] = new JSONValue(bitmap);
+		} else if (kind == "logic_text") {
+			const int nr = CETestCLI::intField(entry, "resource", -1);
+			if (!isKQ2AtariST10() || cases->countChildren() != 1 || nr < 0 || nr > 255 || _game.dirLogic[nr].offset == _EMPTY) {
+				delete result["kind"];
+				return fail("invalid_logic_text_fixture");
+			}
+			// Detach the owner slot, decode a private copy through production
+			// logic loading, then restore the exact original cache pointers.
+			struct RestoreLogic {
+				AgiLogic &slot;
+				AgiDir &dir;
+				AgiLogic saved;
+				AgiDir savedDir;
+				RestoreLogic(AgiLogic &l, AgiDir &d) : slot(l), dir(d), saved(l), savedDir(d) { slot.reset(); dir.flags &= ~RES_LOADED; }
+				~RestoreLogic() { free(slot.texts); free(slot.data); slot = saved; dir = savedDir; }
+			} restoreLogic(_game.logics[nr], _game.dirLogic[nr]);
+			_game.logics[nr].data = _loader->loadVolumeResource(&_game.dirLogic[nr]);
+			if (!_game.logics[nr].data || decodeLogic(nr) != errOK) {
+				delete result["kind"];
+				return fail("logic_text_fixture_load_failed");
+			}
+			Words words(*_words);
+			words.parseUsingDictionary(CETestCLI::stringField(entry, "input").c_str());
+			struct RestoreWords {
+				Words *&slot;
+				Words *saved;
+				RestoreWords(Words *&s, Words *local) : slot(s), saved(s) { slot = local; }
+				~RestoreWords() { slot = saved; }
+			} restoreWords(_words, &words);
+			JSONArray strings;
+			for (int index = 0; index < _game.logics[nr].numTexts; ++index) {
+				const String formatted(_text->stringPrintf(_game.logics[nr].texts[index]));
+				const String wrapped(_text->stringWordWrap(formatted.c_str(), 40));
+				String encoded;
+				const char *hex = "0123456789abcdef";
+				for (uint n = 0; n < wrapped.size(); ++n) {
+					const byte value = wrapped[n];
+					encoded += hex[value >> 4]; encoded += hex[value & 15];
+				}
+				strings.push_back(new JSONValue(encoded));
+			}
+			result["strings_hex"] = new JSONValue(strings);
+		} else if (kind == "text_substitution") {
+			if (!isKQ2AtariST10()) { delete result["kind"]; return fail("fixture_requires_exact_st_edition"); }
+			Words words(*_words);
+			words.parseUsingDictionary(CETestCLI::stringField(entry, "input").c_str());
+			struct RestoreWords {
+				Words *&slot;
+				Words *saved;
+				RestoreWords(Words *&s, Words *local) : slot(s), saved(s) { slot = local; }
+				~RestoreWords() { slot = saved; }
+			} restoreWords(_words, &words);
+			const char *templates[] = {"%1", "%2", "%3", "%4", "%5", "[%1:%2:%3:%4:%5]", "%v20", "%w1", "A%%B", "\\%1", "%6", "%x", "100% done", "literal"};
+			JSONArray strings;
+			for (const char *text : templates)
+				strings.push_back(new JSONValue(String(_text->stringPrintf(text))));
+			result["strings"] = new JSONValue(strings);
 		} else if (kind == "said_vm") {
 			if (!isKQ2AtariST10()) {
 				delete result["kind"];

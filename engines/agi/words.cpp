@@ -406,8 +406,8 @@ void Words::parseKQ2AtariST10(const char *rawUserInput) {
 		if (*p != ' ' || (!input.empty() && input.lastChar() != ' '))
 			input += *p;
 	}
-	if (input.hasSuffix(" "))
-		input.deleteLastChar();
+	// $4428 leaves one trailing separator when the source ended in spaces.
+	// $4592 retains it in the final stored word (used by message %1..%5).
 	Common::String lower = input;
 	for (uint i = 0; i < lower.size(); ++i)
 		if (lower[i] >= 'A' && lower[i] <= 'Z')
@@ -438,7 +438,8 @@ void Words::parseKQ2AtariST10(const char *rawUserInput) {
 		}
 		if (id != DICTIONARY_RESULT_IGNORE) {
 			_egoWords[_egoWordCount].id = id;
-			_egoWords[_egoWordCount++].word = Common::String(input.c_str() + position, length);
+			const uint storedLength = length + (position + length + 1 == input.size() && input.lastChar() == ' ' ? 1 : 0);
+			_egoWords[_egoWordCount++].word = Common::String(input.c_str() + position, storedLength);
 		}
 		position += length;
 		if (position < input.size() && input[position] == ' ')

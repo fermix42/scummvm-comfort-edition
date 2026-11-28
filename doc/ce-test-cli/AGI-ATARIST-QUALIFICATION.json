@@ -494,15 +494,17 @@
         "executable_sha256": "faf3fd570d046f748946df8f0d02743eca9bdee5799eea07b8782550a8db9934",
         "evidence": "Private sort-after-sort/summary.json; clean build/DOS movement/save/load pass"
       },
-      "implementation_commits": [],
-      "remaining": "Two eligible objects, priorities0..15, four Y positions, all fixed-priority combinations. Full list filtering/static-update interaction not qualified. Fresh intro and bell regressions running."
+      "implementation_commits": [
+        "465c74a0bdb"
+      ],
+      "remaining": "Two eligible objects, priorities0..15, four Y positions, all fixed-priority combinations. Full list filtering/static-update interaction not qualified. Fresh intro/hat/sound0, monastery bell/save-load and DOS regressions pass."
     },
     {
       "id": "F16",
       "contract": "Final recognized word retains normalized trailing space",
       "work_package": 3,
       "original_status": "Verified — both",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "original_addresses": [
         "0x4428",
         "0x4592",
@@ -515,9 +517,65 @@
         "executable_sha256": "faf3fd570d046f748946df8f0d02743eca9bdee5799eea07b8782550a8db9934",
         "evidence": "Private sort-after-parser-text/summary.json; all mismatches in final spelling, IDs and unknown tokens identical"
       },
+      "compiled_equivalence": {
+        "cases": 3342,
+        "mismatches": 0,
+        "executable_sha256": "1317415e2b44520722123513068b8c2aaf0f97b168c32bad71fe8927fc0a99ad",
+        "evidence": "Private word-text-before-parser/summary.json"
+      },
+      "implementation_commits": [],
+      "remaining": "Stored parser text compared; full message rendering/layout separate. Initial suffix-normalization receipts invalid and excluded."
+    },
+    {
+      "id": "F17",
+      "contract": "Original word-substitution syntax in messages",
+      "work_package": 6,
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent",
+      "original_addresses": [
+        "0x4ae0",
+        "0x4b0e",
+        "0x4b32",
+        "0x4c52"
+      ],
+      "original_contract": "Percent marker consumes two bytes; selectors1..5 copy stored words. Other selectors are discarded; later-AGI typed substitutions/backslash escaping do not apply. Eighteen actual messages use %2.",
+      "compiled_before": {
+        "cases": 210,
+        "mismatches": 83,
+        "executable_sha256": "1317415e2b44520722123513068b8c2aaf0f97b168c32bad71fe8927fc0a99ad",
+        "evidence": "Private word-text-before-substitution/summary.json"
+      },
+      "compiled_equivalence": {
+        "cases": 210,
+        "mismatches": 0,
+        "executable_sha256": "96d7f7da154540d1c587781980789b66d4684a6c78ce16cfb362d6fd71582068",
+        "evidence": "Private text-substitution-after/summary.json; core3069+room/palette127 and DOS movement/save/load pass"
+      },
+      "implementation_commits": [],
+      "remaining": "Fixed one-line results only; full corpus wrapping comparison building. Terminal percent, embedded controls, pagination and raster remain unqualified."
+    },
+    {
+      "id": "F18",
+      "contract": "Source-aware substitution boundary wrapping",
+      "work_package": 6,
+      "original_status": "Verified — both",
+      "ce_status": "Unsupported",
+      "original_addresses": [
+        "0x4b4c",
+        "0x4b7a"
+      ],
+      "original_contract": "If a substituted word would reach/past column40, original ends the current line without consuming that marker or removing prior literal separator. Substitution then runs on next line.",
+      "compiled_before": {
+        "stream_cases": 3231,
+        "messages": 1077,
+        "logic_resources": 123,
+        "mismatches": 2,
+        "executable_sha256": "0296e25741bbb993df25678cc921e6eeaeb42915385a1d5ce2d9773c9a16ad85",
+        "evidence": "Private logic-text-before-valid/summary.json"
+      },
       "compiled_equivalence": null,
       "implementation_commits": [],
-      "remaining": "Correction not yet applied. Original character sink only stubbed; full message rendering/layout not compared. First suffix-normalization attempt marked invalid and excluded."
+      "remaining": "Only one real message differs under two controlled parser states, at a trailing separator. Visible words agree. Correction pending. Initial whole-run state-equality assertion invalid because gameplay resumes between requests; retained/excluded. Console preparation and character sink stubbed; raster/pagination/waits separate."
     }
   ],
   "contracts": [

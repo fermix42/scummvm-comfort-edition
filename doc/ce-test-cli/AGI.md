@@ -206,6 +206,16 @@ already-loaded logic-0 case verifies repeat inspection and normal gameplay
 continuation afterward. All runs use the hidden native interface.
 # Additional fixed Atari ST fixtures
 
+`text_substitution` uses fourteen fixed one-line templates and a local parser
+copy bound temporarily to the production formatter. It accepts parser input,
+not caller templates. `logic_text` loads one existing logic into a detached
+temporary cache slot, uses the production decoder/decrypt/formatter/wrapper,
+and restores the owner's exact cache pointers and directory record before
+returning. It executes no logic commands, displays no text and pumps no events.
+Its `strings_hex` response preserves all message bytes, including unusual table
+references. Word/substitution and CR-to-LF character-stream comparison do not
+qualify console rasterization, pagination or key waits.
+
 `sprite_sort` builds two local entries through production entry construction and
 sorting, then frees their background buffers. Inputs are two priorities0..15,
 two Y positions0..167 and two fixed-priority bits. It reads an existing loaded

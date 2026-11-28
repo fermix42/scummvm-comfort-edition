@@ -16,9 +16,9 @@ from test_cli_client import Client
 from test_kq2_atarist import enter_game
 
 
-def capture(prg, dictionary, inputs):
+def capture(prg, dictionary, inputs, templates=(), multiline=False):
     from unicorn import Uc, UC_ARCH_M68K, UC_MODE_BIG_ENDIAN, UC_HOOK_CODE
-    from unicorn.m68k_const import UC_CPU_M68K_M68000, UC_M68K_REG_SR, UC_M68K_REG_A7, UC_M68K_REG_PC
+    from unicorn.m68k_const import UC_CPU_M68K_M68000, UC_M68K_REG_SR, UC_M68K_REG_A7, UC_M68K_REG_PC, UC_M68K_REG_D0
     text, data = struct.unpack_from('>II', prg, 2)
     u = Uc(UC_ARCH_M68K, UC_MODE_BIG_ENDIAN)
     u.ctl_set_cpu_model(UC_CPU_M68K_M68000)
@@ -28,6 +28,12 @@ def capture(prg, dictionary, inputs):
     output = bytearray()
 
     def hook(cpu, address, size, context):
+        if multiline and address in (0x6c2a, 0x4c28):
+            sp = cpu.reg_read(UC_M68K_REG_A7)
+            ret = struct.unpack('>I', bytes(cpu.mem_read(sp, 4)))[0]
+            cpu.reg_write(UC_M68K_REG_A7, sp + 4)
+            cpu.reg_write(UC_M68K_REG_PC, ret)
+            return
         if address != 0x570a:
             return
         sp = cpu.reg_read(UC_M68K_REG_A7)
@@ -60,8 +66,22 @@ def capture(prg, dictionary, inputs):
             unknown = message[len('I don\'t understand "'):-len('".\r')]
         else:
             unknown = ''
-        results.append({'ids': ids, 'word_count': count, 'accepted': bool(count),
-                        'words': words, 'unknown': unknown, 'original_message': message})
+        result = {'ids': ids, 'word_count': count, 'accepted': bool(count),
+                  'words': words, 'unknown': unknown, 'original_message': message}
+        if templates:
+            substitutions = []
+            for template in templates:
+                output.clear()
+                u.mem_write(0x24000, template.encode('latin1') + b'\x00' * 128)
+                u.reg_write(UC_M68K_REG_A7, 0x30000)
+                u.mem_write(0x30000, struct.pack('>II', 0x2ff00, 0x24000))
+                u.emu_start(0x4aaa if multiline else 0x4ae0, 0x2ff00, count=1000000)
+                assert u.reg_read(UC_M68K_REG_PC) == 0x2ff00
+                if not multiline:
+                    assert u.reg_read(UC_M68K_REG_D0) == 0, 'Fixed message must fit a single original line'
+                substitutions.append(output.decode('latin1'))
+            result['substitutions'] = substitutions
+        results.append(result)
     return results
 
 

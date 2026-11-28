@@ -1413,6 +1413,26 @@ char *TextMgr::stringPrintf(const char *originalText) {
 	static char resultPrintfBuffer[2000];
 	Common::String resultString;
 	char z[16];
+	if (_vm->isKQ2AtariST10()) {
+		// Original $4b0e consumes exactly two bytes for a percent marker;
+		// only selectors 1..5 insert stored parser words. Later AGI's
+		// typed substitutions and backslash escaping do not apply.
+		while (*originalText) {
+			if (*originalText != '%') {
+				resultString += *originalText++;
+				continue;
+			}
+			++originalText;
+			if (!*originalText)
+				break;
+			const char selector = *originalText++;
+			if (selector >= '1' && selector <= '5')
+				resultString += _vm->_words->getEgoWord(selector - '1');
+		}
+		assert(resultString.size() < sizeof(resultPrintfBuffer));
+		Common::strlcpy(resultPrintfBuffer, resultString.c_str(), sizeof(resultPrintfBuffer));
+		return resultPrintfBuffer;
+	}
 
 	debugC(3, kDebugLevelText, "logic %d, '%s'", _vm->_game.curLogicNr, originalText);
 
