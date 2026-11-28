@@ -1,5 +1,43 @@
 # Atari ST continuous execution checkpoint
 
+## Latest: WP5 qualified, continuation into VM/UI/timing
+
+WP5 matrix14rows allqualified. F55/F56 correction commit84832f7e8ef.
+Recorded-call replay candidate629ae09000ce2dd19ca8924195c9c357a10f1e0e4793c2a0f039160ae29faa1a
+(runtime/static-replay.exe) passes64cached-original cases after actual record,
+plane reset and native restore dispatcher replay; samehash native saves/shortcuts/
+autosave/slot0/coldrestore PASS. Build53290terminal0warnings/0errors.
+New fixture/tool/docs/matrix commit and300closure/34box pending immediately.
+Production4291045 receipts remain exact; no additional production/broad rerun
+needed for fixture-only flag. Parent open/detectionexperimental/ownerunchanged.
+
+Next WP7 bounded actual-original warm sound oracle already captured18sequences
+in sound-warm-original/original.json. Toolagi_atarist_sound_warm.py uncommitted,
+not partofWP5commit. Pairs0->1,1->0,30->0;warm2/17ticks;mode0replacement,
+mode1mute4..8,mode2explicitstop17. OnlyGIaccesshardwareboundary. No compiled
+warmcomparisonyet; addlocalFixtureSoundDriver scenario (no secondYMsingleton).
+Useabsolutemanualtick inwriteRegister override because driver._ticks resetsstart.
+Do not changeproductionunlessoriginal-versuscompiled discrepancy demonstratesit.
+WP4stillhasstalemappedUnsupportedrows;reconcilewithactualVM/componentevidence,
+notblanketqualification. Remaining UIbuiltins/dialogs,textscreen/status/showobj,
+warmtiming/PCM,finalinfrastructure/integration remain. No subagents.
+
+## Latest follow-up: recorded-call replay building
+
+F55/F56 committed84832f7e8ef; #300 comment7247223081 exact readback.
+Parent34 milestone body exact readback after retry (first stale fetch lacked it).
+Private static-picture-provenance.json pins all receipts; broad suites terminal PASS.
+WP5 acceptance draft14rows, only row11 recorded-call replay pending.
+New fixture-only add_to_pic replay flag resets planes and replays actual recorded
+calls via replayImageStackCall (same dispatcher as native restore). Runner
+agi_atarist_add_to_pic.py --replay-recorded --reuse-original cached64cases.
+Production behavior unchanged since4291045...; current build session53290 active,
+log R/build-static-replay.log. No engine edits until terminal. Then copyexe
+R/runtime/static-replay.exe and compare64sameoriginal via flag, plus native saves
+for fixture-context regression. Do not repeat full production/broad after only
+fixture change. If pass, qualify WP5 matrix, commit explicit owned paths,
+update300/34 exactreadback and close300completed. Continue WP4/WP6/WP7/WP1/WP9.
+
 ## Latest active: WP5 F55/F56 correction verified, regression qualification
 
 WP2 #297, WP3 #298 and WP8 #303 completed; parent34 open, detection experimental.

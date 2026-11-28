@@ -42,6 +42,7 @@ def main():
     ap=argparse.ArgumentParser(description=__doc__)
     for n in ('interpreter','game','artifacts'):ap.add_argument('--'+n,type=Path,required=True)
     for n in ('exe','extra','reuse_original','extend_from'):ap.add_argument('--'+n.replace('_','-'),type=Path)
+    ap.add_argument('--replay-recorded',action='store_true',help='Native restore dispatcher replays actual recorded static calls on reset planes')
     a=ap.parse_args();a.artifacts.mkdir(parents=True,exist_ok=False);prg=a.interpreter.read_bytes();assert hashlib.sha256(prg).hexdigest()==IDENTITY
     cases=[dict(kind='add_to_pic',resource=view,value=priority,value2=background) for view,priority,background in itertools.product(range(4),(0,14),(4,10))]
     base_cases=list(cases)
@@ -61,11 +62,11 @@ def main():
     c=Client(a.exe.resolve(),a.artifacts/'run',a.extra.resolve());actual=[]
     try:
         c.launch(a.game.resolve(),'atari','kq2','agi');enter_game(c)
-        for case in cases:actual.extend(c.command('agi_fixtures',cases=[case])['results'])
+        for case in cases:actual.extend(c.command('agi_fixtures',cases=[dict(case,**({'replay':1} if a.replay_recorded else {}))])['results'])
         c.close()
     except BaseException:c.abort();raise
     rows=[dict(input=case,original=want,ce={k:got[k] for k in want},equal=all(got[k]==v for k,v in want.items())) for case,want,got in zip(cases,original['results'],actual)]
-    failures=[x for x in rows if not x['equal']];report=dict(result='MISMATCH' if failures else 'PASS',cases=len(cases),mismatches=len(failures),comparisons=rows,exe_sha256=hashlib.sha256(a.exe.read_bytes()).hexdigest(),limitations=original['limitations'])
+    failures=[x for x in rows if not x['equal']];report=dict(result='MISMATCH' if failures else 'PASS',cases=len(cases),mismatches=len(failures),comparisons=rows,exe_sha256=hashlib.sha256(a.exe.read_bytes()).hexdigest(),limitations=original['limitations'],replay_recorded=a.replay_recorded)
     (a.artifacts/'summary.json').write_text(json.dumps(report,indent=2)+'\n');print(report['result'],len(cases),len(failures))
     if failures:print('first mismatch',failures[0]['input'],[k for k in failures[0]['original'] if failures[0]['original'][k]!=failures[0]['ce'][k]]);raise SystemExit(1)
 

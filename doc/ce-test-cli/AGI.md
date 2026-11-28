@@ -897,3 +897,16 @@ console, native shortcuts/autosave/slot0/cold restore, modern chooser and DOS
 movement/save/load/format11 pass. Broad475 CxxTest debug/release,4 CE and62
 Snatcher checks pass. WP5 acceptance and remaining interpreter packages continue.
 Evidence/resources remain private; detection experimental and owner paths unchanged.
+
+
+WP5 recorded-call reconstruction is also qualified: add-to-pic runner
+--replay-recorded --reuse-original reuses all64 original plane expectations,
+erases the native rendered background and replays the actual recorded calls
+through replayImageStackCall, the native restore dispatcher. All64 pass on
+`629ae09000ce2dd19ca8924195c9c357a10f1e0e4793c2a0f039160ae29faa1a`.
+Same-hash native shortcuts/autosave/slot0/saves/cold restores pass. This fixture
+adds no production behavior and does not relabel preceding production regressions.
+Full save byte-stream/lifecycle qualification remains WP8 evidence; this check
+specifically closes the static recorded-call redraw gap.
+AGI-ATARIST-WP5-ACCEPTANCE.json reconciles14 finite rows. WP5 graphics is qualified;
+WP6 text/UI,WP7 timing/sound and remaining VM/integrated packages continue.

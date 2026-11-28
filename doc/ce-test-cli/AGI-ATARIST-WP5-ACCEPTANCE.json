@@ -1,0 +1,111 @@
+{
+  "schema": "ce-agi-atarist-wp5-acceptance/1",
+  "issue": 300,
+  "parent": 34,
+  "scope": "Original KQ2 Atari ST VERSION1.0 functional pictures,priority,sprites,static composition and redraw",
+  "status": "Qualified",
+  "contracts": [
+    {
+      "id": "WP5-01",
+      "requirement": "Palette",
+      "status": "Qualified",
+      "evidence": "F06 all16 backend entries match original8d76; correction01e2ec42349.",
+      "limitations": "Logical indices separated from host display intensity/aspect/scaling."
+    },
+    {
+      "id": "WP5-02",
+      "requirement": "Complete picture corpus and primitives",
+      "status": "Qualified",
+      "evidence": "All101 pictures,202 planes,5429760 pixels exact; 51194a8... corpus includes authored lines/fills/primitives.",
+      "limitations": "Complete supplied corpus, not every malformed stream."
+    },
+    {
+      "id": "WP5-03",
+      "requirement": "Complete view/cel corpus",
+      "status": "Qualified",
+      "evidence": "All186 views/946 cels,3784 crops,1814124 pixels;6664abec8fc.",
+      "limitations": "Actual payloads preloaded in original cache; no drawing helper stubs."
+    },
+    {
+      "id": "WP5-04",
+      "requirement": "Transparency and cel-header behavior",
+      "status": "Qualified",
+      "evidence": "F13 1024 flag/loop/background cases; actual946 cels; ba1436368a4.",
+      "limitations": "Supplied cels do not set later-AGI mirror bits; original ignores them."
+    },
+    {
+      "id": "WP5-05",
+      "requirement": "Cel change geometry and safe clipping",
+      "status": "Qualified",
+      "evidence": "F09 1512; F41/F42 canary-contained geometry and clipped drawing;7efe0d71f37.",
+      "limitations": "Unsafe original out-of-plane accesses replaced by deterministic host clipping."
+    },
+    {
+      "id": "WP5-06",
+      "requirement": "Priority/control/water/trigger interaction",
+      "status": "Qualified",
+      "evidence": "F12 10240; priority14736 and integrated WP2 terrain128cases/1024frames.",
+      "limitations": "Consistent actual cel dimensions; physical display timing excluded."
+    },
+    {
+      "id": "WP5-07",
+      "requirement": "Ordering,overlap and background ownership",
+      "status": "Qualified",
+      "evidence": "F15 signed ordering16384; two-cel overlap4032; full-frame aliases/reverse restoration.",
+      "limitations": "Finite justified priorities/order/transparency matrices; no universal state claim."
+    },
+    {
+      "id": "WP5-08",
+      "requirement": "Animation,motion and complete-frame publication",
+      "status": "Qualified",
+      "evidence": "F29-F37 256cases/2048frames/110100480pixels plus448 actual-VM cases/3584frames; WP2 acceptance.",
+      "limitations": "Motion,room and persistent state qualified in completed WP2/WP8; timing belongs WP7."
+    },
+    {
+      "id": "WP5-09",
+      "requirement": "Permanent static picture additions",
+      "status": "Qualified",
+      "evidence": "F55 actual VM64/64 exact; baseline64 failures;84832f7e8ef.",
+      "limitations": "Four actual sizes,priority/background/edge/repeat matrix; static authored-site presence not reachability."
+    },
+    {
+      "id": "WP5-10",
+      "requirement": "Static additions interleaved with actors",
+      "status": "Qualified",
+      "evidence": "F56 32cases/256frames exact with explicit distinct temporary identity65535.",
+      "limitations": "Original uninitialized identity documented safehost difference; unseeded16 mismatches retained."
+    },
+    {
+      "id": "WP5-11",
+      "requirement": "Recorded static-call scene reconstruction",
+      "status": "Qualified",
+      "evidence": "Actual recorded native calls, reset planes, native restore replayImageStackCall dispatcher:64/64 exact cached-original visual/priority planes,temp state and call counts; static-recorded-replay/summary.json.",
+      "limitations": "Direct reconstruction plus existing native save/cold-restore lifecycle evidence; no original-save import requirement."
+    },
+    {
+      "id": "WP5-12",
+      "requirement": "Room redraw,save/restore and lifecycle",
+      "status": "Qualified",
+      "evidence": "Authored beach/forest roundtrip; original stopped/moving full restore versus fresh native continuation; WP2/WP8 matrices.",
+      "limitations": "Representative authored lifecycle, not complete game playthrough; WP9 remains."
+    },
+    {
+      "id": "WP5-13",
+      "requirement": "Native integration and other-AGI preservation",
+      "status": "Qualified",
+      "evidence": "4291045... fullintro/hat/YM,bell2.934665s,parser,chapel,shortcuts/autosave/slot0/chooser,cold saves,DOS11;475debug/release+4CE+62Snatcher PASS.",
+      "limitations": "Exact hashes retained per receipt; no owner installation changes."
+    },
+    {
+      "id": "WP5-14",
+      "requirement": "Text/display and host adaptation boundaries",
+      "status": "Qualified",
+      "evidence": "Glyph255 and CE arrow exception,text/wrapping/paging tracked WP6; hardware raster/aspect/cycle equality not required.",
+      "limitations": "No later-AGI overlay opcode inferred: original permanent additions are opcode32; clear-and-draw plus additions cover authored picture layering."
+    }
+  ],
+  "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+  "production_candidate_sha256": "4291045f8ee4a22297bca0be1689b84a4319525c72ef1b156741654d35c5f58a",
+  "replay_fixture_candidate_sha256": "629ae09000ce2dd19ca8924195c9c357a10f1e0e4793c2a0f039160ae29faa1a",
+  "replay_fixture_regressions": "Same-hash F2/F5/F7/F9,autosave,slot0 guards,native saves and cold restores PASS; production regressions retain4291045 identity."
+}

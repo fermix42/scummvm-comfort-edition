@@ -352,6 +352,17 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			byte parameters[] = {nr,0,0,byte(CETestCLI::intField(entry, "flags", 0) ? right[index] : 8),100,byte(priority)};
 			for (int call = 0; call <= CETestCLI::intField(entry, "drawn", 0); ++call)
 				_opCodes[0x32].functionPtr(&_game, this, parameters);
+			if (CETestCLI::intField(entry, "replay", 0)) {
+				// Exercise the same reconstruction dispatcher used by native restore,
+				// from recorded calls, after discarding the rendered background.
+				const Common::Stack<ImageStackElement> recorded = _imageStack;
+				_imageStack.clear(); _gfx->clear(3, background);
+				for (uint j = 0; j < recorded.size(); ++j) {
+					const ImageStackElement &call = recorded[j];
+					replayImageStackCall(call.type, call.parm1, call.parm2, call.parm3,
+						call.parm4, call.parm5, call.parm6, call.parm7);
+				}
+			}
 			auto plane = [&](bool priorityPlane) {
 				String encoded; const char *hex = "0123456789abcdef"; int last = -1, count = 0;
 				auto append = [&]() {
