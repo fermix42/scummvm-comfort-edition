@@ -307,6 +307,38 @@
         "f30c1483eba"
       ],
       "remaining": "Clipping helper qualified within matrix; full view decode/composition/motion integration remains separate."
+    },
+    {
+      "id": "F10",
+      "contract": "Motion candidate clamping and border notification",
+      "work_package": 2,
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent",
+      "original_addresses": [
+        "0x3ec0",
+        "0x3f6e",
+        "0x3fa0"
+      ],
+      "original_contract": "Right limit159-width. Top clamp y=height, bottom y=167; those branches skip horizon. Otherwise non-ignored horizon y<=horizon clamps to horizon. Vertical border overrides horizontal border.",
+      "compiled_before": {
+        "cases": 2376,
+        "mismatches": 1670,
+        "executable_sha256": "d12272e7f9a0f16be4fd1946552916451e62da7a1f96ffb893913bc7a24562d1",
+        "evidence": "Private motion-bounds-before/summary.json"
+      },
+      "native_failure": {
+        "executable_sha256": "a0e6db490beb25a900cce849cd7248ed8c63009cda0bc880dcbedb4ca2fb1f5e",
+        "evidence": "Private cels-bell/run.jsonl",
+        "observation": "After faithful F09 cel clipping, ego remains x153,width6,direction3,room1 instead of exiting right"
+      },
+      "compiled_equivalence": {
+        "cases": 2376,
+        "mismatches": 0,
+        "executable_sha256": "54f6375961972a128f3100c130675682c8684bdfd14f6a3b5a93fde2036457a4",
+        "evidence": "Private motion-bounds-after/summary.json; motion-bounds-pilot and motion-bounds-bell PASS"
+      },
+      "implementation_commits": [],
+      "remaining": "Candidate clamping and observed right-exit integration qualified. Collision, rollback, fixPosition, other boundaries integration and full motion scheduling remain separate."
     }
   ],
   "contracts": [
@@ -2723,7 +2755,7 @@
       "name": "picture visual plane",
       "original_status": "Inferred",
       "ce_status": "Unsupported",
-      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "disposition": "All 101 clear-and-draw planes match original; overlays/display integration remain separate",
       "limitations": [
         "Inventory is not semantic completeness"
       ],
@@ -2733,7 +2765,7 @@
       "name": "picture priority plane",
       "original_status": "Inferred",
       "ce_status": "Unsupported",
-      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "disposition": "All 101 clear-and-draw planes match original; collision/control-pixel consumer semantics remain separate",
       "limitations": [
         "Inventory is not semantic completeness"
       ],
@@ -2743,7 +2775,7 @@
       "name": "view decode/mirror",
       "original_status": "Inferred",
       "ce_status": "Unsupported",
-      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "disposition": "All supplied 186 views/946 cels match original blitter and metadata under documented two-background conditions; no supplied cel has high mirror bits set",
       "limitations": [
         "Inventory is not semantic completeness"
       ],
@@ -2753,7 +2785,7 @@
       "name": "sprite composition/restoration",
       "original_status": "Inferred",
       "ce_status": "Unsupported",
-      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "disposition": "Single-cel corpus passes. Overlaps, sorting, control-pixel occlusion, restoration and display integration remain unqualified",
       "limitations": [
         "Inventory is not semantic completeness"
       ],
@@ -3025,11 +3057,12 @@
         "view clipping 1512 cases",
         "pictures 101/202 planes/5429760 pixels",
         "DOS v2 movement/save/load/version11",
-        "F2/F5/F7/F9, slot0 periodic autosave/manual protection/cold restores"
+        "F2/F5/F7/F9, slot0 periodic autosave/manual protection/cold restores",
+        "Fresh unskipped intro/hat positions/original-driver sound register trace"
       ],
-      "pending": [
-        "Fresh unskipped intro",
-        "Fresh bell/save-load"
+      "pending": [],
+      "failed": [
+        "Fresh bell route: right beach exit blocked; F10 original movement-boundary mismatch identified"
       ]
     }
   ]

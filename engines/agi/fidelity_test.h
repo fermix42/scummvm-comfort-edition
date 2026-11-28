@@ -65,8 +65,12 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		if (!entry.isObject())
 			return fail("invalid_fixture_case");
 		const String kind = CETestCLI::stringField(entry, "kind");
-		if (kind != "move_step" && kind != "distance" && kind != "speed" && kind != "parser" && kind != "room_entry" && kind != "palette" && kind != "picture" && kind != "rng_script" && kind != "rng_raw" && kind != "rng_direction" && kind != "rng_startup" && kind != "rng_wander" && kind != "rng_follow" && kind != "scalar_vm" && kind != "view_clip" && kind != "cels")
+		if (kind != "move_step" && kind != "distance" && kind != "speed" && kind != "parser" && kind != "room_entry" && kind != "palette" && kind != "picture" && kind != "rng_script" && kind != "rng_raw" && kind != "rng_direction" && kind != "rng_startup" && kind != "rng_wander" && kind != "rng_follow" && kind != "scalar_vm" && kind != "view_clip" && kind != "cels" && kind != "motion_bounds")
 			return fail("unsupported_fixture");
+		for (const char *field : {"candidate_x", "candidate_y"})
+			if (entry.hasChild(field) && (!entry.child(field)->isIntegerNumber() ||
+			    entry.child(field)->asIntegerNumber() < -256 || entry.child(field)->asIntegerNumber() > 511))
+				return fail("invalid_motion_candidate");
 		if (kind.hasPrefix("rng_") && !isKQ2AtariST10())
 			return fail("fixture_requires_exact_st_edition");
 		if (kind.hasPrefix("rng_") && (!entry.hasChild("seed") || !entry.child("seed")->isIntegerNumber() ||
@@ -181,6 +185,18 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 				loops.push_back(new JSONValue(loop));
 			}
 			result["loops"] = new JSONValue(loops);
+		} else if (kind == "motion_bounds") {
+			ScreenObjEntry &obj = fixture.screenObjTable[1];
+			obj.xSize = CETestCLI::intField(entry, "width", 6);
+			obj.ySize = CETestCLI::intField(entry, "height", 32);
+			obj.flags = CETestCLI::intField(entry, "ignore_horizon", 0) ? fIgnoreHorizon : 0;
+			_game.horizon = CETestCLI::intField(entry, "horizon", 36);
+			int x = CETestCLI::intField(entry, "candidate_x", 0);
+			int y = CETestCLI::intField(entry, "candidate_y", 100);
+			const int border = clampMotionToRoom(&obj, x, y);
+			result["x"] = new JSONValue((long long)x);
+			result["y"] = new JSONValue((long long)y);
+			result["border"] = new JSONValue((long long)border);
 		} else if (kind == "view_clip") {
 			ScreenObjEntry &obj = fixture.screenObjTable[1];
 			obj.xPos = CETestCLI::intField(entry, "x", 0);

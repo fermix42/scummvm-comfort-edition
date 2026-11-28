@@ -177,6 +177,80 @@ bool AgiEngine::checkPriority(ScreenObjEntry *screenObj) {
  * Public functions
  */
 
+int AgiEngine::clampMotionToRoom(ScreenObjEntry *screenObj, int &x, int &y) {
+	if (isKQ2AtariST10()) {
+		// Original $3f6e: border precedence is horizontal, then vertical.
+		// Top/bottom clamps skip the horizon branch ($3fa0..$3fe2).
+		int border = 0;
+		if (x < 0) {
+			x = 0;
+			border = 4;
+		} else if (x + screenObj->xSize > SCRIPT_WIDTH - 1) {
+			x = SCRIPT_WIDTH - 1 - screenObj->xSize;
+			border = 2;
+		}
+		if (y - screenObj->ySize < 0) {
+			y = screenObj->ySize;
+			border = 1;
+		} else if (y > SCRIPT_HEIGHT - 1) {
+			y = SCRIPT_HEIGHT - 1;
+			border = 3;
+		} else if (!(screenObj->flags & fIgnoreHorizon) && y <= _game.horizon) {
+			y = _game.horizon;
+			border = 1;
+		}
+		return border;
+	}
+	// Now check if it touched the borders
+	int border = 0;
+
+	// Check left/right borders
+	if (getVersion() == 0x3086) {
+		// KQ4 interpreter does a different comparison on x
+		// The interpreter before (2.917) and after that (3.098) don't do them that way
+		// This difference is required for at least Sarien bug #192
+		// KQ4: room 135, hen moves from the center of the screen to the left border,
+		// but it doesn't disappear.
+		if (x <= 0) {
+			x = 0;
+			border = 4;
+		}
+	} else {
+		// regular comparison
+		if (x < 0) {
+			x = 0;
+			border = 4;
+		}
+	}
+
+//		} else if (v->entry == 0 && x == 0 && v->flags & fAdjEgoXY) { // should not be required
+//			// Extra test to walk west clicking the mouse
+//			x = 0;
+//			border = 4;
+
+	if (!border) {
+		if (x + screenObj->xSize > SCRIPT_WIDTH) {
+			x = SCRIPT_WIDTH - screenObj->xSize;
+			border = 2;
+		}
+	}
+
+	// Check top/bottom borders.
+	if (y - screenObj->ySize < -1) {
+		y = screenObj->ySize - 1;
+		border = 1;
+	} else if (y > SCRIPT_HEIGHT - 1) {
+		y = SCRIPT_HEIGHT - 1;
+		border = 3;
+	} else if ((!(screenObj->flags & fIgnoreHorizon)) && y <= _game.horizon) {
+		debugC(4, kDebugLevelSprites, "y = %d, horizon = %d", y, _game.horizon);
+		y = _game.horizon + 1;
+		border = 1;
+	}
+
+	return border;
+}
+
 /**
  * Update position of objects
  * This function updates the position of all animated, updating view
@@ -215,52 +289,7 @@ void AgiEngine::updatePosition() {
 			y += screenObj->stepSize * dy[screenObj->direction];
 		}
 
-		// Now check if it touched the borders
-		int border = 0;
-
-		// Check left/right borders
-		if (getVersion() == 0x3086) {
-			// KQ4 interpreter does a different comparison on x
-			// The interpreter before (2.917) and after that (3.098) don't do them that way
-			// This difference is required for at least Sarien bug #192
-			// KQ4: room 135, hen moves from the center of the screen to the left border,
-			// but it doesn't disappear.
-			if (x <= 0) {
-				x = 0;
-				border = 4;
-			}
-		} else {
-			// regular comparison
-			if (x < 0) {
-				x = 0;
-				border = 4;
-			}
-		}
-
-//		} else if (v->entry == 0 && x == 0 && v->flags & fAdjEgoXY) { // should not be required
-//			// Extra test to walk west clicking the mouse
-//			x = 0;
-//			border = 4;
-
-		if (!border) {
-			if (x + screenObj->xSize > SCRIPT_WIDTH) {
-				x = SCRIPT_WIDTH - screenObj->xSize;
-				border = 2;
-			}
-		}
-
-		// Check top/bottom borders.
-		if (y - screenObj->ySize < -1) {
-			y = screenObj->ySize - 1;
-			border = 1;
-		} else if (y > SCRIPT_HEIGHT - 1) {
-			y = SCRIPT_HEIGHT - 1;
-			border = 3;
-		} else if ((!(screenObj->flags & fIgnoreHorizon)) && y <= _game.horizon) {
-			debugC(4, kDebugLevelSprites, "y = %d, horizon = %d", y, _game.horizon);
-			y = _game.horizon + 1;
-			border = 1;
-		}
+		int border = clampMotionToRoom(screenObj, x, y);
 
 		// Test new position. rollback if test fails
 		screenObj->xPos = x;
