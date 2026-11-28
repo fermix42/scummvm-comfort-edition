@@ -469,6 +469,55 @@
         "ba1436368a4"
       ],
       "remaining": "Synthetic asymmetric two-loop view tests all256 flag bytes/two backgrounds. No supplied cel sets high mirror bits; no gameplay defect claimed for this finding."
+    },
+    {
+      "id": "F15",
+      "contract": "Signed sprite ordering keys",
+      "work_package": 5,
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent",
+      "original_addresses": [
+        "0x13e8",
+        "0x14a8",
+        "0x232a"
+      ],
+      "original_contract": "Eligible objects are selected by ascending signed word key. Fixed priority maps to (p-5)*12+48, including priority0 Y=-12. Equal keys retain input order.",
+      "compiled_before": {
+        "cases": 16384,
+        "mismatches": 992,
+        "executable_sha256": "dfc582f345f37a838a5c3320497bab7f40150e56ff365e687368033509e71fae",
+        "evidence": "Private sort-before/summary.json"
+      },
+      "compiled_equivalence": {
+        "cases": 16384,
+        "mismatches": 0,
+        "executable_sha256": "faf3fd570d046f748946df8f0d02743eca9bdee5799eea07b8782550a8db9934",
+        "evidence": "Private sort-after-sort/summary.json; clean build/DOS movement/save/load pass"
+      },
+      "implementation_commits": [],
+      "remaining": "Two eligible objects, priorities0..15, four Y positions, all fixed-priority combinations. Full list filtering/static-update interaction not qualified. Fresh intro and bell regressions running."
+    },
+    {
+      "id": "F16",
+      "contract": "Final recognized word retains normalized trailing space",
+      "work_package": 3,
+      "original_status": "Verified — both",
+      "ce_status": "Unsupported",
+      "original_addresses": [
+        "0x4428",
+        "0x4592",
+        "0x4b32"
+      ],
+      "original_contract": "Trailing-space input retains one normalized separator in final recognized word spelling; parser IDs unaffected. Message substitutions consume stored spellings.",
+      "compiled_before": {
+        "cases": 3342,
+        "mismatches": 433,
+        "executable_sha256": "faf3fd570d046f748946df8f0d02743eca9bdee5799eea07b8782550a8db9934",
+        "evidence": "Private sort-after-parser-text/summary.json; all mismatches in final spelling, IDs and unknown tokens identical"
+      },
+      "compiled_equivalence": null,
+      "implementation_commits": [],
+      "remaining": "Correction not yet applied. Original character sink only stubbed; full message rendering/layout not compared. First suffix-normalization attempt marked invalid and excluded."
     }
   ],
   "contracts": [
@@ -2866,172 +2915,284 @@
       "name": "disk/resources",
       "original_status": "Inferred",
       "ce_status": "Unsupported",
-      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
       "limitations": [
-        "Inventory is not semantic completeness"
+        "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [],
+      "remaining_qualification": [
+        "Original whole loader, disk switching, cache ownership and error paths"
+      ]
     },
     {
       "name": "VM/variables/arithmetic",
       "original_status": "Inferred",
       "ce_status": "Unsupported",
-      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
       "limitations": [
-        "Inventory is not semantic completeness"
+        "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [
+        "19 scalar contracts /7372 comparisons; full variable bytes for commands; 343a4b4c463",
+        "F04 authored debug commands and15 accepted numeric inputs; d73a23fdc69"
+      ],
+      "remaining_qualification": [
+        "Remaining command state/operand boundaries, numeric Escape difference pending acceptance"
+      ]
     },
     {
       "name": "control flow/conditions",
       "original_status": "Inferred",
       "ce_status": "Unsupported",
-      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
       "limitations": [
-        "Inventory is not semantic completeness"
+        "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [
+        "F14 fixed IF/AND/OR/NOT and next-PC /14520 cases; 3de4469f1f2",
+        "Scalar conditions1..7 and said1/2/3 /11700 cases"
+      ],
+      "remaining_qualification": [
+        "Remaining conditions, reserved-marker operands, full branch/call/return execution"
+      ]
     },
     {
       "name": "logic scheduling",
       "original_status": "Inferred",
       "ce_status": "Unsupported",
-      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
       "limitations": [
-        "Inventory is not semantic completeness"
+        "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [],
+      "remaining_qualification": [
+        "Full original-versus-CE global/persistent/exclusive/call scheduling and cache interactions"
+      ]
     },
     {
       "name": "picture visual plane",
       "original_status": "Inferred",
       "ce_status": "Unsupported",
-      "disposition": "All 101 clear-and-draw planes match original; overlays/display integration remain separate",
+      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
       "limitations": [
-        "Inventory is not semantic completeness"
+        "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [
+        "101 clear-and-draw resources, full visual/priority planes /5429760 total pixels; 01e2ec42349"
+      ],
+      "remaining_qualification": [
+        "Overlay, scene reconstruction and display publication"
+      ]
     },
     {
       "name": "picture priority plane",
       "original_status": "Inferred",
       "ce_status": "Unsupported",
-      "disposition": "All 101 clear-and-draw planes match original; collision/control-pixel consumer semantics remain separate",
+      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
       "limitations": [
-        "Inventory is not semantic completeness"
+        "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [
+        "101 clear-and-draw resources, full visual/priority planes /5429760 total pixels; 01e2ec42349",
+        "F12 control-priority blitter writes /10240 cases"
+      ],
+      "remaining_qualification": [
+        "Picture overlay, full actor collision/control interactions"
+      ]
     },
     {
       "name": "view decode/mirror",
       "original_status": "Inferred",
       "ce_status": "Unsupported",
-      "disposition": "All supplied 186 views/946 cels match original blitter and metadata under documented two-background conditions; no supplied cel has high mirror bits set",
+      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
       "limitations": [
-        "Inventory is not semantic completeness"
+        "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [
+        "186 views/946 cels /1814124 pixels; 6664abec8fc",
+        "F09 clipping /1512 cases; f30c1483eba",
+        "F13 all cel-header flags /1024 cases; ba1436368a4"
+      ],
+      "remaining_qualification": [
+        "Full animated integration, resource ownership/lifetime, outside tested clipping contexts"
+      ]
     },
     {
       "name": "sprite composition/restoration",
       "original_status": "Inferred",
       "ce_status": "Unsupported",
-      "disposition": "Single-cel corpus passes. Overlaps, sorting, control-pixel occlusion, restoration and display integration remain unqualified",
+      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
       "limitations": [
-        "Inventory is not semantic completeness"
+        "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [
+        "F12 individual priority/transparency/hidden behavior /10240 cases; 12b6c984034",
+        "Two-cel overlap and whole-plane reverse restoration /4032 cases; cfc15933ba7"
+      ],
+      "remaining_qualification": [
+        "F15 signed sorting correction under verification",
+        "Live list filtering, static/update interaction, larger animated overlaps and publication"
+      ]
     },
     {
       "name": "motion/collision",
       "original_status": "Inferred",
       "ce_status": "Unsupported",
-      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
       "limitations": [
-        "Inventory is not semantic completeness"
+        "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [
+        "F01 move-step, F03 distance, F05 room-entry, F09 cel clipping",
+        "F10 candidate-coordinate room bounds /2376 cases; 5c62c34c20e",
+        "Controlled wander144/follow1200 RNG consumer cases"
+      ],
+      "remaining_qualification": [
+        "Full position validation, priority/collision/fixPosition spiral, blocks, edge flags and complete motion scheduling"
+      ]
     },
     {
       "name": "parser/dictionary/said",
       "original_status": "Inferred",
       "ce_status": "Unsupported",
-      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
       "limitations": [
-        "Inventory is not semantic completeness"
+        "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [
+        "F02 dictionary/parser matrix; e67da895a00",
+        "F11 raw count and acceptance-byte said semantics /11700 cases; 723c583ae57"
+      ],
+      "remaining_qualification": [
+        "Preserved spelling and original formatter token matrix captured; compiled comparison pending",
+        "Full parser/input/script integration and string commands"
+      ]
     },
     {
       "name": "keyboard/controllers/joystick",
       "original_status": "Inferred",
       "ce_status": "Unsupported",
-      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
       "limitations": [
-        "Inventory is not semantic completeness"
+        "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [],
+      "remaining_qualification": [
+        "Original event types, buffering, consumption, controllers, joystick and have-key semantics"
+      ]
     },
     {
       "name": "text/font/UI",
       "original_status": "Inferred",
       "ce_status": "Unsupported",
-      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
       "limitations": [
-        "Inventory is not semantic completeness",
-        "Current disposable test assets have no ST system-font file; runtime reports PC-BIOS fallback. Original uses BIOS console output ($58e8), so font/render fidelity needs separate original TOS evidence; not qualified by picture-plane tests."
+        "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [
+        "255 original font glyphs match with private sidecar; existing CE UI arrow explicit exception",
+        "F04 numeric accepted-input semantics /15 cases"
+      ],
+      "remaining_qualification": [
+        "Character rasterization/control codes, layout/wrapping/pages, alternate command window and input editor boundaries"
+      ]
     },
     {
       "name": "timers/cadence",
       "original_status": "Inferred",
       "ce_status": "Unsupported",
-      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
       "limitations": [
-        "Inventory is not semantic completeness"
+        "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [
+        "F07 all256 stored speed values; cb0f07d368a",
+        "Native intro and bell timing checkpoints"
+      ],
+      "remaining_qualification": [
+        "Original-versus-CE cadence for every speed, input/sound/animation interleaving; stored values do not qualify elapsed timing"
+      ]
     },
     {
       "name": "sound/YM2149",
       "original_status": "Inferred",
       "ce_status": "Unsupported",
-      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
       "limitations": [
-        "Inventory is not semantic completeness"
+        "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [
+        "27 resources /108 cold driver scenarios /8172 tick-stamped writes and final registers; 8e6699a6f8b",
+        "Native intro sound0 trace and bell checkpoints"
+      ],
+      "remaining_qualification": [
+        "Sound replacement, mid-stream mute, explicit-stop flag integration, PCM and host cadence"
+      ]
     },
     {
       "name": "RNG",
       "original_status": "Inferred",
       "ce_status": "Unsupported",
-      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
       "limitations": [
-        "Inventory is not semantic completeness"
+        "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [
+        "All65536 states x3 finite kernels /196608 comparisons; ba1436368a4",
+        "13640 startup/stream/wander/follow/restart checks; cd3735ba2fb",
+        "Native cold restore and F9 retain process RNG; 343a4b4c463"
+      ],
+      "remaining_qualification": [
+        "Complete scheduling/interleaving and alternative lifecycle boundaries; host entropy substitution separate"
+      ]
     },
     {
       "name": "save/restore/restart",
       "original_status": "Inferred",
       "ce_status": "Unsupported",
-      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
       "limitations": [
-        "Inventory is not semantic completeness"
+        "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [
+        "Original payload-range oracle excludes RNG; file helpers stubbed",
+        "Native periodic slot0/manual protection/cold restore/F2/F5/F7/F9 regression checkpoints"
+      ],
+      "remaining_qualification": [
+        "Full original state coverage, error/cancel/recovery boundaries; CE format and slot policy are intentional enhancements"
+      ]
     },
     {
       "name": "platform lifecycle",
       "original_status": "Inferred",
       "ce_status": "Unsupported",
-      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
       "limitations": [
-        "Inventory is not semantic completeness"
+        "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "established_bounded_evidence": [
+        "Native cold start, save restore, confirmed restart and intro checkpoints"
+      ],
+      "remaining_qualification": [
+        "Full initialization, shutdown, resource cleanup, disk failure/retry and restore rebuild comparison"
+      ]
     }
   ],
   "intentional_differences": [

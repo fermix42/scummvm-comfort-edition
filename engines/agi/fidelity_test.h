@@ -97,7 +97,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		const String kind = CETestCLI::stringField(entry, "kind");
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
 			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm",
-			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "sound_driver", "sprite_overlap"};
+			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "sound_driver", "sprite_overlap", "sprite_sort"};
 		bool known = false;
 		for (const char *name : kinds)
 			known = known || kind == name;
@@ -301,6 +301,39 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			for (int n = 0; n < 2; ++n)
 				_gfx->putPixel(8 + n, 100, GFX_SCREEN_MASK_ALL, visual[n], priority[n]);
 			result["samples"] = new JSONValue(samples);
+		} else if (kind == "sprite_sort") {
+			const int aPriority = CETestCLI::intField(entry, "value", 0);
+			const int bPriority = CETestCLI::intField(entry, "value2", 0);
+			const int fixed = CETestCLI::intField(entry, "flags", 0);
+			const int aY = CETestCLI::intField(entry, "y", 100), bY = CETestCLI::intField(entry, "y2", 100);
+			if (!isKQ2AtariST10() || aPriority > 15 || bPriority > 15 || fixed > 3 || aY > 167 || bY > 167) {
+				delete result["kind"];
+				return fail("invalid_sort_fixture");
+			}
+			int loaded = -1;
+			for (int nr = 0; nr < 256 && loaded < 0; ++nr)
+				if (_game.dirView[nr].flags & RES_LOADED)
+					loaded = nr;
+			if (loaded < 0) { delete result["kind"]; return fail("sort_fixture_requires_loaded_view"); }
+			ScreenObjEntry objects[2];
+			SpriteList list;
+			for (int n = 0; n < 2; ++n) {
+				objects[n].objectNr = n;
+				objects[n].currentViewNr = loaded;
+				objects[n].xPos = 8 + n;
+				objects[n].yPos = n ? bY : aY;
+				objects[n].xSize = objects[n].ySize = 1;
+				objects[n].priority = n ? bPriority : aPriority;
+				objects[n].flags = fAnimated | fDrawn | fUpdate;
+				if (fixed & (1 << n)) objects[n].flags |= fFixedPriority;
+				_sprites->buildSpriteListAdd(n, &objects[n], list);
+			}
+			_sprites->sortSpriteList(list);
+			JSONArray order;
+			for (const Sprite &sprite : list)
+				order.push_back(new JSONValue((long long)sprite.screenObjPtr->objectNr));
+			_sprites->freeList(list);
+			result["order"] = new JSONValue(order);
 		} else if (kind == "sprite_overlap") {
 			const int aPriority = CETestCLI::intField(entry, "value", 14);
 			const int bPriority = CETestCLI::intField(entry, "value2", 14);
@@ -746,9 +779,14 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			Words words(*_words);
 			words.parseUsingDictionary(input.c_str());
 			JSONArray ids;
-			for (uint n = 0; n < words.getEgoWordCount(); ++n)
+			JSONArray spellings;
+			for (uint n = 0; n < words.getEgoWordCount(); ++n) {
 				ids.push_back(new JSONValue((long long)words.getEgoWordId(n)));
+				spellings.push_back(new JSONValue(String(words.getEgoWord(n))));
+			}
 			result["ids"] = new JSONValue(ids);
+			result["words"] = new JSONValue(spellings);
+			result["unknown"] = new JSONValue(words.getUnknownAtariWord());
 			result["word_count"] = new JSONValue((long long)_game.vars[9]);
 			result["accepted"] = new JSONValue(getFlag(VM_FLAG_ENTERED_CLI));
 		}

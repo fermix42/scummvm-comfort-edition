@@ -65,6 +65,7 @@ public:
 	void buildStaticSpriteList();
 	void buildAllSpriteLists();
 	void buildSpriteListAdd(uint16 givenOrderNr, ScreenObjEntry *screenObj, SpriteList &spriteList);
+	void sortSpriteList(SpriteList &spriteList);
 	void freeList(SpriteList &spriteList);
 	void freeRegularSprites();
 	void freeStaticSprites();

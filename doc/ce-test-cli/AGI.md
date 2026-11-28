@@ -206,6 +206,13 @@ already-loaded logic-0 case verifies repeat inspection and normal gameplay
 continuation afterward. All runs use the hidden native interface.
 # Additional fixed Atari ST fixtures
 
+`sprite_sort` builds two local entries through production entry construction and
+sorting, then frees their background buffers. Inputs are two priorities0..15,
+two Y positions0..167 and two fixed-priority bits. It reads an existing loaded
+view flag without changing the view cache. This does not build or replace live
+lists. The `parser` fixture additionally returns preserved word spellings and
+the first unknown token; it does not draw text or compare message layout.
+
 `sprite_overlap` draws two fixed 2x1 cels through production `drawSprites`, then
 calls production `eraseSprites` on its local list. Inputs select two priorities,
 background priority, order, transparency bits and a fixed control-pixel tail.

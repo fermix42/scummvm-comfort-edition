@@ -45,6 +45,10 @@ static bool sortSpriteHelper(const Sprite &entry1, const Sprite &entry2) {
 	return entry1.sortOrder < entry2.sortOrder;
 }
 
+void SpritesMgr::sortSpriteList(SpriteList &spriteList) {
+	Common::sort(spriteList.begin(), spriteList.end(), sortSpriteHelper);
+}
+
 void SpritesMgr::buildRegularSpriteList() {
 	ScreenObjEntry *screenObj = nullptr;
 	uint16 givenOrderNr = 0;
@@ -58,7 +62,7 @@ void SpritesMgr::buildRegularSpriteList() {
 	}
 
 	// Now sort this list
-	Common::sort(_spriteRegularList.begin(), _spriteRegularList.end(), sortSpriteHelper);
+	sortSpriteList(_spriteRegularList);
 //	warning("buildRegular: %d", _spriteRegularList.size());
 }
 
@@ -75,7 +79,7 @@ void SpritesMgr::buildStaticSpriteList() {
 	}
 
 	// Now sort this list
-	Common::sort(_spriteStaticList.begin(), _spriteStaticList.end(), sortSpriteHelper);
+	sortSpriteList(_spriteStaticList);
 }
 
 void SpritesMgr::buildAllSpriteLists() {
@@ -98,6 +102,11 @@ void SpritesMgr::buildSpriteListAdd(uint16 givenOrderNr, ScreenObjEntry *screenO
 	} else {
 		spriteEntry.sortOrder = screenObj->yPos;
 //		warning(" - Ypos %d -> %d", screenObjPtr->yPos, spriteEntry.sortOrder);
+	}
+	if (_vm->isKQ2AtariST10()) {
+		// Original $14a8 compares signed words. Bias their representation
+		// for the shared unsigned comparator, including priority 0's Y=-12.
+		spriteEntry.sortOrder ^= 0x8000;
 	}
 
 	spriteEntry.screenObjPtr = screenObj;
