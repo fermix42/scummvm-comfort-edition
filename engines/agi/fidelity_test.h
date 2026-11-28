@@ -97,8 +97,8 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		const String kind = CETestCLI::stringField(entry, "kind");
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
 			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm",
-			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "sound_driver", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
-			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key"};
+			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "condition_markers", "sound_driver", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
+			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid"};
 		bool known = false;
 		for (const char *name : kinds)
 			known = known || kind == name;
@@ -276,6 +276,26 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			_opCodesCond[11].functionPtr(&fixture, this, operands);
 			_game.controllerOccurred[nr] = saved;
 			result["result"] = new JSONValue(fixture.testResult);
+		} else if (kind == "position_valid") {
+			if (!isKQ2AtariST10()) { delete result["kind"]; return fail("fixture_requires_exact_st_edition"); }
+			for (const char *field : {"x_word", "y_word"})
+				if (!entry.hasChild(field) || !entry.child(field)->isIntegerNumber() ||
+					entry.child(field)->asIntegerNumber() < -32768 || entry.child(field)->asIntegerNumber() > 32767) {
+					delete result["kind"]; return fail("invalid_fixture_coordinate_word");
+				}
+			const int ignore = CETestCLI::intField(entry, "ignore_horizon", 0);
+			if (ignore > 1) { delete result["kind"]; return fail("invalid_fixture_horizon_switch"); }
+			ScreenObjEntry obj;
+			memset(&obj, 0, sizeof(obj));
+			obj.xPos = CETestCLI::intField(entry, "x_word", 0);
+			obj.yPos = CETestCLI::intField(entry, "y_word", 0);
+			obj.xSize = CETestCLI::intField(entry, "width", 1);
+			obj.ySize = CETestCLI::intField(entry, "height", 1);
+			obj.flags = ignore ? fIgnoreHorizon : 0;
+			_game.horizon = CETestCLI::intField(entry, "horizon", 36);
+			const ScreenObjEntry before = obj;
+			result["valid"] = new JSONValue(checkPosition(&obj));
+			result["object_unchanged"] = new JSONValue(memcmp(&obj, &before, sizeof(obj)) == 0);
 		} else if (kind == "position_condition") {
 			if (!isKQ2AtariST10()) { delete result["kind"]; return fail("fixture_requires_exact_st_edition"); }
 			for (const char *field : {"x_word", "y_word"})
@@ -325,7 +345,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			result["silence_tick"] = new JSONValue((long long)driver._ticks);
 			result["trace"] = new JSONValue(driver.trace);
 			result["registers"] = new JSONValue(registers);
-		} else if (kind == "condition_flow") {
+		} else if (kind == "condition_flow" || kind == "condition_markers") {
 			if (!isKQ2AtariST10() || _debug.enabled || _restartGame || shouldQuit()) {
 				delete result["kind"];
 				return fail("fixture_requires_stable_st_vm");
@@ -344,9 +364,21 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			const byte p10[] = {7, 20};
 			const byte p11[] = {1, 20, 0, 7, 21, 4, 20, 21};
 			struct Pattern { const byte *data; uint size; };
-			const Pattern patterns[] = {{p0, sizeof(p0)}, {p1, sizeof(p1)}, {p2, sizeof(p2)}, {p3, sizeof(p3)},
+			const Pattern ordinaryPatterns[] = {{p0, sizeof(p0)}, {p1, sizeof(p1)}, {p2, sizeof(p2)}, {p3, sizeof(p3)},
 				{p4, sizeof(p4)}, {p5, sizeof(p5)}, {p6, sizeof(p6)}, {p7, sizeof(p7)}, {p8, sizeof(p8)},
 				{p9, sizeof(p9)}, {p10, sizeof(p10)}, {p11, sizeof(p11)}};
+			const byte m0[] = {1, 20, 0, 1, 21, 252};
+			const byte m1[] = {1, 20, 0, 1, 21, 253};
+			const byte m2[] = {1, 20, 0, 1, 21, 254};
+			const byte m3[] = {1, 20, 0, 1, 21, 255};
+			const byte m4[] = {252, 1, 20, 0, 1, 21, 252, 252};
+			const byte m5[] = {252, 1, 20, 0, 1, 21, 253, 252};
+			const byte m6[] = {252, 1, 20, 0, 1, 21, 254, 252};
+			const byte m7[] = {252, 1, 20, 0, 1, 21, 255, 252};
+			const Pattern markerPatterns[] = {{m0, sizeof(m0)}, {m1, sizeof(m1)}, {m2, sizeof(m2)}, {m3, sizeof(m3)},
+				{m4, sizeof(m4)}, {m5, sizeof(m5)}, {m6, sizeof(m6)}, {m7, sizeof(m7)}};
+			const Pattern *patterns = kind == "condition_markers" ? markerPatterns : ordinaryPatterns;
+			const uint patternCount = kind == "condition_markers" ? ARRAYSIZE(markerPatterns) : ARRAYSIZE(ordinaryPatterns);
 			const int offsets[] = {-32768, -123, -20, -2, -1, 0, 1, 3, 250, 32767};
 			Array<byte> program;
 			program.resize(65536 + 16);
@@ -368,7 +400,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			_game.vars[20] = CETestCLI::intField(entry, "value", 0);
 			_game.vars[21] = CETestCLI::intField(entry, "value2", 0);
 			JSONArray flows;
-			for (uint n = 0; n < ARRAYSIZE(patterns); ++n) {
+			for (uint n = 0; n < patternCount; ++n) {
 				for (int offset : offsets) {
 					const int base = offset < -64 ? 32768 : 64;
 					program[base] = 0xff;

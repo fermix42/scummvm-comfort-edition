@@ -525,6 +525,16 @@ void AgiEngine::skipInstructionsUntil(byte v) {
 	AgiGame *state = &_game;
 	int originalIP = state->_curLogic->cIP;
 
+	if (isKQ2AtariST10()) {
+		// Original $56c2/$56d0 scan bytes, including operand bytes, until
+		// FF/FC. Later AGI's instruction-aware skip changes the next PC.
+		while (ip < state->_curLogic->size) {
+			if (*(code + ip++) == v)
+				return;
+		}
+		error("Unterminated ST condition in logic %d at %d", state->curLogicNr, originalIP);
+	}
+
 	while (1) {
 		byte op = *(code + ip++);
 		if (op == v)

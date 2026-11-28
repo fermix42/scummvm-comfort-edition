@@ -76,17 +76,23 @@ def main():
         ap.add_argument('--' + name, type=Path, required=True)
     ap.add_argument('--exe', type=Path)
     ap.add_argument('--original-only', action='store_true')
+    ap.add_argument('--markers', action='store_true')
     args = ap.parse_args()
     args.artifacts.mkdir(parents=True, exist_ok=False)
     prg = args.interpreter.read_bytes()
     assert hashlib.sha256(prg).hexdigest() == IDENTITY
-    values = (0, 1, 2, 20, 21, 127, 249, 250, 251, 254, 255)
-    cases = [{'kind': 'condition_flow', 'value': a, 'value2': b} for a in values for b in values]
+    global PATTERNS
+    if args.markers:
+        PATTERNS = tuple([1, 20, 0, 1, 21, v] for v in (252, 253, 254, 255)) + tuple(
+            [252, 1, 20, 0, 1, 21, v, 252] for v in (252, 253, 254, 255))
+    values = (0, 1, 2, 20, 21, 127, 249, 250, 251, 254, 255) + ((252, 253) if args.markers else ())
+    cases = [{'kind': 'condition_markers' if args.markers else 'condition_flow', 'value': a, 'value2': b} for a in values for b in values]
+    per_case = len(PATTERNS) * len(OFFSETS)
     expected = capture(prg, cases)
     (args.artifacts / 'original.json').write_text(json.dumps({'cases': cases, 'flows': expected,
         'original_interpreter_sha256': IDENTITY, 'stubbed_helpers': []}, indent=2) + '\n')
     if args.original_only:
-        print(json.dumps({'original_flows': len(cases) * 120}))
+        print(json.dumps({'original_flows': len(cases) * per_case}))
         return
     assert args.exe
     c = Client(args.exe.resolve(), args.artifacts / 'run', args.extra.resolve())
@@ -101,7 +107,7 @@ def main():
         c.abort()
         raise
     assert len(actual) == len(expected) == len(cases)
-    assert all(len(item['flows']) == 120 for item in actual)
+    assert all(len(item['flows']) == per_case for item in actual)
     comparisons = [{'input': case, 'original': want, 'ce': got, 'equal': want == got}
                    for case, wants, result in zip(cases, expected, actual)
                    for want, got in zip(wants, result['flows'])]
@@ -113,7 +119,7 @@ def main():
               'ce_executable_sha256': hashlib.sha256(args.exe.read_bytes()).hexdigest(),
               'limitations': ['Fixed predicate programs; next instruction is observed before execution',
                               'No qualification of branch bodies, calls, returns or scheduling',
-                              'Condition operands exclude reserved control marker bytes']}
+                              'Fixed marker-byte operands' if args.markers else 'Condition operands exclude reserved control marker bytes']}
     (args.artifacts / 'summary.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps({k: v for k, v in report.items() if k != 'comparisons'}))
     if failures:

@@ -298,3 +298,22 @@ Original event-pointer low-byte NOT behavior is preserved for the verified queue
 alignment, rather than assuming every condition returns a canonical boolean.
 `test_kq2_atarist_skip_intro.py` requires a valid original skipped-intro report;
 it compares the settled native beach target after Enter through normal input.
+
+
+`condition_markers` uses eight fixed AND/OR patterns with literal FC/FD/FE/FF
+operands. It shares the condition-flow variable inputs and fixed signed offsets.
+`agi_atarist_condition_flow_differential.py --markers` runs the matching suite. All expectations come from the full
+original VM, with no helper stubs. Only the next fetch is observed; branch
+bodies remain unexecuted. The native short-circuit scanner retains a host bounds
+check for unterminated resources; malformed out-of-resource original RAM reads
+are outside the equivalence claim. All12 actual marker-valued operand sites in
+the supplied corpus are sole-predicate equaln(v142,255) IFs; no affected authored
+multi-predicate runtime site has been established.
+
+
+`position_valid` compares production `checkPosition` on a local object with
+signed16-bit `x_word`/`y_word`, byte width/height/horizon and boolean ignore-horizon.
+It returns validity and whether the local object stayed unchanged. Common
+mementos restore the temporary global horizon. No graphics, collision, resource,
+fix-position search or live object mutation occurs. Out-of-screen/zero-size
+values qualify only the pure predicate, not downstream graphics access.

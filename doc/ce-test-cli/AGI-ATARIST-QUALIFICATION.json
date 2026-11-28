@@ -711,7 +711,9 @@
         "evidence": "Private have-key-before/summary.json"
       },
       "original_evidence": "Private have-key-original-relocated/original.json:384 predicates each at text-relative base0 and independently observed original live load base0x1b018; PRG relocations applied.",
-      "implementation_commits": [],
+      "implementation_commits": [
+        "54128243907"
+      ],
       "remaining": "Fixed translated queues only; keyboard/joystick hardware fetch boundaries stubbed empty. Enabled service draining/order, controller built-ins, repeat and full joystick hardware remain unqualified. CE keys and storage policy retained. Intermediate F21-only native skip failure resolves after F22; title-loop guard rejected one partial fixture attempt, preserved as INCOMPLETE; batched stable-boundary run passes.",
       "compiled_equivalence": {
         "cases": 384,
@@ -750,7 +752,9 @@
         "evidence": "Private have-key-service-before/summary.json"
       },
       "native_before": "Private have-key-service-before-skip: Enter remains on title room97 at timeout after isolated F21 fix, demonstrating cached key previously masked service consumption.",
-      "implementation_commits": [],
+      "implementation_commits": [
+        "54128243907"
+      ],
       "remaining": "Fixed translated queues only; keyboard/joystick hardware fetch boundaries stubbed empty. Enabled service draining/order, controller built-ins, repeat and full joystick hardware remain unqualified. CE keys and storage policy retained. Intermediate F21-only native skip failure resolves after F22; title-loop guard rejected one partial fixture attempt, preserved as INCOMPLETE; batched stable-boundary run passes.",
       "compiled_equivalence": {
         "cases": 384,
@@ -767,6 +771,42 @@
           "Original-target RNG cold restore/restart PASS;0 and3 intervening draws",
           "Core3196 and prior IF/NOT14520 differential comparisons PASS",
           "475 CxxTest+CE4+Snatcher62 PASS"
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "contract": "Short-circuit condition skips scan raw marker bytes",
+      "work_package": 4,
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent",
+      "original_addresses": [
+        "0x56c2",
+        "0x56d0"
+      ],
+      "original_contract": "False AND/failed OR scans raw bytes throughFF; successful OR scans throughFC. Operand bytes participate in the scan. Later-AGI instruction-aware skipping changes branch displacement interpretation and next instruction position.",
+      "compiled_before": {
+        "cases": 13520,
+        "mismatches": 1560,
+        "executable_sha256": "6ca4dc54db10e5aa10aa22835e93cc1f5332193c9835aea8de76b5ac11420fe4",
+        "evidence": "Private condition-markers-before/summary.json"
+      },
+      "original_evidence": "Private condition-markers-original/original.json; original full VM next-fetch observation, no helper stubs.",
+      "static_resource_context": "All12 supplied marker-valued condition operands are literal255 in sole-predicate IF equaln(v142,255). No multi-predicate affected authored site established. Static presence is not runtime reachability.",
+      "implementation_commits": [],
+      "remaining": "Eight fixed patterns/13 variable bytes/ten signed offsets, not arbitrary branch bodies or scheduler. All12 actual marker-operand sites are sole-predicate IFs; no affected authored multi-predicate runtime site established. Native raw scanner retains bounds error for malformed unterminated resources. Exploratory ninth OR-tail exceeded original instruction budget before CE comparison; preserved as INCOMPLETE and removed from fixture.",
+      "compiled_equivalence": {
+        "cases": 13520,
+        "mismatches": 0,
+        "executable_sha256": "db6b62467240238586577281dc8cd4089aae95a374a2ecb816f2539298dbe980",
+        "evidence": "Private condition-markers-after-valid/summary.json",
+        "regressions": [
+          "Prior IF/NOT14520 PASS",
+          "HAVE.KEY/disabled-input768 PASS",
+          "Fresh unskipped intro/hat/sound0 PASS",
+          "Chapel paging/open-door echo PASS",
+          "F2/F5/F7/F9/autosave/manual slot0 protection/cold restores PASS",
+          "DOS movement/save/load/version11 PASS"
         ]
       }
     }
@@ -3835,6 +3875,37 @@
       "limitations": [
         "Hardware fetch3510/3660 stubbed empty; fixed translated queues only",
         "Enabled service order/controller built-ins/repeat/joystick still open"
+      ]
+    },
+    {
+      "contract": "IF/OR raw-marker short-circuit scanning",
+      "work_package": 4,
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent",
+      "original_addresses": [
+        "0x56c2",
+        "0x56d0"
+      ],
+      "coverage": "13520 fixed predicates/next-fetch positions; no helper stubs",
+      "evidence": "Private condition-markers-after-valid/summary.json",
+      "limitations": [
+        "Eight fixed patterns/13 variable bytes/ten signed offsets, not arbitrary branch bodies or scheduler. All12 actual marker-operand sites are sole-predicate IFs; no affected authored multi-predicate runtime site established. Native raw scanner retains bounds error for malformed unterminated resources. Exploratory ninth OR-tail exceeded original instruction budget before CE comparison; preserved as INCOMPLETE and removed from fixture."
+      ],
+      "ce_executable_sha256": "db6b62467240238586577281dc8cd4089aae95a374a2ecb816f2539298dbe980"
+    },
+    {
+      "contract": "Position validity predicate",
+      "work_package": 2,
+      "original_status": "Verified — both",
+      "ce_status": "Unsupported",
+      "original_addresses": [
+        "0x293c"
+      ],
+      "original_contract": "Signedword x>=0; signedword(x+width)<=159; signedword(y+height)>0; y<=167; ignore-horizon or y>horizon. Predicate leaves object unchanged.",
+      "evidence": "Private position-valid-original/original.json",
+      "coverage": "15960 original cases; compiled comparison building",
+      "limitations": [
+        "Pure predicate, not fix-position/collision/priority/motion; selected signed coordinates, byte dimensions/horizons including arithmetic-wrap boundaries"
       ]
     }
   ],
