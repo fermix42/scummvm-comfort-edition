@@ -99,6 +99,15 @@ static const uint8 PALETTE_ATARI_ST[16 * 3] = {
 	0x7, 0x7, 0x7
 };
 
+// KQ2 ST VERSION 1.0 KQ.PRG $8d76. Later Atari ST editions use the
+// generic palette above; only the exact detection feature selects this one.
+static const uint8 PALETTE_KQ2_ST_10[16 * 3] = {
+	0, 0, 0,  0, 0, 7,  0, 4, 0,  0, 5, 4,
+	7, 0, 0,  5, 3, 6,  4, 3, 0,  5, 5, 5,
+	3, 3, 2,  0, 5, 7,  0, 6, 0,  0, 7, 6,
+	7, 4, 5,  7, 4, 7,  7, 7, 4,  7, 7, 7
+};
+
 /**
  * Second generation Apple IIGS AGI palette.
  * A 16-color, 12-bit RGB palette.

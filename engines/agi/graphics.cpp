@@ -126,7 +126,7 @@ void GfxMgr::initVideo() {
 		}
 		break;
 	case Common::kRenderAtariST:
-		initPalette(_paletteGfxMode, PALETTE_ATARI_ST, 16, 3);
+		initPalette(_paletteGfxMode, _vm->isKQ2AtariST10() ? PALETTE_KQ2_ST_10 : PALETTE_ATARI_ST, 16, 3);
 		break;
 	case Common::kRenderMacintosh:
 		switch (_vm->getGameID()) {

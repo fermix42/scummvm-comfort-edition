@@ -7,6 +7,7 @@
 
 #include "agi/opcodes.h"
 #include "agi/sound.h"
+#include "agi/picture.h"
 #include "graphics/paletteman.h"
 
 namespace Agi {
@@ -50,12 +51,12 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		if (!entry.isObject())
 			return fail("invalid_fixture_case");
 		const String kind = CETestCLI::stringField(entry, "kind");
-		if (kind != "move_step" && kind != "distance" && kind != "speed" && kind != "parser" && kind != "room_entry" && kind != "palette")
+		if (kind != "move_step" && kind != "distance" && kind != "speed" && kind != "parser" && kind != "room_entry" && kind != "palette" && kind != "picture")
 			return fail("unsupported_fixture");
 		if (kind == "parser" && CETestCLI::stringField(entry, "input").size() > 38)
 			return fail("fixture_input_too_long");
 		// All numeric inputs are bytes. No arbitrary object/variable indices.
-		for (const char *field : {"step", "value", "old_step", "x", "y", "x2", "y2", "width", "width2", "drawn", "border"}) {
+		for (const char *field : {"step", "value", "old_step", "x", "y", "x2", "y2", "width", "width2", "drawn", "border", "resource"}) {
 			if (entry.hasChild(field)) {
 				JSONValue *v = entry.child(field);
 				if (!v->isIntegerNumber() || v->asIntegerNumber() < 0 || v->asIntegerNumber() > 255)
@@ -98,6 +99,43 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			byte operands[] = {0, 1, 20};
 			cmdDistance(&fixture, this, operands);
 			result["value"] = new JSONValue((long long)_game.vars[20]);
+		} else if (kind == "picture") {
+			const int nr = CETestCLI::intField(entry, "resource");
+			if (!isKQ2AtariST10() || cases->countChildren() != 1 || nr < 0 || nr > 255 || _game.dirPic[nr].offset == _EMPTY) {
+				delete result["kind"];
+				return fail("invalid_picture_fixture");
+			}
+			AgiDir directory = _game.dirPic[nr]; // Loader length updates stay local.
+			byte *data = _loader->loadVolumeResource(&directory);
+			if (!data) {
+				delete result["kind"];
+				return fail("picture_fixture_load_failed");
+			}
+			Array<byte> visual, priority;
+			visual.resize(SCRIPT_WIDTH * SCRIPT_HEIGHT);
+			priority.resize(SCRIPT_WIDTH * SCRIPT_HEIGHT);
+			for (int y = 0; y < SCRIPT_HEIGHT; ++y)
+				for (int x = 0; x < SCRIPT_WIDTH; ++x) {
+					visual[y * SCRIPT_WIDTH + x] = _gfx->getColor(x, y);
+					priority[y * SCRIPT_WIDTH + x] = _gfx->getPriority(x, y);
+				}
+			// This production buffer decoder does not touch the image stack,
+			// current room's picture object or display framebuffer.
+			PictureMgr picture(this, _gfx);
+			picture.decodePictureFromBuffer(data, directory.len, true);
+			free(data);
+			String visualHex, priorityHex;
+			const char *hex = "0123456789abcdef";
+			for (int y = 0; y < SCRIPT_HEIGHT; ++y)
+				for (int x = 0; x < SCRIPT_WIDTH; ++x) {
+					const byte v = _gfx->getColor(x, y), p = _gfx->getPriority(x, y);
+					visualHex += hex[v >> 4]; visualHex += hex[v & 15];
+					priorityHex += hex[p >> 4]; priorityHex += hex[p & 15];
+					_gfx->putPixel(x, y, GFX_SCREEN_MASK_VISUAL | GFX_SCREEN_MASK_PRIORITY,
+					               visual[y * SCRIPT_WIDTH + x], priority[y * SCRIPT_WIDTH + x]);
+				}
+			result["visual"] = new JSONValue(visualHex);
+			result["priority"] = new JSONValue(priorityHex);
 		} else if (kind == "palette") {
 			byte palette[16 * 3];
 			_system->getPaletteManager()->grabPalette(palette, 0, 16);
