@@ -1,0 +1,2612 @@
+{
+  "schema": "ce-agi-atarist-qualification/1",
+  "parent_issue": 34,
+  "methodology": "Original interpreter is behavioral specification; CE is implementation framework. Source models never establish compiled equivalence.",
+  "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+  "baseline_commit": "92218586abb71922916897e90d6c638bd7db9ba5",
+  "baseline_executable_sha256": "d22f0e3822e1bf164038075a9194a86b8ec90a3c3c3c0e95fb20993b09c8fc25",
+  "scope": "KQ2 Atari ST VERSION 1.0 only",
+  "evidence_classes": [
+    "Verified — static",
+    "Verified — dynamic",
+    "Verified — both",
+    "Verified equivalent",
+    "Inferred",
+    "Unsupported",
+    "Contradicted",
+    "Intentional CE difference",
+    "Blocked"
+  ],
+  "work_packages": [
+    {
+      "id": 1,
+      "issue": 296,
+      "status": "In progress",
+      "remaining": "All issue scope not explicitly qualified remains outstanding"
+    },
+    {
+      "id": 2,
+      "issue": 297,
+      "status": "Open",
+      "remaining": "All issue scope not explicitly qualified remains outstanding"
+    },
+    {
+      "id": 3,
+      "issue": 298,
+      "status": "Open",
+      "remaining": "All issue scope not explicitly qualified remains outstanding"
+    },
+    {
+      "id": 4,
+      "issue": 299,
+      "status": "Open",
+      "remaining": "All issue scope not explicitly qualified remains outstanding"
+    },
+    {
+      "id": 5,
+      "issue": 300,
+      "status": "Open",
+      "remaining": "All issue scope not explicitly qualified remains outstanding"
+    },
+    {
+      "id": 6,
+      "issue": 301,
+      "status": "Open",
+      "remaining": "All issue scope not explicitly qualified remains outstanding"
+    },
+    {
+      "id": 7,
+      "issue": 302,
+      "status": "Open",
+      "remaining": "All issue scope not explicitly qualified remains outstanding"
+    },
+    {
+      "id": 8,
+      "issue": 303,
+      "status": "Open",
+      "remaining": "All issue scope not explicitly qualified remains outstanding"
+    },
+    {
+      "id": 9,
+      "issue": 304,
+      "status": "Open",
+      "remaining": "All issue scope not explicitly qualified remains outstanding"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F01",
+      "contract": "Immediate movement step",
+      "work_package": 2,
+      "original_status": "Verified — both",
+      "ce_status": "Contradicted",
+      "evidence": "doc/ce-test-cli/AGI-ATARIST-FIDELITY-AUDIT.md",
+      "compiled_equivalence": null,
+      "implementation_commits": [],
+      "remaining": "Capture compiled pre-fix failure, correct, independently compare, regress and document"
+    },
+    {
+      "id": "F02",
+      "contract": "Parser semantics",
+      "work_package": 3,
+      "original_status": "Verified — both",
+      "ce_status": "Contradicted",
+      "evidence": "doc/ce-test-cli/AGI-ATARIST-FIDELITY-AUDIT.md",
+      "compiled_equivalence": null,
+      "implementation_commits": [],
+      "remaining": "Capture compiled pre-fix failure, correct, independently compare, regress and document"
+    },
+    {
+      "id": "F03",
+      "contract": "Distance rules",
+      "work_package": 2,
+      "original_status": "Verified — both",
+      "ce_status": "Contradicted",
+      "evidence": "doc/ce-test-cli/AGI-ATARIST-FIDELITY-AUDIT.md",
+      "compiled_equivalence": null,
+      "implementation_commits": [],
+      "remaining": "Capture compiled pre-fix failure, correct, independently compare, regress and document"
+    },
+    {
+      "id": "F04",
+      "contract": "Missing commands 44–47 / no-op 52",
+      "work_package": 4,
+      "original_status": "Verified — static",
+      "ce_status": "Contradicted",
+      "evidence": "doc/ce-test-cli/AGI-ATARIST-FIDELITY-AUDIT.md",
+      "compiled_equivalence": null,
+      "implementation_commits": [],
+      "remaining": "Capture compiled pre-fix failure, correct, independently compare, regress and document"
+    },
+    {
+      "id": "F05",
+      "contract": "Left-edge room entry",
+      "work_package": 2,
+      "original_status": "Verified — both",
+      "ce_status": "Contradicted",
+      "evidence": "doc/ce-test-cli/AGI-ATARIST-FIDELITY-AUDIT.md",
+      "compiled_equivalence": null,
+      "implementation_commits": [],
+      "remaining": "Capture compiled pre-fix failure, correct, independently compare, regress and document"
+    },
+    {
+      "id": "F06",
+      "contract": "Edition palette",
+      "work_package": 5,
+      "original_status": "Verified — both",
+      "ce_status": "Contradicted",
+      "evidence": "doc/ce-test-cli/AGI-ATARIST-FIDELITY-AUDIT.md",
+      "compiled_equivalence": null,
+      "implementation_commits": [],
+      "remaining": "Capture compiled pre-fix failure, correct, independently compare, regress and document"
+    },
+    {
+      "id": "F07",
+      "contract": "Zero speed storage",
+      "work_package": 7,
+      "original_status": "Verified — both",
+      "ce_status": "Contradicted",
+      "evidence": "doc/ce-test-cli/AGI-ATARIST-FIDELITY-AUDIT.md",
+      "compiled_equivalence": null,
+      "implementation_commits": [],
+      "remaining": "Capture compiled pre-fix failure, correct, independently compare, regress and document"
+    },
+    {
+      "id": "F08",
+      "contract": "Random sequence and lifecycle",
+      "work_package": 7,
+      "original_status": "Verified — static",
+      "ce_status": "Contradicted",
+      "evidence": "doc/ce-test-cli/AGI-ATARIST-FIDELITY-AUDIT.md",
+      "compiled_equivalence": null,
+      "implementation_commits": [],
+      "remaining": "Capture compiled pre-fix failure, correct, independently compare, regress and document"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "commands.01",
+      "name": "increment",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0064",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdIncrement",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 4,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.02",
+      "name": "decrement",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x009c",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdDecrement",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 73,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.03",
+      "name": "assignn",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x00ca",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdAssignN",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 524,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.04",
+      "name": "assignv",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x00e8",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdAssignV",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 20,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.05",
+      "name": "addn",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0118",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdAddN",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 107,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.06",
+      "name": "addv",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0154",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdAddV",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 6,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.07",
+      "name": "subn",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x01a2",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdSubN",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 45,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.08",
+      "name": "subv",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x01de",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdSubV",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 47,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.09",
+      "name": "load.view",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x022c",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdLoadView",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 452,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.0a",
+      "name": "animate.obj",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0274",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdAnimateObj",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 73,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.0b",
+      "name": "new.room",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0306",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdNewRoom",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 280,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.0c",
+      "name": "draw.pic",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0322",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdDrawPicV1",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 101,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.0d",
+      "name": "print",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0366",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdPrint",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 1099,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.0e",
+      "name": "status",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x038c",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdStatus",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 3,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.0f",
+      "name": "save.game",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x039e",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdSaveGame",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 1,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.10",
+      "name": "restore.game",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x03b0",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdLoadGame",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 3,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.11",
+      "name": "init.disk",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x03cc",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdInitDisk",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 1,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.12",
+      "name": "restart.game",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x03de",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdRestartGame",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 3,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.13",
+      "name": "random",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x03fa",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdRandomV1",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 37,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.14",
+      "name": "get",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0426",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdGetV1",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 46,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.15",
+      "name": "drop",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0462",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdDrop",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 45,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.16",
+      "name": "draw",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x049c",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdDraw",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 205,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.17",
+      "name": "erase",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x04b0",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdErase",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 78,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.18",
+      "name": "position",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x04c4",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdPositionV1",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 220,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.19",
+      "name": "position.v",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x04f4",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdPositionFV1",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 44,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.1a",
+      "name": "get.posn",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0548",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdGetPosn",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 106,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.1b",
+      "name": "set.cel",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0590",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdSetCel",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 55,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.1c",
+      "name": "set.loop",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x05b2",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdSetLoop",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 51,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.1d",
+      "name": "end.of.loop",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x05d4",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdEndOfLoopV1",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 63,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.1e",
+      "name": "reverse.loop",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x061c",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdReverseLoopV1",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 20,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.1f",
+      "name": "move.obj",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0668",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdMoveObj",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 83,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.20",
+      "name": "set.view",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x06d8",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdSetView",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 291,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.21",
+      "name": "follow.ego",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x06fe",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdFollowEgo",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 14,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.22",
+      "name": "block",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0768",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdBlock",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 0,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.23",
+      "name": "unblock",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x07ac",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdUnblock",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 0,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.24",
+      "name": "ignore.blocks",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x07b6",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdIgnoreBlocks",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 62,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.25",
+      "name": "observe.blocks",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x07d0",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdObserveBlocks",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 20,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.26",
+      "name": "wander",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x07ea",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdWander",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 10,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.27",
+      "name": "reposition",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x081c",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdRepositionV1",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 25,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.28",
+      "name": "stop.motion",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x088a",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdStopMotionV1",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 21,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.29",
+      "name": "start.motion",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x08a4",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdStartMotionV1",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 10,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.2a",
+      "name": "stop.cycling",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x08be",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdStopCycling",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 41,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.2b",
+      "name": "start.cycling",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x08d8",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdStartCycling",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 27,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.2c",
+      "name": "stop.update",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x08f2",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdStopUpdate",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 3,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.2d",
+      "name": "start.update",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x090c",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdStartUpdate",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 0,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.2e",
+      "name": "program.control",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0926",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdProgramControl",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 21,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.2f",
+      "name": "player.control",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0930",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdPlayerControl",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 8,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.30",
+      "name": "set.priority",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0946",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdSetPriority",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 86,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.31",
+      "name": "release.priority",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0970",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdReleasePriority",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 28,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.32",
+      "name": "add.to.pic",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x098a",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdAddToPicV1",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 10,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.33",
+      "name": "set.horizon",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x09fc",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdSetHorizon",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 20,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.34",
+      "name": "ignore.horizon",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0a0e",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdIgnoreHorizon",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 9,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.35",
+      "name": "observe.horizon",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0a28",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdObserveHorizon",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 1,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.36",
+      "name": "load.logics",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0a42",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdLoadLogic",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 161,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.37",
+      "name": "object.on.water",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0a70",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdObjectOnWater",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 3,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.38",
+      "name": "load.pic",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0a8a",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdLoadPicV1",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 98,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.39",
+      "name": "load.sound",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0aca",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdLoadSound",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 68,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.3a",
+      "name": "sound",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0af8",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdSound",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 51,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.3b",
+      "name": "stop.sound",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0b1e",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdStopSound",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 24,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.3c",
+      "name": "set.v",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0b28",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdSetV",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 407,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.3d",
+      "name": "reset.v",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0b42",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdResetV",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 643,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.3e",
+      "name": "toggle.v",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0b5a",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdToggleV",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 0,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.3f",
+      "name": "new.room.v",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0b74",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdNewRoomF",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 10,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.40",
+      "name": "call",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0b9e",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdCallV1",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 1,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.41",
+      "name": "quit",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0bea",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdQuitV1",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 2,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.42",
+      "name": "set.speed",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0bf0",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdSetSpeed",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 23,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.43",
+      "name": "move.obj.v",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0c1c",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdMoveObjF",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 16,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.44",
+      "name": "get.num",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0ca2",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdUnknown",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 7,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.45",
+      "name": "get.v",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0cfa",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdUnknown",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 1,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.46",
+      "name": "assign.v",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0d2a",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdUnknown",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 1,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.47",
+      "name": "printvar",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0d6c",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdUnknown",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 4,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.48",
+      "name": "get.priority",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0db6",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdGetPriority",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 6,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.49",
+      "name": "ignore.objs",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0de8",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdIgnoreObjs",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 42,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.4a",
+      "name": "observe.objs",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0e06",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdObserveObjs",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 18,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.4b",
+      "name": "distance",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0e24",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdDistance",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 32,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.4c",
+      "name": "object.on.land",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0eba",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdObjectOnLand",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 4,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.4d",
+      "name": "set.priority.v",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0ed4",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdSetPriorityF",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 5,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.4e",
+      "name": "show.obj",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0f0c",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdShowObj",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 38,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.4f",
+      "name": "load.global.logics",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0f20",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdLoadGlobalLogicV1",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 1,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.50",
+      "name": "display",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0f4c",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdDisplay",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 20,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.51",
+      "name": "prevent.input",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0fec",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdPreventInputV1",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 3,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.52",
+      "name": "...",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0ff6",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdUnknown",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 0,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.53",
+      "name": "text.screen",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x0ffa",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdTextScreen",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 1,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.54",
+      "name": "graphics",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x1010",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdGraphics",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 1,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.55",
+      "name": "clear.text",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x102e",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdClearTextV1",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 17,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.56",
+      "name": "discard.view",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x1036",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdDiscardView",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 7,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "commands.57",
+      "name": "discard.pic",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x1048",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&cmdDiscardPic",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 20,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "conditions.01",
+      "name": "equaln",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x1e4e",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&condEqual",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 815,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "conditions.02",
+      "name": "equalv",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x1e64",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&condEqualV",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 6,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "conditions.03",
+      "name": "lessn",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x1e7e",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&condLess",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 137,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "conditions.04",
+      "name": "lessv",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x1e94",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&condLessV",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 0,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "conditions.05",
+      "name": "greatern",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x1eae",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&condGreater",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 137,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "conditions.06",
+      "name": "greaterv",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x1ec4",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&condGreaterV",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 0,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "conditions.07",
+      "name": "isset",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x1ede",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&condIsSetV1",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 962,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "conditions.08",
+      "name": "has",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x1ef2",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&condHasV1",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 176,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "conditions.09",
+      "name": "said",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x1f0e",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&condSaid2",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 1053,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "conditions.0a",
+      "name": "posn",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x1fe2",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&condPosn",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 420,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "conditions.0b",
+      "name": "controller",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x2014",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&condController",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 17,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "conditions.0c",
+      "name": "obj.in.room",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x2024",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&condObjInRoom",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 0,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "conditions.0d",
+      "name": "said",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x1f86",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&condSaid3",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 173,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "conditions.0e",
+      "name": "have.key",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x2044",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&condHaveKey",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 2,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    },
+    {
+      "id": "conditions.0f",
+      "name": "said",
+      "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
+      "original_address": "0x1f58",
+      "original_status": "Inferred",
+      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "ce_implementation": "&condSaid1",
+      "ce_status": "Unsupported",
+      "methods": [
+        "original dispatch inventory",
+        "static script-site inventory"
+      ],
+      "static_sites": 62,
+      "runtime_reachability": "Not established by static presence",
+      "coverage": "No full semantic equivalence claim",
+      "limitations": [
+        "Audit source-model checks are not compiled CE execution"
+      ],
+      "regressions": [],
+      "implementation_commits": []
+    }
+  ],
+  "subsystems": [
+    {
+      "name": "disk/resources",
+      "original_status": "Inferred",
+      "ce_status": "Unsupported",
+      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "limitations": [
+        "Inventory is not semantic completeness"
+      ],
+      "implementation_commits": []
+    },
+    {
+      "name": "VM/variables/arithmetic",
+      "original_status": "Inferred",
+      "ce_status": "Unsupported",
+      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "limitations": [
+        "Inventory is not semantic completeness"
+      ],
+      "implementation_commits": []
+    },
+    {
+      "name": "control flow/conditions",
+      "original_status": "Inferred",
+      "ce_status": "Unsupported",
+      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "limitations": [
+        "Inventory is not semantic completeness"
+      ],
+      "implementation_commits": []
+    },
+    {
+      "name": "logic scheduling",
+      "original_status": "Inferred",
+      "ce_status": "Unsupported",
+      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "limitations": [
+        "Inventory is not semantic completeness"
+      ],
+      "implementation_commits": []
+    },
+    {
+      "name": "picture visual plane",
+      "original_status": "Inferred",
+      "ce_status": "Unsupported",
+      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "limitations": [
+        "Inventory is not semantic completeness"
+      ],
+      "implementation_commits": []
+    },
+    {
+      "name": "picture priority plane",
+      "original_status": "Inferred",
+      "ce_status": "Unsupported",
+      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "limitations": [
+        "Inventory is not semantic completeness"
+      ],
+      "implementation_commits": []
+    },
+    {
+      "name": "view decode/mirror",
+      "original_status": "Inferred",
+      "ce_status": "Unsupported",
+      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "limitations": [
+        "Inventory is not semantic completeness"
+      ],
+      "implementation_commits": []
+    },
+    {
+      "name": "sprite composition/restoration",
+      "original_status": "Inferred",
+      "ce_status": "Unsupported",
+      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "limitations": [
+        "Inventory is not semantic completeness"
+      ],
+      "implementation_commits": []
+    },
+    {
+      "name": "motion/collision",
+      "original_status": "Inferred",
+      "ce_status": "Unsupported",
+      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "limitations": [
+        "Inventory is not semantic completeness"
+      ],
+      "implementation_commits": []
+    },
+    {
+      "name": "parser/dictionary/said",
+      "original_status": "Inferred",
+      "ce_status": "Unsupported",
+      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "limitations": [
+        "Inventory is not semantic completeness"
+      ],
+      "implementation_commits": []
+    },
+    {
+      "name": "keyboard/controllers/joystick",
+      "original_status": "Inferred",
+      "ce_status": "Unsupported",
+      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "limitations": [
+        "Inventory is not semantic completeness"
+      ],
+      "implementation_commits": []
+    },
+    {
+      "name": "text/font/UI",
+      "original_status": "Inferred",
+      "ce_status": "Unsupported",
+      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "limitations": [
+        "Inventory is not semantic completeness"
+      ],
+      "implementation_commits": []
+    },
+    {
+      "name": "timers/cadence",
+      "original_status": "Inferred",
+      "ce_status": "Unsupported",
+      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "limitations": [
+        "Inventory is not semantic completeness"
+      ],
+      "implementation_commits": []
+    },
+    {
+      "name": "sound/YM2149",
+      "original_status": "Inferred",
+      "ce_status": "Unsupported",
+      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "limitations": [
+        "Inventory is not semantic completeness"
+      ],
+      "implementation_commits": []
+    },
+    {
+      "name": "RNG",
+      "original_status": "Inferred",
+      "ce_status": "Unsupported",
+      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "limitations": [
+        "Inventory is not semantic completeness"
+      ],
+      "implementation_commits": []
+    },
+    {
+      "name": "save/restore/restart",
+      "original_status": "Inferred",
+      "ce_status": "Unsupported",
+      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "limitations": [
+        "Inventory is not semantic completeness"
+      ],
+      "implementation_commits": []
+    },
+    {
+      "name": "platform lifecycle",
+      "original_status": "Inferred",
+      "ce_status": "Unsupported",
+      "disposition": "Partial historical evidence exists; contracts and actual compiled differential coverage must be reconciled",
+      "limitations": [
+        "Inventory is not semantic completeness"
+      ],
+      "implementation_commits": []
+    }
+  ],
+  "intentional_differences": [
+    {
+      "status": "Intentional CE difference",
+      "contract": "Native CE portable storage and saves; original ST-save import not required",
+      "authorization": "Owner reconstruction request / CE policy"
+    },
+    {
+      "status": "Intentional CE difference",
+      "contract": "Slot 0 reserved for autosave under common policy",
+      "authorization": "Owner reconstruction request / CE policy"
+    },
+    {
+      "status": "Intentional CE difference",
+      "contract": "Modern save/load choosers",
+      "authorization": "Owner reconstruction request / CE policy"
+    },
+    {
+      "status": "Intentional CE difference",
+      "contract": "F5 save, F7 restore, F9 restart, F2 recall",
+      "authorization": "Owner reconstruction request / CE policy"
+    },
+    {
+      "status": "Intentional CE difference",
+      "contract": "Host scaling/aspect and output intensity normalization; preserve logical pixels",
+      "authorization": "Owner reconstruction request / CE policy"
+    }
+  ],
+  "github_pending_updates": []
+}

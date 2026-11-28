@@ -1,0 +1,125 @@
+/* ScummVM - Graphic Adventure Engine
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Opt-in, bounded original-versus-compiled-CE fixture execution.
+ */
+#ifndef AGI_FIDELITY_TEST_H
+#define AGI_FIDELITY_TEST_H
+
+#include "agi/opcodes.h"
+#include "agi/sound.h"
+
+namespace Agi {
+
+Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
+	using namespace Common;
+	// No script evaluator, opcode selector, resource writes or live-state setter.
+	// These fixed fixtures run existing handlers on a separate AgiGame. Only
+	// handler variable/flag access temporarily uses engine backing arrays, which
+	// are restored before audio resumes or a result reaches the caller.
+	if (!CETestCLI::active() || getGameType() != GType_V1 || getVersion() >= 0x2000)
+		return CETestCLI::unsupported();
+	if (!_words || !_sound || _sound->isPlaying())
+		return CETestCLI::error("fixture_requires_silent_initialized_engine");
+	JSONValue *cases = request.child("cases");
+	if (!cases || !cases->isArray() || cases->countChildren() > 128)
+		return CETestCLI::error("invalid_fixture_cases");
+	PauseToken pause = pauseEngine();
+	struct RestoreVariables {
+		AgiGame &game;
+		byte vars[MAX_VARS], flags[MAX_FLAGS];
+		byte speed;
+		RestoreVariables(AgiGame &g) : game(g), speed(g.speedLevel) {
+			memcpy(vars, game.vars, sizeof(vars));
+			memcpy(flags, game.flags, sizeof(flags));
+		}
+		~RestoreVariables() {
+			memcpy(game.vars, vars, sizeof(vars));
+			memcpy(game.flags, flags, sizeof(flags));
+			game.speedLevel = speed;
+		}
+	} restore(_game);
+	JSONArray results;
+	auto fail = [&results](const char *message) -> JSONValue * {
+		for (auto *value : results)
+			delete value;
+		return CETestCLI::error(message);
+	};
+	for (uint i = 0; i < cases->countChildren(); ++i) {
+		JSONValue &entry = *cases->child(i);
+		if (!entry.isObject())
+			return fail("invalid_fixture_case");
+		const String kind = CETestCLI::stringField(entry, "kind");
+		if (kind != "move_step" && kind != "distance" && kind != "speed" && kind != "parser")
+			return fail("unsupported_fixture");
+		if (kind == "parser" && CETestCLI::stringField(entry, "input").size() > 38)
+			return fail("fixture_input_too_long");
+		// All numeric inputs are bytes. No arbitrary object/variable indices.
+		for (const char *field : {"step", "value", "old_step", "x", "y", "x2", "y2", "width", "width2", "drawn"}) {
+			if (entry.hasChild(field)) {
+				JSONValue *v = entry.child(field);
+				if (!v->isIntegerNumber() || v->asIntegerNumber() < 0 || v->asIntegerNumber() > 255)
+					return fail("invalid_fixture_byte");
+			}
+		}
+		AgiGame fixture;
+		fixture._vm = this;
+		fixture.playerControl = true;
+		memset(_game.vars, 0, sizeof(_game.vars));
+		memset(_game.flags, 0, sizeof(_game.flags));
+		JSONObject result;
+		result["kind"] = new JSONValue(kind);
+		if (kind == "move_step") {
+			const byte step = CETestCLI::intField(entry, "step", 0);
+			_game.vars[20] = 100;
+			_game.vars[21] = 80;
+			_game.vars[step] = CETestCLI::intField(entry, "value", 7);
+			ScreenObjEntry &obj = fixture.screenObjTable[1];
+			obj.objectNr = 1;
+			obj.stepSize = CETestCLI::intField(entry, "old_step", 3);
+			byte operands[] = {1, 20, 21, step, 22};
+			cmdMoveObjF(&fixture, this, operands);
+			result["step"] = new JSONValue((long long)obj.stepSize);
+			result["x"] = new JSONValue((long long)obj.move_x);
+			result["y"] = new JSONValue((long long)obj.move_y);
+			result["completion"] = new JSONValue((long long)_game.vars[22]);
+		} else if (kind == "distance") {
+			ScreenObjEntry &a = fixture.screenObjTable[0], &b = fixture.screenObjTable[1];
+			a.xPos = CETestCLI::intField(entry, "x", 0);
+			a.yPos = CETestCLI::intField(entry, "y", 0);
+			a.xSize = CETestCLI::intField(entry, "width", 10);
+			b.xPos = CETestCLI::intField(entry, "x2", 0);
+			b.yPos = CETestCLI::intField(entry, "y2", 0);
+			b.xSize = CETestCLI::intField(entry, "width2", 10);
+			if (CETestCLI::intField(entry, "drawn", 0)) {
+				a.flags |= fDrawn;
+				b.flags |= fDrawn;
+			}
+			byte operands[] = {0, 1, 20};
+			cmdDistance(&fixture, this, operands);
+			result["value"] = new JSONValue((long long)_game.vars[20]);
+		} else if (kind == "speed") {
+			_game.vars[20] = CETestCLI::intField(entry, "value", 0);
+			byte operands[] = {20};
+			cmdSetSpeed(&fixture, this, operands);
+			result["value"] = new JSONValue((long long)_game.speedLevel);
+		} else if (kind == "parser") {
+			const String input = CETestCLI::stringField(entry, "input");
+			Words words(*_words);
+			words.parseUsingDictionary(input.c_str());
+			JSONArray ids;
+			for (uint n = 0; n < words.getEgoWordCount(); ++n)
+				ids.push_back(new JSONValue((long long)words.getEgoWordId(n)));
+			result["ids"] = new JSONValue(ids);
+			result["word_count"] = new JSONValue((long long)_game.vars[9]);
+			result["accepted"] = new JSONValue(getFlag(VM_FLAG_ENTERED_CLI));
+		}
+		results.push_back(new JSONValue(result));
+	}
+	JSONObject response;
+	response["ok"] = new JSONValue(true);
+	response["results"] = new JSONValue(results);
+	return new JSONValue(response);
+}
+
+} // namespace Agi
+#endif

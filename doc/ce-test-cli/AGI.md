@@ -1,5 +1,23 @@
 # AGI timing inspection
 
+## Original-versus-compiled-CE fixtures
+
+`agi_fixtures` is an opt-in AGI V1 test command with at most 128 fixed cases:
+`move_step`, `distance`, `speed`, and `parser`. It invokes the existing compiled
+handlers/parser on separate fixture objects. It temporarily uses and restores
+the engine's variable/flag arrays and speed while the engine/audio are paused;
+the live dictionary is copied. It requires an initialized silent engine. No
+arbitrary opcode/program, object/variable index, path or persistent state write
+is accepted. Unknown fixture kinds, out-of-byte numeric values and parser input
+over 38 bytes are rejected. These are isolated contract tests, not live-state
+editing or full subsystem integration qualification.
+
+`devtools/ce/agi_atarist_differential.py` executes original M68000 cases and
+compares them with that compiled endpoint. It records executable identities,
+all normalized results and the first divergence. Proprietary dictionary inputs
+and original CPU results remain in private validation roots. The older audit's
+CE source-model predictions are deliberately excluded from expected outputs.
+
 See the [Atari ST interpreter fidelity audit](AGI-ATARIST-FIDELITY-AUDIT.md)
 for the original dispatch ledger, reproducible CPU/resource audit and confirmed
 remaining differences. Working game paths are not full interpreter qualification.

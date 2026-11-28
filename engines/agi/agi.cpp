@@ -53,6 +53,7 @@
 #include "agi/words.h"
 
 #include "gui/predictivedialog.h"
+#include "agi/fidelity_test.h"
 
 namespace Agi {
 
@@ -67,6 +68,8 @@ Common::JSONValue *AgiEngine::testCLICommand(Common::JSONValue &request) {
 	if (!CETestCLI::active())
 		return CETestCLI::unsupported();
 	const Common::String command = CETestCLI::stringField(request, "cmd");
+	if (command == "agi_fixtures")
+		return testCLIFixtures(request);
 	if (command == "save" || command == "load") {
 		const int slot = CETestCLI::intField(request, "slot");
 		if (slot < 0 || slot > 999)

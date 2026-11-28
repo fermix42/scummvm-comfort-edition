@@ -54,6 +54,18 @@ reservation convention. Validate empty and occupied reserved slots, manual-write
 rejection, automatic saving and non-destructive restores; record runtime gaps
 explicitly. Update the policy's engine table when adding or changing a policy.
 
+## Atari ST interpreter reconstruction
+
+Before changing Atari ST AGI behavior, read the owner's execution requirements
+in `doc/ce-test-cli/AGI-ATARIST-RECONSTRUCTION.md`, the November 27 fidelity audit,
+and `AGI-ATARIST-QUALIFICATION.json` beside them. Original interpreter execution
+is the specification. Distinguish original verification from actual compiled CE
+equivalence; Python source models and mapped handlers do not establish it.
+Keep parent issue #34 and WP1–WP9 issues #296–#304 synchronized with milestones,
+read back updates, and preserve proprietary evidence locally. Keep detection
+experimental pending final qualification and owner approval. Continue beyond
+the initial eight defects; the ledger records remaining interpreter-wide work.
+
 ## Permanent CE storage policy
 
 Strict portable storage was accepted as functionally complete on November 8,

@@ -233,7 +233,7 @@ static JSONValue *dispatch(JSONValue &req) {
 	if (cmd == "quit") {
 		s_eof = true; return ok();
 	}
-	if (cmd == "resource_messages")
+	if (cmd == "resource_messages" || cmd == "agi_fixtures")
 		return g_engine ? g_engine->testCLICommand(req) : error("not_running");
 	if (cmd != "input" && cmd != "assert" && cmd != "session_create" && cmd != "session_select" && cmd != "saves" && cmd != "save" && cmd != "load" && cmd != "storage" && cmd != "screenshot" && cmd != "storage_probe") return error("unknown_command");
 	if (!g_engine) return error("not_running");
@@ -264,6 +264,10 @@ static JSONValue *dispatch(JSONValue &req) {
 			const String file = g_engine->getMetaEngine()->getSavegameFile(s.getSaveSlot(), target.c_str());
 			put(entry, "file", file); put(entry, "session", CEAchievements().getSavePlaythroughForFile(file));
 			SaveStateDescriptor metadata = g_engine->getMetaEngine()->querySaveMetaInfos(target.c_str(), s.getSaveSlot());
+			entry["manual_allowed"] = new JSONValue(g_engine->getMetaEngine()->isSaveSlotAllowed(target.c_str(), s.getSaveSlot()));
+			entry["write_protected"] = new JSONValue(metadata.getWriteProtectedFlag());
+			entry["deletable"] = new JSONValue(metadata.getDeletableFlag());
+			entry["autosave"] = new JSONValue(metadata.isAutosave());
 			const Graphics::Surface *thumbnail = metadata.getThumbnail();
 			entry["thumbnail_width"] = new JSONValue((long long)(thumbnail ? thumbnail->w : 0));
 			entry["thumbnail_height"] = new JSONValue((long long)(thumbnail ? thumbnail->h : 0));
