@@ -27,13 +27,13 @@
     {
       "id": 2,
       "issue": 297,
-      "status": "Open",
+      "status": "In progress",
       "remaining": "All issue scope not explicitly qualified remains outstanding"
     },
     {
       "id": 3,
       "issue": 298,
-      "status": "Open",
+      "status": "In progress",
       "remaining": "All issue scope not explicitly qualified remains outstanding"
     },
     {
@@ -79,11 +79,22 @@
       "contract": "Immediate movement step",
       "work_package": 2,
       "original_status": "Verified — both",
-      "ce_status": "Contradicted",
+      "ce_status": "Verified equivalent",
       "evidence": "doc/ce-test-cli/AGI-ATARIST-FIDELITY-AUDIT.md",
-      "compiled_equivalence": null,
-      "implementation_commits": [],
-      "remaining": "Capture compiled pre-fix failure, correct, independently compare, regress and document"
+      "compiled_equivalence": {
+        "cases": 108,
+        "pre_fix_mismatches": 94,
+        "post_fix_mismatches": 0,
+        "ce_executable_sha256": "57c8ad9c08c18d592fe1468a7f0967ea037787527eb2476a29597b811083f4d0",
+        "evidence": "Private atarist-reconstruction-20261127/F01-move/summary.json",
+        "coverage": "Immediate/variable step distinction, zero retains old, variable aliases, selected byte boundaries; destination/completion fields also compared",
+        "native": "Startup, animation, movement, parser, room change, save and cold restore PASS",
+        "limitations": "Other AGI regression pending next candidate; not full motion subsystem qualification"
+      },
+      "implementation_commits": [
+        "e67da895a00"
+      ],
+      "remaining": "F01 operand discrepancy corrected within stated coverage. Remaining motion/collision/transition contracts and other-AGI regression still required."
     },
     {
       "id": "F02",
@@ -1636,7 +1647,19 @@
         "Audit source-model checks are not compiled CE execution"
       ],
       "regressions": [],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "subcontracts": [
+        {
+          "contract": "KQ2 ST 1.0 immediate step operand; zero retains old",
+          "original_status": "Verified — both",
+          "ce_status": "Verified equivalent",
+          "cases": 108,
+          "implementation_commits": [
+            "e67da895a00"
+          ],
+          "limitations": "Does not qualify complete move.obj.v motion lifecycle or all side effects"
+        }
+      ]
     },
     {
       "id": "commands.44",
