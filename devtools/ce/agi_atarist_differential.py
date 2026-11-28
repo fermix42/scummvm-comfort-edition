@@ -19,6 +19,9 @@ from test_kq2_atarist import enter_game
 
 
 def original_scalar(code, case):
+    if case['kind'] == 'palette':
+        words = struct.unpack_from('>16H', code, 0x8d76)
+        return {'rgb3': [component for word in words for component in ((word >> 8) & 7, (word >> 4) & 7, word & 7)]}
     from unicorn import Uc, UC_ARCH_M68K, UC_MODE_BIG_ENDIAN, UC_HOOK_CODE
     from unicorn.m68k_const import UC_CPU_M68K_M68000, UC_M68K_REG_SR, UC_M68K_REG_A7, UC_M68K_REG_PC
     u = Uc(UC_ARCH_M68K, UC_MODE_BIG_ENDIAN)
@@ -87,8 +90,12 @@ def main():
     text, data = struct.unpack_from('>II', prg, 2)
     code = prg[28:28 + text + data]
     groups = set(args.groups.split(','))
-    assert groups <= {'move_step', 'parser', 'distance', 'speed', 'room_entry'}
+    assert groups <= {'move_step', 'parser', 'distance', 'speed', 'room_entry', 'palette'}
     cases, expected = [], []
+    if 'palette' in groups:
+        case = {'kind': 'palette'}
+        cases.append(case)
+        expected.append(original_scalar(code, case))
     if 'move_step' in groups:
         for step in (0, 1, 4, 7, 20, 21, 22, 128, 255):
             for value in (0, 1, 7, 255):
@@ -160,7 +167,7 @@ def main():
               'first_divergence': mismatches[0] if mismatches else None,
               'original_interpreter_sha256': IDENTITY,
               'ce_executable_sha256': hashlib.sha256(args.exe.read_bytes()).hexdigest(),
-              'method': 'Actual M68000 code versus actual compiled CE handlers/parser; fixed isolated fixtures',
+              'method': 'Actual M68000 routines (original static palette table for palette cases) versus actual compiled CE handlers/parser/backend palette; fixed isolated fixtures',
               'limitations': ['Parser unknown-word display stubbed in original oracle',
                               'Room-entry oracle stubs sound/resource/view/display/input-reset helpers; CE executes production position helper only',
                               'Does not qualify resource, screen, event or scheduler side effects'],

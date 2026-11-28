@@ -39,7 +39,10 @@ void AgiEngine::positionForRoomEntry(ScreenObjEntry *ego, byte border, int16 hor
 	case 1: ego->yPos = SCRIPT_HEIGHT - 1; break;
 	case 2: ego->xPos = 0; break;
 	case 3: ego->yPos = horizon + 1; break;
-	case 4: ego->xPos = SCRIPT_WIDTH - ego->xSize; break;
+	case 4:
+		// Original KQ2 ST $4298 uses 159 - width, not later AGI's 160.
+		ego->xPos = SCRIPT_WIDTH - ego->xSize - (isKQ2AtariST10() ? 1 : 0);
+		break;
 	default: break;
 	}
 }

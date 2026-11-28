@@ -7,6 +7,7 @@
 
 #include "agi/opcodes.h"
 #include "agi/sound.h"
+#include "graphics/paletteman.h"
 
 namespace Agi {
 
@@ -49,7 +50,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		if (!entry.isObject())
 			return fail("invalid_fixture_case");
 		const String kind = CETestCLI::stringField(entry, "kind");
-		if (kind != "move_step" && kind != "distance" && kind != "speed" && kind != "parser" && kind != "room_entry")
+		if (kind != "move_step" && kind != "distance" && kind != "speed" && kind != "parser" && kind != "room_entry" && kind != "palette")
 			return fail("unsupported_fixture");
 		if (kind == "parser" && CETestCLI::stringField(entry, "input").size() > 38)
 			return fail("fixture_input_too_long");
@@ -97,6 +98,13 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			byte operands[] = {0, 1, 20};
 			cmdDistance(&fixture, this, operands);
 			result["value"] = new JSONValue((long long)_game.vars[20]);
+		} else if (kind == "palette") {
+			byte palette[16 * 3];
+			_system->getPaletteManager()->grabPalette(palette, 0, 16);
+			JSONArray rgb;
+			for (byte color : palette)
+				rgb.push_back(new JSONValue((long long)((color * 7 + 127) / 255)));
+			result["rgb3"] = new JSONValue(rgb);
 		} else if (kind == "room_entry") {
 			ScreenObjEntry &obj = fixture.screenObjTable[0];
 			obj.xPos = CETestCLI::intField(entry, "x", 100);
