@@ -101,12 +101,12 @@
         "executable_sha256": "0790687c8f08719c0cc40614f804448231fb127f3a58d9a70b0c80962ab4eb5a",
         "evidence": "Private condition-flow-after/summary.json; clean build and DOS v2 save/movement pass"
       },
-      "implementation_commits": [],
+      "implementation_commits": ["3de4469f1f2"],
       "limitations": [
         "12 fixed patterns x10 offsets x121 variable pairs; no helper stubs",
         "Observe next original fetch before destination execution",
         "No full script/call/return/scheduler qualification; operands exclude reserved control marker bytes",
-        "Fresh native intro regression running"
+        "Fresh unskipped intro/hat/original sound0 trace passes"
       ]
     },
     {
@@ -3075,6 +3075,33 @@
   ],
   "github_pending_updates": [],
   "behavioral_contracts": [
+    {
+      "contract": "All supplied sound resources: cold driver event streams",
+      "work_package": 7,
+      "original_status": "Verified \u2014 dynamic",
+      "ce_status": "Verified equivalent",
+      "original_addresses": [
+        "0x6652",
+        "0x66fc",
+        "0x6770",
+        "0x48e8",
+        "0x3a14"
+      ],
+      "compiled_equivalence": {
+        "resources": 27,
+        "scenarios": 108,
+        "register_events": 8172,
+        "mismatches": 0,
+        "ce_executable_sha256": "b359cb81ce2ee9bb7913c27f71f8a821dbd9e4faea6031ac1f13674fdc3c6ca2"
+      },
+      "evidence": "Private sound-driver-compiled/summary.json; agi_atarist_sound_differential.py",
+      "limitations": [
+        "Cold zero chip registers per scenario; original GIaccess replaced by register-file hardware boundary",
+        "Compare each write with driver tick and final registers; natural completion and silence compared",
+        "Explicit-stop completion flag excluded: belongs to SoundMgr integration",
+        "No sound replacement/mid-stream mute/PCM/host timer cadence qualification"
+      ]
+    },
     {
       "id": "parser.ST10.acceptance",
       "original_addresses": [

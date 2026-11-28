@@ -7,6 +7,7 @@
 
 #include "agi/opcodes.h"
 #include "agi/sound.h"
+#include "agi/sound_atari_driver.h"
 #include "agi/picture.h"
 #include "agi/sprite.h"
 #include "agi/font.h"
@@ -29,6 +30,16 @@ struct FixtureViewStorage {
 		}
 		delete[] view.loop;
 		delete[] view.description;
+	}
+};
+
+// Same driver used by SoundGenAtariST; record its hardware writes locally.
+struct FixtureSoundDriver : AtariSTSoundDriver {
+	Common::String trace;
+	void writeRegister(byte reg, byte value) override {
+		const char *hex = "0123456789abcdef";
+		const byte record[] = {byte(_ticks >> 24), byte(_ticks >> 16), byte(_ticks >> 8), byte(_ticks), reg, value};
+		for (byte b : record) { trace += hex[b >> 4]; trace += hex[b & 15]; }
 	}
 };
 }
@@ -86,7 +97,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		const String kind = CETestCLI::stringField(entry, "kind");
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
 			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm",
-			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow"};
+			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "sound_driver"};
 		bool known = false;
 		for (const char *name : kinds)
 			known = known || kind == name;
@@ -132,7 +143,37 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		memset(_game.flags, 0, sizeof(_game.flags));
 		JSONObject result;
 		result["kind"] = new JSONValue(kind);
-		if (kind == "condition_flow") {
+		if (kind == "sound_driver") {
+			const int nr = CETestCLI::intField(entry, "resource", -1);
+			const int enabled = CETestCLI::intField(entry, "value", 1);
+			const int stopTick = CETestCLI::intField(entry, "value2", 0);
+			if (!isKQ2AtariST10() || cases->countChildren() != 1 || nr < 0 || nr > 255 ||
+				_game.dirSound[nr].offset == _EMPTY || enabled > 1 || (stopTick != 0 && stopTick != 2 && stopTick != 17)) {
+				delete result["kind"];
+				return fail("invalid_sound_driver_fixture");
+			}
+			AgiDir directory = _game.dirSound[nr];
+			byte *data = _loader->loadVolumeResource(&directory);
+			if (!data) { delete result["kind"]; return fail("sound_fixture_load_failed"); }
+			FixtureSoundDriver driver;
+			driver.start(data, directory.len);
+			free(data);
+			int completion = 0;
+			for (int tick = 1; tick < 30000 && driver._state; ++tick) {
+				if (tick == stopTick)
+					driver.requestStop();
+				if (driver.tick(enabled != 0) && !completion)
+					completion = tick;
+			}
+			if (driver._state) { delete result["kind"]; return fail("sound_fixture_tick_limit"); }
+			String registers;
+			const char *hex = "0123456789abcdef";
+			for (byte reg : driver._regs) { registers += hex[reg >> 4]; registers += hex[reg & 15]; }
+			result["completion_tick"] = new JSONValue((long long)completion);
+			result["silence_tick"] = new JSONValue((long long)driver._ticks);
+			result["trace"] = new JSONValue(driver.trace);
+			result["registers"] = new JSONValue(registers);
+		} else if (kind == "condition_flow") {
 			if (!isKQ2AtariST10() || _debug.enabled || _restartGame || shouldQuit()) {
 				delete result["kind"];
 				return fail("fixture_requires_stable_st_vm");

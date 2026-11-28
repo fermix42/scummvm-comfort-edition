@@ -206,6 +206,14 @@ already-loaded logic-0 case verifies repeat inspection and normal gameplay
 continuation afterward. All runs use the hidden native interface.
 # Additional fixed Atari ST fixtures
 
+`sound_driver` loads one existing sound into a local instance of the production
+driver, with a recording register sink. It accepts one case only, resource
+number, `value` enabled 0/1 and `value2` stop tick 0/2/17. It never touches the
+live mixer, completion flag or sound cache. Responses include tick-stamped
+register events, final registers, natural completion and silence ticks.
+Explicit-stop completion is a SoundMgr integration concern and is excluded
+from this driver's completion comparison. PCM and host timer cadence are separate.
+
 `motion_bounds` compares the production candidate-position clamp; it does not
 establish collision or full movement-loop equivalence. `said_vm` compares raw
 v9/v11 input and accepted state. `font` reads the initialized font's 2048 bytes;
