@@ -1211,6 +1211,48 @@
       "implementation_commits": [
         "ab94ce2c4e8"
       ]
+    },
+    {
+      "id": "F33",
+      "contract": "NPC border object ID and edge raw slots",
+      "work_package": 2,
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent — extended frame matrices",
+      "original_addresses": [
+        "0x4022",
+        "0x4032",
+        "0x4038",
+        "0x403e"
+      ],
+      "original_contract": "Original non-ego border publishes object ID to rawv7 and touched edge to rawv8. Exact ST named mapping previously reversed these; other V1 mappings remain unchanged.",
+      "compiled_before": {
+        "executable_sha256": "295b07c3e6f0e66142819fc961a9ae61f3924bff32031c9cc89e6821545f5fb7",
+        "long_cases": 256,
+        "long_frames": 16384,
+        "long_mismatches": 6,
+        "step_cases": 384,
+        "step_frames": 3072,
+        "step_mismatches": 107
+      },
+      "compiled_after": {
+        "executable_sha256": "b53b9a93b8af48012f9aea2dbd2584d22d079c29917ebe2c36dabcefe3964e19",
+        "long_cases": 256,
+        "long_frames": 16384,
+        "long_mismatches": 0,
+        "step_cases": 384,
+        "step_frames": 3072,
+        "step_mismatches": 0
+      },
+      "evidence": [
+        "Private frames-long/summary.json",
+        "Private frames-step-before/summary.json",
+        "Private frames-long-NPC-after/summary.json",
+        "Private frames-step-NPC-after/summary.json"
+      ],
+      "limitations": [
+        "Synthetic fixed2x2 cels, fixed priority4, selected registration/motion/cycle/countdown modes; no whole room/VM/save qualification implied."
+      ],
+      "test": "devtools/ce/agi_atarist_frames_differential.py"
     }
   ],
   "contracts": [
@@ -4465,6 +4507,30 @@
       "implementation_commits": [
         "540e2e35c71"
       ]
+    },
+    {
+      "contract": "Restore motion metadata rebuild resets resource-derived timing",
+      "work_package": 8,
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent — timing only",
+      "original_addresses": [
+        "0x51d4",
+        "0x6cb0",
+        "0x6d0c",
+        "0x6d1a",
+        "0x6d1e"
+      ],
+      "original_contract": "Post-payload active-object metadata rebuild resets stepSize/cycleTime/cycleTimeCount from resource headers. Stored previous coordinates survive this metadata stage; subsequent draw/movement is separate.",
+      "coverage": "Three original metadata states4/7/5,0/0/0,255/255/255 all reset to1/1/1; three controlled compiled cold restores using actual view0/header1/1 agree.",
+      "evidence": [
+        "Private restore-motion-original.json",
+        "Private restore-motion-cold/summary.json"
+      ],
+      "limitations": [
+        "Original metadata stage only, stops520a; no helper stubs, no original disk/resource/graphics restore claims. Native controlled disposable save bytes changed only in owned manual-slot file; game resources unchanged. Full post-restore movement/history replay remains open."
+      ],
+      "ce_executable_sha256": "295b07c3e6f0e66142819fc961a9ae61f3924bff32031c9cc89e6821545f5fb7",
+      "production_change": "None: investigation disproved speculative timing-preservation correction."
     }
   ],
   "regression_checkpoints": [

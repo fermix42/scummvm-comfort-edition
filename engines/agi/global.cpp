@@ -34,14 +34,14 @@ namespace Agi {
 // Named V1 engine slots; numeric bytecode operands still address the raw array.
 // Exact ST1.0 input/restart handling below keeps v15's original restart role.
 // Unqualified legacy mappings for other V1 releases remain unchanged.
-static int v1Variable(AgiVariable var) {
+static int v1Variable(AgiVariable var, bool st10) {
 	switch (var) {
 	case VM_VAR_CURRENT_ROOM: return 1;
 	case VM_VAR_PREVIOUS_ROOM: return 2;
 	case VM_VAR_BORDER_TOUCH_EGO: return 3;
 	case VM_VAR_SCORE: return 6;
-	case VM_VAR_BORDER_TOUCH_OBJECT: return 7;
-	case VM_VAR_BORDER_CODE: return 8;
+	case VM_VAR_BORDER_TOUCH_OBJECT: return st10 ? 8 : 7;
+	case VM_VAR_BORDER_CODE: return st10 ? 7 : 8;
 	case VM_VAR_EGO_DIRECTION: return 12;
 	case VM_VAR_MAX_SCORE: return 14;
 	case VM_VAR_KEY: return 15; // Legacy fallback; exact ST1.0 uses a host latch.
@@ -66,7 +66,7 @@ byte AgiEngine::getVar(AgiVariable varNr) {
 		return getVar((int16)varNr);
 	if (isKQ2AtariST10() && varNr == VM_VAR_KEY)
 		return _st10Key;
-	const int slot = v1Variable(varNr);
+	const int slot = v1Variable(varNr, isKQ2AtariST10());
 	return slot >= 0 ? _game.vars[slot] : (varNr == VM_VAR_MAX_INPUT_CHARACTERS ? 38 : 0);
 }
 
@@ -77,7 +77,7 @@ void AgiEngine::setVar(AgiVariable varNr, byte newValue) {
 		// Original raw v15 is restart state ($4e0a/$397e), not input.
 		_st10Key = newValue != 0;
 	} else {
-		const int slot = v1Variable(varNr);
+		const int slot = v1Variable(varNr, isKQ2AtariST10());
 		if (slot >= 0)
 			_game.vars[slot] = varNr == VM_VAR_KEY ? (newValue != 0) : newValue;
 	}

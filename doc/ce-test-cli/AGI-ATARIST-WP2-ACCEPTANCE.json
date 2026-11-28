@@ -131,7 +131,8 @@
       "requirement": "Room boundaries/transitions/entry",
       "status": "Partially qualified; remaining scope open",
       "evidence": [
-        "F05 room entry126 and F10 bounds2376; full transitions remain"
+        "F05 room entry126 and F10 bounds2376; full transitions remain",
+        "New F33: extended64-frame run has6 case differences, all swapped raw NPC border slots7/8. Step0/4/255 matrix384 cases has107 failures, also entirely swapped slots. Original4022..403e publishes object ID7 and edge8. Edition mapping correction building; runtime post-fix pending."
       ]
     },
     {
@@ -165,7 +166,7 @@
       "status": "Partially qualified; remaining scope open",
       "evidence": [
         "F27 ST13 and genuine legacy12 cold restore; movement current/previous fields serialized; integrated history replay remains",
-        "New static persistence gap: loadGame pointer reconstruction calls setView, which overwrites restored V1 stepSize/cycleTime/cycleTimeCount from resource headers. Must establish compiled pre-fix failure and qualify corrected round-trip/cold restore; not yet resolved."
+        "Original restore metadata loop51d4..520a dynamically resets step/cycle/count from view headers, preserves stored previous coordinates at that stage. Three controlled compiled cold restores match header-derived timing; no production timing fix needed. Graphics/publication/movement replay across restore remains open."
       ]
     },
     {
