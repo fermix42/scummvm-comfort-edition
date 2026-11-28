@@ -39,8 +39,9 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		AgiGame &game;
 		byte vars[MAX_VARS], flags[MAX_FLAGS];
 		byte speed;
+		int16 horizon;
 		ScreenObjEntry ego;
-		RestoreVariables(AgiGame &g) : game(g), speed(g.speedLevel), ego(g.screenObjTable[0]) {
+		RestoreVariables(AgiGame &g) : game(g), speed(g.speedLevel), horizon(g.horizon), ego(g.screenObjTable[0]) {
 			memcpy(vars, game.vars, sizeof(vars));
 			memcpy(flags, game.flags, sizeof(flags));
 		}
@@ -48,6 +49,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			memcpy(game.vars, vars, sizeof(vars));
 			memcpy(game.flags, flags, sizeof(flags));
 			game.speedLevel = speed;
+			game.horizon = horizon;
 			game.screenObjTable[0] = ego;
 		}
 	} restore(_game);
@@ -62,15 +64,17 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		if (!entry.isObject())
 			return fail("invalid_fixture_case");
 		const String kind = CETestCLI::stringField(entry, "kind");
-		if (kind != "move_step" && kind != "distance" && kind != "speed" && kind != "parser" && kind != "room_entry" && kind != "palette" && kind != "picture" && kind != "rng_script" && kind != "rng_raw" && kind != "rng_direction" && kind != "rng_startup" && kind != "rng_wander" && kind != "rng_follow" && kind != "scalar_vm")
+		if (kind != "move_step" && kind != "distance" && kind != "speed" && kind != "parser" && kind != "room_entry" && kind != "palette" && kind != "picture" && kind != "rng_script" && kind != "rng_raw" && kind != "rng_direction" && kind != "rng_startup" && kind != "rng_wander" && kind != "rng_follow" && kind != "scalar_vm" && kind != "view_clip")
 			return fail("unsupported_fixture");
+		if (kind.hasPrefix("rng_") && !isKQ2AtariST10())
+			return fail("fixture_requires_exact_st_edition");
 		if (kind.hasPrefix("rng_") && (!entry.hasChild("seed") || !entry.child("seed")->isIntegerNumber() ||
 		    entry.child("seed")->asIntegerNumber() < 0 || entry.child("seed")->asIntegerNumber() > 65535))
 			return fail("invalid_rng_seed");
 		if (kind == "parser" && CETestCLI::stringField(entry, "input").size() > 38)
 			return fail("fixture_input_too_long");
 		// All numeric inputs are bytes. No arbitrary object/variable indices.
-		for (const char *field : {"step", "value", "value2", "old_step", "x", "y", "x2", "y2", "width", "width2", "drawn", "border", "resource", "old_count", "stationary"}) {
+		for (const char *field : {"step", "value", "value2", "old_step", "x", "y", "x2", "y2", "width", "width2", "height", "horizon", "ignore_horizon", "drawn", "border", "resource", "old_count", "stationary"}) {
 			if (entry.hasChild(field)) {
 				JSONValue *v = entry.child(field);
 				if (!v->isIntegerNumber() || v->asIntegerNumber() < 0 || v->asIntegerNumber() > 255)
@@ -84,7 +88,19 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		memset(_game.flags, 0, sizeof(_game.flags));
 		JSONObject result;
 		result["kind"] = new JSONValue(kind);
-		if (kind == "scalar_vm") {
+		if (kind == "view_clip") {
+			ScreenObjEntry &obj = fixture.screenObjTable[1];
+			obj.xPos = CETestCLI::intField(entry, "x", 0);
+			obj.yPos = CETestCLI::intField(entry, "y", 0);
+			obj.xSize = CETestCLI::intField(entry, "width", 1);
+			obj.ySize = CETestCLI::intField(entry, "height", 1);
+			obj.flags = CETestCLI::intField(entry, "ignore_horizon", 0) ? fIgnoreHorizon : 0;
+			_game.horizon = CETestCLI::intField(entry, "horizon", 36);
+			clipViewCoordinates(&obj);
+			result["x"] = new JSONValue((long long)obj.xPos);
+			result["y"] = new JSONValue((long long)obj.yPos);
+			result["flags"] = new JSONValue((long long)obj.flags);
+		} else if (kind == "scalar_vm") {
 			if (!isKQ2AtariST10()) {
 				delete result["kind"];
 				return fail("fixture_requires_exact_st_edition");

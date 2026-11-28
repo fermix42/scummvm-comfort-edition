@@ -621,6 +621,22 @@ void AgiEngine::setCel(ScreenObjEntry *screenObj, int16 celNr) {
  * @param v pointer to view table entry
  */
 void AgiEngine::clipViewCoordinates(ScreenObjEntry *screenObj) {
+	if (isKQ2AtariST10()) {
+		// Original $6ec8: the right limit is 159-width; top clipping uses
+		// height (not height-1), and only that branch adjusts the horizon.
+		if (screenObj->xPos + screenObj->xSize > SCRIPT_WIDTH - 1) {
+			screenObj->flags |= fUpdatePos;
+			screenObj->xPos = SCRIPT_WIDTH - 1 - screenObj->xSize;
+		}
+		if (screenObj->yPos - screenObj->ySize < 0) {
+			screenObj->flags |= fUpdatePos;
+			screenObj->yPos = screenObj->ySize;
+			if (screenObj->yPos < _game.horizon && !(screenObj->flags & fIgnoreHorizon))
+				screenObj->yPos = _game.horizon;
+		}
+		screenObj->flags |= fDontUpdate;
+		return;
+	}
 	if (screenObj->xPos + screenObj->xSize > SCRIPT_WIDTH) {
 		screenObj->flags |= fUpdatePos;
 		screenObj->xPos = SCRIPT_WIDTH - screenObj->xSize;

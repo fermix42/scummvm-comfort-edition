@@ -280,6 +280,31 @@
         "ce_executable_sha256": "c35c2c81ab352b36ab3bff5e1fed59b44b70e9cbdaf3de252d2397bf9b7b3316",
         "scope": "Cold restore retains fresh-process current seed rather than saved seed; F9 confirmed restart retains seed; zero intervening raw draws in both observed cases"
       }
+    },
+    {
+      "id": "F09",
+      "contract": "Cel-change coordinate clipping and horizon branch",
+      "work_package": 5,
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent",
+      "original_addresses": [
+        "0x6ec8"
+      ],
+      "original_contract": "Right limit 159-width; top clipping sets y=height. Only top-clip branch raises y to horizon when y<horizon and horizon not ignored. Sets update-position only when clipping; always sets inhibit-update bit.",
+      "compiled_before": {
+        "cases": 1512,
+        "mismatches": 1229,
+        "executable_sha256": "7e0814700d88388521c85879c8c6ff16d4d3beb0a417a3764130ccb0f8f16193",
+        "evidence": "Private view-clip-before/summary.json"
+      },
+      "compiled_equivalence": {
+        "cases": 1512,
+        "mismatches": 0,
+        "executable_sha256": "155ee4e27df70fe78b3918057b2bda7803092aee6e9c5ddcfad1f8d3637058b6",
+        "evidence": "Private view-clip-after/summary.json; view-clip-DOS PASS"
+      },
+      "implementation_commits": [],
+      "remaining": "Clipping helper qualified within matrix; full view decode/composition/motion integration remains separate."
     }
   ],
   "contracts": [
