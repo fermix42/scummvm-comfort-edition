@@ -946,7 +946,9 @@
       "ce_status": "Verified equivalent",
       "compiled_before_executable_sha256": "46f51a5c190ed2877aa985d50272cddc1ab74c55dcf6043d494f2a4955cdf789",
       "evidence": "Private motion-phase-before/summary.json",
-      "implementation_commits": [],
+      "implementation_commits": [
+        "afb7b90f455"
+      ],
       "compiled_equivalence": {
         "cases": 192,
         "mismatches": 0,
@@ -979,19 +981,21 @@
         "0x1516",
         "0x1522"
       ],
-      "original_contract": "animate.obj appends pointers, including repeated entries. Pre-motion walks the resulting null-terminated list in registration order, so reverse or duplicate sequences change per-object RNG assignments and consumer count.",
+      "original_contract": "Startup/restart initializes ego-only count1 and clears eight slots. animate.obj overwrites slot[count], increments count, preserves later slots and permits aliases. New room resets count1 but retains tail; AI walks null-terminated tail, while collision/sprite collection use active count. Original save payload stores count and all eight pointers.",
       "compiled_before": {
         "all_animated_cases": 192,
         "mismatches": 128,
         "whole_phase_cases": 768,
         "whole_phase_mismatches": 704
       },
-      "remaining": "Full registration initialization/new-room/text-mode/restart/save/restore/null-tail lifecycle must be established before implementing persistent list. Original allocation helpers22f8/3c82 and position/graphics3ec0 stubbed. CE array traversal does not represent order/duplicates.",
+      "remaining": "Full per-frame AI/cycle/VM scheduling, previous-position/graphics publication and duplicate sprite background ownership remain unqualified. Original allocator/resource helpers stubbed in component probes. Capacity256 replaces original8 as host modernization; version12 compatibility cannot recover unrecorded history.",
       "original_status": "Verified — both",
-      "ce_status": "Contradicted",
+      "ce_status": "Verified equivalent — bounded registration lifecycle and AI phase",
       "compiled_before_executable_sha256": "46f51a5c190ed2877aa985d50272cddc1ab74c55dcf6043d494f2a4955cdf789",
       "evidence": "Private motion-phase-before/summary.json",
-      "implementation_commits": [],
+      "implementation_commits": [
+        "See F27 implementation commit containing this ledger update"
+      ],
       "after_eligibility_correction": {
         "cases": 768,
         "mismatches": 512,
@@ -1001,7 +1005,22 @@
         "duplicate2_mismatches": 192,
         "executable_sha256": "097d492bb8a53669815dc496c6ace6de6c55de59f8ce3fa0accdb0107a3fe655",
         "evidence": "Private motion-eligibility-after-whole/summary.json"
-      }
+      },
+      "compiled_after": {
+        "cases": 2304,
+        "mismatches": 0,
+        "executable_sha256": "f63d1e9f54f82ec96e9ae1c908b733b88a254cbe39eeb5cb67504ee32d5b5c47",
+        "evidence": "Private F27-identities-phase/summary.json",
+        "lifecycle_and_save_evidence": "Private F27-identities-registration/summary.json",
+        "metadata_rejections": 271,
+        "disk_metadata_rejections": 7,
+        "save_versions": "ST writes13; genuine12 cold load and upgraded13 compatibility mode verified; DOS remains11"
+      },
+      "original_evidence": [
+        "Private F27-object-lifecycle-tail-valid/summary.json",
+        "Private F27-original-live-objects/summary.json",
+        "Private F27-original-save-registration.json"
+      ]
     }
   ],
   "contracts": [
@@ -4132,20 +4151,25 @@
     {
       "contract": "Registered-object list construction/order and persistence",
       "work_package": 2,
-      "original_status": "Verified — static",
-      "ce_status": "Unsupported",
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent — bounded lifecycle/phase",
       "original_addresses": [
         "0x0274",
         "0x02c2",
         "0x02d6"
       ],
       "original_contract": "animate.obj appends object pointer to active list8712 and increments count86fc, sets flags70 and clears motion/cycle/direction. Original checks legacy count8 limit. Full duplicate registration, scheduling order and lifetime still require dynamic qualification.",
-      "ce_implementation": "CE object-array traversal and inherited animate/reset logic; explicit original registration order not represented.",
+      "ce_implementation": "ST10ObjectRegistry retains active count and ordered tail including aliases; original-style initialization/new-room prefix; version13 persistence, explicit version12 array-order compatibility until restart.",
       "limitations": [
-        "Static discovery only; no new dynamic equivalence/contradiction claim",
-        "Investigate motion/RNG consumer order, collision/draw-list membership, duplicate animation and native save-state completeness",
-        "Legacy capacity8 is a hardware limit to classify under authorized CE modernization; do not reproduce automatically",
-        "If persistent registration metadata is needed, qualify old CE format11 compatibility and complete native state rather than assuming reconstruction"
+        "Full per-frame AI/cycle/VM scheduling, previous-position/graphics publication and duplicate sprite background ownership remain unqualified. Original allocator/resource helpers stubbed in component probes. Capacity256 replaces original8 as host modernization; version12 compatibility cannot recover unrecorded history.",
+        "Original world-init set-view6c6c and allocation helpers stubbed; room prefix stops4218, sound helper stubbed; original low-level save I/O/resource rebuild helpers stubbed. Full intro/restart additionally verified through actual Hatari and compiled CE."
+      ],
+      "coverage": "2304 phase comparisons, controlled startup/new-room/tail-alias fixture, original full-game startup/restart registry, version13 cold restore and real12 compatibility;271 memory and7 disk metadata rejection cases",
+      "evidence": [
+        "Private F27-identities-phase/summary.json",
+        "Private F27-identities-registration/summary.json",
+        "Private F27-original-live-objects/summary.json",
+        "Private F27-original-save-registration.json"
       ]
     },
     {
@@ -4169,35 +4193,43 @@
       "contract": "Actual registration/pre-motion AI scheduling",
       "work_package": 2,
       "original_status": "Verified — both",
-      "ce_status": "Contradicted",
-      "coverage": "After F26 ascending192 pass; whole768 still512 differences fromF27",
+      "ce_status": "Verified equivalent — bounded lifecycle/phase",
+      "coverage": "2304 phase comparisons, controlled startup/new-room/tail-alias fixture, original full-game startup/restart registry, version13 cold restore and real12 compatibility;271 memory and7 disk metadata rejection cases",
       "evidence": [
-        "Private motion-eligibility-after-ascending/summary.json",
-        "Private motion-eligibility-after-whole/summary.json"
+        "Private F27-identities-phase/summary.json",
+        "Private F27-identities-registration/summary.json",
+        "Private F27-original-live-objects/summary.json",
+        "Private F27-original-save-registration.json"
       ],
       "limitations": [
-        "Allocation helpers22f8/3c82 stubbed, position/graphics3ec0 skipped, cycling disabled",
-        "Fixed stepTimeCount1, inactive block, two wandering NPCs; not full loop/lifecycle/persistence"
-      ]
+        "Full per-frame AI/cycle/VM scheduling, previous-position/graphics publication and duplicate sprite background ownership remain unqualified. Original allocator/resource helpers stubbed in component probes. Capacity256 replaces original8 as host modernization; version12 compatibility cannot recover unrecorded history.",
+        "Original world-init set-view6c6c and allocation helpers stubbed; room prefix stops4218, sound helper stubbed; original low-level save I/O/resource rebuild helpers stubbed. Full intro/restart additionally verified through actual Hatari and compiled CE."
+      ],
+      "ce_implementation": "ST10ObjectRegistry retains active count and ordered tail including aliases; original-style initialization/new-room prefix; version13 persistence, explicit version12 array-order compatibility until restart."
     },
     {
       "contract": "Original registration initialization and room-transition prefix",
       "work_package": 8,
       "original_status": "Verified — both",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent — bounded lifecycle/phase",
       "original_addresses": [
         "0x2ea8",
         "0x417c",
         "0x4218"
       ],
-      "coverage": "Two world-init allocation modes and one room-transition prefix; original-only",
-      "evidence": "Private object-lifecycle-original/summary.json",
+      "coverage": "2304 phase comparisons, controlled startup/new-room/tail-alias fixture, original full-game startup/restart registry, version13 cold restore and real12 compatibility;271 memory and7 disk metadata rejection cases",
+      "evidence": [
+        "Private F27-identities-phase/summary.json",
+        "Private F27-identities-registration/summary.json",
+        "Private F27-original-live-objects/summary.json",
+        "Private F27-original-save-registration.json"
+      ],
       "original_contract": "World init sets active count1/ego0 and nulls slots1..7. Room-transition prefix sets active count1 but preserves all pointer slots/tail; clears drawn/view/cel fields only for previous active prefix and sets ego flags70. Motion/cycle/direction retained at this stage. Unregistered controlled object remains untouched.",
       "limitations": [
-        "World-init UI/resource cleanup/allocation helpers stubbed; list writes are actual",
-        "Room sound stop stubbed; stops before horizon/resource loading/entry/room logic",
-        "Full lifecycle and native persistence equivalence not established"
-      ]
+        "Full per-frame AI/cycle/VM scheduling, previous-position/graphics publication and duplicate sprite background ownership remain unqualified. Original allocator/resource helpers stubbed in component probes. Capacity256 replaces original8 as host modernization; version12 compatibility cannot recover unrecorded history.",
+        "Original world-init set-view6c6c and allocation helpers stubbed; room prefix stops4218, sound helper stubbed; original low-level save I/O/resource rebuild helpers stubbed. Full intro/restart additionally verified through actual Hatari and compiled CE."
+      ],
+      "ce_implementation": "ST10ObjectRegistry retains active count and ordered tail including aliases; original-style initialization/new-room prefix; version13 persistence, explicit version12 array-order compatibility until restart."
     },
     {
       "contract": "Original arena reset/allocator role",
@@ -4378,6 +4410,30 @@
         "475 CxxTest+CE4+Snatcher62 PASS"
       ],
       "evidence": "Private motion-eligibility-after-*; build-unit-tests-after-motion-eligibility.log"
+    },
+    {
+      "name": "F27 retained registration lifecycle, aliases and native save compatibility",
+      "executable_sha256": "f63d1e9f54f82ec96e9ae1c908b733b88a254cbe39eeb5cb67504ee32d5b5c47",
+      "evidence_root": "Private validation/atarist-reconstruction-20261127",
+      "results": [
+        "2304 phase comparisons PASS; retained-tail lifecycle PASS",
+        "ST13 cold restore,271 memory/7 disk corruption guards PASS",
+        "Genuine ST12 cold restore/upgraded13/restart PASS",
+        "Full unskipped intro with original beach position and object identities PASS",
+        "Original/modern slot0 guards, autosave, F2/F5/F7/F9 and cold restores PASS",
+        "DOS KQ2 remains format11 PASS",
+        "Strict storage5 contract tests and executable boundary checks PASS",
+        "Bell/save-load half-swing2.93424s PASS",
+        "Chapel paging/door echo PASS",
+        "475 CxxTest +4 CE +62 Snatcher tests PASS"
+      ],
+      "rejected_candidates": [
+        "F27-initial: neutral host counter prevented title movement completion",
+        "F27-lifecycle: absent object identities caused false beach drowning; fixed at world initialization"
+      ],
+      "limitations": [
+        "Full per-frame AI/cycle/VM scheduling, previous-position/graphics publication and duplicate sprite background ownership remain unqualified. Original allocator/resource helpers stubbed in component probes. Capacity256 replaces original8 as host modernization; version12 compatibility cannot recover unrecorded history."
+      ]
     }
   ]
 }

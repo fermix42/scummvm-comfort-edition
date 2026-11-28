@@ -54,8 +54,10 @@ void SpritesMgr::buildRegularSpriteList() {
 	uint16 givenOrderNr = 0;
 
 	freeList(_spriteRegularList);
-	for (screenObj = _vm->_game.screenObjTable; screenObj < &_vm->_game.screenObjTable[SCREENOBJECTS_MAX]; screenObj++) {
-		if ((screenObj->flags & (fAnimated | fUpdate | fDrawn)) == (fAnimated | fUpdate | fDrawn)) {
+	for (uint i = 0; i < _vm->objectListSize(); ++i) {
+		screenObj = _vm->objectListEntry(i);
+		const uint16 mask = _vm->usesST10ObjectOrder() ? (fUpdate | fDrawn) : (fAnimated | fUpdate | fDrawn);
+		if ((screenObj->flags & mask) == mask) {
 			buildSpriteListAdd(givenOrderNr, screenObj, _spriteRegularList);
 			givenOrderNr++;
 		}
@@ -71,8 +73,11 @@ void SpritesMgr::buildStaticSpriteList() {
 	uint16 givenOrderNr = 0;
 
 	freeList(_spriteStaticList);
-	for (screenObj = _vm->_game.screenObjTable; screenObj < &_vm->_game.screenObjTable[SCREENOBJECTS_MAX]; screenObj++) {
-		if ((screenObj->flags & (fAnimated | fUpdate | fDrawn)) == (fAnimated | fDrawn)) { // DIFFERENCE IN HERE!
+	for (uint i = 0; i < _vm->objectListSize(); ++i) {
+		screenObj = _vm->objectListEntry(i);
+		const uint16 mask = _vm->usesST10ObjectOrder() ? (fUpdate | fDrawn) : (fAnimated | fUpdate | fDrawn);
+		const uint16 required = _vm->usesST10ObjectOrder() ? fDrawn : (fAnimated | fDrawn);
+		if ((screenObj->flags & mask) == required) { // DIFFERENCE IN HERE!
 			buildSpriteListAdd(givenOrderNr, screenObj, _spriteStaticList);
 			givenOrderNr++;
 		}

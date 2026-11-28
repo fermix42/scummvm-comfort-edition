@@ -135,6 +135,11 @@ Common::JSONValue *AgiEngine::testCLIState() {
 	if (isKQ2AtariST10()) {
 		state["st_rng_seed"] = new JSONValue((long long)_stRandom.state());
 		state["st_rng_draws"] = new JSONValue((long long)_stRandom.draws());
+		state["st_registration_legacy"] = new JSONValue(_st10Objects.isLegacy());
+		state["st_registration_count"] = new JSONValue((long long)_st10Objects.count());
+		JSONArray slots;
+		for (uint i = 0; i < _st10Objects.count(true); ++i) slots.push_back(new JSONValue((long long)_st10Objects.at(i)));
+		state["st_registration_slots"] = new JSONValue(slots);
 	}
 	if (getVersion() < 0x2000) {
 		JSONArray variables;
@@ -163,6 +168,10 @@ Common::JSONValue *AgiEngine::testCLIState() {
 			continue;
 		JSONObject item;
 		item["id"] = new JSONValue((long long)i);
+		item["flags"] = new JSONValue((long long)obj.flags);
+		item["identity"] = new JSONValue((long long)obj.objectNr);
+		item["direction"] = new JSONValue((long long)obj.direction);
+		item["motion"] = new JSONValue((long long)obj.motionType);
 		item["x"] = new JSONValue((long long)obj.xPos);
 		item["y"] = new JSONValue((long long)obj.yPos);
 		item["view"] = new JSONValue((long long)obj.currentViewNr);

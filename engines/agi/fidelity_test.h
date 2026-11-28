@@ -13,6 +13,7 @@
 #include "agi/font.h"
 #include "graphics/paletteman.h"
 #include "common/random.h"
+#include "common/memstream.h"
 
 namespace Agi {
 
@@ -66,6 +67,12 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		RestoreRandom(Common::RandomSource &r, AtariST10Random &s) : source(r), stSource(s), savedST(s), seed(r.getSeed()) {}
 		~RestoreRandom() { source.setSeed(seed); stSource = savedST; }
 	} restoreRandom(*_rnd, _stRandom);
+	struct RestoreRegistry {
+		ST10ObjectRegistry &registry;
+		ST10ObjectRegistry saved;
+		RestoreRegistry(ST10ObjectRegistry &r) : registry(r), saved(r) {}
+		~RestoreRegistry() { registry = saved; }
+	} restoreRegistry(_st10Objects);
 	struct RestoreVariables {
 		AgiGame &game;
 		byte vars[MAX_VARS], flags[MAX_FLAGS];
@@ -98,7 +105,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
 			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm",
 			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "condition_markers", "sound_driver", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
-			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "collision", "priority_check", "rng_motion_phase"};
+			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "collision", "priority_check", "rng_motion_phase", "registry_lifecycle"};
 		bool known = false;
 		for (const char *name : kinds)
 			known = known || kind == name;
@@ -130,7 +137,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			return fail("fixture_input_too_long");
 		// Byte fields below; seeds/candidates/priorities checked separately.
 		// No arbitrary object/variable indices.
-		for (const char *field : {"step", "value", "value2", "word_count", "flags", "old_step", "x", "y", "x2", "y2", "width", "width2", "height", "horizon", "ignore_horizon", "drawn", "border", "resource", "old_count", "stationary", "ego"}) {
+		for (const char *field : {"step", "value", "value2", "word_count", "flags", "old_step", "x", "y", "x2", "y2", "width", "width2", "height", "horizon", "ignore_horizon", "drawn", "border", "resource", "old_count", "stationary", "ego", "step_count"}) {
 			if (entry.hasChild(field)) {
 				JSONValue *v = entry.child(field);
 				if (!v->isIntegerNumber() || v->asIntegerNumber() < 0 || v->asIntegerNumber() > 255)
@@ -276,6 +283,90 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			_opCodesCond[11].functionPtr(&fixture, this, operands);
 			_game.controllerOccurred[nr] = saved;
 			result["result"] = new JSONValue(fixture.testResult);
+		} else if (kind == "registry_lifecycle") {
+			if (!isKQ2AtariST10() || cases->countChildren() != 1) { delete result["kind"]; return fail("invalid_registry_lifecycle_fixture"); }
+			struct RestoreObjects {
+				AgiGame &game; Array<byte> objects; bool block;
+				RestoreObjects(AgiGame &g) : game(g), block(g.block.active) {
+					objects.resize(sizeof(g.screenObjTable)); memcpy(objects.data(), g.screenObjTable, objects.size());
+				}
+				~RestoreObjects() { memcpy(game.screenObjTable, objects.data(), objects.size()); game.block.active = block; }
+			} restoreObjects(_game);
+			memset(_game.screenObjTable, 0, sizeof(_game.screenObjTable));
+			for (int n = 0; n < SCREENOBJECTS_MAX; ++n) _game.screenObjTable[n].objectNr = n;
+			auto registry = [&]() -> JSONValue * {
+				JSONObject r; JSONArray slots;
+				r["active_count"] = new JSONValue((long long)_st10Objects.count());
+				for (uint n = 0; n < 8; ++n) slots.push_back(n < _st10Objects.count(true) ? new JSONValue((long long)_st10Objects.at(n)) : new JSONValue());
+				r["slots"] = new JSONValue(slots); return new JSONValue(r);
+			};
+			auto animate = [&](byte id) { byte p[] = {id}; _opCodes[0x0a].functionPtr(&_game, this, p); };
+			_st10Objects.reset(); result["initialization"] = registry();
+			for (byte id : {2, 1, 2, 3}) animate(id);
+			_st10Objects.newRoom();
+			for (byte id : {2, 1, 2}) animate(id);
+			AgiView view; AgiViewLoop loop; AgiViewCel cel;
+			for (int n = 0; n < 4; ++n) {
+				ScreenObjEntry &o = _game.screenObjTable[n];
+				o.flags = 0x71; o.direction = 3; o.motionType = kMotionWander; o.cycle = kCycleRevLoop;
+				o.viewResource = &view; o.loopData = &loop; o.celData = &cel;
+				o.xPos = 30 + n * 20; o.yPos = 100; o.xSize = 6; o.ySize = 32; o.stepSize = 1;
+			}
+			prepareST10NewRoom();
+			result["room_prefix"] = registry();
+			JSONArray objects;
+			for (int n = 0; n < 4; ++n) {
+				const ScreenObjEntry &o = _game.screenObjTable[n]; JSONObject v;
+				v["id"] = new JSONValue((long long)n); v["flags"] = new JSONValue((long long)o.flags);
+				v["direction"] = new JSONValue((long long)o.direction); v["motion"] = new JSONValue((long long)o.motionType);
+				v["cycle"] = new JSONValue((long long)o.cycle);
+				v["view_present"] = new JSONValue(o.viewResource != nullptr); v["cel_present"] = new JSONValue(o.celData != nullptr);
+				objects.push_back(new JSONValue(v));
+			}
+			result["room_objects"] = new JSONValue(objects);
+			animate(2);
+			for (int n = 0; n < 4; ++n) _game.screenObjTable[n].flags = n == 2 ? 0x51 : 0;
+			ScreenObjEntry &o = _game.screenObjTable[2];
+			o.xPos_prev = o.xPos; o.yPos_prev = o.yPos; o.motionType = kMotionWander;
+			o.stepTime = o.stepTimeCount = 1; _game.block.active = false;
+			auto ai = [&]() -> JSONValue * {
+				o.direction = 3; o.wander_count = 0; _stRandom.setState(0); checkAllMotions();
+				JSONObject v; v["registration"] = registry();
+				v["direction"] = new JSONValue((long long)o.direction); v["count"] = new JSONValue((long long)o.wander_count);
+				v["seed"] = new JSONValue((long long)_stRandom.state()); v["draws"] = new JSONValue((long long)_stRandom.draws());
+				return new JSONValue(v);
+			};
+			result["retained_tail_ai"] = ai();
+			MemoryWriteStreamDynamic out(DisposeAfterUse::YES);
+			const bool written = _st10Objects.write(out);
+			ST10ObjectRegistry restored; MemoryReadStream in(out.getData(), out.size());
+			const bool read = restored.read(in);
+			const ST10ObjectRegistry expected = _st10Objects;
+			auto same = [&](const ST10ObjectRegistry &r) {
+				if (r.isLegacy() != expected.isLegacy() || r.count() != expected.count() || r.count(true) != expected.count(true)) return false;
+				for (uint n = 0; n < r.count(true); ++n) if (r.at(n) != expected.at(n)) return false;
+				return true;
+			};
+			bool rejected = true, unchanged = true; int attempts = 0;
+			for (uint cut = 0; cut < out.size(); ++cut) {
+				ST10ObjectRegistry target = expected; MemoryReadStream shortInput(out.getData(), cut);
+				rejected = !target.read(shortInput) && rejected; unchanged = same(target) && unchanged; ++attempts;
+			}
+			for (uint offset : {0U, 4U, 5U, 7U, 9U, 264U}) {
+				Array<byte> broken; broken.resize(out.size()); memcpy(broken.data(), out.getData(), out.size());
+				broken[offset] = offset == 4 ? 2 : offset == 5 || offset == 7 ? 255 : 1;
+				ST10ObjectRegistry target = expected; MemoryReadStream badInput(broken.data(), broken.size());
+				rejected = !target.read(badInput) && rejected; unchanged = same(target) && unchanged; ++attempts;
+			}
+			_st10Objects = restored;
+			result["after_restore_ai"] = ai();
+			result["roundtrip"] = new JSONValue(written && read && same(restored) && out.size() == ST10ObjectRegistry::kSerializedSize);
+			result["corruptions_rejected"] = new JSONValue(rejected); result["failed_read_unchanged"] = new JSONValue(unchanged);
+			result["corruption_cases"] = new JSONValue((long long)attempts);
+			ST10ObjectRegistry legacy; legacy.legacy(); MemoryWriteStreamDynamic legacyOut(DisposeAfterUse::YES);
+			legacy.write(legacyOut); ST10ObjectRegistry legacyRestored; MemoryReadStream legacyIn(legacyOut.getData(), legacyOut.size());
+			result["legacy_roundtrip"] = new JSONValue(legacyRestored.read(legacyIn) && legacyRestored.isLegacy());
+			legacyRestored.reset(); result["restart_clears_legacy"] = new JSONValue(!legacyRestored.isLegacy() && legacyRestored.count() == 1 && legacyRestored.at(0) == 0);
 		} else if (kind == "rng_motion_phase") {
 			const int sequence = CETestCLI::intField(entry, "resource", 0);
 			const int animated = CETestCLI::intField(entry, "value", 0);
@@ -296,6 +387,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 					game.block.active = blockActive;
 				}
 			} restorePhase(_game);
+			_st10Objects.clear();
 			memset(_game.screenObjTable, 0, sizeof(_game.screenObjTable));
 			for (int n = 0; n < SCREENOBJECTS_MAX; ++n) _game.screenObjTable[n].objectNr = n;
 			const int sequences[][5] = {{0, 1, 2, -1, -1}, {0, 2, 1, -1, -1}, {0, 1, 2, 1, -1}, {0, 2, 1, 2, -1}};
@@ -311,7 +403,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 				obj.xPos_prev = stationary ? obj.xPos : obj.xPos - 1; obj.yPos_prev = 100;
 				obj.xSize = 6; obj.ySize = 32; obj.stepSize = 1;
 				obj.direction = 3; obj.motionType = kMotionWander;
-				obj.stepTime = obj.stepTimeCount = 1;
+				obj.stepTime = 1; obj.stepTimeCount = CETestCLI::intField(entry, "step_count", 1);
 				obj.flags = fDrawn | fUpdate | (animated & (1 << (n - 1)) ? fAnimated : 0);
 				obj.wander_count = CETestCLI::intField(entry, "old_count", 0);
 			}
@@ -397,6 +489,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 				{100, 90, 100, 100}, {98, 105, 99, 100}, {102, 105, 101, 100},
 				{100, 105, 99, 100}, {100, 105, 101, 100}};
 			const int *g = geometries[geometry];
+			_st10Objects.clear(); _st10Objects.append(0); _st10Objects.append(1);
 			memset(_game.screenObjTable, 0, sizeof(_game.screenObjTable));
 			for (int n = 0; n < SCREENOBJECTS_MAX; ++n) _game.screenObjTable[n].objectNr = n;
 			for (int n = 0; n < 2; ++n) {

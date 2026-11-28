@@ -707,8 +707,10 @@ void AgiEngine::updateScreenObjTable() {
 	int16 changeCount, loopNr;
 
 	changeCount = 0;
-	for (screenObj = _game.screenObjTable; screenObj < &_game.screenObjTable[SCREENOBJECTS_MAX]; screenObj++) {
-		if ((screenObj->flags & (fAnimated | fUpdate | fDrawn)) != (fAnimated | fUpdate | fDrawn)) {
+	const uint16 updateFlags = usesST10ObjectOrder() ? (fUpdate | fDrawn) : (fAnimated | fUpdate | fDrawn);
+	for (uint i = 0; i < objectListSize(true); ++i) {
+		screenObj = objectListEntry(i);
+		if ((screenObj->flags & updateFlags) != updateFlags) {
 			continue;
 		}
 

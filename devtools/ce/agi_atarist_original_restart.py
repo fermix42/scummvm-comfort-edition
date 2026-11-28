@@ -69,9 +69,26 @@ def main():
                 ego = {'x': int.from_bytes(raw[4:6], 'big', signed=True),
                        'y': int.from_bytes(raw[6:8], 'big', signed=True),
                        'direction': int.from_bytes(raw[0x34:0x36], 'big')}
+            count = int.from_bytes(c.peek(program + 0x86fc, 2), 'big')
+            pointers = struct.unpack('>8I', c.peek(program + 0x8712, 32))
+            slots, registered = [], []
+            for pointer in pointers:
+                if not pointer:
+                    slots.append(None)
+                elif 0 < pointer < 1024 * 1024 - 66:
+                    raw = c.peek(pointer, 66)
+                    nr = int.from_bytes(raw[2:4], 'big')
+                    slots.append(nr)
+                    registered.append(dict(id=nr, flags=int.from_bytes(raw[0x3c:0x3e], 'big'),
+                        direction=int.from_bytes(raw[0x34:0x36], 'big'),
+                        motion=int.from_bytes(raw[0x36:0x38], 'big'),
+                        cycle=int.from_bytes(raw[0x38:0x3a], 'big')))
+                else:
+                    slots.append('invalid:' + hex(pointer))
             status = c.command('status')
             return {'frame': status['frames'], 'pc': status['pc'], 'variables': variables,
-                    'room': variables[1], 'restart_flag': variables[15], 'ego': ego}
+                    'room': variables[1], 'restart_flag': variables[15], 'ego': ego,
+                    'registration': dict(active_count=count, slots=slots, objects=registered)}
 
         states, rooms, settled, skipped = [], set(), 0, False
         for _ in range(300):

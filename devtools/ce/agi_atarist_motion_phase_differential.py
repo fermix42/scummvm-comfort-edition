@@ -108,6 +108,7 @@ def main():
     ap.add_argument('--exe',type=Path)
     ap.add_argument('--original-only',action='store_true')
     ap.add_argument('--ascending-only',action='store_true')
+    ap.add_argument('--host-step-counts',action='store_true')
     args=ap.parse_args()
     args.artifacts.mkdir(parents=True,exist_ok=False)
     prg=args.interpreter.read_bytes()
@@ -117,6 +118,8 @@ def main():
             (0,1,2,0x1234,0x7fff,0x8000,0xbeef,0xffff),range(4),range(4),(0,7,255),range(2))]
     if args.ascending_only:
         cases=[c for c in cases if c['resource']==0]
+    if args.host_step_counts:
+        cases=[dict(c,step_count=n) for c in cases for n in (0,1,2)]
     expected=capture(prg,cases)
     provenance=dict(original_interpreter_sha256=IDENTITY,
         stubbed_helpers=['22f8 background-size32','3c82 private allocation buffers','3ec0 position/graphics phase skipped'])
@@ -146,7 +149,7 @@ def main():
         first_divergence=failures[0] if failures else None,**provenance,
         ce_executable_sha256=hashlib.sha256(args.exe.read_bytes()).hexdigest(),comparisons=comparisons,
         limitations=['Pre-motion AI only; position/graphics publication3ec0 stubbed and cycling disabled',
-            'Two wandering NPCs, fixed geometry, stepTimeCount1, inactive block and four registration sequences',
+            'Two wandering NPCs, fixed geometry, inactive block and four registration sequences; host-only step count varied when requested',
             'Allocation helpers stubbed; no allocator, full registered-list lifetime or persistence qualification'])
     (args.artifacts/'summary.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
     print(json.dumps({k:v for k,v in report.items() if k!='comparisons'}))

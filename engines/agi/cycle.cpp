@@ -52,6 +52,16 @@ void AgiEngine::positionForRoomEntry(ScreenObjEntry *ego, byte border, int16 hor
  * This function is called when ego enters a new room.
  * @param n room number
  */
+void AgiEngine::prepareST10NewRoom() {
+	for (uint i = 0; i < _st10Objects.count(); ++i) {
+		ScreenObjEntry &obj = _game.screenObjTable[_st10Objects.at(i)];
+		obj.flags &= ~fDrawn;
+		obj.viewResource = nullptr; obj.loopData = nullptr; obj.celData = nullptr;
+	}
+	_game.screenObjTable[0].flags = fAnimated | fUpdate | fCycling;
+	_st10Objects.newRoom();
+}
+
 void AgiEngine::newRoom(int16 newRoomNr) {
 	// The Gold Rush copy protection quiz is based on the book "California
 	// Gold, story of the rush to riches" by Phyllis and Lou Zauner. It was
@@ -75,7 +85,9 @@ void AgiEngine::newRoom(int16 newRoomNr) {
 	debugC(4, kDebugLevelMain, "*** room %d ***", newRoomNr);
 	_sound->stopSound();
 
-	for (int i = 0; i < SCREENOBJECTS_MAX; i++) {
+	if (usesST10ObjectOrder()) {
+		prepareST10NewRoom();
+	} else for (int i = 0; i < SCREENOBJECTS_MAX; i++) {
 		ScreenObjEntry &screenObj = _game.screenObjTable[i];
 		screenObj.objectNr = i;
 		screenObj.flags &= ~(fAnimated | fDrawn);
@@ -115,8 +127,10 @@ void AgiEngine::newRoom(int16 newRoomNr) {
 		_text->promptEnable();
 		_text->clearV1Text();
 		screenObjEgo->flags = fAnimated | fUpdate | fCycling;
-		screenObjEgo->motionType = kMotionNormal;
-		screenObjEgo->cycle = kCycleNormal;
+		if (!usesST10ObjectOrder()) {
+			screenObjEgo->motionType = kMotionNormal;
+			screenObjEgo->cycle = kCycleNormal;
+		}
 		loadResource(RESOURCETYPE_VIEW, screenObjEgo->currentViewNr);
 		setView(screenObjEgo, screenObjEgo->currentViewNr);
 
@@ -366,6 +380,15 @@ uint16 AgiEngine::processAGIEvents() {
 }
 
 void AgiEngine::playGame() {
+	if (isKQ2AtariST10()) {
+		_st10Objects.reset();
+		// Original object identities are initialized with the object table.
+		// The generic per-room reset formerly supplied this host bookkeeping.
+		for (int i = 0; i < SCREENOBJECTS_MAX; ++i) {
+			_game.screenObjTable[i].objectNr = i;
+			_game.screenObjTable[i].stepTime = _game.screenObjTable[i].stepTimeCount = 1;
+		}
+	}
 	debugC(2, kDebugLevelMain, "initializing...");
 	debugC(2, kDebugLevelMain, "game version = 0x%x", getVersion());
 

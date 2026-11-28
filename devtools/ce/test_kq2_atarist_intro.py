@@ -13,6 +13,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('exe', 'extra', 'game', 'artifacts'):
         parser.add_argument('--' + name, type=Path, required=True)
+    parser.add_argument('--original-report', type=Path)
     args = parser.parse_args()
     args.artifacts.mkdir(parents=True, exist_ok=False)
     client = Client(args.exe, args.artifacts / 'run', args.extra)
@@ -27,7 +28,7 @@ def main():
             if current['room'] != last_room:
                 print('Room', current['room'], 'cycle', current['cycles_completed'], flush=True)
                 last_room = current['room']
-            if current['room'] == 1 and current['cycles_completed'] > 10:
+            if current['room'] == 1 and current['cycles_completed'] > 10 and current['can_save'] and not current['v1_variables'][13] and not current['v1_variables'][15]:
                 break
             time.sleep(.2)
         else:
@@ -49,6 +50,16 @@ def main():
                    and s['sound']['generator'].get('register_hash') == 2689502765
                    for s in samples), samples[-1]['sound']
         assert samples[-1]['sound']['generator']['name'] == 'atari-st-ym2149'
+        if args.original_report:
+            from audit_agi_atarist import IDENTITY
+            original=json.loads(args.original_report.read_text(encoding='utf-8'))
+            assert original['result']=='PASS' and original['original_interpreter_sha256']==IDENTITY
+            assert not any((args.original_report.parent/n).exists() for n in ('INVALID.txt','INCOMPLETE.txt'))
+            target=original['beach_before_move']['ego']
+            e=next(o for o in samples[-1]['objects'] if o['id']==0)
+            assert (e['x'],e['y'])==(target['x'],target['y']),(e,target)
+            assert all(o['identity']==o['id'] for o in samples[-1]['objects'])
+
         client.command('screenshot')
         client.close()
     except BaseException:

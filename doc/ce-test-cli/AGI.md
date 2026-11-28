@@ -383,3 +383,43 @@ were corrected: it resets the heap arena, not world state or a timer.2ea8 initia
 world state. Original addresses and earlier bounded results are unchanged.
 The room prefix preserves pointer slots beyond active count; do not replace this
 with a guessed compact list or claim post-resource/whole-room equivalence.
+
+
+## Atari ST registration lifecycle and save compatibility (F27)
+
+For the experimental KQ2 ST VERSION1.0 target, registration is an ordered list
+with aliases, an active prefix, and a retained tail. Startup and confirmed
+restart initialize `[0]`. New room clears drawn/view/cel state of the old active
+prefix, sets ego flags `0x70`, resets active count to one, and retains every slot.
+`animate.obj` overwrites the next active slot without truncation or deduplication.
+Pre-motion AI visits the retained null-terminated sequence; collision and sprite
+collection use the active prefix. The modern host capacity is 256 versus eight
+original pointer slots. Host-only step counters do not suppress original ST AI.
+
+Read-only inspection exposes `st_registration_legacy`,
+`st_registration_count`, `st_registration_slots` and physical `id` versus logical
+`identity` for each object. The fixed `registry_lifecycle` fixture restores its
+owner's objects, registry and RNG after testing startup/new-room/tail aliases,
+serialization, malformed metadata, and legacy mode.
+
+New exact-target saves use version 13, appending a 265-byte `STO1` block:
+magic (4 bytes), mode (1), active count (BE16), retained length (BE16), then
+256 ID bytes with zero padding. Mode 0 stores original registration semantics;
+mode 1 records explicit legacy array-order compatibility with zero count/length.
+The new extension is preflighted before live-state mutation. This is not a claim
+that the pre-existing base save reader is transactional for all malformed input.
+
+Genuine version-12 ST saves remain loadable. They never stored registration
+history, so that history cannot be reconstructed reliably: loaded sessions retain
+the previous array-order behavior, including after a version-13 upgrade and room
+changes. Confirmed restart initializes the reconstructed lifecycle. Ordinary
+AGI V2/V3 saves remain version 11; other V1 saves remain version 12. Slot zero
+continues to use the shared CE autosave policy.
+
+Evidence: 2,304 original-versus-compiled pre-motion cases; controlled lifecycle
+and alias replay; original live startup/intro/restart; actual original low-level
+save/restore of count and all eight slots; native cold restores of versions 12
+and 13; 271 memory and seven disk malformed-extension rejections. Original
+allocation/position/graphics helpers are stubbed in component probes. Full
+per-frame AI/cycle/VM ordering, previous-position publication and duplicate sprite
+background ownership remain unqualified; this is bounded F27 qualification.

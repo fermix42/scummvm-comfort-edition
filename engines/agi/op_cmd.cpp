@@ -1285,6 +1285,7 @@ void cmdShowPriScreen(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 
 void cmdAnimateObj(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	uint16 objectNr = parameter[0];
+	vm->registerST10Object(objectNr);
 	ScreenObjEntry *screenObj = &state->screenObjTable[objectNr];
 
 	if (vm->getVersion() >= 0x2000) {

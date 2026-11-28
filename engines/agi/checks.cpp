@@ -82,7 +82,8 @@ bool AgiEngine::checkCollision(ScreenObjEntry *screenObj) {
 	// Original $1d62 keeps registered drawn objects collidable after
 	// stop.motion clears the animated/motion bit ($089a).
 	const uint16 collisionFlags = isKQ2AtariST10() ? fDrawn : (fAnimated | fDrawn);
-	for (checkObj = _game.screenObjTable; checkObj < &_game.screenObjTable[SCREENOBJECTS_MAX]; checkObj++) {
+	for (uint i = 0; i < objectListSize(); ++i) {
+		checkObj = objectListEntry(i);
 		if ((checkObj->flags & collisionFlags) != collisionFlags)
 			continue;
 
@@ -275,12 +276,14 @@ void AgiEngine::updatePosition() {
 	setVar(VM_VAR_BORDER_TOUCH_OBJECT, 0);
 
 	ScreenObjEntry *screenObj;
-	for (screenObj = _game.screenObjTable; screenObj < &_game.screenObjTable[SCREENOBJECTS_MAX]; screenObj++) {
-		if ((screenObj->flags & (fAnimated | fUpdate | fDrawn)) != (fAnimated | fUpdate | fDrawn)) {
+	const uint16 updateFlags = usesST10ObjectOrder() ? (fUpdate | fDrawn) : (fAnimated | fUpdate | fDrawn);
+	for (uint i = 0; i < objectListSize(); ++i) {
+		screenObj = objectListEntry(i);
+		if ((screenObj->flags & updateFlags) != updateFlags) {
 			continue;
 		}
 
-		if (screenObj->stepTimeCount > 1) {
+		if (!usesST10ObjectOrder() && screenObj->stepTimeCount > 1) {
 			screenObj->stepTimeCount--;
 			continue;
 		}
@@ -293,7 +296,7 @@ void AgiEngine::updatePosition() {
 		int oldY = y;
 
 		// If object has moved, update its position
-		if (!(screenObj->flags & fUpdatePos)) {
+		if (!(screenObj->flags & fUpdatePos) && (!usesST10ObjectOrder() || (screenObj->flags & fAnimated))) {
 			const int dx[9] = { 0, 0, 1, 1, 1, 0, -1, -1, -1 };
 			const int dy[9] = { 0, -1, -1, 0, 1, 1, 1, 0, -1 };
 			x += screenObj->stepSize * dx[screenObj->direction];

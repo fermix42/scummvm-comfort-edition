@@ -23,7 +23,10 @@ def capture(prg):
     u.mem_map(0,0x80000)
     stubs=set()
     calls=[]
+    draws=0
     def hook(cpu,address,size,context):
+        nonlocal draws
+        if address==0x4daa: draws+=1
         if address not in stubs:
             return
         calls.append(hex(address))
@@ -63,7 +66,7 @@ def capture(prg):
         u.reg_write(UC_M68K_REG_SR,0x2000)
         u.reg_write(UC_M68K_REG_A7,0x70000)
         u.reg_write(UC_M68K_REG_A6,0)
-        u.mem_write(0x70000,struct.pack('>IH',0x6ff00,arg))
+        u.mem_write(0x70000,struct.pack('>II' if arg>65535 else '>IH',0x6ff00,arg))
         u.emu_start(address,until,count=100000)
         assert u.reg_read(UC_M68K_REG_PC)==until
     def registration():
@@ -122,6 +125,26 @@ def capture(prg):
     assert after==dict(active_count=1,slots=before['slots'])
     report['new_room_prefix417c_to4218']=dict(before=before,after=after,before_objects=before_objects,
         after_objects=objects(),helpers=calls[:],limitation='Stops before horizon/resource loading/entry placement/room script execution')
+    # Retained tail alias: register object2 again after room prefix. Slot3
+    # still points at it even though active_count is only2.
+    stubs={0x22f8,0x3c82,0x3ec0}
+    u.mem_write(0x28000,bytes([10,2,0]))
+    call(0x4c,0x28000)
+    for n in range(4):
+        obj=bytearray(u.mem_read(0x26000+66*n,66))
+        struct.pack_into('>H',obj,0x3c,0x51 if n==2 else 0)
+        if n==2:
+            struct.pack_into('>HH',obj,0x26,70,100)
+            struct.pack_into('>HH',obj,0x34,3,1)
+            obj[0x3e]=0
+        u.mem_write(0x26000+66*n,bytes(obj))
+    u.mem_write(0x9048,bytes(2))
+    draws=0
+    call(0x1516)
+    raw=bytes(u.mem_read(0x26000+132,66))
+    report['retained_tail_ai']=dict(registration=registration(),direction=struct.unpack_from('>H',raw,0x34)[0],
+        count=raw[0x3e],seed=struct.unpack('>H',u.mem_read(0x9048,2))[0],draws=draws,
+        helpers=['22f8','3c82','3ec0'],limitation='Pre-motion only, position/graphics skipped')
     return report
 
 
@@ -135,7 +158,7 @@ def main():
     assert hashlib.sha256(prg).hexdigest()==IDENTITY
     report=dict(original_interpreter_sha256=IDENTITY,original_only=True,result='PASS',**capture(prg),
         limitations=['Original-only bounded stages; no CE equivalence claim',
-            'World-init UI/resource cleanup/allocation helpers stubbed, explicitly listed per capture',
+            'World-init cleanup599a/2fde, set-view6c6c and allocation22f8/3c82 helpers stubbed, explicitly listed per capture',
             'Room-transition prefix sound-stop stubbed; later resource/entry phases unexecuted',
             'Arena reset/allocation run without helper stubs; no host obsolete-limit emulation requirement'])
     (args.artifacts/'summary.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')

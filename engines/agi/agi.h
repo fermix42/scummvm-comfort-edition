@@ -39,6 +39,7 @@
 #include "gui/debugger.h"
 
 // AGI resources
+#include "agi/st10_objects.h"
 #include "agi/console.h"
 #include "agi/view.h"
 #include "agi/picture.h"
@@ -741,6 +742,7 @@ private:
 	uint64 _testCLIPrintSerial = 0;
 	int _keyQueueStart;
 	int _keyQueueEnd;
+	ST10ObjectRegistry _st10Objects;
 	byte _st10Key = 0; // Host input latch; never an original bytecode variable.
 
 	bool _allowSynthetic;
@@ -757,6 +759,21 @@ public:
 	SavedGameSlotIdArray getSavegameSlotIds();
 	bool getSavegameInformation(int16 slotId, Common::String &saveDescription, uint32 &saveDate, uint32 &saveTime, bool &saveIsValid);
 
+	bool usesST10ObjectOrder() const { return isKQ2AtariST10() && !_st10Objects.isLegacy(); }
+	uint objectListSize(bool retained = false) const {
+		return usesST10ObjectOrder() ? _st10Objects.count(retained) : SCREENOBJECTS_MAX;
+	}
+	ScreenObjEntry *objectListEntry(uint i) {
+		return &_game.screenObjTable[usesST10ObjectOrder() ? _st10Objects.at(i) : i];
+	}
+	void registerST10Object(byte id) {
+		if (isKQ2AtariST10()) {
+			if (!_st10Objects.append(id)) error("ST object registration limit exceeded");
+			// Neutral framework bookkeeping; ST has no per-object step timer.
+			_game.screenObjTable[id].stepTime = _game.screenObjTable[id].stepTimeCount = 1;
+		}
+	}
+	void prepareST10NewRoom();
 	int saveGame(const Common::String &fileName, const Common::String &descriptionString);
 	int loadGame(const Common::String &fileName, bool checkId = true);
 	bool saveGameDialog();

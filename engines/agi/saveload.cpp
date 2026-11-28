@@ -47,6 +47,7 @@
 // V1 needs its persistent logic schedule and speed as well as loaded resources.
 // Keep V2/V3 saves byte-compatible at version 11.
 #define SAVEGAME_V1_VERSION 12
+#define SAVEGAME_ST10_VERSION 13
 
 //
 // Version 0 (Sarien):   view table has 64 entries
@@ -76,6 +77,7 @@ int AgiEngine::saveGame(const Common::String &fileName, const Common::String &de
 	Common::OutSaveFile *out;
 	int result = errOK;
 
+	if (isKQ2AtariST10() && !_st10Objects.valid()) return errBadResource;
 	debugC(3, kDebugLevelSavegame, "AgiEngine::saveGame(%s, %s)", fileName.c_str(), descriptionString.c_str());
 	if (!(out = _saveFileMan->openForSaving(fileName))) {
 		warning("Can't create file '%s', game not saved", fileName.c_str());
@@ -103,8 +105,9 @@ int AgiEngine::saveGame(const Common::String &fileName, const Common::String &de
 	assert(SAVEDGAME_DESCRIPTION_LEN + 1 == 31); // safety
 	out->write(description, 31);
 
-	out->writeByte(getVersion() < 0x2000 ? SAVEGAME_V1_VERSION : SAVEGAME_CURRENT_VERSION);
-	debugC(5, kDebugLevelSavegame, "Writing save game version (%d)", SAVEGAME_CURRENT_VERSION);
+	const byte saveVersion = isKQ2AtariST10() ? SAVEGAME_ST10_VERSION : getVersion() < 0x2000 ? SAVEGAME_V1_VERSION : SAVEGAME_CURRENT_VERSION;
+	out->writeByte(saveVersion);
+	debugC(5, kDebugLevelSavegame, "Writing save game version (%d)", saveVersion);
 
 	// Thumbnail
 	Graphics::saveThumbnail(*out);
@@ -344,6 +347,7 @@ int AgiEngine::saveGame(const Common::String &fileName, const Common::String &de
 			out->writeByte(_game.logic_list[j]);
 	}
 
+	if (isKQ2AtariST10() && !_st10Objects.write(*out)) result = errIOError;
 	out->finalize();
 	if (out->err()) {
 		warning("Can't write file '%s'. (Disk full?)", fileName.c_str());
@@ -405,8 +409,20 @@ int AgiEngine::loadGame(const Common::String &fileName, bool checkId) {
 	if (saveVersion < 3)
 		warning("This save game contains no AGIPAL data, if the game is using the AGIPAL hack, it won't work correctly");
 
-	if (saveVersion > SAVEGAME_V1_VERSION)
-		error("Saved game was created with a newer version of ScummVM. Unable to load.");
+	ST10ObjectRegistry loadedRegistry;
+	int64 registryOffset = -1;
+	if (saveVersion > SAVEGAME_ST10_VERSION || (saveVersion == SAVEGAME_ST10_VERSION && !isKQ2AtariST10())) {
+		delete in;
+		return errBadResource;
+	}
+	if (saveVersion == SAVEGAME_ST10_VERSION) {
+		const int64 headerPosition = in->pos();
+		registryOffset = in->size() - ST10ObjectRegistry::kSerializedSize;
+		if (registryOffset <= headerPosition || !in->seek(registryOffset) || !loadedRegistry.read(*in) || !in->seek(headerPosition)) {
+			delete in;
+			return errBadResource;
+		}
+	}
 	if (getVersion() < 0x2000 && saveVersion < SAVEGAME_V1_VERSION) {
 		warning("AGI v1 save lacks the persistent logic schedule; game not restored");
 		delete in;
@@ -771,6 +787,16 @@ int AgiEngine::loadGame(const Common::String &fileName, bool checkId) {
 		}
 	}
 
+	if (isKQ2AtariST10()) {
+		if (saveVersion == SAVEGAME_ST10_VERSION) {
+			if (in->pos() != registryOffset) { delete in; return errBadResource; }
+			_st10Objects = loadedRegistry;
+		} else {
+			// Version12 has no order/count/tail history. Preserve explicit
+			// array-order compatibility until a new game/restart initializes it.
+			_st10Objects.legacy();
+		}
+	}
 	delete in;
 	debugC(3, kDebugLevelSavegame, "Closed %s", fileName.c_str());
 
@@ -944,7 +970,7 @@ bool AgiEngine::getSavegameInformation(int16 slotId, Common::String &saveDescrip
 		}
 
 		saveVersion = in->readByte();
-		if (saveVersion > SAVEGAME_V1_VERSION) {
+		if (saveVersion > SAVEGAME_ST10_VERSION) {
 			warning("save from a future ScummVM, not supported");
 			delete in;
 			saveDescription += "[ScummVM: not supported]";
