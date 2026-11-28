@@ -404,7 +404,10 @@ void TextMgr::print(int16 textNr) {
 	if (textNr >= 1 && textNr <= _vm->_game._curLogic->numTexts) {
 		logicTextPtr = _vm->_game._curLogic->texts[textNr - 1];
 		_vm->testCLIRecordPrint(textNr);
-		if (_vm->getVersion() < 0x2000) {
+		if (_vm->isKQ2AtariST10()) {
+			const Common::String wrapped(formatST10Text(logicTextPtr));
+			printV1WrappedText(wrapped.c_str());
+		} else if (_vm->getVersion() < 0x2000) {
 			printV1Text(stringPrintf(logicTextPtr));
 		} else {
 			messageBox(logicTextPtr);
@@ -413,10 +416,13 @@ void TextMgr::print(int16 textNr) {
 }
 
 void TextMgr::printV1Text(const char *text) {
+	const Common::String wrapped(stringWordWrap(text, 40));
+	printV1WrappedText(wrapped.c_str());
+}
+
+void TextMgr::printV1WrappedText(const char *line) {
 	// V1 prints in the four text rows below the picture. Only a full
 	// page waits for a key; the final page leaves the scripts running.
-	const Common::String wrapped(stringWordWrap(text, 40));
-	const char *line = wrapped.c_str();
 	int pageLines = 0;
 	while (*line && !_vm->shouldQuit()) {
 		if (pageLines == 4) {
@@ -1409,6 +1415,56 @@ static void safeStrcat(Common::String &p, const char *t) {
  * @param s  string containing the format specifier
  * @param n  logic number
  */
+Common::String TextMgr::formatST10Text(const char *text) {
+	// $4ae0 wraps while reading the source, before losing percent markers.
+	// In particular a word substitution that does not fit ($4b4c) leaves
+	// the preceding literal separator intact, unlike ordinary backtracking.
+	Common::String result;
+	int pos = 0;
+	while (text[pos]) {
+		const int start = pos;
+		while (text[pos] == ' ')
+			++pos;
+		Common::String line;
+		while (line.size() < 40 && text[pos] && text[pos] != '\r') {
+			if (text[pos] != '%') {
+				line += text[pos++];
+				continue;
+			}
+			const char selector = text[pos + 1];
+			if (!selector) { ++pos; break; }
+			if (selector >= '1' && selector <= '5') {
+				const char *word = _vm->_words->getEgoWord(selector - '1');
+				if (line.size() + strlen(word) >= 40)
+					break;
+				line += word;
+			}
+			pos += 2;
+		}
+		if (line.size() == 40) {
+			int keep = 39;
+			while (keep > 0 && line[keep] != ' ') {
+				--pos;
+				--keep;
+			}
+			line = Common::String(line.c_str(), keep);
+		}
+		// The supplied resources contain no embedded CR and the qualified
+		// substitutions always advance. Keep malformed inputs bounded rather
+		// than reproducing an original non-advancing read outside the source.
+		if (text[pos < 0 ? 0 : pos] == '\r')
+			++pos;
+		if (pos <= start && text[start]) {
+			pos = start + 1;
+			line += text[start];
+		}
+		result += line;
+		if (text[pos])
+			result += '\n';
+	}
+	return result;
+}
+
 char *TextMgr::stringPrintf(const char *originalText) {
 	static char resultPrintfBuffer[2000];
 	Common::String resultString;

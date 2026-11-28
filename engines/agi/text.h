@@ -85,6 +85,7 @@ private:
 	uint8 _v1TextLineCount = 0;
 	void appendV1TextLine(const Common::String &line);
 	void drawV1Text(bool showPrompt);
+	void printV1WrappedText(const char *text);
 
 public:
 	TextMgr(AgiEngine *vm, Words *words, GfxMgr *gfx);
@@ -218,6 +219,7 @@ public:
 	void stringRememberForAutoComplete(bool entered = false); // for auto-completion
 
 	char *stringPrintf(const char *originalText);
+	Common::String formatST10Text(const char *originalText);
 	char *stringWordWrap(const char *originalText, int16 maxWidth, int16 *calculatedWidthPtr = nullptr, int16 *calculatedHeightPtr = nullptr);
 };
 

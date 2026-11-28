@@ -523,7 +523,9 @@
         "executable_sha256": "1317415e2b44520722123513068b8c2aaf0f97b168c32bad71fe8927fc0a99ad",
         "evidence": "Private word-text-before-parser/summary.json"
       },
-      "implementation_commits": [],
+      "implementation_commits": [
+        "4309a3c3b53"
+      ],
       "remaining": "Stored parser text compared; full message rendering/layout separate. Initial suffix-normalization receipts invalid and excluded."
     },
     {
@@ -551,7 +553,9 @@
         "executable_sha256": "96d7f7da154540d1c587781980789b66d4684a6c78ce16cfb362d6fd71582068",
         "evidence": "Private text-substitution-after/summary.json; core3069+room/palette127 and DOS movement/save/load pass"
       },
-      "implementation_commits": [],
+      "implementation_commits": [
+        "4309a3c3b53"
+      ],
       "remaining": "Fixed one-line results only; full corpus wrapping comparison building. Terminal percent, embedded controls, pagination and raster remain unqualified."
     },
     {
@@ -559,7 +563,7 @@
       "contract": "Source-aware substitution boundary wrapping",
       "work_package": 6,
       "original_status": "Verified — both",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "original_addresses": [
         "0x4b4c",
         "0x4b7a"
@@ -571,11 +575,44 @@
         "logic_resources": 123,
         "mismatches": 2,
         "executable_sha256": "0296e25741bbb993df25678cc921e6eeaeb42915385a1d5ce2d9773c9a16ad85",
-        "evidence": "Private logic-text-before-valid/summary.json"
+        "evidence": "Private logic-text-before-valid/summary.json",
+        "dictionary_matrix": {
+          "input_states": 954,
+          "messages": 17,
+          "stream_cases": 16218,
+          "mismatches": 718,
+          "evidence": "Private logic-text-dictionary-before/summary.json"
+        }
       },
-      "compiled_equivalence": null,
+      "compiled_equivalence": {
+        "executable_sha256": "a8269d7e2a5dbc83b8305bc2c088ad5ba4f043ae3070b2dfb48bb37f94534f49",
+        "corpus": {
+          "logic_resources": 123,
+          "resources_with_messages": 87,
+          "messages": 1077,
+          "input_states": 3,
+          "stream_cases": 3231,
+          "mismatches": 0,
+          "evidence": "Private logic-text-after-complete/summary.json"
+        },
+        "dictionary_matrix": {
+          "logic_resources": 4,
+          "messages": 17,
+          "input_states": 954,
+          "stream_cases": 16218,
+          "mismatches": 0,
+          "evidence": "Private logic-text-after-dictionary/summary.json"
+        },
+        "native_regressions": [
+          "Console complete open-door echo and chapel page acknowledgement PASS",
+          "DOS movement/save/load/version11 PASS",
+          "Fresh unskipped intro/hat/original sound0 trace PASS",
+          "Modern empty/occupied slot0 protection and manual slot1 PASS",
+          "475 CxxTest, CE4 and Snatcher62 contract tests PASS"
+        ]
+      },
       "implementation_commits": [],
-      "remaining": "Only one real message differs under two controlled parser states, at a trailing separator. Visible words agree. Correction pending. Initial whole-run state-equality assertion invalid because gameplay resumes between requests; retained/excluded. Console preparation and character sink stubbed; raster/pagination/waits separate."
+      "remaining": "Character streams only (CR-to-LF normalization). Console preparation/backspace/CR helpers and character sink stubbed. Raster/pagination/waits outside original comparison. Original pathological non-advancing source rewinds, terminal percent and embedded CR are bounded host cases, not equivalent claims. Initial whole-run state-equality assertion invalid because gameplay resumes between requests; retained/excluded. Native console pagination passes; broader UI still open."
     }
   ],
   "contracts": [
@@ -3129,11 +3166,11 @@
       "implementation_commits": [],
       "established_bounded_evidence": [
         "F02 dictionary/parser matrix; e67da895a00",
-        "F11 raw count and acceptance-byte said semantics /11700 cases; 723c583ae57"
+        "F11 raw count and acceptance-byte said semantics /11700 cases; 723c583ae57",
+        "F16 preserved word spelling/unknown token matrix3342; 4309a3c3b53"
       ],
       "remaining_qualification": [
-        "Preserved spelling and original formatter token matrix captured; compiled comparison pending",
-        "Full parser/input/script integration and string commands"
+        "Full parser/input/script integration and remaining string commands"
       ]
     },
     {
@@ -3161,10 +3198,13 @@
       "implementation_commits": [],
       "established_bounded_evidence": [
         "255 original font glyphs match with private sidecar; existing CE UI arrow explicit exception",
-        "F04 numeric accepted-input semantics /15 cases"
+        "F04 numeric accepted-input semantics /15 cases",
+        "F17 fixed substitutions210 cases; 4309a3c3b53",
+        "F18 full1077-entry character streams3231 plus dictionary substitution16218 cases",
+        "Native chapel page hold and complete open-door command echo PASS"
       ],
       "remaining_qualification": [
-        "Character rasterization/control codes, layout/wrapping/pages, alternate command window and input editor boundaries"
+        "Character rasterization/control codes, full pagination, alternate command window, input editor boundaries and pathological formatter cases"
       ]
     },
     {
@@ -3563,6 +3603,23 @@
       ],
       "limitations": [
         "Does not replace original-versus-CE subsystem qualification"
+      ]
+    },
+    {
+      "candidate_sha256": "a8269d7e2a5dbc83b8305bc2c088ad5ba4f043ae3070b2dfb48bb37f94534f49",
+      "private_evidence_prefix": "logic-text-after- / build-unit-tests-after-text.log",
+      "passed": [
+        "Full123 logic resources/1077 message entries/3231 streams",
+        "17 substitution messages/954 dictionary states/16218 streams",
+        "Console page acknowledgement and full open-door echo",
+        "Modern empty/occupied reserved slot0 protection/manual slot1",
+        "Fresh unskipped intro/hat/original sound0 trace",
+        "DOS movement/save/load/version11",
+        "475 CxxTest +CE4 +Snatcher62 contracts"
+      ],
+      "limitations": [
+        "Character streams do not qualify full console raster/pagination/input waits",
+        "No owner test/release installation update or detection promotion"
       ]
     }
   ]

@@ -488,8 +488,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			} restoreWords(_words, &words);
 			JSONArray strings;
 			for (int index = 0; index < _game.logics[nr].numTexts; ++index) {
-				const String formatted(_text->stringPrintf(_game.logics[nr].texts[index]));
-				const String wrapped(_text->stringWordWrap(formatted.c_str(), 40));
+				const String wrapped(_text->formatST10Text(_game.logics[nr].texts[index]));
 				String encoded;
 				const char *hex = "0123456789abcdef";
 				for (uint n = 0; n < wrapped.size(); ++n) {

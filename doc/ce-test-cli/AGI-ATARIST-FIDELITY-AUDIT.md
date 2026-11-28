@@ -326,5 +326,5 @@ This document preserves the initial November 27 audit, including then-missing
 handlers and provisional numeric-editor observations. Current evidence is in
 `AGI-ATARIST-QUALIFICATION.json`. Original execution subsequently established
 three entered numeric characters; the fourth buffer byte is the terminator.
-F01–F14 implementation and bounded qualification supersede historical defect
-status here. They do not establish complete interpreter fidelity.
+Subsequent implementation and bounded qualification in the ledger supersede
+historical defect status here. They do not establish complete interpreter fidelity.

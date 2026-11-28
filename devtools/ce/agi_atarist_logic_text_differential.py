@@ -62,14 +62,28 @@ def main():
         ap.add_argument('--' + name, type=Path, required=True)
     ap.add_argument('--exe', type=Path)
     ap.add_argument('--original-only', action='store_true')
+    ap.add_argument('--substitution-words', action='store_true', help='All dictionary spellings in real word-substitution messages')
     args = ap.parse_args()
     args.artifacts.mkdir(parents=True, exist_ok=False)
     prg = args.interpreter.read_bytes()
     assert hashlib.sha256(prg).hexdigest() == IDENTITY
     dictionary = init_resource((args.game / 'kq2st1.img').read_bytes(), 2, True)
     corpus = messages(args.game)
+    scanned_resources = len(corpus)
     inputs = ('', 'LOOK DOOR', 'LOOK DOOR  ')
-    flat = [(nr, index, text) for nr, texts in corpus.items() for index, text in enumerate(texts)]
+    if args.substitution_words:
+        words, pos = [], 52
+        while dictionary[pos] != 255:
+            end = dictionary.index(0, pos)
+            words.append(dictionary[pos:end].decode('ascii'))
+            pos = end + 3
+        assert len(words) == 477
+        inputs = tuple(sorted({value for word in words for value in ('look ' + word, 'LOOK ' + word.upper()) if len(value) <= 38}))
+    selection = {nr: [index for index, text in enumerate(texts) if not args.substitution_words
+                     or any('%' + str(n) in text for n in range(1, 6))] for nr, texts in corpus.items()}
+    if args.substitution_words:
+        corpus = {nr: texts for nr, texts in corpus.items() if selection[nr]}
+    flat = [(nr, index, texts[index]) for nr, texts in corpus.items() for index in selection[nr]]
     # Preserve full original character stream privately; CR->LF is the sole
     # host line-separator normalization, not whitespace/content normalization.
     originals = capture(prg, dictionary, inputs, [text for _, _, text in flat], multiline=True)
@@ -93,7 +107,7 @@ def main():
             for nr, texts in corpus.items():
                 result = c.command('agi_fixtures', cases=[{'kind': 'logic_text', 'resource': nr, 'input': value}])['results']
                 assert len(result) == 1 and len(result[0]['strings_hex']) == len(texts)
-                row.extend(result[0]['strings_hex'])
+                row.extend(result[0]['strings_hex'][index] for index in selection[nr])
             actual.append(row)
         after = c.command('inspect')['adapter']
         # The engine resumes normally between requests. Whole-run snapshots
@@ -112,13 +126,16 @@ def main():
                    for (nr, index, _), want, got in zip(flat, wants, row)]
     failures = [item for item in comparisons if not item['equal']]
     report = {'result': 'MISMATCH' if failures else 'PASS', 'logic_resources': len(corpus),
+              'logic_resources_scanned': scanned_resources,
+              'logic_resources_with_messages': sum(bool(texts) for texts in corpus.values()),
               'messages': len(flat), 'stream_cases': len(comparisons), 'mismatches': len(failures),
+              'input_states': len(inputs), 'substitution_dictionary_matrix': args.substitution_words,
               'first_divergence': failures[0] if failures else None, 'comparisons': comparisons,
               'original_interpreter_sha256': IDENTITY,
               'ce_executable_sha256': hashlib.sha256(args.exe.read_bytes()).hexdigest(),
               'rng_restoration': {'native_draws': native_draws, 'accounted_by_original': True},
               'normal_gameplay_cycles_between_requests': after['cycles_completed'] - before['cycles_completed'],
-              'limitations': ['Whole canonical message corpus, three parser states; CR->LF normalization only',
+              'limitations': ['Canonical message corpus or selected real substitution messages; CR->LF normalization only',
                               'Preparation/output stubs exclude original console raster/pagination/waits',
                               'CE production loader/decrypt/formatter/wrapper on detached RAII-restored logic slot',
                               'Gameplay resumes between requests; no whole-run variable/pointer equality claim',
