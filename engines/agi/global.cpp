@@ -133,6 +133,13 @@ void AgiBase::setFlagOrVar(int16 flagNr, bool newState) {
 void AgiEngine::setVar(int16 varNr, byte newValue) {
 	byte oldValue = _game.vars[varNr];
 	_game.vars[varNr] = newValue;
+	if (isKQ2AtariST10()) {
+		// Original variables extend into the interpreter globals: $857f,
+		// $8581 and $8583 are raw v250/v252/v254, not independent storage.
+		if (varNr == 250) _game.playerControl = newValue;
+		if (varNr == 252) _st10Direction = newValue;
+		if (varNr == 254) _game.block.active = newValue;
+	}
 	if (getVersion() < 0x2000)
 		return;
 
@@ -153,7 +160,19 @@ void AgiEngine::setVar(int16 varNr, byte newValue) {
 	}
 }
 
+void AgiEngine::setFlagOrVar(int16 flagNr, bool newState) {
+	if (isKQ2AtariST10())
+		setVar(flagNr, newState ? 1 : 0);
+	else
+		AgiBase::setFlagOrVar(flagNr, newState);
+}
+
 byte AgiEngine::getVar(int16 varNr) {
+	if (isKQ2AtariST10()) {
+		if (varNr == 250) return _game.playerControl;
+		if (varNr == 252) return _st10Direction;
+		if (varNr == 254) return _game.block.active;
+	}
 	if (getVersion() < 0x2000)
 		return _game.vars[varNr];
 	switch (varNr) {

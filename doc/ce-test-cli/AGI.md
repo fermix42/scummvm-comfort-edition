@@ -595,3 +595,49 @@ Moving x is measured relative to each backend's actual serialized x; transport
 timing, forest x/time/animation phase and other room histories are excluded.
 Original initialization/formatting remains excluded. These suites do not qualify
 every save error path or a complete game playthrough.
+
+## Complete VM programs and bounded control aliases (F45)
+
+`agi_atarist_program_differential.py` executes fourteen fixed complete programs
+through original `$564c/$4c` and compiled `runLogic`, comparing all normalized
+variable bytes and returned PC. The1694-case suite includes executed IF/OR/NOT
+bodies, up-to255 bounded loop iterations, early return, no-op52 and signed
+32767/-32768 jumps. No original helper is stubbed. The first1331-case native
+comparison passes968 branch/control cases but fails363 cases: raw v250/v252/v254
+write independent host bytes while original storage aliases player control,
+input direction and block activation at `$857f/$8581/$8583`.
+
+The exact-target numeric accessor and notification writer now address those
+three fields directly. Player/block storage preserves full byte values instead
+of collapsing noncanonical true values. Other AGI access behavior is unchanged.
+Native15 retains its layout; saving materializes canonical alias bytes, loading
+preserves coherent noncanonical block bytes, and older independent movement
+booleans remain the fallback when the raw byte disagrees.
+
+`agi_atarist_frames_differential.py --scheduler --notification-aliases` adds48
+cases/384 complete frames with those notification targets, all four motion modes,
+normal/end cycles and normal/aliased registration. Original state/RNG/two-plane
+outputs match, including completion changing player control during scripts.
+`test_kq2_atarist_variable_alias_saves.py` checks three coherent controlled native
+snapshots through fresh-process load/re-save without overwriting the source.
+
+`agi_atarist_sound_aliases.py` executes original sound0 start/natural completion
+with a GIaccess register-file boundary, and production native SoundMgr start and
+explicit completion callback. Three aliased destinations match. A pending sound
+snapshot completes its notification coherently in native variables, controller
+and block fields without changing the live pending state. Each native case uses
+a fresh disposable process; audio stops and resources/gameplay state restore,
+while stopped-driver diagnostic history is retained. A first temporary second
+YM2149 instance was rejected by its singleton guard and is excluded. Callback
+delivery here does not establish timer/PCM/replacement equivalence.
+
+Final fixture candidate:
+`92d478fa69b5e80e9d75031cc53269df35baa61f8575c54b268980dc8734bfa4`.
+Full intro/YM, bell/save-load2.942253s, chapel, native12–15 compatibility,
+movement/registry guards, moving cold restore, CE shortcuts/autosave and DOS11
+receipts belong to production-identical earlier build
+`b23923269e9128aeedc9372ce552766638d417322bd834bc0b511ce7c288518b`.
+The later build adds only the sound fixture. Each receipt retains its own hash;
+private `wp4-alias-provenance.json` records the association. These are bounded
+VM contracts; remaining load/call/resource semantics and interpreter-wide
+qualification are still open. No arbitrary historical memory overlap is claimed.

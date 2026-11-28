@@ -140,15 +140,16 @@ def capture(prg,cases):
             struct.pack_into('>HHHHHHH',obj,0x2e,case.get('step',1),1,case['old_count'],3 if n==1 else 7,case['value'] if n else 0,0 if case['value2']<2 else case['value2']-1,4)
             flags=0 if not n and not case.get('ego',0) else 0x55|(0x20 if case['value2'] else 0)
             scene=case.get('scene',0)
+            completion=248+case['notification']*2 if case.get('notification',0) else 40+n
             if scene==1: flags |= 2048
             if scene==2: flags |= 256
             if scene in (5,6): flags |= 2
             if scene==7: flags &= ~4
             if scene==8: struct.pack_into('>H',obj,0x3a,15)
             struct.pack_into('>H',obj,0x3c,flags)
-            if case['value']==2: obj[0x3e:0x42]=bytes([2,40+n,255,0])
-            elif case['value']==3: obj[0x3e:0x42]=bytes([x+4,100,1,40+n])
-            else: obj[0x3e:0x42]=bytes([3,0,0,0])
+            if case['value']==2: obj[0x3e:0x42]=bytes([2,completion,255,0])
+            elif case['value']==3: obj[0x3e:0x42]=bytes([x+4,100,1,completion])
+            else: obj[0x3e:0x42]=bytes([completion if case.get('notification',0) else 3,0,0,0])
             u.mem_write(ptr,bytes(obj))
         seq=SEQUENCES[case['resource']]
         u.mem_write(0x86fc,struct.pack('>H',len(seq)))
@@ -201,6 +202,7 @@ def capture(prg,cases):
             frames.append(dict(objects=objects,seed=struct.unpack('>H',u.mem_read(0x9048,2))[0],draws=draws,
                 variables=bytes(u.mem_read(0x8485,64)).hex(),visual=fnv(visual),priority=fnv(priority),visual_rle=rle(visual),priority_rle=rle(priority)))
             if scheduler>=0:frames[-1].update(player_control=bool(u.mem_read(0x857f,1)[0]),input_direction=u.mem_read(0x8581,1)[0])
+            if case.get('notification',0):frames[-1]['aliases']=[u.mem_read(0x8485+i,1)[0] for i in (250,252,254)]
         result=dict(trace=frames)
         if scheduler>=0:result['program']=scheduler_program(scheduler).hex()
         results.append(result)
@@ -221,6 +223,7 @@ def main():
     ap.add_argument('--control-scenes',action='store_true')
     ap.add_argument('--dispatch-contexts',action='store_true')
     ap.add_argument('--varying-shapes',action='store_true')
+    ap.add_argument('--notification-aliases',action='store_true')
     args=ap.parse_args();args.artifacts.mkdir(parents=True,exist_ok=False)
     prg=args.interpreter.read_bytes();assert hashlib.sha256(prg).hexdigest()==IDENTITY
     cases=[dict(kind='movement_frames',seed=seed,resource=seq,value=mode,value2=cycle,old_count=count,flags=close)
@@ -252,6 +255,10 @@ def main():
         cases=[dict(kind='movement_scheduler',seed=0x1234,resource=seq,value=motion,value2=cycle,
                     old_count=1,flags=0,ego=1,word_count=0,shape=1)
                for seq,motion,cycle in itertools.product((0,2),range(4),(1,2))]
+    if args.notification_aliases:
+        assert args.scheduler and not any((args.control_scenes,args.dispatch_contexts,args.varying_shapes,args.ego_frames,args.retained_block,args.long_frames,args.step_boundaries))
+        cases=[dict(kind='movement_scheduler',seed=0x1234,resource=seq,value=motion,value2=cycle,old_count=1,flags=0,ego=1,word_count=3 if alias==1 else 0,notification=alias)
+               for seq,motion,cycle,alias in itertools.product((0,2),range(4),(1,2),range(1,4))]
     frame_count=sum(c.get('step_count',8) for c in cases)
     if args.reuse_original:
         saved=json.loads(args.reuse_original.read_text())
@@ -288,6 +295,9 @@ def main():
         report['limitations']=['Synthetic cel sequence1x1,6x32,49x75; original16KiB object reservations and separate buffers',
                                'Normal/end cycles, four motion modes, normal/aliased registration; one persistent script',
                                'Actual view decoding/cel pixels separately qualified by the946-cel corpus; input/room/save excluded']
+    if args.notification_aliases:
+        report['limitations']=['Fixed2x2 views; motion/animation completion targets250/252/254; normal/end cycles,four motion modes,normal/aliased registration',
+                               'Actual original scheduler,notification writes and graphics without helper stubs; sound completion and save snapshots are separate']
     (args.artifacts/'summary.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps({k:v for k,v in report.items() if k not in ('comparisons','first_divergence')}))
     if failures: print(json.dumps(failures[0])[:2500]);raise SystemExit(1)

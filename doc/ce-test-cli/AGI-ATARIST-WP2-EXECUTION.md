@@ -1,5 +1,45 @@
 # Atari ST continuous execution checkpoint
 
+## Current active: commit/synchronize F45; finish WP3 input-boundary acceptance
+
+WP2 commit4d59756e42f3f6a1d0307f747830d5f3b10019b0; GitHub297 closed completed.
+Completion comment7245278491 and WP8 milestone7245279639 read back; exact parent34
+and297 bodies/state verified. Parent open; detection experimental; no owner change.
+
+F45 final fixture candidate92d478fa69b5e80e9d75031cc53269df35baa61f8575c54b268980dc8734bfa4
+passes1694 complete-program cases,48 notification cases/384 frames,three full-byte
+alias cold-save scenarios and three actual SoundMgr start/completion/snapshot
+boundaries. Raw250/252/254 alias control857f,direction8581,block8583. Beforecf1b
+has363 failures;968 branch/loop/return/no-op/signed-jump cases already matched.
+Numeric access and shared notification producers now route these fields; native15
+layout unchanged and pending sound snapshot completes coherently without changing
+live pending fields. Noncanonical true bytes preserved; old boolean fallback
+retained. Original sound GIaccess is a register-file boundary; native callback
+explicitly delivered, not timer/PCM equivalence. Sound fixture uses current silent
+manager in a fresh disposable process/case; audio diagnostic history retained.
+Rejected second-YM fixture setup and test identifier build failure excluded.
+
+Production-identical earlierb23923269e9128aeedc9372ce552766638d417322bd834bc0b511ce7c288518b
+passes full intro/YM,bell2.942253s,chapel,native12-15/registry/movement guards,
+moving cold restore,CE keys/autosave,DOS11. Later92d adds only the sound fixture;
+each receipt retains its actual identity in private wp4-alias-provenance.json.
+Final modern chooser and475 CxxTest(debug/release)+4 CE+62 Snatcher PASS.
+All build/unit/test sessions terminal; no engine build currently live.
+
+WP3: original protected-game normal-prompt sequence look tree -> look tree xyzzy
+-> look tree! -> look tree passes, rawv9/v11 settle0 each time. Nativeb239 responses
+and recovery match; private wp3-parser-authored-compiled/summary.json. First
+original attempt lacked ! client mapping and is INCOMPLETE/excluded; corrected
+fixture sends physical Shift+1. Reused original corpora on92d: parser2489(+108
+step),preserved text3342,said300 fixtures/11700 nested outcomes all match. No
+original matrix regenerated. New Python parser-lifecycle/replay changes remain
+for WP3 acceptance commit. Check empty/overlong normal input boundary before
+reconciling/closing298. Keep formatting/editing cadence with WP6, not core parser.
+
+Next: commit F45 scoped files/docs and GitHub299/34/303 milestone/readback, then
+WP3 finite acceptance and remaining VM load/call/resource contracts automatically.
+Do not end at a checkpoint; preserve unrelated changes and all owner paths.
+
 ## Current: WP2 qualified; continue WP4 VM/control qualification
 
 Final candidate SHA256 `68fd2dcab4ee8a26399ba0cd5423da4f904c7b94a2d764f989420031a4a3ab74`.

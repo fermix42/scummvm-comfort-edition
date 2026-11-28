@@ -80,10 +80,15 @@ int AgiEngine::saveGame(const Common::String &fileName, const Common::String &de
 	Common::OutSaveFile *out;
 	int result = errOK;
 
+	const int soundCompletion = getVersion() < 0x2000 && getPlatform() == Common::kPlatformAtariST ? _sound->getCompletionFlag() : -1;
 	ST10MovementState movement;
 	movement.direction = _st10Direction; movement.keyDirection = _st10KeyDirection; movement.active = _game.block.active;
 	movement.x1 = _game.block.x1; movement.y1 = _game.block.y1;
 	movement.x2 = _game.block.x2; movement.y2 = _game.block.y2;
+	if (isKQ2AtariST10()) {
+		if (soundCompletion == 252) movement.direction = 1;
+		if (soundCompletion == 254) movement.active = true;
+	}
 	if (isKQ2AtariST10() && (!_st10Objects.valid() || !movement.valid())) return errBadResource;
 	debugC(3, kDebugLevelSavegame, "AgiEngine::saveGame(%s, %s)", fileName.c_str(), descriptionString.c_str());
 	if (!(out = _saveFileMan->openForSaving(fileName))) {
@@ -167,9 +172,8 @@ int AgiEngine::saveGame(const Common::String &fileName, const Common::String &de
 	// V1 sound playback is not serialized. Complete its pending notification
 	// in the saved snapshot so a restored script can restart a looping sound
 	// instead of waiting forever. Do not interrupt live music for autosaving.
-	const int soundCompletion = getVersion() < 0x2000 && getPlatform() == Common::kPlatformAtariST ? _sound->getCompletionFlag() : -1;
 	for (i = 0; i < MAX_VARS; i++)
-		out->writeByte(i == soundCompletion ? 1 : _game.vars[i]);
+		out->writeByte(i == soundCompletion ? 1 : (isKQ2AtariST10() ? getVar(i) : _game.vars[i]));
 
 	out->writeSint16BE((int16)_game.horizon);
 	out->writeSint16BE((int16)_text->statusRow_Get());
@@ -179,7 +183,7 @@ int AgiEngine::saveGame(const Common::String &fileName, const Common::String &de
 	out->writeSint16BE(1); // was _game.inputMode, we set it to 1, which was INPUTMODE_NORMAL
 	out->writeSint16BE((int16)_game.curLogicNr);
 
-	out->writeSint16BE((int16)_game.playerControl);
+	out->writeSint16BE(isKQ2AtariST10() && soundCompletion == 250 ? 1 : (int16)_game.playerControl);
 	out->writeSint16BE((int16)shouldQuit());
 	if (_text->statusEnabled()) {
 		out->writeSint16BE(0x7FFF);
@@ -833,7 +837,10 @@ int AgiEngine::loadGame(const Common::String &fileName, bool checkId) {
 		if (saveVersion >= SAVEGAME_ST10_MOVEMENT_VERSION) {
 			_st10KeyDirection = loadedMovement.keyDirection;
 			_st10Direction = loadedMovement.direction;
-			_game.block.active = loadedMovement.active;
+			// Older native saves stored the host boolean separately. Preserve
+			// a coherent noncanonical aliased byte, otherwise retain their
+			// authoritative movement-state fallback. No layout change.
+			_game.block.active = ((_game.vars[254] != 0) == loadedMovement.active) ? _game.vars[254] : byte(loadedMovement.active);
 			_game.block.x1 = loadedMovement.x1; _game.block.y1 = loadedMovement.y1;
 			_game.block.x2 = loadedMovement.x2; _game.block.y2 = loadedMovement.y2;
 		}

@@ -338,7 +338,7 @@ struct AgiDir {
 };
 
 struct AgiBlock {
-	bool active;
+	byte active; // ST raw v254 aliases this byte, including noncanonical true values.
 	int16 x1, y1;
 	int16 x2, y2;
 
@@ -396,7 +396,7 @@ struct AgiGame {
 	Common::Array<ScriptPos> execStack;
 
 	// internal flags
-	bool playerControl; /**< player is in control */
+	byte playerControl; /**< player is in control; ST raw v250 preserves the full byte */
 	bool exitAllLogics; /**< break cycle after new.room */
 	bool pictureShown;  /**< show.pic has been issued */
 
@@ -639,7 +639,7 @@ public:
 	void setFlag(AgiFlag flagNr, bool newState);
 	void flipFlag(int16 flagNr);
 	/** Sets a flag in AGIv2+, sets a variable in AGIv1 */
-	void setFlagOrVar(int16 flagNr, bool newState);
+	virtual void setFlagOrVar(int16 flagNr, bool newState);
 
 	const AGIGameDescription *_gameDescription;
 
@@ -835,6 +835,7 @@ public:
 	byte getVar(int16 varNr);
 	byte getVar(AgiVariable varNr);
 	void setVar(int16 varNr, byte newValue);
+	void setFlagOrVar(int16 flagNr, bool newState) override;
 	void setVar(AgiVariable varNr, byte newValue);
 
 private:

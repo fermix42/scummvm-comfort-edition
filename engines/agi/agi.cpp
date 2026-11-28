@@ -126,7 +126,7 @@ Common::JSONValue *AgiEngine::testCLIState() {
 	state["monitor_type"] = new JSONValue((long long)_game.vars[VM_VAR_MONITOR]);
 	state["logic"] = new JSONValue((long long)_game.curLogicNr);
 	state["time_delay"] = new JSONValue((long long)(getVersion() < 0x2000 ? _game.speedLevel : _game.vars[VM_VAR_TIME_DELAY]));
-	state["player_control"] = new JSONValue(_game.playerControl);
+	state["player_control"] = new JSONValue(_game.playerControl != 0);
 	state["inner_loop"] = new JSONValue(_game.cycleInnerLoopActive ? (long long)_game.cycleInnerLoopType : -1LL);
 	state["can_save"] = new JSONValue(canSaveGameStateCurrently());
 	state["can_load"] = new JSONValue(canLoadGameStateCurrently());
@@ -153,7 +153,7 @@ Common::JSONValue *AgiEngine::testCLIState() {
 	if (getVersion() < 0x2000) {
 		JSONArray variables;
 		for (int i = 0; i < 32; ++i)
-			variables.push_back(new JSONValue((long long)_game.vars[i]));
+			variables.push_back(new JSONValue((long long)getVar(i)));
 		state["v1_variables"] = new JSONValue(variables);
 		JSONArray locations;
 		for (uint i = 0; i < _objects.size(); ++i)

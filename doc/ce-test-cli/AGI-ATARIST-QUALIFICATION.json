@@ -1632,6 +1632,55 @@
           "wp2-final-moving-restore/summary.json"
         ]
       }
+    },
+    {
+      "id": "F45",
+      "contract": "Raw variables250/252/254 alias player control,input direction and block activation",
+      "work_package": 4,
+      "original_status": "Verified static and dynamic",
+      "ce_status": "Verified equivalent for three bounded interpreter aliases and notification producers",
+      "original_addresses": [
+        "8485 variable base",
+        "857f=v250",
+        "8581=v252",
+        "8583=v254",
+        "564c complete VM",
+        "4c command dispatcher"
+      ],
+      "original_contract": "Numeric bytecode operands address contiguous original bytes. Assignment/readback through250/252/254 changes the interpreter control fields; noncanonical true bytes are retained.",
+      "compiled_before": {
+        "executable_sha256": "cf1b92643b6a286c0c0a8bf2c694f7ff6aa3bad21c5ae1d80f54406d1bc80d16",
+        "cases": 1331,
+        "mismatches": 363,
+        "distribution": "121 each in three alias programs;968 complete-program branch/return/no-op cases match"
+      },
+      "evidence": [
+        "Private wp4-programs-original/original.json",
+        "Private wp4-programs-before/summary.json",
+        "Private wp4-programs-original-expanded/original.json",
+        "Private wp4-programs-final/summary.json",
+        "Private wp4-notification-final/summary.json",
+        "Private wp4-alias-saves-final/summary.json",
+        "Private wp4-sound-alias-compiled-single/summary.json",
+        "Private wp4-alias-provenance.json"
+      ],
+      "correction": "Exact-target numeric getVar/setVar and virtual notification writer address the three interpreter fields; full player/block bytes retain noncanonical true values. Native15 writes canonical aliased bytes and coherent pending-sound snapshots without mutating live pending flags. Coherent noncanonical block values survive load; old independent movement booleans remain authoritative when raw bytes disagree. Other AGI numeric/notification paths retain previous behavior.",
+      "limitations": [
+        "Fourteen fixed complete programs,48 real-scheduler motion/animation notification scenes and three sound0 manager callback boundaries; not a claim about every historical memory alias.",
+        "Original sound driver uses a GIaccess register-file boundary; native completion callback delivery explicit, not timer/PCM equivalence.",
+        "Sound fixture restores gameplay state/resources and stops audio; diagnostic history retained, each scenario uses a fresh disposable process. Rejected second-YM setup excluded.",
+        "Other raw memory-layout aliases,current-picture/debug/cache globals,remaining load/call/scheduler transitions and sound replacement/timer behavior remain their functional contracts."
+      ],
+      "compiled_after": {
+        "executable_sha256": "92d478fa69b5e80e9d75031cc53269df35baa61f8575c54b268980dc8734bfa4",
+        "cases": 1694,
+        "mismatches": 0,
+        "notification_cases": 48,
+        "notification_frames": 384,
+        "sound_aliases": 3,
+        "cold_save_scenarios": 3,
+        "production_regression_executable_sha256": "b23923269e9128aeedc9372ce552766638d417322bd834bc0b511ce7c288518b"
+      }
     }
   ],
   "contracts": [
@@ -5042,6 +5091,44 @@
         "Generated original slot headers; original initialization/formatting not qualified; original game disks and saved payloads unchanged",
         "Early moving probes sampled before resource/disk completion and are excluded; settled bounded-wait probe passes"
       ]
+    },
+    {
+      "id": "VM.ST10.complete_program_branches",
+      "work_package": 4,
+      "original_status": "Verified dynamic",
+      "ce_status": "Verified equivalent for eight fixed complete programs",
+      "coverage": {
+        "cases": 968,
+        "programs": 8
+      },
+      "executable_sha256": "cf1b92643b6a286c0c0a8bf2c694f7ff6aa3bad21c5ae1d80f54406d1bc80d16",
+      "evidence": "Private wp4-programs-before/summary.json, program IDs0..7 only",
+      "limitations": [
+        "No helper stubs; original564c/4c execute branch bodies,up-to255 decrement loops,early return,no-op52 and signed32767/-32768 goto displacements",
+        "Raw256 variable bytes and returned IP compared; fixed scalar operands20/21/30/31; no load/call/scheduler integration",
+        "Three alias programs in the same suite contradict CE and are excluded from equivalent subset"
+      ]
+    },
+    {
+      "id": "VM.ST10.alias_notifications",
+      "work_package": 4,
+      "original_status": "Verified dynamic",
+      "ce_status": "Verified equivalent",
+      "coverage": {
+        "program_cases": 1694,
+        "notification_cases": 48,
+        "frames": 384,
+        "sound_aliases": 3,
+        "native_cold_save_scenarios": 3
+      },
+      "executable_sha256": "92d478fa69b5e80e9d75031cc53269df35baa61f8575c54b268980dc8734bfa4",
+      "evidence": "Private wp4-alias-provenance.json",
+      "limitations": [
+        "Fourteen fixed complete programs,48 real-scheduler motion/animation notification scenes and three sound0 manager callback boundaries; not a claim about every historical memory alias.",
+        "Original sound driver uses a GIaccess register-file boundary; native completion callback delivery explicit, not timer/PCM equivalence.",
+        "Sound fixture restores gameplay state/resources and stops audio; diagnostic history retained, each scenario uses a fresh disposable process. Rejected second-YM setup excluded.",
+        "Other raw memory-layout aliases,current-picture/debug/cache globals,remaining load/call/scheduler transitions and sound replacement/timer behavior remain their functional contracts."
+      ]
     }
   ],
   "regression_checkpoints": [
@@ -5405,6 +5492,34 @@
       "limitations": [
         "Original formatting,physical input/timer hardware and complete playthrough remain their work packages",
         "No owner installation,release or detection promotion"
+      ]
+    },
+    {
+      "name": "F45 bounded aliases and producer integration",
+      "executable_sha256": "92d478fa69b5e80e9d75031cc53269df35baa61f8575c54b268980dc8734bfa4",
+      "production_regression_executable_sha256": "b23923269e9128aeedc9372ce552766638d417322bd834bc0b511ce7c288518b",
+      "private_provenance": "wp4-alias-provenance.json",
+      "results": [
+        "wp4-programs-final PASS",
+        "wp4-notification-final PASS",
+        "wp4-sound-alias-compiled-single PASS",
+        "wp4-alias-saves-final PASS",
+        "wp3-parser-corpora-final PASS",
+        "wp4-final-modern PASS",
+        "wp4-final-intro PASS",
+        "wp4-final-bell PASS",
+        "wp4-final-registration PASS",
+        "wp4-final-movement-saves PASS",
+        "wp4-final-moving-restore PASS",
+        "wp4-final-DOS PASS",
+        "wp4-final-keys-saves PASS",
+        "wp4-final-console PASS",
+        "wp3-parser-authored-compiled PASS",
+        "Final475 CxxTest debug/release+4 CE+62 Snatcher PASS"
+      ],
+      "limitations": [
+        "Full native gameplay receipts belong to b239;92d adds only a fixed sound fixture. Final broad unit receipt PASS.",
+        "No owner installation/release/detection change; other VM contracts remain open."
       ]
     }
   ]

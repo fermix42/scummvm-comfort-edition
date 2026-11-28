@@ -19,7 +19,7 @@ def resources(game):
     return sounds
 
 
-def capture(prg, data, enabled, stop_tick):
+def capture(prg, data, enabled, stop_tick, completion_flag=20):
     from unicorn import Uc, UC_ARCH_M68K, UC_MODE_BIG_ENDIAN, UC_HOOK_CODE
     from unicorn.m68k_const import (UC_CPU_M68K_M68000, UC_M68K_REG_SR,
                                    UC_M68K_REG_A7, UC_M68K_REG_PC, UC_M68K_REG_D0)
@@ -56,21 +56,30 @@ def capture(prg, data, enabled, stop_tick):
         u.mem_write(0x30000, struct.pack('>I', 0x2ff00) + args)
         u.emu_start(address, 0x2ff00, count=100000)
         assert u.reg_read(UC_M68K_REG_PC) == 0x2ff00
-    call(0x6652, struct.pack('>HH', 0, 20))
+
+    if completion_flag != 20:
+        assert completion_flag in (250,252,254)
+        for index,value in ((250,2),(252,7),(254,2)):
+            u.mem_write(0x8485+index,bytes([value]))
+    call(0x6652, struct.pack('>HH', 0, completion_flag))
+    started = [u.mem_read(0x8485+index,1)[0] for index in (250,252,254)]
     completion = 0
     for tick in range(1, 30000):
         if stop_tick == tick:
             call(0x6770)
         state = u.mem_read(0x91f6, 1)[0]
         call(0x66fc if state == 1 else 0x3a14)
-        if u.mem_read(0x8485 + 20, 1)[0] and not completion:
+        if u.mem_read(0x8485 + completion_flag, 1)[0] and not completion:
             completion = tick
         if u.mem_read(0x91f6, 1)[0] == 0:
             break
     else:
         raise AssertionError('Original driver did not finish')
-    return {'completion_tick': completion, 'silence_tick': tick, 'trace': trace.hex(),
-            'registers': bytes(regs[:14]).hex()}
+    result = {'completion_tick': completion, 'silence_tick': tick, 'trace': trace.hex(),
+              'registers': bytes(regs[:14]).hex()}
+    if completion_flag != 20:
+        result.update(started=started,finished=[u.mem_read(0x8485+index,1)[0] for index in (250,252,254)])
+    return result
 
 
 def main():
