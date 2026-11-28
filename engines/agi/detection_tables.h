@@ -431,7 +431,7 @@ static const AGIGameDescription gameDescriptions[] = {
 	GAME_LVFPN2_FLAGS("kq2", "1.0 (extracted disks, experimental)",
 		"kq2st1.img", "d93bec0cd91b456e0a58135dfb6b34f9", 368640,
 		"kq2st2.img", "2eafc0970d00304c5971bd2bf2f41afe", 368640,
-		Common::EN_ANY, 0x1120, 0, GID_KQ2, Common::kPlatformAtariST,
+		Common::EN_ANY, 0x1120, GF_KQ2_ST_10, GID_KQ2, Common::kPlatformAtariST,
 		GType_V1, GAMEOPTIONS_DEFAULT, ADGF_UNSTABLE),
 
 	// King's Quest 2 (Mac) 2.0R 3/23/88

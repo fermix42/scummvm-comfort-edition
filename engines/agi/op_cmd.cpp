@@ -1729,7 +1729,9 @@ void cmdMoveObjF(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	uint16 objectNr = parameter[0];
 	uint16 moveX = vm->getVar(parameter[1]);
 	uint16 moveY = vm->getVar(parameter[2]);
-	uint16 stepSize = vm->getVar(parameter[3]);
+	// KQ2 ST 1.0 $0c6c reads an immediate step, although x/y are variables.
+	// Zero retains the previous step. Later AGI uses a variable here.
+	uint16 stepSize = vm->isKQ2AtariST10() ? parameter[3] : vm->getVar(parameter[3]);
 	uint16 moveFlag = parameter[4];
 	ScreenObjEntry *screenObj = &state->screenObjTable[objectNr];
 

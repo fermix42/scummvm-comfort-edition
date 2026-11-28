@@ -112,7 +112,8 @@ enum AgiGameFeatures {
 	GF_AGDS        = (1 << 1), // marks games created with AGDS - all using AGI version 2.440
 	GF_AGI256      = (1 << 2), // marks fanmade AGI-256 games
 	GF_FANMADE     = (1 << 3), // marks fanmade games
-	GF_2GSOLDSOUND = (1 << 5)
+	GF_2GSOLDSOUND = (1 << 5),
+	GF_KQ2_ST_10  = (1 << 6)  // Exact audited early ST edition, not later ST AGI
 };
 
 enum AgiGameID {
@@ -645,6 +646,7 @@ public:
 
 	uint32 getGameID() const;
 	uint32 getFeatures() const;
+	bool isKQ2AtariST10() const { return (getFeatures() & GF_KQ2_ST_10) != 0; }
 	uint16 getVersion() const;
 	uint16 getGameType() const;
 	Common::Language getLanguage() const;
