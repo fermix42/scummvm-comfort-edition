@@ -242,7 +242,7 @@ def contracts(code):
             'note': 'Known missing handlers compared to current no-op behavior. New-room cases stub sound stop, resource, view and display/input-reset helpers; other cases execute without helper stubs.'}
 
 
-def parser_contracts(code, dictionary):
+def parser_contracts(code, dictionary, extra_inputs=()):
     from unicorn import Uc, UC_ARCH_M68K, UC_MODE_BIG_ENDIAN, UC_HOOK_CODE
     from unicorn.m68k_const import UC_CPU_M68K_M68000, UC_M68K_REG_SR, UC_M68K_REG_A7, UC_M68K_REG_PC
     words, i = [], 52
@@ -304,6 +304,7 @@ def parser_contracts(code, dictionary):
         inputs.update((base, '  ' + base + '  ', base.replace(' ', ','), base + '!',
                        base.replace(' ', '-'), base + ' xyzzy'))
     inputs.update(('xyzzy', 'look xyzzy', 'look tree door key boat cage', '', '123', "don't", 'i look'))
+    inputs.update(extra_inputs)
     cases, mismatches = [], []
     for text in sorted(inputs):
         if len(text) > 38:

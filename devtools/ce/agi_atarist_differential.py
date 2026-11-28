@@ -62,6 +62,7 @@ def main():
     for name in ('exe', 'extra', 'game', 'interpreter', 'artifacts'):
         ap.add_argument('--' + name, required=True, type=Path)
     ap.add_argument('--groups', default='move_step,parser,distance,speed')
+    ap.add_argument('--extended-parser', action='store_true')
     args = ap.parse_args()
     args.artifacts.mkdir(parents=True, exist_ok=False)
     prg = args.interpreter.read_bytes()
@@ -93,9 +94,19 @@ def main():
             expected.append(original_scalar(code, case))
     if 'parser' in groups:
         disk = (args.game / 'kq2st1.img').read_bytes()
+        dictionary = init_resource(disk, 2, True)
+        extra = []
+        if args.extended_parser:
+            pos = 52
+            while dictionary[pos] != 255:
+                end = dictionary.index(0, pos)
+                word = dictionary[pos:end].decode('ascii')
+                extra.extend((word + ' xyzzy', 'the ' + word, word + '!', word.replace(' ', '  ')))
+                pos = end + 3
+            extra.extend(('\tlook', 'look\t tree', 'look tree?', ' look   tree ', 'the the the the look tree'))
         # Reuse the original CPU oracle; deliberately ignore every CE-source
         # prediction in the older audit's report.
-        for case in parser_contracts(code, init_resource(disk, 2, True))['cases']:
+        for case in parser_contracts(code, dictionary, extra)['cases']:
             cases.append({'kind': 'parser', 'input': case['input']})
             expected.append({'ids': case['original_ids'], 'word_count': len(case['original_ids']),
                              'accepted': bool(case['original_ids'])})

@@ -51,6 +51,7 @@ private:
 	uint16  _egoWordCount;
 
 	bool _hasExtendedCharacters; // true on WORDS.TOK.EXTENDED
+	Common::String _unknownAtariWord;
 public:
 	uint16 getEgoWordCount() const;
 	const char *getEgoWord(int16 wordNr) const;
@@ -65,8 +66,10 @@ public:
 
 	void clearEgoWords();
 	void parseUsingDictionary(const char *rawUserInput);
+	const Common::String &getUnknownAtariWord() const { return _unknownAtariWord; }
 
 private:
+	void parseKQ2AtariST10(const char *rawUserInput);
 	void  cleanUpInput(const char *userInput, Common::String &cleanInput);
 	int16 findWordInDictionary(const Common::String &userInputLowercase, uint16 userInputLen, uint16 userInputPos, uint16 &foundWordLen);
 

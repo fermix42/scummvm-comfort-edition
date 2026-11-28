@@ -136,6 +136,7 @@ public:
 
 	void printAt(int16 textNr, int16 textPos_Row, int16 textPos_Column, int16 text_Width);
 	void print(int16 textNr);
+	void printV1Text(const char *text);
 
 	bool messageBox(const char *textPtr);
 	void messageBox_KeyPress(uint16 newKey);

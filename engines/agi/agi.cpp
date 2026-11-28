@@ -57,6 +57,13 @@
 
 namespace Agi {
 
+void AgiEngine::testCLIRecordSystemPrint(const Common::String &text) {
+	if (CETestCLI::active()) {
+		_testCLILastPrint = text;
+		++_testCLIPrintSerial;
+	}
+}
+
 void AgiEngine::testCLIRecordPrint(int16 textNr) {
 	if (CETestCLI::active() && textNr >= 1 && textNr <= _game._curLogic->numTexts) {
 		_testCLILastPrint = Common::U32String(_game._curLogic->texts[textNr - 1], Common::kDos850).encode(Common::kUtf8);

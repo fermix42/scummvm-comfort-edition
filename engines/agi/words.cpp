@@ -325,6 +325,10 @@ int16 Words::findWordInDictionary(const Common::String &userInputLowercase, uint
 
 void Words::parseUsingDictionary(const char *rawUserInput) {
 	assert(rawUserInput);
+	if (_vm->isKQ2AtariST10()) {
+		parseKQ2AtariST10(rawUserInput);
+		return;
+	}
 	debugC(2, kDebugLevelScripts, "parse: userinput = \"%s\"", rawUserInput);
 
 	// Reset result
@@ -391,6 +395,58 @@ void Words::parseUsingDictionary(const char *rawUserInput) {
 	} else {
 		_vm->setFlag(VM_FLAG_ENTERED_CLI, false);
 	}
+	_vm->setFlag(VM_FLAG_SAID_ACCEPTED_INPUT, false);
+}
+
+void Words::parseKQ2AtariST10(const char *rawUserInput) {
+	// Original $4428 collapses spaces only. In particular, apostrophes and
+	// punctuation are significant dictionary characters, not later-AGI filters.
+	Common::String input;
+	for (const char *p = rawUserInput; *p; ++p) {
+		if (*p != ' ' || (!input.empty() && input.lastChar() != ' '))
+			input += *p;
+	}
+	if (input.hasSuffix(" "))
+		input.deleteLastChar();
+	Common::String lower = input;
+	for (uint i = 0; i < lower.size(); ++i)
+		if (lower[i] >= 'A' && lower[i] <= 'Z')
+			lower.setChar(lower[i] + ('a' - 'A'), i); // Original $251e ASCII fold.
+	clearEgoWords();
+	_unknownAtariWord.clear();
+	uint position = 0;
+	while (position < input.size() && _egoWordCount < 5) { // Original $4410.
+		int id = DICTIONARY_RESULT_UNKNOWN;
+		uint length = 0;
+		const auto &entries = _dictionary.getValOrDefault((byte)lower[position]);
+		for (const WordEntry &entry : entries) {
+			const uint size = entry.word.size();
+			if (size <= input.size() - position && size > length &&
+			    memcmp(lower.c_str() + position, entry.word.c_str(), size) == 0 &&
+			    (position + size == input.size() || lower[position + size] == ' ')) {
+				id = entry.id;
+				length = size;
+			}
+		}
+		if (id == DICTIONARY_RESULT_UNKNOWN) {
+			uint end = position;
+			while (end < input.size() && input[end] != ' ')
+				++end;
+			_unknownAtariWord = Common::String(input.c_str() + position, end - position);
+			_egoWordCount = 0; // Original $43b6 exits without publishing v9.
+			break;
+		}
+		if (id != DICTIONARY_RESULT_IGNORE) {
+			_egoWords[_egoWordCount].id = id;
+			_egoWords[_egoWordCount++].word = Common::String(input.c_str() + position, length);
+		}
+		position += length;
+		if (position < input.size() && input[position] == ' ')
+			++position;
+	}
+	_vm->setVar(9, _egoWordCount);
+	_vm->setFlag(VM_FLAG_ENTERED_CLI, _egoWordCount != 0);
+	// Original main loop $3804 resets accepted state before servicing input.
 	_vm->setFlag(VM_FLAG_SAID_ACCEPTED_INPUT, false);
 }
 

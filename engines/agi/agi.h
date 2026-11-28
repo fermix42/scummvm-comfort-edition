@@ -720,6 +720,7 @@ public:
 	Common::JSONValue *testCLICommand(Common::JSONValue &request) override;
 	Common::JSONValue *testCLIFixtures(Common::JSONValue &request);
 	void testCLIRecordPrint(int16 textNr);
+	void testCLIRecordSystemPrint(const Common::String &text);
 
 	bool promptIsEnabled() override;
 

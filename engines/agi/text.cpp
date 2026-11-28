@@ -405,36 +405,40 @@ void TextMgr::print(int16 textNr) {
 		logicTextPtr = _vm->_game._curLogic->texts[textNr - 1];
 		_vm->testCLIRecordPrint(textNr);
 		if (_vm->getVersion() < 0x2000) {
-			// V1 prints in the four text rows below the picture. Only a full
-			// page waits for a key; the final page leaves the scripts running.
-			const Common::String wrapped(stringWordWrap(stringPrintf(logicTextPtr), 40));
-			const char *line = wrapped.c_str();
-			int pageLines = 0;
-			while (*line && !_vm->shouldQuit()) {
-				if (pageLines == 4) {
-					drawV1Text(false);
-					_vm->waitAnyKey();
-					clearV1Text();
-					pageLines = 0;
-				}
-				const char *end = strchr(line, '\n');
-				if (!end)
-					end = line + strlen(line);
-				appendV1TextLine(Common::String(line, end - line));
-				++pageLines;
-				line = *end ? end + 1 : end;
-			}
-			// A full final page must be acknowledged before the prompt takes
-			// its last row. Otherwise drawing the prompt silently loses line 1.
-			if (_promptEnabled && pageLines == 4 && !_vm->shouldQuit()) {
-				drawV1Text(false);
-				_vm->waitAnyKey();
-			}
-			drawV1Text(_promptEnabled);
+			printV1Text(stringPrintf(logicTextPtr));
 		} else {
 			messageBox(logicTextPtr);
 		}
 	}
+}
+
+void TextMgr::printV1Text(const char *text) {
+	// V1 prints in the four text rows below the picture. Only a full
+	// page waits for a key; the final page leaves the scripts running.
+	const Common::String wrapped(stringWordWrap(text, 40));
+	const char *line = wrapped.c_str();
+	int pageLines = 0;
+	while (*line && !_vm->shouldQuit()) {
+		if (pageLines == 4) {
+			drawV1Text(false);
+			_vm->waitAnyKey();
+			clearV1Text();
+			pageLines = 0;
+		}
+		const char *end = strchr(line, '\n');
+		if (!end)
+			end = line + strlen(line);
+		appendV1TextLine(Common::String(line, end - line));
+		++pageLines;
+		line = *end ? end + 1 : end;
+	}
+	// A full final page must be acknowledged before the prompt takes
+	// its last row. Otherwise drawing the prompt silently loses line 1.
+	if (_promptEnabled && pageLines == 4 && !_vm->shouldQuit()) {
+		drawV1Text(false);
+		_vm->waitAnyKey();
+	}
+	drawV1Text(_promptEnabled);
 }
 
 void TextMgr::printAt(int16 textNr, int16 textPos_Row, int16 textPos_Column, int16 text_Width) {
@@ -899,6 +903,11 @@ void TextMgr::promptKeyPress(uint16 newKey) {
 				appendV1TextLine(Common::String("> ") + (char *)_prompt);
 			_promptCursorPos = 0;
 			_prompt[0] = 0;
+			if (_vm->isKQ2AtariST10() && !_vm->_words->getUnknownAtariWord().empty()) {
+				const Common::String message = Common::String::format("I don't understand \"%s\".", _vm->_words->getUnknownAtariWord().c_str());
+				_vm->testCLIRecordSystemPrint(message);
+				printV1Text(message.c_str());
+			}
 			promptRedraw();
 		}
 		break;
