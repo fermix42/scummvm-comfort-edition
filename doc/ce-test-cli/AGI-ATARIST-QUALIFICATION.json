@@ -201,7 +201,7 @@
       "implementation_commits": [
         "d73a23fdc69"
       ],
-      "remaining": "Edition-only handlers implemented; accepted input bounded evidence passes. Escape difference pending owner acceptance; indirect alias/invalid-object boundaries, no-op direct execution and full VM scheduling remain unqualified.",
+      "remaining": "Accepted numeric/debug paths established; Escape safe cancellation differs from original stale-stack behavior. Original no-op52 is now executed in F45 complete programs. Remaining numeric/debug UI and valid input/indirect boundaries are reconciled in WP4/WP6 acceptance.",
       "compiled_before": {
         "executable_sha256": "51194a8aa9bbe35a8bd397d4091d623e968f9d9515def6b2b1b093ba9e1117fa",
         "evidence": "Private F04-before-native/summary.json",
@@ -1778,6 +1778,86 @@
         "regressions": "Full intro/YM, bell/save-load, parser79, console, CE shortcuts/autosave/cold restore, modern chooser, native12-15 registration/movement persistence, moving restore, DOS11;475 CxxTest debug/release+4 CE+62 Snatcher PASS",
         "private_provenance": "wp4-reentry-provenance.json"
       }
+    },
+    {
+      "id": "F48",
+      "contract": "Replacing a playing sound overwrites the pending completion variable without notifying the old one",
+      "work_package": 7,
+      "original_status": "Verified static and dynamic",
+      "ce_status": "Verified equivalent within fixed sound-manager notification sequences",
+      "original_addresses": [
+        "6652..66fa start overwrites9086 and clears only new variable",
+        "6770..67a2 explicit stop notifies current variable"
+      ],
+      "evidence": [
+        "Private sound-sequence-original/original.json",
+        "Private sound-sequence-before/summary.json",
+        "Private sound-sequence-after/summary.json",
+        "Private sound-sequence-provenance.json"
+      ],
+      "original_contract": "sound0/var20 start gives[0,9];explicit stop gives[1,9];replacement sound1/var21 gives[0,0] then[0,1];same-variable replacement completes[1,9].",
+      "limitations": [
+        "Two fixed valid resources and variables20/21; replacement before ticks;GIaccess register-file boundary; no PCM/host cadence claim.",
+        "Initial bell regression missed four-second active-save window; receipt retained incomplete; same-hash isolated rerun passes measured timing and save/load. Initial timeout cause not established."
+      ],
+      "compiled_before": {
+        "executable_sha256": "533a9093d8fde2c7e71a416fe6e133bddbc70a0ca5a60b2f0cd63accfc111846",
+        "cases": 3,
+        "mismatches": 1,
+        "effect": "Different-variable replacement prematurely sets old20=1; explicit stop/same-variable replacement match."
+      },
+      "compiled_after": {
+        "executable_sha256": "3f545bc57b0bffbe6b2dfe74543de9131dee3f8e2f39b0862233afefe444be60",
+        "cases": 3,
+        "mismatches": 0,
+        "regressions": "Three aliased completion/save snapshots,full intro/YM,bell/save-load2.933169s,CE shortcuts/autosave/cold restores,DOS11,475 CxxTest debug/release+4 CE+62 Snatcher PASS"
+      },
+      "correction": "Exact target drops old pending completion selector before replacement stop; explicit stop still notifies; all other AGI replacement notification behavior unchanged."
+    },
+    {
+      "id": "F49",
+      "contract": "Packed disk-resource addresses, sector assembly and complete valid resource bodies",
+      "work_package": 8,
+      "original_status": "Verified static and dynamic",
+      "ce_status": "Verified equivalent for complete readable raw-resource corpus",
+      "original_addresses": [
+        "61dc packed3-byte address decode",
+        "5a4c resource header/length/sector assembly",
+        "3c82 allocation",
+        "3e76 byte copies",
+        "1762 floppy wrapper hardware boundary"
+      ],
+      "original_contract": "Raw packed volume/track/head/sector/offset addresses select resource header1234, volume, little-endian length; assemble bytes across sector/track boundaries. Original initializes heap allocation and reports payload length.",
+      "evidence": [
+        "Private resource-loader-original-valid/original.json",
+        "Private resource-body-compiled/summary.json",
+        "Private resource-body-provenance.json"
+      ],
+      "original_capture": {
+        "resources": 437,
+        "logic": 123,
+        "picture": 101,
+        "view": 186,
+        "sound": 27,
+        "bytes": 434204,
+        "sector_reads": 1166,
+        "cross_track_head_resources": 91,
+        "multi_sector_read_resources": 66
+      },
+      "limitations": [
+        "Known dangling logic98 has no valid resource header and is excluded; initial iterator capture incomplete/excluded.",
+        "Only original1762 floppy wrapper returns immutable sectors; protection initialized successful and volume preselected; no controller/protection/physical swap/error UI equivalence.",
+        "No production loader correction required; local fixture directory copy preserves live cache/dir state. Initial fixture-only C4456 build failure corrected before tested build.",
+        "Raw bytes only; decoded metadata/messages/cache/scheduler ownership remain separate."
+      ],
+      "compiled_equivalence": {
+        "executable_sha256": "fadc8da08e136d627d4fb050540ff8e40c85f348010c19b205abab5a92aeb40f",
+        "cases": 437,
+        "bytes": 434204,
+        "mismatches": 0,
+        "evidence": "Private resource-body-compiled/summary.json",
+        "regressions": "Same-hash sound3 and CE shortcut/autosave/cold saves PASS; production-identical preceding sound candidate retains full intro/YM,bell,DOS11,475+4+62 receipts under its own hash."
+      }
     }
   ],
   "contracts": [
@@ -2228,24 +2308,31 @@
       "name": "random",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x03fa",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — dynamic",
+      "original_contract": "One destination variable receives original script RNG output: repeatedly draw the high-byte kernel until the result is at most250; retain every16-bit recurrence update and draw count.",
       "ce_implementation": "&cmdRandomV1",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Original M68000 execution",
+        "Actual compiled CE fixture execution"
       ],
       "static_sites": 37,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "Controlled output/state/draw streams13640checks;196608 finite-kernel cases; native RNG lifecycle and real scheduler contexts. Initial entropy is an intentional host boundary.",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Finite target-domain evidence; see linked finding for exact original boundaries and receipt identity."
       ],
-      "regressions": [],
-      "implementation_commits": [],
+      "regressions": [
+        "Applicable native/DOS regressions recorded with linked finding; no new executable identity implied by ledger reconciliation."
+      ],
+      "implementation_commits": [
+        "cd3735ba2fb"
+      ],
       "established_bounded_evidence": [
         "See finding F08. Full handler/subsystem status retains its documented scope; component evidence is not full qualification."
+      ],
+      "qualification_findings": [
+        "F08"
       ]
     },
     {
@@ -3299,24 +3386,31 @@
       "name": "set.speed",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x0bf0",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — dynamic",
+      "original_contract": "Operand indexes a raw variable byte; copy its full0..255 value into stored speed, including zero. Effective cadence clamps separately.",
       "ce_implementation": "&cmdSetSpeed",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Original M68000 execution",
+        "Actual compiled CE fixture execution"
       ],
       "static_sites": 23,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "All256 stored speed bytes compare; host hardware/cadence timing remains WP7.",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Finite target-domain evidence; see linked finding for exact original boundaries and receipt identity."
       ],
-      "regressions": [],
-      "implementation_commits": [],
+      "regressions": [
+        "Applicable native/DOS regressions recorded with linked finding; no new executable identity implied by ledger reconciliation."
+      ],
+      "implementation_commits": [
+        "cb0f07d368a"
+      ],
       "established_bounded_evidence": [
         "See finding F07. Full handler/subsystem status retains its documented scope; component evidence is not full qualification."
+      ],
+      "qualification_findings": [
+        "F07"
       ]
     },
     {
@@ -3535,22 +3629,26 @@
       "name": "distance",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x0e24",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — dynamic",
+      "original_contract": "Two byte object IDs and destination variable; no drawn-state guard; center-X Manhattan distance writes modulo256.",
       "ce_implementation": "&cmdDistance",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Original M68000 execution",
+        "Actual compiled CE fixture execution"
       ],
       "static_sites": 32,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "216 selected coordinate/width/drawn-state cases; arbitrary corrupted16-bit object states excluded.",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Finite target-domain evidence; see linked finding for exact original boundaries and receipt identity."
       ],
-      "regressions": [],
-      "implementation_commits": [],
+      "regressions": [
+        "Applicable native/DOS regressions recorded with linked finding; no new executable identity implied by ledger reconciliation."
+      ],
+      "implementation_commits": [
+        "3817a9184ee"
+      ],
       "subcontracts": [
         {
           "contract": "No drawn-state guard; center-x Manhattan sum stored modulo 256",
@@ -3565,6 +3663,9 @@
       ],
       "established_bounded_evidence": [
         "See finding F03. Full handler/subsystem status retains its documented scope; component evidence is not full qualification."
+      ],
+      "qualification_findings": [
+        "F03"
       ]
     },
     {
@@ -3707,25 +3808,31 @@
       "name": "...",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x0ff6",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — dynamic",
+      "original_contract": "Original command52 consumes no operands and changes no state; execution continues at following instruction.",
       "ce_implementation": "Exact-edition setupOpCodes override (d73a23fdc69)",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Original M68000 execution",
+        "Actual compiled CE fixture execution"
       ],
       "static_sites": 0,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "Complete fixed VM programs include no-op followed by assignments and return, all variable bytes compared.",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution",
-        "Accepted-input/authored-debug bounded integration evidence exists; full boundaries not qualified"
+        "Finite target-domain evidence; see linked finding for exact original boundaries and receipt identity."
       ],
-      "regressions": [],
-      "implementation_commits": [],
+      "regressions": [
+        "Applicable native/DOS regressions recorded with linked finding; no new executable identity implied by ledger reconciliation."
+      ],
+      "implementation_commits": [
+        "cf44683ef33"
+      ],
       "established_bounded_evidence": [
         "See finding F04. Full handler/subsystem status retains its documented scope; component evidence is not full qualification."
+      ],
+      "qualification_findings": [
+        "F45"
       ]
     },
     {
@@ -4253,16 +4360,19 @@
   "subsystems": [
     {
       "name": "disk/resources",
-      "original_status": "Inferred",
+      "original_status": "Verified dynamic for readable raw corpus",
       "ce_status": "Unsupported",
       "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
       "limitations": [
         "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
       "implementation_commits": [],
-      "established_bounded_evidence": [],
+      "established_bounded_evidence": [
+        "F49 all437 raw bodies/434204 bytes match actual original sector assembly and compiled image loader;1166 sector reads; hardware/protection/error UI excluded."
+      ],
       "remaining_qualification": [
-        "Original whole loader, disk switching, cache ownership and error paths"
+        "Decoded resource/cache ownership and scheduler integration beyond authored room/restore coverage",
+        "Missing/corrupt resource and disk-error safe native disposition; controller/protection UI remains host boundary"
       ]
     },
     {

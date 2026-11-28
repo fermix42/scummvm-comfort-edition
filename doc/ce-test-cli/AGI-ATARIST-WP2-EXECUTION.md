@@ -1,44 +1,51 @@
 # Atari ST continuous execution checkpoint
 
-## Current active: WP4 F47 scheduler reentry correction
+## Current active: WP7 F48 verified; WP8 resource corpus comparison building
 
-WP2 completed297,commit4d59756e42f; WP3 completed298,commitda8fe5f6c4d6c97830a42fe1b067c49635b5d188.
-P3 GitHub298 completion comment7245972966 exact readback;298 closed/completed,
-34 and301 milestone bodies exact readback; parent34 remains open. F45cf44683ef33
-and all prior qualification retained. No owner installation/release/detection change.
+WP2 #297 and WP3 #298 completed; parent34 open, detection experimental.
+F47 scheduler reentry commit bb6c698510f, candidate816b9702401a566aafa95c624915792ab63c8ae700854de843205d0e7eb0f924.
+36 complete-frame contexts pass; pre-fix12 failures. GitHub299 comment7246253315,
+299/34/301 bodies exact readback. Same-hash native/DOS/475+4+62 pass.
 
-F47 new36-case/36-frame call/persistent/global matrix. Before08b17116cf84191b623d681d2907f65e87c817f4b9e5ea0066e897bfb79f3030
-fails12 call cases;24 persistent/global cases pass. Original38b8 clears rawv9
-before schedule restart, retains controllers and prior border bytes until outer
-input2bb0. Native inherited reset keepsv9 and clears those fields. Callee copies
-show selectedv9 expected0 vs native2/5, controller expected1 vs0, border2/4 vs0;
-object state,RNG and logical planes otherwise match.
+F48 new original sound0->sound1 sequence shows explicit stop DOES complete old
+variable, replacement DOES NOT. Initial stop suspicion rejected by original6770.
+Native before533a9093d8fde2c7e71a416fe6e133bddbc70a0ca5a60b2f0cd63accfc111846
+fails different-variable replacement1/3. Exact-target SoundMgr start now discards
+old pending selector before stop; explicit stop/other AGI unchanged. Corrected
+3f545bc57b0bffbe6b2dfe74543de9131dee3f8e2f39b0862233afefe444be60
+passes3/3; original GIaccess only hardware stub, native callback delivery explicit.
+Original/candidate files sound-sequence-original/before/after. Same-hash three
+alias/native pending snapshot saves, full intro/YM,CE shortcuts/autosave/cold,
+DOS11,475 debug/release+4 CE+62 Snatcher PASS. First bell-save4s active-window
+probe timed out despite recorded active sound; isolated same-hash recheck PASS
+2.933169s. Initial cause unknown, failed receipt retained; no speculative fix.
+F48 ledger/AGI docs updated, not committed/GitHub yet.
 
-Private wp4-reentry-original-boundaries/original.json complete. One explicit
-resource boundary stub3b24 binds only fixed synthetic code253/254; native code
-preloaded. This does not qualify resource I/O/decoding. Original actual37fc..3810
-next-input preparation normalizes final count/controller state, while callee
-copies capture pre-reset observations. Switching Unicorn until-boundaries required
-explicit PC stop hooks; earlier captures entered hardware-input exception and
-are INCOMPLETE/excluded. Source hooks now stop at both boundaries and36 cases pass.
+Four stale rows random/speed/distance/no-op52 reconciled with prior compiled
+receipts; finite limitations retained, no historical test identity relabeling.
 
-New fixed fidelity_reentry_programs.h, reentry fixture field and runner
---scheduler --reentry-contexts. Cases cover normal/aliased object registration,
-counts0/2/5,controller0/1 and three loading modes; one complete frame each.
-No arbitrary code/resource mutation interface. Production exact-ST reset patch
-in cycle.cpp now clearsv9 and retains controllers/borders on repeat; others unchanged.
-Build77917 terminal PASS, zero warnings/errors. Corrected private executable
-816b9702401a566aafa95c624915792ab63c8ae700854de843205d0e7eb0f924
-passes all36 complete-frame comparisons. Same-hash full intro/YM,bell/save-load,
-parser79,console,CE shortcuts/autosave/cold restore,modern chooser,registration
-and movement save12-15 compatibility/guards,moving restore,DOS11 all PASS.
-475 CxxTest debug/release+4 CE+62 Snatcher PASS. No build remains live.
-Private wp4-reentry-provenance.json records hashes. GitHub milestone pending
-commit/readback; continue sound stop/replacement and remaining resource contracts.
+New original resource oracle executes actual61dc directory decode,5a4c sector
+assembly,3c82 allocation,3e76 copies. Only1762 floppy wrapper returns immutable
+raw disk sectors; protection already-successful byte set and volume selected,
+so hardware/protection/prompt/error UI excluded. All437 readable resources match
+reference bytes:123logic,101picture,186view,27sound;1166 sector reads. Known dangling
+logic98 excluded. Initial iterator raised at98 and is marked INCOMPLETE; complete
+resource-loader-original-valid/original.json accepted. No proprietary bytes public.
+New native resource_body fixture uses actual image loader on LOCAL directory copy;
+returns bytes for hash comparison, never changes decoded cache/dir state. Tools
+agi_atarist_resource_oracle.py and agi_atarist_resource_differential.py uncommitted.
+Initial build failed C4456 local i shadowing, fixed byteIndex. Build29328
+terminal PASS zero warnings/errors. runtime/resource-body.exe
+fadc8da08e136d627d4fb050540ff8e40c85f348010c19b205abab5a92aeb40f
+passes437 bodies/434204 bytes zero mismatches plus sound3/native saves. Only
+resource fixture added since production-regression3f545bc...; identities separate.
+No production loader correction. F49 ledger/docs/private provenance updated.
+No build remains live. Decode/cache/error semantics still open.
 
-Next remaining contracts: actual logic/resource loader and full VM reconciliation;
-sound stop/replacement notification is also still explicitly unqualified in WP7.
-Continue automatically. All original resources,receipts,saves remain private.
+After accepted resource test: record exact hashes/provenance, commit only owned
+AGI/tools/docs, update/readback302(F48),303(resource),34 and relevant299 ledger.
+Continue automatically into remaining loader/cache/UI/sound/timing/integration
+contracts; no owner installation/release/profile/source asset mutation.
 
 ## Current: WP2 qualified; continue WP4 VM/control qualification
 

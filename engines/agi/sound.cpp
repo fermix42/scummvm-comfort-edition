@@ -154,6 +154,10 @@ void SoundMgr::startSound(int resnum, int flag) {
 		return;
 	}
 
+	// Original ST $6652 replaces the pending completion variable directly;
+	// only explicit stop $6770 or natural completion notifies the old one.
+	if (_vm->isKQ2AtariST10())
+		_endflag = -1;
 	stopSound();
 
 	// This check handles an Apple IIgs sample with an invalid header

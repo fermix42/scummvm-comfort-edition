@@ -118,7 +118,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			return fail("invalid_fixture_case");
 		const String kind = CETestCLI::stringField(entry, "kind");
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
-			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm", "vm_program", "sound_alias",
+			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm", "vm_program", "sound_alias", "sound_sequence", "resource_body",
 			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "condition_markers", "sound_driver", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
 			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "fix_position", "collision", "priority_check", "rng_motion_phase", "registry_lifecycle", "movement_frames", "movement_scheduler", "movement_persistence", "movement_reject_load", "direction_input", "relocation_search", "geometry_safety", "sprite_geometry"};
 		bool known = false;
@@ -279,6 +279,54 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			JSONObject result; result["kind"] = new JSONValue(kind);
 			result["rejected"] = new JSONValue(loaded.getCode() != Common::kNoError);
 			result["unchanged"] = new JSONValue(unchanged);
+			results.push_back(new JSONValue(result)); continue;
+		}
+		if (kind == "resource_body") {
+			const int type = CETestCLI::intField(entry, "value", -1);
+			const int nr = CETestCLI::intField(entry, "resource", -1);
+			if (!isKQ2AtariST10() || type < 0 || type > 3 || nr < 0 || nr > 255)
+				return fail("invalid_resource_body_fixture");
+			AgiDir *tables[] = {_game.dirLogic, _game.dirPic, _game.dirView, _game.dirSound};
+			AgiDir directory = tables[type][nr];
+			if (directory.offset == _EMPTY) return fail("missing_resource_body");
+			// Local directory copy: production image loader without changing cache
+			// ownership, decoded resources or live directory length/flags.
+			byte *data = _loader->loadVolumeResource(&directory);
+			if (!data) return fail("resource_body_load_failed");
+			String bytes; const char *hex = "0123456789abcdef";
+			for (uint byteIndex = 0; byteIndex < directory.len; ++byteIndex) { bytes += hex[data[byteIndex] >> 4]; bytes += hex[data[byteIndex] & 15]; }
+			free(data);
+			JSONObject result; result["kind"] = new JSONValue(kind);
+			result["length"] = new JSONValue((long long)directory.len);
+			result["bytes"] = new JSONValue(bytes);
+			result["volume"] = new JSONValue((long long)directory.volume);
+			result["offset"] = new JSONValue((long long)directory.offset);
+			results.push_back(new JSONValue(result)); continue;
+		}
+		if (kind == "sound_sequence") {
+			const int index = CETestCLI::intField(entry, "resource", 0);
+			if (!isKQ2AtariST10() || index < 0 || index > 2 || cases->countChildren() != 1 || !canSaveGameStateCurrently())
+				return fail("invalid_sound_sequence_fixture");
+			struct RestoreSequence {
+				AgiEngine *vm; bool loaded[2];
+				RestoreSequence(AgiEngine *v) : vm(v) {
+					for (int i = 0; i < 2; ++i) { loaded[i] = (v->_game.dirSound[i].flags & RES_LOADED) != 0; v->loadResource(RESOURCETYPE_SOUND, i); }
+				}
+				~RestoreSequence() { vm->_sound->stopSound(); for (int i = 0; i < 2; ++i) if (!loaded[i]) vm->unloadResource(RESOURCETYPE_SOUND, i); }
+			} resources(this);
+			setVar(20, 7); setVar(21, 9);
+			auto flags = [&]() {
+				JSONArray values;
+				for (int variable : {20,21}) values.push_back(new JSONValue((long long)getVar(variable)));
+				return new JSONValue(values);
+			};
+			JSONObject result; result["kind"] = new JSONValue(kind);
+			_sound->startSound(0, 20); result["started"] = flags();
+			if (index == 0) _sound->stopSound();
+			else _sound->startSound(1, index == 1 ? 21 : 20);
+			result["changed"] = flags();
+			if (index != 0) _sound->soundIsFinished();
+			result["finished"] = flags();
 			results.push_back(new JSONValue(result)); continue;
 		}
 		if (kind == "sound_alias") {

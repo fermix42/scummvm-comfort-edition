@@ -710,3 +710,48 @@ intro/YM,bell/save-load,parser79,console,CE keys/autosave/choosers,cold restores
 native12-15 registry/movement compatibility and DOS11 pass;475 CxxTest in debug
 and release,4 CE and62 Snatcher checks pass. Private `wp4-reentry-provenance.json`
 records receipts. WP4 remains open for remaining VM/resource contracts.
+
+## Sound replacement completion notification (F48)
+
+Original `$6652` replaces the pending variable directly. Explicit `$6770` stop
+sets the current completion variable; replacement never signals the old one.
+`agi_atarist_sound_sequences.py` executes both paths and real original natural
+completion for fixed sound0->sound1, different variables20/21 and the same20.
+Only GIaccess is a register-file boundary. Native fixture uses the current
+SoundMgr and explicitly delivers completion, with a fresh process per case.
+
+Before `533a9093d8fde2c7e71a416fe6e133bddbc70a0ca5a60b2f0cd63accfc111846`
+fails different-variable replacement by setting old20=1 early; stop and same20
+match. Exact ST now discards only the old pending selector on replacement;
+explicit stop and other AGI behavior retain prior notification semantics.
+Corrected `3f545bc57b0bffbe6b2dfe74543de9131dee3f8e2f39b0862233afefe444be60`
+passes all3; aliased sound notifications/native snapshot saves, full intro/YM,
+bell/save-load2.933169s,CE shortcuts/autosave/cold restores,DOS11 and475 CxxTest
+in debug/release+4 CE+62 Snatcher pass. Initial bell save-window timeout is retained
+incomplete; isolated same-hash recheck passes. Its initial cause is not established.
+Private `sound-sequence-provenance.json` records receipts. These fixed pre-tick
+replacement sequences exclude warm/midstream driver register/mute/PCM/host cadence.
+
+## Complete readable raw-resource corpus (F49)
+
+`agi_atarist_resource_oracle.py` executes original `$61dc` packed directory decode,
+`$5a4c` resource header/length/sector assembly, `$3c82` allocation and `$3e76`
+copies. Only floppy wrapper `$1762` supplies immutable raw sectors. Protection is
+initialized successful and current volume preselected; physical controller,
+copy-protection, disk-swap prompts and error UI are excluded. Known dangling
+logic98 is excluded; initial iteration reaching it produced no completed capture
+and is marked incomplete. All123 readable logics,101 pictures,186 views and27
+sounds match independently extracted resource bytes:437 bodies/434204 bytes,
+1166 sector reads,91 track/head-crossing resources and66 multi-sector reads.
+
+`agi_atarist_resource_differential.py --original <original.json>` compares every
+returned byte hash with actual native directory construction/image loader output.
+The resource_body fixture uses a local directory copy and changes no live decoded
+cache or directory metadata. Candidate
+`fadc8da08e136d627d4fb050540ff8e40c85f348010c19b205abab5a92aeb40f`
+passes all437, plus same-hash sound replacement3 and CE saves/cold restores.
+No production loader change was required. This later build adds only the resource
+fixture; F48 full native/DOS/broad receipts retain their preceding executable
+identity. Private `resource-body-provenance.json` associates source/receipts.
+Decoded metadata/message/cache ownership and missing/corrupt-resource handling
+remain separate WP4/WP8 contracts; WP8 is not complete.
