@@ -248,7 +248,10 @@ void SpritesMgr::drawCel(ScreenObjEntry *screenObj) {
 				if (screenPriority <= 2) {
 					// control data found
 					if (_gfx->checkControlPixel(curX, curY, viewPriority)) {
-						_gfx->putPixel(curX, curY, GFX_SCREEN_MASK_VISUAL, curColor, 0);
+						// ST 1.0 $765c replaces the control byte after its
+						// downward depth lookup succeeds. Later AGI preserves it.
+						const byte mask = _vm->isKQ2AtariST10() ? GFX_SCREEN_MASK_ALL : GFX_SCREEN_MASK_VISUAL;
+						_gfx->putPixel(curX, curY, mask, curColor, viewPriority);
 						isViewHidden = false;
 					}
 				} else if (screenPriority <= viewPriority) {

@@ -18,9 +18,9 @@ namespace Agi {
 Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 	using namespace Common;
 	// No script evaluator, opcode selector, resource writes or live-state setter.
-	// These fixed fixtures run existing handlers on a separate AgiGame. Only
-	// handler variable/flag access temporarily uses engine backing arrays, which
-	// are restored before audio resumes or a result reaches the caller.
+	// Fixed suites use local objects and temporarily backed engine state. Every
+	// affected backing array, RNG, object and logical plane is restored before
+	// audio resumes or a result reaches the caller.
 	if (!CETestCLI::active() || getGameType() != GType_V1 || getVersion() >= 0x2000)
 		return CETestCLI::unsupported();
 	if (!_words || !_sound || _sound->isPlaying())
@@ -68,12 +68,25 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		const String kind = CETestCLI::stringField(entry, "kind");
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
 			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm",
-			"view_clip", "cels", "motion_bounds", "said_vm", "font"};
+			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority"};
 		bool known = false;
 		for (const char *name : kinds)
 			known = known || kind == name;
 		if (!known)
 			return fail("unsupported_fixture");
+		if (kind == "sprite_priority") {
+			if (!isKQ2AtariST10())
+				return fail("fixture_requires_exact_st_edition");
+			for (const char *field : {"priority", "background_priority", "solid_below"})
+				if (entry.hasChild(field) && (!entry.child(field)->isIntegerNumber() ||
+				    entry.child(field)->asIntegerNumber() < (String(field) == "solid_below" ? -1 : 0) ||
+				    entry.child(field)->asIntegerNumber() > 15))
+					return fail("invalid_sprite_priority");
+			for (const char *field : {"bottom", "transparent", "ego"})
+				if (entry.hasChild(field) && (!entry.child(field)->isIntegerNumber() ||
+				    entry.child(field)->asIntegerNumber() < 0 || entry.child(field)->asIntegerNumber() > 1))
+					return fail("invalid_sprite_switch");
+		}
 		for (const char *field : {"candidate_x", "candidate_y"})
 			if (entry.hasChild(field) && (!entry.child(field)->isIntegerNumber() ||
 			    entry.child(field)->asIntegerNumber() < -256 || entry.child(field)->asIntegerNumber() > 511))
@@ -85,7 +98,8 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			return fail("invalid_rng_seed");
 		if ((kind == "parser" || kind == "said_vm") && CETestCLI::stringField(entry, "input").size() > 38)
 			return fail("fixture_input_too_long");
-		// All numeric inputs are bytes. No arbitrary object/variable indices.
+		// Byte fields below; seeds/candidates/priorities checked separately.
+		// No arbitrary object/variable indices.
 		for (const char *field : {"step", "value", "value2", "word_count", "old_step", "x", "y", "x2", "y2", "width", "width2", "height", "horizon", "ignore_horizon", "drawn", "border", "resource", "old_count", "stationary"}) {
 			if (entry.hasChild(field)) {
 				JSONValue *v = entry.child(field);
@@ -100,7 +114,39 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		memset(_game.flags, 0, sizeof(_game.flags));
 		JSONObject result;
 		result["kind"] = new JSONValue(kind);
-		if (kind == "font") {
+		if (kind == "sprite_priority") {
+			const int y = CETestCLI::intField(entry, "bottom", 0) ? 167 : 100;
+			const byte savedVisual = _gfx->getColor(8, y);
+			byte savedPriority[SCRIPT_HEIGHT];
+			for (int row = 0; row < SCRIPT_HEIGHT; ++row) {
+				savedPriority[row] = _gfx->getPriority(8, row);
+				_gfx->putPixel(8, row, GFX_SCREEN_MASK_PRIORITY, 0, CETestCLI::intField(entry, "background_priority", 4));
+			}
+			const int below = CETestCLI::intField(entry, "solid_below", -1);
+			if (y < 167 && below >= 0)
+				_gfx->putPixel(8, y + 1, GFX_SCREEN_MASK_PRIORITY, 0, below);
+			_gfx->putPixel(8, y, GFX_SCREEN_MASK_VISUAL, 0, 0);
+			byte pixel = 5;
+			AgiViewCel cel;
+			cel.width = cel.height = 1;
+			cel.clearKey = CETestCLI::intField(entry, "transparent", 0) ? 5 : 0;
+			cel.mirrored = false;
+			cel.rawBitmap = &pixel;
+			ScreenObjEntry obj;
+			obj.objectNr = CETestCLI::intField(entry, "ego", 0) ? 0 : 1;
+			obj.xPos = 8;
+			obj.yPos = y;
+			obj.priority = CETestCLI::intField(entry, "priority", 14);
+			obj.celData = &cel;
+			_game.vars[5] = 128;
+			_sprites->drawCel(&obj);
+			result["visual"] = new JSONValue((long long)_gfx->getColor(8, y));
+			result["priority"] = new JSONValue((long long)_gfx->getPriority(8, y));
+			result["invisible"] = new JSONValue((long long)_game.vars[5]);
+			_gfx->putPixel(8, y, GFX_SCREEN_MASK_VISUAL, savedVisual, 0);
+			for (int row = 0; row < SCRIPT_HEIGHT; ++row)
+				_gfx->putPixel(8, row, GFX_SCREEN_MASK_PRIORITY, 0, savedPriority[row]);
+		} else if (kind == "font") {
 			if (!isKQ2AtariST10() || _font->isFontHires()) {
 				delete result["kind"];
 				return fail("fixture_requires_st_8x8_font");

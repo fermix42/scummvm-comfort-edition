@@ -367,11 +367,40 @@
         "evidence": "Private said-after-matrix/summary.json; said-after-prompt and said-after-DOS PASS",
         "executable_sha256": "f35fca6f3f51d72f16ab7d4cca6a0bc27b0c1e3c06708cda749de634542697e3"
       },
-      "implementation_commits": [],
+      "implementation_commits": [
+        "723c583ae57"
+      ],
       "remaining": "Main-loop count/reset/event ordering and alternate prompt UI remain separate. Direct controlled VM-state reachability is established; no claim all inputs occur naturally in original scripts.",
       "excluded_evidence": [
         "original-said and said-before used wrong initialization resource; marked INVALID and excluded; valid oracle checks dictionary resource2/477 entries"
       ]
+    },
+    {
+      "id": "F12",
+      "contract": "Sprite priority writes over control pixels",
+      "work_package": 5,
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent",
+      "original_addresses": [
+        "0x758c",
+        "0x765c",
+        "0x76a6"
+      ],
+      "original_contract": "After downward depth lookup permits drawing over priority0..2, write visual color AND sprite priority into the current pixel. Transparent/occluded pixels remain unchanged. Ego visibility updated only for object0.",
+      "compiled_before": {
+        "cases": 10240,
+        "mismatches": 708,
+        "executable_sha256": "326a40a50dd1b56f239ecfdedc805422e45f4920bfe7f83ec26656a21ed8038c",
+        "evidence": "Private sprite-priority-before/summary.json"
+      },
+      "compiled_equivalence": {
+        "cases": 10240,
+        "mismatches": 0,
+        "executable_sha256": "8b5d003b26df8c735b81ce187ecd44eb34486346c5b418418403bc614181de59",
+        "evidence": "Private sprite-priority-after-matrix/summary.json; full cels, DOS, native pilot and bell/save-load PASS"
+      },
+      "implementation_commits": [],
+      "remaining": "Synthetic one-pixel depth/control/visibility matrix, all priorities0..15 and bottom boundaries; full-scene ordering/overlap/restoration remains separate."
     }
   ],
   "contracts": [
