@@ -339,6 +339,15 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			const int program = kind == "movement_scheduler" ? CETestCLI::intField(entry, "word_count", 0) : -1;
 			const int retainedBlockY2 = CETestCLI::intField(entry, "stationary", 0);
 			const int activeEgo = CETestCLI::intField(entry, "ego", 0);
+			const int scene = CETestCLI::intField(entry, "scene", 0);
+			const int dispatch = CETestCLI::intField(entry, "dispatch", 0);
+			const int shape = CETestCLI::intField(entry, "shape", 0);
+			if (shape < 0 || shape > 1 || (entry.hasChild("shape") && !entry.child("shape")->isIntegerNumber()))
+				return fail("invalid_movement_shape");
+			if (dispatch < 0 || dispatch > 5 || (entry.hasChild("dispatch") && !entry.child("dispatch")->isIntegerNumber()))
+				return fail("invalid_movement_dispatch");
+			if (scene < 0 || scene > 8 || (entry.hasChild("scene") && !entry.child("scene")->isIntegerNumber()))
+				return fail("invalid_movement_scene");
 			if (!isKQ2AtariST10() || cases->countChildren() > 8 || sequence > 3 || motion > 3 || cycling > 3 ||
 				(count != 1 && count != 2) || close > 1 || (frameCount != 8 && frameCount != 64) ||
 				(step != 0 && step != 1 && step != 4 && step != 255) || (retainedBlockY2 != 0 && retainedBlockY2 != 110) || activeEgo > 1 || program >= int(ARRAYSIZE(movementPrograms)) || !entry.hasChild("seed") ||
@@ -358,14 +367,15 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 				AgiBlock block;
 				bool control, graphics, savedExit, savedTest;
 				int maxLogics, globalLogic, exclusiveLogic, logicNr;
-				AgiLogic savedLogic, *curLogic;
-				AgiDir savedLogicDir;
+				AgiLogic savedLogic, savedLogic2, savedLogic3, *curLogic;
+				AgiDir savedLogicDir, savedLogicDir2, savedLogicDir3;
 				Array<byte> objects, planes, logicList, controllers;
 				RestoreFrames(AgiEngine *vm, AgiGame &g, GfxMgr &graphics, SpritesMgr *&sprites) :
 					game(g), gfx(graphics), manager(sprites), savedManager(sprites), fixtureManager(vm, &graphics),
 					savedView(g.views[254]), savedDir(g.dirView[254]), block(g.block), control(g.playerControl), graphics(g.gfxMode), savedExit(g.exitAllLogics), savedTest(g.testResult),
 					maxLogics(g.max_logics), globalLogic(g.v1GlobalLogic), exclusiveLogic(g.v1ExclusiveLogic), logicNr(g.curLogicNr),
-					savedLogic(g.logics[255]), curLogic(g._curLogic), savedLogicDir(g.dirLogic[255]) {
+					savedLogic(g.logics[255]), savedLogic2(g.logics[254]), savedLogic3(g.logics[253]), curLogic(g._curLogic),
+					savedLogicDir(g.dirLogic[255]), savedLogicDir2(g.dirLogic[254]), savedLogicDir3(g.dirLogic[253]) {
 					objects.resize(sizeof(g.screenObjTable)); memcpy(objects.data(), g.screenObjTable, objects.size());
 					planes.resize(SCRIPT_WIDTH * SCRIPT_HEIGHT * 2);
 					gfx.block_save(0, 0, SCRIPT_WIDTH, SCRIPT_HEIGHT, planes.data());
@@ -379,6 +389,8 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 					game.block = block; game.playerControl = control; game.gfxMode = graphics; game.exitAllLogics = savedExit; game.testResult = savedTest;
 					game.max_logics = maxLogics; game.v1GlobalLogic = globalLogic; game.v1ExclusiveLogic = exclusiveLogic;
 					game.curLogicNr = logicNr; game._curLogic = curLogic; game.logics[255] = savedLogic; game.dirLogic[255] = savedLogicDir;
+					game.logics[254] = savedLogic2; game.dirLogic[254] = savedLogicDir2;
+					game.logics[253] = savedLogic3; game.dirLogic[253] = savedLogicDir3;
 					memcpy(game.logic_list, logicList.data(), logicList.size()); memcpy(game.controllerOccurred, controllers.data(), controllers.size());
 					memcpy(game.screenObjTable, objects.data(), objects.size());
 					gfx.block_restore(0, 0, SCRIPT_WIDTH, SCRIPT_HEIGHT, planes.data());
@@ -393,8 +405,17 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 				for (int cel = 0; cel < 3; ++cel) {
 					const uint start = data.size(); const uint offset = start - at;
 					data[at + 1 + cel * 2] = offset & 255; data[at + 2 + cel * 2] = offset >> 8;
-					const byte pixels[] = {2, 2, 0, byte(((5 + loop + cel) << 4) | 2), 0, byte(((5 + loop + cel) << 4) | 2), 0};
-					for (byte value : pixels) data.push_back(value);
+					const byte widths[] = {1,6,49}, heights[] = {1,32,75};
+					const byte width = shape ? widths[cel] : 2, height = shape ? heights[cel] : 2;
+					data.push_back(width); data.push_back(height); data.push_back(0);
+					for (int row = 0; row < height; ++row) {
+						int remaining = width;
+						while (remaining) {
+							const int chunk = MIN(15, remaining);
+							data.push_back(byte(((5 + loop + cel) << 4) | chunk)); remaining -= chunk;
+						}
+						data.push_back(0);
+					}
 				}
 			}
 			decodeViewInto(data.data(), data.size(), 254, viewStorage.view);
@@ -408,7 +429,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 				ScreenObjEntry &obj = _game.screenObjTable[n];
 				obj.xPos = n == 0 ? 80 : n == 1 ? 30 : close ? 34 : 100; obj.yPos = 100;
 				setView(&obj, 254);
-				obj.xPos_prev = obj.xPos; obj.yPos_prev = 100; obj.xSize_prev = obj.ySize_prev = 2;
+				obj.xPos_prev = obj.xPos; obj.yPos_prev = 100; obj.xSize_prev = obj.xSize; obj.ySize_prev = obj.ySize;
 				obj.stepSize = step; obj.stepTime = obj.stepTimeCount = obj.cycleTime = 1; obj.cycleTimeCount = count;
 				obj.direction = n == 1 ? 3 : 7; obj.motionType = n ? static_cast<MotionType>(motion) : kMotionNormal;
 				obj.cycle = cycling < 2 ? kCycleNormal : CycleType(cycling - 1); obj.priority = 4;
@@ -418,9 +439,20 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 				obj.move_x = obj.xPos + 4; obj.move_y = 100; obj.move_stepSize = 1; obj.move_flag = 40 + n;
 				if (motion == 2) obj.loop_flag = 2;
 				if (motion == 3) obj.loop_flag = obj.move_x;
+				if (scene == 1) obj.flags |= fOnLand;
+				if (scene == 2) obj.flags |= fOnWater;
+				if (scene == 5 || scene == 6) obj.flags |= fIgnoreBlocks;
+				if (scene == 7) obj.flags &= ~fFixedPriority;
+				if (scene == 8) obj.priority = 15;
 			}
 			_game.block = AgiBlock(); _game.block.y2 = retainedBlockY2;
-			_gfx->clear(0, 4);
+			_gfx->clear(0, scene == 2 ? 3 : 4);
+			if (scene) {
+				const byte controls[] = {4,3,4,2,1,1,0,2,0};
+				for (int y = 98; y <= 102; ++y)
+					for (int x : {32,33,78,79})
+						_gfx->putPixel(x, y, GFX_SCREEN_MASK_PRIORITY, 0, controls[scene]);
+			}
 			_sprites->buildRegularSpriteList(); _sprites->drawRegularSpriteList();
 			_stRandom.setState(CETestCLI::intField(entry, "seed", 0));
 			if (program >= 0) {
@@ -428,6 +460,24 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 				_game.logics[255].size = movementPrograms[program].size; _game.logics[255].sIP = 0;
 				_game.dirLogic[255].flags |= RES_LOADED;
 				_game.max_logics = 1; _game.logic_list[0] = 255; _game.v1GlobalLogic = _game.v1ExclusiveLogic = -1;
+				if (dispatch) {
+					auto setupLogic = [&](int resource, int inputProgram, bool skipCounter) {
+						const int skip = skipCounter ? 2 : 0;
+						_game.logics[resource].reset();
+						_game.logics[resource].data = const_cast<byte *>(movementPrograms[inputProgram].data) + skip;
+						_game.logics[resource].size = movementPrograms[inputProgram].size - skip;
+						_game.dirLogic[resource].flags |= RES_LOADED;
+					};
+					if (dispatch != 5) {
+						setupLogic(254, dispatch == 1 ? 1 : 5, dispatch != 3);
+						_game.max_logics = 2; _game.logic_list[1] = 254;
+					}
+					if (dispatch != 1) {
+						setupLogic(253, dispatch == 5 ? 5 : 2, true);
+						_game.v1GlobalLogic = 253;
+					}
+					if (dispatch == 3 || dispatch == 4) _game.v1ExclusiveLogic = dispatch == 3 ? 1 : 0;
+				}
 				_game.playerControl = true; _st10Direction = 7; _game.vars[12] = 7; _game.gfxMode = true;
 			}
 			JSONArray frames;

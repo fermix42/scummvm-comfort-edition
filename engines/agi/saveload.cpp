@@ -805,7 +805,10 @@ int AgiEngine::loadGame(const Common::String &fileName, bool checkId) {
 		}
 		_game.max_logics = count;
 		_game.v1GlobalLogic = global;
-		_game.v1ExclusiveLogic = exclusive;
+		// Original ST successful restore $52ec clears exclusive selection;
+		// it is not part of the original serialized global block. Keep the
+		// field/layout readable for older native saves and other V1 targets.
+		_game.v1ExclusiveLogic = isKQ2AtariST10() ? -1 : exclusive;
 		_game.speedLevel = speed;
 		for (int j = 0; j < count; ++j)
 			_game.logic_list[j] = in->readByte();

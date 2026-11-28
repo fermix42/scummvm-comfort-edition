@@ -21,11 +21,17 @@ def main():
     parser.add_argument('--original', type=Path, required=True, nargs='+')
     args = parser.parse_args()
     captures = []
-    allowed = {'position_valid', 'priority_check', 'fix_position', 'collision'}
+    allowed = {'position_valid', 'priority_check', 'fix_position', 'collision',
+               'move_step', 'parser', 'distance', 'speed', 'room_entry', 'palette'}
     for path in args.original:
         assert not any((path.parent / marker).exists() for marker in ('INVALID.txt', 'INCOMPLETE.txt'))
         data = json.loads(path.read_text())
         assert data['original_interpreter_sha256'] == IDENTITY
+        if 'comparisons' in data:
+            assert data['result'] == 'PASS' and data['cases'] == len(data['comparisons'])
+            assert all(c['equal'] for c in data['comparisons'])
+            data = dict(data, cases=[c['input'] for c in data['comparisons']],
+                        results=[c['original'] for c in data['comparisons']])
         assert len(data['cases']) == len(data['results']) > 0
         assert all(case['kind'] in allowed for case in data['cases'])
         captures.append((path, data))
@@ -44,7 +50,8 @@ def main():
                         for i, (want, got) in enumerate(zip(data['results'], actual))
                         if any(got[k] != value for k, value in want.items())]
             reports.append(dict(original=str(path.resolve()), original_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
-                                cases=len(actual), mismatches=len(failures), first_divergence=failures[:1]))
+                                cases=len(actual), mismatches=len(failures), first_divergence=failures[:1],
+                                source_limitations=data.get('limitations', [])))
             print(path.parent.name, len(actual), len(failures), flush=True)
         client.close()
     except BaseException:

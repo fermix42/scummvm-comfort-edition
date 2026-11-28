@@ -39,7 +39,16 @@ def scheduler_program(index):
     return code+bytes(1)
 
 
-def view_bytes():
+def dispatch_programs(variant):
+    # Inputs only; original CPU execution supplies every expected result.
+    secondary = scheduler_program(1)[2:] if variant == 1 else scheduler_program(5)
+    if variant != 3 and variant != 1:
+        secondary = secondary[2:]
+    global_code = scheduler_program(5 if variant == 5 else 2)[2:]
+    return secondary, global_code
+
+
+def view_bytes(shape=0):
     # Four loops, three2x2 cels each; no transparency in their colored pixels.
     data=bytearray([1,1,4,0,0]+[0]*8)
     for loop in range(4):
@@ -49,7 +58,13 @@ def view_bytes():
         for cel in range(3):
             struct.pack_into('<H',data,at+1+2*cel,len(data)-at)
             color=5+loop+cel
-            data.extend([2,2,0,(color<<4)|2,0,(color<<4)|2,0])
+            width,height=((1,1),(6,32),(49,75))[cel] if shape else (2,2)
+            data.extend([width,height,0])
+            for _ in range(height):
+                remaining=width
+                while remaining:
+                    chunk=min(15,remaining);data.append((color<<4)|chunk);remaining-=chunk
+                data.append(0)
     return bytes(data)
 
 
@@ -108,21 +123,28 @@ def capture(prg,cases):
         u.mem_write(0x8485,bytes(256))
         u.mem_write(0x8583,bytes(1));u.mem_write(0x8710,struct.pack('>H',case.get('stationary',0)))
         call(0x1bec)
-        u.mem_write(0x20000,view_bytes())
+        u.mem_write(0x20000,view_bytes(case.get('shape',0)))
         for n in range(3):
             ptr=0x26000+66*n
             obj=bytearray(66)
-            struct.pack_into('>HHHH',obj,0,4,n,80 if n==0 else 30 if n==1 else 34 if case['flags'] else 100,100)
+            struct.pack_into('>HHHH',obj,0,14336 if case.get('shape',0) else 4,n,80 if n==0 else 30 if n==1 else 34 if case['flags'] else 100,100)
             u.mem_write(ptr,bytes(obj))
             u.mem_write(0x8732+254*4,struct.pack('>I',0x20000))
             call(0x6cb0,struct.pack('>IH',ptr,254))
             obj=bytearray(u.mem_read(ptr,66))
             x=struct.unpack_from('>H',obj,4)[0]
             struct.pack_into('>I',obj,0x1e,struct.unpack_from('>I',obj,0x1a)[0])
-            struct.pack_into('>I',obj,0x22,0x60000+n*4096)
+            # Separate buffers contain the largest aligned49x75 backup.
+            struct.pack_into('>I',obj,0x22,0x60000+n*16384)
             struct.pack_into('>HH',obj,0x26,x,100)
             struct.pack_into('>HHHHHHH',obj,0x2e,case.get('step',1),1,case['old_count'],3 if n==1 else 7,case['value'] if n else 0,0 if case['value2']<2 else case['value2']-1,4)
             flags=0 if not n and not case.get('ego',0) else 0x55|(0x20 if case['value2'] else 0)
+            scene=case.get('scene',0)
+            if scene==1: flags |= 2048
+            if scene==2: flags |= 256
+            if scene in (5,6): flags |= 2
+            if scene==7: flags &= ~4
+            if scene==8: struct.pack_into('>H',obj,0x3a,15)
             struct.pack_into('>H',obj,0x3c,flags)
             if case['value']==2: obj[0x3e:0x42]=bytes([2,40+n,255,0])
             elif case['value']==3: obj[0x3e:0x42]=bytes([x+4,100,1,40+n])
@@ -132,7 +154,11 @@ def capture(prg,cases):
         u.mem_write(0x86fc,struct.pack('>H',len(seq)))
         u.mem_write(0x8712,struct.pack('>'+str(len(seq)+1)+'I',*(0x26000+66*n for n in seq),0))
         u.mem_write(0x90ce,bytes(2))
-        u.mem_write(0x40000,bytes(26880));u.mem_write(0x50000,bytes([4])*26880);u.mem_write(0x70000,bytes(26880))
+        u.mem_write(0x40000,bytes(26880));u.mem_write(0x50000,bytes([3 if scene==2 else 4])*26880);u.mem_write(0x70000,bytes(26880))
+        if scene:
+            control=(4,3,4,2,1,1,0,2,0)[scene]
+            for y in range(98,103):
+                for x in (32,33,78,79): u.mem_write(0x50000+y*160+x,bytes([control]))
         call(0x1376)
         u.mem_write(0x9048,struct.pack('>H',case['seed']));draws=0
         scheduler=case.get('word_count',-1)
@@ -141,6 +167,18 @@ def capture(prg,cases):
             u.mem_write(0x8b1a,struct.pack('>I',0x28000))
             u.mem_write(0x86fe,struct.pack('>H',1));u.mem_write(0x8bb0,bytes(4))
             u.mem_write(0x7b35,bytes([1]));u.mem_write(0x857f,bytes([1]));u.mem_write(0x8581,bytes([7]))
+            dispatch=case.get('dispatch',0)
+            if dispatch:
+                secondary,global_code=dispatch_programs(dispatch)
+                if dispatch!=5:
+                    u.mem_write(0x29000,secondary)
+                    u.mem_write(0x8b24,struct.pack('>I',0x29000))
+                    u.mem_write(0x86fe,struct.pack('>H',2))
+                if dispatch!=1:
+                    u.mem_write(0x2a000,global_code)
+                    u.mem_write(0x8bb0,struct.pack('>I',0x2a000))
+                if dispatch in (3,4):
+                    u.mem_write(0x9120,bytes([1]));u.mem_write(0x9144,bytes([1 if dispatch==3 else 0]))
         frames=[]
         for frame in range(case.get('step_count',8)):
             if scheduler>=0:
@@ -180,6 +218,9 @@ def main():
     ap.add_argument('--scheduler',action='store_true')
     ap.add_argument('--retained-block',action='store_true')
     ap.add_argument('--ego-frames',action='store_true')
+    ap.add_argument('--control-scenes',action='store_true')
+    ap.add_argument('--dispatch-contexts',action='store_true')
+    ap.add_argument('--varying-shapes',action='store_true')
     args=ap.parse_args();args.artifacts.mkdir(parents=True,exist_ok=False)
     prg=args.interpreter.read_bytes();assert hashlib.sha256(prg).hexdigest()==IDENTITY
     cases=[dict(kind='movement_frames',seed=seed,resource=seq,value=mode,value2=cycle,old_count=count,flags=close)
@@ -196,10 +237,26 @@ def main():
     if args.retained_block:
         assert args.scheduler
         cases=[dict(c,stationary=110) for c in cases if c['word_count']==4]
+    if args.control_scenes:
+        assert args.scheduler and not(args.ego_frames or args.retained_block or args.long_frames or args.step_boundaries)
+        cases=[dict(kind='movement_scheduler',seed=0x1234,resource=seq,value=motion,value2=cycle,
+                    old_count=1,flags=0,ego=1,word_count=0,scene=scene)
+               for seq,motion,cycle,scene in itertools.product((0,2),range(4),(1,3),range(1,9))]
+    if args.dispatch_contexts:
+        assert args.scheduler and not(args.control_scenes or args.ego_frames or args.retained_block or args.long_frames or args.step_boundaries)
+        cases=[dict(kind='movement_scheduler',seed=0x1234,resource=seq,value=motion,value2=cycle,
+                    old_count=1,flags=0,ego=1,word_count=0,dispatch=dispatch)
+               for seq,motion,cycle,dispatch in itertools.product((0,2),range(4),(1,3),range(1,6))]
+    if args.varying_shapes:
+        assert args.scheduler and not(args.control_scenes or args.dispatch_contexts or args.ego_frames or args.retained_block or args.long_frames or args.step_boundaries)
+        cases=[dict(kind='movement_scheduler',seed=0x1234,resource=seq,value=motion,value2=cycle,
+                    old_count=1,flags=0,ego=1,word_count=0,shape=1)
+               for seq,motion,cycle in itertools.product((0,2),range(4),(1,2))]
     frame_count=sum(c.get('step_count',8) for c in cases)
     if args.reuse_original:
         saved=json.loads(args.reuse_original.read_text())
         assert saved['original_interpreter_sha256']==IDENTITY and saved['cases']==cases and saved['trace_schema']==(4 if args.scheduler else 2)
+        assert saved['synthetic_view_sha256']==hashlib.sha256(view_bytes(1 if args.varying_shapes else 0)).hexdigest()
         assert not any((args.reuse_original.parent/n).exists() for n in ('INVALID.txt','INCOMPLETE.txt'))
         expected=saved['results']
         if args.scheduler:
@@ -207,7 +264,7 @@ def main():
             for case,result in zip(cases,expected):result.setdefault('program',scheduler_program(case['word_count']).hex())
     else:
         expected=capture(prg,cases)
-    provenance=dict(trace_schema=4 if args.scheduler else 2,original_interpreter_sha256=IDENTITY,stubbed_helpers=[],original_frame='3834..3990 script scheduler through1516 and actual16-color graphics' if args.scheduler else '1516 through3ec0/12f6/1376 and actual16-color graphics helpers',synthetic_view_sha256=hashlib.sha256(view_bytes()).hexdigest(),scheduler_program_sha256=[hashlib.sha256(scheduler_program(i)).hexdigest() for i in range(6)] if args.scheduler else None)
+    provenance=dict(trace_schema=4 if args.scheduler else 2,original_interpreter_sha256=IDENTITY,stubbed_helpers=[],original_frame='3834..3990 script scheduler through1516 and actual16-color graphics' if args.scheduler else '1516 through3ec0/12f6/1376 and actual16-color graphics helpers',synthetic_view_sha256=hashlib.sha256(view_bytes(1 if args.varying_shapes else 0)).hexdigest(),scheduler_program_sha256=[hashlib.sha256(scheduler_program(i)).hexdigest() for i in range(6)] if args.scheduler else None)
     (args.artifacts/'original.json').write_text(json.dumps(dict(cases=cases,results=expected,**provenance),indent=2)+'\n')
     if args.original_only: print(json.dumps(dict(original_cases=len(cases),frames=frame_count)));return
     assert args.exe
@@ -221,6 +278,16 @@ def main():
     comparisons=[dict(input=case,original=want,ce={k:got[k] for k in want},equal=all(got[k]==v for k,v in want.items())) for case,want,got in zip(cases,expected,actual)]
     failures=[x for x in comparisons if not x['equal']]
     report=dict(result='MISMATCH' if failures else 'PASS',cases=len(cases),frames=frame_count,mismatches=len(failures),first_divergence=failures[0] if failures else None,**provenance,ce_executable_sha256=hashlib.sha256(args.exe.read_bytes()).hexdigest(),comparisons=comparisons,limitations=['Fixed synthetic4-loop3-cel2x2 views; one persistent synthetic logic/six fixed programs; input/timer wait/room/save excluded'] if args.scheduler else ['Fixed synthetic4-loop3-cel2x2 views; no script scheduler/input/room/save integration in this suite'])
+    if args.control_scenes:
+        report['limitations']=['Fixed2x2 views; eight terrain/priority scenes, one persistent program, active ego and normal/aliased registration',
+                               'Land/water,trigger,conditional/black barriers,ignore-blocks,automatic priority and priority15; input/timer/room/save excluded']
+    if args.dispatch_contexts:
+        report['limitations']=['Fixed2x2 views; up to two persistent scripts plus a global script; exclusive selection0/1',
+                               'Five fixed scheduling contexts and normal/aliased registration; input/timer/room/save excluded']
+    if args.varying_shapes:
+        report['limitations']=['Synthetic cel sequence1x1,6x32,49x75; original16KiB object reservations and separate buffers',
+                               'Normal/end cycles, four motion modes, normal/aliased registration; one persistent script',
+                               'Actual view decoding/cel pixels separately qualified by the946-cel corpus; input/room/save excluded']
     (args.artifacts/'summary.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps({k:v for k,v in report.items() if k not in ('comparisons','first_divergence')}))
     if failures: print(json.dumps(failures[0])[:2500]);raise SystemExit(1)

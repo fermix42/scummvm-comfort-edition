@@ -1,4 +1,34 @@
-# WP2 continuous execution checkpoint
+# Atari ST continuous execution checkpoint
+
+## Current: WP2 qualified; continue WP4 VM/control qualification
+
+Final candidate SHA256 `68fd2dcab4ee8a26399ba0cd5423da4f904c7b94a2d764f989420031a4a3ab74`.
+Clean build PASS, no warnings/errors. No build remains live.
+F44 successful restore now clears exclusive selection like original52ec.
+Both stopped and moving authored restore/continuation pass in fresh CE processes;
+stopped restore also passes in a fresh original process. Original formatting is
+excluded; generated native headers are explicit. Initial moving probes sampled
+before disk/resource completion and are excluded; settled probe passes.
+
+New real-scheduler matrices: terrain128/1024,dispatch80/640,changing dimensions16/128
+all exact state/RNG/two-plane matches without original helper stubs. Initial shape
+reservation was undersized and excluded; correct16KiB object/buffers pass. Report
+shape hash metadata corrected to actual generator bytes; CPU results unchanged.
+Later-AGI custom priority bands do not exist in this original V1 VM.
+
+Final context,moving/legacy/native saves,slot policy,modern chooser,intro,YM,chapel,
+DOS,predicates/core,geometry20,long search7,sprite10 and475+4+62 PASS.
+Bell/save-load fresh receipt PASS2.935464295s; an earlier final-bell invocation
+lacked a completion receipt and is excluded. Private wp2-final-provenance.json
+records actual receipt hashes and candidate source state; historical corpora
+retain their earlier executable identities. Acceptance matrix reconciles all21
+requirements with specific evidence and finite/cross-package boundaries.
+
+Next: commit F44/fixtures/qualification, synchronize/read back GitHub297/303/34,
+close297 only as the qualified movement package, then continue remaining packages
+without stopping. WP4 remaining opcode/control/VM contracts are next. Parent34
+stays open; detection experimental; owner paths,profiles,saves unchanged; no push.
+All subsequent older sections are historical checkpoints, not active work lists.
 
 ## F43 verified resume point
 

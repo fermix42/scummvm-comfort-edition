@@ -27,8 +27,8 @@
     {
       "id": 2,
       "issue": 297,
-      "status": "In progress",
-      "remaining": "Complete room/resource lifecycle and post-restore/restart movement history; integrated nondefault-priority/water/trigger scenes and wider authored scheduling. F24/F28/F40/F41/F42 supersede earlier pure-geometry/long-search pending entries."
+      "status": "Qualified",
+      "remaining": "No known unresolved WP2 contract; finite evidence and cross-package boundaries in AGI-ATARIST-WP2-ACCEPTANCE.json. Parent/final owner acceptance remains open."
     },
     {
       "id": 3,
@@ -1602,6 +1602,36 @@
         "coverage": "Actual original disk save/restore versus compiled fresh-process restore: pose,previous coordinates,timing,registration,view cache,logic order and subsequent authored room movement. Source save unchanged."
       },
       "correction": "Exact ST nonlegacy13+ rebuilds metadata through saved ordered active prefix; inactive host pointers cleared. Explicit legacy array mode and other AGI retain old reconstruction."
+    },
+    {
+      "id": "F44",
+      "contract": "Successful restore clears exclusive script selection",
+      "work_package": 8,
+      "original_status": "Verified static and dynamic",
+      "ce_status": "Verified equivalent for successful-restore exclusive reset",
+      "original_contract": "Original52ec clears9120 on successful restore; the flag/index lie outside serialized8466..8bba globals. Four controlled reset states pass; actual saved global ID102 is read from the independently executed full original lifecycle image.",
+      "compiled_before": {
+        "executable_sha256": "7a1779ef0790d13b7e1fa6b964ba45b8562f4455fc83294e9a5d251d1f0447f5",
+        "effect": "Valid controlled native exclusive selector1 survives cold restore; logic1 runs instead of saved global102."
+      },
+      "evidence": [
+        "Private restore-context-original.json",
+        "Private restore-context-before/summary.json",
+        "Private restore-context-after/summary.json"
+      ],
+      "correction": "Exact-target successful restore ignores saved exclusive selection while retaining field validation and format layout; other V1 targets unchanged.",
+      "limitations": [
+        "Original final-reset instruction probe supplements the separate actual disk/resource lifecycle path.",
+        "Only owned native manual-slot2 metadata is modified; original resources/save payload untouched."
+      ],
+      "compiled_after": {
+        "executable_sha256": "68fd2dcab4ee8a26399ba0cd5423da4f904c7b94a2d764f989420031a4a3ab74",
+        "result": "PASS",
+        "evidence": [
+          "wp2-final-context/summary.json",
+          "wp2-final-moving-restore/summary.json"
+        ]
+      }
     }
   ],
   "contracts": [
@@ -4943,6 +4973,75 @@
         "No cycle-perfect timing claim; sampled boundary persistence is the contract.",
         "Actual collision/priority controls at other routes remain scoped to their own evidence."
       ]
+    },
+    {
+      "id": "movement.ST10.terrain_scheduler",
+      "work_package": 2,
+      "original_status": "Verified dynamic",
+      "ce_status": "Verified equivalent",
+      "coverage": {
+        "cases": 128,
+        "frames": 1024
+      },
+      "executable_sha256": "68fd2dcab4ee8a26399ba0cd5423da4f904c7b94a2d764f989420031a4a3ab74",
+      "evidence": "Private wp2-final-terrain/summary.json",
+      "limitations": [
+        "Eight fixed terrain/priority scenes; normal/aliased registration; all four motion modes",
+        "Original real scheduler and graphics; no helper stubs; physical input/timer/disk/save are separate suites"
+      ]
+    },
+    {
+      "id": "movement.ST10.dispatch_contexts",
+      "work_package": 2,
+      "original_status": "Verified dynamic",
+      "ce_status": "Verified equivalent",
+      "coverage": {
+        "cases": 80,
+        "frames": 640
+      },
+      "executable_sha256": "68fd2dcab4ee8a26399ba0cd5423da4f904c7b94a2d764f989420031a4a3ab74",
+      "evidence": "Private wp2-final-dispatch/summary.json",
+      "limitations": [
+        "Five fixed contexts, up to two persistent scripts plus global, exclusive0/1",
+        "Original real scheduler and graphics; no helper stubs; physical input/timer/disk/save are separate suites"
+      ]
+    },
+    {
+      "id": "movement.ST10.changing_dimensions",
+      "work_package": 2,
+      "original_status": "Verified dynamic",
+      "ce_status": "Verified equivalent",
+      "coverage": {
+        "cases": 16,
+        "frames": 128
+      },
+      "executable_sha256": "68fd2dcab4ee8a26399ba0cd5423da4f904c7b94a2d764f989420031a4a3ab74",
+      "evidence": "Private varying-shapes-compiled/summary.json",
+      "limitations": [
+        "Synthetic cels1x1,6x32,49x75; normal/end cycles; four motion modes; normal/aliased registration",
+        "Undersized original reservation attempt excluded; correct16KiB reservations and separate buffers",
+        "Original report view-hash metadata corrected to actual shape1 bytes; CPU results unchanged",
+        "Original real scheduler and graphics; no helper stubs; physical input/timer/disk/save are separate suites"
+      ]
+    },
+    {
+      "id": "movement.ST10.full_restore_continuation",
+      "work_package": 2,
+      "original_status": "Verified dynamic",
+      "ce_status": "Verified equivalent",
+      "executable_sha256": "68fd2dcab4ee8a26399ba0cd5423da4f904c7b94a2d764f989420031a4a3ab74",
+      "evidence": [
+        "Private save-lifecycle-original-cold/summary.json",
+        "Private save-lifecycle-moving-original-settled/summary.json",
+        "Private wp2-final-context/summary.json",
+        "Private wp2-final-moving-restore/summary.json"
+      ],
+      "limitations": [
+        "Original stopped save restored in fresh original process; original moving save restored in same process; CE uses fresh processes for both",
+        "Compare saved pose/history/timing/resources/registry/latches and resumed movement invariants; asynchronous x/time/animation phase excluded for moving continuation",
+        "Generated original slot headers; original initialization/formatting not qualified; original game disks and saved payloads unchanged",
+        "Early moving probes sampled before resource/disk completion and are excluded; settled bounded-wait probe passes"
+      ]
     }
   ],
   "regression_checkpoints": [
@@ -5276,6 +5375,36 @@
       "limitations": [
         "Original init-disk/formatting not qualified; generated slot headers and unused byte13 satisfy image-persistence guard.",
         "Other moving-save/room histories remain distinct."
+      ]
+    },
+    {
+      "name": "F44 and final WP2 qualification",
+      "executable_sha256": "68fd2dcab4ee8a26399ba0cd5423da4f904c7b94a2d764f989420031a4a3ab74",
+      "private_provenance": "wp2-final-provenance.json",
+      "results": [
+        "wp2-final-context PASS",
+        "wp2-final-moving-restore PASS",
+        "wp2-final-registration PASS",
+        "wp2-final-movement-saves PASS",
+        "wp2-final-terrain PASS",
+        "wp2-final-dispatch PASS",
+        "varying-shapes-compiled PASS",
+        "wp2-final-modern PASS",
+        "wp2-final-saves PASS",
+        "wp2-final-DOS PASS",
+        "wp2-final-predicates PASS",
+        "wp2-final-intro PASS",
+        "wp2-final-bell-receipt PASS",
+        "wp2-final-console PASS",
+        "wp2-final-geometry PASS",
+        "wp2-final-long-search PASS",
+        "wp2-final-sprite PASS",
+        "Clean build zero warnings/errors",
+        "475 CxxTest debug/release +4 CE +62 Snatcher PASS"
+      ],
+      "limitations": [
+        "Original formatting,physical input/timer hardware and complete playthrough remain their work packages",
+        "No owner installation,release or detection promotion"
       ]
     }
   ]

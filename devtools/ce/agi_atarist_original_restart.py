@@ -22,6 +22,8 @@ def main(session_setup=None, lifecycle=None):
     ap.add_argument('--skip-intro', action='store_true')
     ap.add_argument('--room-route', action='store_true', help='Observe authored beach/forest return route instead of restart')
     ap.add_argument('--north-boundary', action='store_true', help='Observe the authored northern beach boundary before the room route')
+    ap.add_argument('--save-image', type=Path, help='Existing private native save image for cold lifecycle verification')
+    ap.add_argument('--moving-save', action='store_true', help='Save a normally moving ego in the original lifecycle fixture')
     args = ap.parse_args()
     prg = args.interpreter.read_bytes()
     assert hashlib.sha256(prg).hexdigest() == IDENTITY
@@ -105,6 +107,7 @@ def main(session_setup=None, lifecycle=None):
                     'room': variables[1], 'restart_flag': variables[15], 'ego': ego,
                     'loaded_views': loaded_views, 'active_logics': active_logics,
                     'ego_history': ego_history,
+                    'direction_latches': dict(input=c.peek(program + 0x8581,1)[0], key=c.peek(program + 0x8708,1)[0]),
                     'registration': dict(active_count=count, slots=slots, objects=registered)}
 
         states, rooms, settled, skipped = [], set(), 0, False

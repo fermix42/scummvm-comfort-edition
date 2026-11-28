@@ -562,3 +562,36 @@ moving-save states and cold original boot are separate coverage boundaries.
 Fresh formats12–15/legacy-mode regressions, native save/chooser/slot protection,
 intro/YM, bell/save-load, chapel text, DOS11, predicate/relocation/scheduler/sprite
 checks and475 CxxTest+4 CE+62 Snatcher pass on this candidate.
+
+## Final WP2 integration and restore context (F44)
+
+Candidate `68fd2dcab4ee8a26399ba0cd5423da4f904c7b94a2d764f989420031a4a3ab74`
+adds the original successful-restore exclusive-selection reset. Original `$52ec`
+clears `$9120`, outside the serialized globals. The four-state instruction probe
+in `agi_atarist_restore_context_oracle.py` and the actual original saved global
+logic ID102 supply independent expectations. A valid owned native-slot2 selector1
+previously survived restore and executed logic1. The exact-target loader now
+clears selection while still consuming and validating the unchanged format field.
+
+`agi_atarist_frames_differential.py --scheduler` now accepts three separate finite
+matrices: `--control-scenes` (128 cases/1024 frames), `--dispatch-contexts`
+(80/640), and `--varying-shapes` (16/128). They execute the real original scheduler,
+motion, animation and graphics without helper stubs and compare compiled state,
+RNG and both complete logical planes. All pass. Terrain includes land/water,
+trigger, conditional/black barriers, ignore-blocks, automatic priority and15.
+Dispatch includes two persistent scripts, global and exclusive0/1 contexts.
+Shapes cycle through1x1,6x32,49x75 with separate16KiB original reservations;
+an earlier undersized-reservation attempt is excluded. The original table at
+`$8eea` has no V1 script priority-band setter; later-AGI custom bands are inapplicable.
+
+The F43 stopped-save boundary is extended by an actual fresh-original-process
+restore using `agi_atarist_original_save_lifecycle.py --save-image <private.st>`.
+`--moving-save` instead creates and restores a moving ego, waits for original
+disk/resource completion, checks resumed motion/history/latches, stops it and
+continues into room2. Both original scenarios pass. The compiled counterpart
+automatically reads the original report's moving flag and uses a fresh process;
+`--context-original <restore-context-original.json>` also checks selector reset.
+Moving x is measured relative to each backend's actual serialized x; transport
+timing, forest x/time/animation phase and other room histories are excluded.
+Original initialization/formatting remains excluded. These suites do not qualify
+every save error path or a complete game playthrough.

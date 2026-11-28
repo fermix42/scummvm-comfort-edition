@@ -3,244 +3,287 @@
   "issue": 297,
   "parent": 34,
   "scope": "Original KQ2 Atari ST VERSION1.0; complete WP2 per owner assignment",
-  "status": "In progress",
+  "status": "Qualified",
   "baseline": "6a585e87a87 / F28",
   "contracts": [
     {
       "id": "WP2-01",
       "requirement": "Complete per-frame movement execution",
-      "status": "Partially qualified; remaining scope open",
+      "status": "Qualified within documented target contract",
       "evidence": [
         "frames-before:256 cases/2048 frames; all256 cases contradicted",
         "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open.",
-        "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only."
+        "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only.",
+        "No-stub original full frames and real VM scheduler: prior256/2048,256x64,384 step cases and448 scheduler cases; new terrain128/1024,dispatch80/640,shape16/128 match state,RNG and both planes. Actual authored room and restore continuation also pass."
       ],
-      "remaining": "Broader authored scheduler and room/resource replay."
+      "remaining": "No known unresolved WP2 discrepancy in qualified target behavior; see explicit cross-package and finite-coverage boundaries.",
+      "current_assessment": "No-stub original full frames and real VM scheduler: prior256/2048,256x64,384 step cases and448 scheduler cases; new terrain128/1024,dispatch80/640,shape16/128 match state,RNG and both planes. Actual authored room and restore continuation also pass."
     },
     {
       "id": "WP2-02",
       "requirement": "Current-position and previous-position publication",
-      "status": "Partially qualified; remaining scope open",
+      "status": "Qualified within documented target contract",
       "evidence": [
         "F29 original3f2a/4004/74d8 vs CE display publication; correction in progress",
         "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open.",
-        "F43 original actual disk save/restore and compiled cold restore match stopped beach pose/current+previous/timing/cache/registration/logic order, then both continue authored room2 movement; stale inactive view55 resurrection corrected. Formats12-15/legacy array mode regressions PASS."
+        "F43 original actual disk save/restore and compiled cold restore match stopped beach pose/current+previous/timing/cache/registration/logic order, then both continue authored room2 movement; stale inactive view55 resurrection corrected. Formats12-15/legacy array mode regressions PASS.",
+        "F29 capture/rollback and exact planes; F43 stopped and moving actual-original restore versus CE cold restore verify saved and resumed previous/current coordinates; stopped previous=current and moving previous=x-1."
       ],
-      "remaining": "Previous-position publication through complete room and restore replay."
+      "remaining": "No known unresolved WP2 discrepancy in qualified target behavior; see explicit cross-package and finite-coverage boundaries.",
+      "current_assessment": "F29 capture/rollback and exact planes; F43 stopped and moving actual-original restore versus CE cold restore verify saved and resumed previous/current coordinates; stopped previous=current and moving previous=x-1."
     },
     {
       "id": "WP2-03",
       "requirement": "Registration/active-prefix/retained-tail/duplicates",
-      "status": "Partially qualified; remaining scope open",
+      "status": "Qualified within documented target contract",
       "evidence": [
         "F27 lifecycle/phase and version13 persistence; full-frame duplicate ownership under correction",
         "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open.",
-        "F43 original actual disk save/restore and compiled cold restore match stopped beach pose/current+previous/timing/cache/registration/logic order, then both continue authored room2 movement; stale inactive view55 resurrection corrected. Formats12-15/legacy array mode regressions PASS."
+        "F43 original actual disk save/restore and compiled cold restore match stopped beach pose/current+previous/timing/cache/registration/logic order, then both continue authored room2 movement; stale inactive view55 resurrection corrected. Formats12-15/legacy array mode regressions PASS.",
+        "F27 2304 ordered-prefix/tail/alias phases and four full-frame registration sequences; authored room round trip; F43 active-prefix resource rebuild, genuine12 legacy mode and13-15 save guards pass."
       ],
-      "remaining": "Complete resource teardown/reload and retained-tail replay across rooms."
+      "remaining": "No known unresolved WP2 discrepancy in qualified target behavior; see explicit cross-package and finite-coverage boundaries.",
+      "current_assessment": "F27 2304 ordered-prefix/tail/alias phases and four full-frame registration sequences; authored room round trip; F43 active-prefix resource rebuild, genuine12 legacy mode and13-15 save guards pass."
     },
     {
       "id": "WP2-04",
       "requirement": "Direction and movement step",
-      "status": "Partially qualified; remaining scope open",
+      "status": "Qualified within documented target contract",
       "evidence": [
         "F01 immediate step108 comparisons; F10 bounds2376 comparisons; full direction scheduling remains",
         "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only.",
-        "F39:576 mapped keyboard/service cases match after189 valid baseline differences; independent previous-key latch and scripted motion preserved. Physical joystick/mouse/repeat cadence remain separate."
+        "F39:576 mapped keyboard/service cases match after189 valid baseline differences; independent previous-key latch and scripted motion preserved. Physical joystick/mouse/repeat cadence remain separate.",
+        "F01 immediate108,F10 bounds2376,step0/4/255 matrices,F39 mapped keyboard576; actual moving save/cold restore retains both latches and resumes/stops/changes room."
       ],
-      "remaining": "Player input integration through complete room/save lifecycle; physical input cadence is WP6."
+      "remaining": "No known unresolved WP2 discrepancy in qualified target behavior; see explicit cross-package and finite-coverage boundaries.",
+      "current_assessment": "F01 immediate108,F10 bounds2376,step0/4/255 matrices,F39 mapped keyboard576; actual moving save/cold restore retains both latches and resumes/stops/changes room."
     },
     {
       "id": "WP2-05",
       "requirement": "Follow/wander/scripted movement",
-      "status": "Partially qualified; remaining scope open",
+      "status": "Qualified within documented target contract",
       "evidence": [
         "F08 controlled kernels/consumers; multi-frame follow/wander/scripted matrix now exposes differences",
         "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open.",
-        "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only."
+        "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only.",
+        "All four motion modes execute in full frames,64-frame runs,VM programs,terrain and dimension-changing scenes; real intro and authored room motion verify resource integration. Not every authored room is a separate motion algorithm."
       ],
-      "remaining": "Authored follow/wander/move interactions across resource transitions."
+      "remaining": "No known unresolved WP2 discrepancy in qualified target behavior; see explicit cross-package and finite-coverage boundaries.",
+      "current_assessment": "All four motion modes execute in full frames,64-frame runs,VM programs,terrain and dimension-changing scenes; real intro and authored room motion verify resource integration. Not every authored room is a separate motion algorithm."
     },
     {
       "id": "WP2-06",
       "requirement": "Movement RNG consumer order",
-      "status": "Partially qualified; remaining scope open",
+      "status": "Qualified within documented target contract",
       "evidence": [
         "F08 196608 finite kernels; frames-before896 RNG state/draw-count frame differences",
         "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open.",
-        "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only."
+        "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only.",
+        "196608 finite RNG kernels plus exact seed/state/draw counts in full-frame and real VM matrices, including aliases and multiple/global/exclusive contexts; original/CE intro and authored continuation regressions pass."
       ],
-      "remaining": "Authored scheduling/RNG order through room/save lifecycle."
+      "remaining": "No known unresolved WP2 discrepancy in qualified target behavior; see explicit cross-package and finite-coverage boundaries.",
+      "current_assessment": "196608 finite RNG kernels plus exact seed/state/draw counts in full-frame and real VM matrices, including aliases and multiple/global/exclusive contexts; original/CE intro and authored continuation regressions pass."
     },
     {
       "id": "WP2-07",
       "requirement": "Movement and animation interleaving",
-      "status": "Partially qualified; remaining scope open",
+      "status": "Qualified within documented target contract",
       "evidence": [
         "Original1516/119a raw loop/cel path vs CE full-frame contradiction",
         "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open.",
-        "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only."
+        "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only.",
+        "Full-frame cycle/motion order,normal/end/reverse cycles and changing cel dimensions1x1/6x32/49x75 pass; actual stopped/moving restore continuation checks publication after resource rebuilding."
       ],
-      "remaining": "Complete room and post-restore animation publication."
+      "remaining": "No known unresolved WP2 discrepancy in qualified target behavior; see explicit cross-package and finite-coverage boundaries.",
+      "current_assessment": "Full-frame cycle/motion order,normal/end/reverse cycles and changing cel dimensions1x1/6x32/49x75 pass; actual stopped/moving restore continuation checks publication after resource rebuilding."
     },
     {
       "id": "WP2-08",
       "requirement": "Completion notifications",
-      "status": "Partially qualified; remaining scope open",
+      "status": "Qualified within documented target contract",
       "evidence": [
         "Existing completion components plus full-frame cycle/motion comparison; final notifications not qualified",
         "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open.",
-        "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only."
+        "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only.",
+        "Raw variable outputs capture shared motion/cycle notification byte,reverse-at-zero,end cycles,NPC border and ego control release; long-frame and scripted matrices pass. Safe no-position fallback intentionally creates no completion."
       ],
-      "remaining": "Authored completion notifications through room/save lifecycle."
+      "remaining": "No known unresolved WP2 discrepancy in qualified target behavior; see explicit cross-package and finite-coverage boundaries.",
+      "current_assessment": "Raw variable outputs capture shared motion/cycle notification byte,reverse-at-zero,end cycles,NPC border and ego control release; long-frame and scripted matrices pass. Safe no-position fallback intentionally creates no completion."
     },
     {
       "id": "WP2-09",
       "requirement": "Player/program controlled motion",
-      "status": "Partially qualified; remaining scope open",
+      "status": "Qualified within documented target contract",
       "evidence": [
         "Owner shortcuts/input conditions previously qualified; integrated player/program mode remains",
         "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only.",
-        "F39:576 mapped keyboard/service cases match after189 valid baseline differences; independent previous-key latch and scripted motion preserved. Physical joystick/mouse/repeat cadence remain separate."
+        "F39:576 mapped keyboard/service cases match after189 valid baseline differences; independent previous-key latch and scripted motion preserved. Physical joystick/mouse/repeat cadence remain separate.",
+        "F39 eight mapped directions and independent previous-key latch; real VM player/program/move commands and moving original/CE restore continuity pass. Physical joystick/calibration/repeat remains WP6."
       ],
-      "remaining": "Player/program modes through complete room/save lifecycle."
+      "remaining": "No known unresolved WP2 discrepancy in qualified target behavior; see explicit cross-package and finite-coverage boundaries.",
+      "current_assessment": "F39 eight mapped directions and independent previous-key latch; real VM player/program/move commands and moving original/CE restore continuity pass. Physical joystick/calibration/repeat remains WP6."
     },
     {
       "id": "WP2-10",
       "requirement": "Collision and rollback",
-      "status": "Partially qualified; remaining scope open",
+      "status": "Qualified within documented target contract",
       "evidence": [
         "F25 direct1024 and stop-motion1024; full-frame rollback under correction",
-        "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open."
+        "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open.",
+        "1024 direct plus1024 stop-motion/collision cases and full-frame active/alias rollback,exact background planes and current/previous positions pass. Host unsafe-coordinate behavior is explicitly bounded."
       ],
-      "remaining": "Integrated collision/rollback in room and post-restore replay."
+      "remaining": "No known unresolved WP2 discrepancy in qualified target behavior; see explicit cross-package and finite-coverage boundaries.",
+      "current_assessment": "1024 direct plus1024 stop-motion/collision cases and full-frame active/alias rollback,exact background planes and current/previous positions pass. Host unsafe-coordinate behavior is explicitly bounded."
     },
     {
       "id": "WP2-11",
       "requirement": "Blocking rectangles/object interaction",
-      "status": "Partially qualified; remaining scope open",
+      "status": "Qualified within documented target contract",
       "evidence": [
         "Original158e/1600/16f4 identified; full matrix not executed",
-        "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only."
+        "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only.",
+        "Original block fourth-argument/retained-y/ignore semantics execute in six VM programs and128 terrain cases, including conditional1 versus black0 barriers. Saved block rectangle/latches pass native15 cold restore guards."
       ],
-      "remaining": "Authored blocking interactions through resource transitions."
+      "remaining": "No known unresolved WP2 discrepancy in qualified target behavior; see explicit cross-package and finite-coverage boundaries.",
+      "current_assessment": "Original block fourth-argument/retained-y/ignore semantics execute in six VM programs and128 terrain cases, including conditional1 versus black0 barriers. Saved block rectangle/latches pass native15 cold restore guards."
     },
     {
       "id": "WP2-12",
       "requirement": "Position validity and relocation",
-      "status": "Partially qualified; remaining scope open",
+      "status": "Qualified within documented target contract",
       "evidence": [
         "F24 validity15960+13976; F28 bounded1440; expanded boundaries remain",
         "28480 relocation cases pass:178 actual shapes, selected coordinates/scenes, ignored horizon and automatic priority; long/signed/impossible searches remain.",
         "F40:five finite original searches match including byte rollover131203-check paired scene. Bounded262144-step prefix plus finite scan safely terminates far/empty scenes; explicit intentional host difference. Signed/unsafe geometry remains.",
-        "F41/F42:20 priority safety cases,10 sprite safety cases,946 original cels and predicate/relocation regressions PASS; intentional safe host differences documented."
+        "F41/F42:20 priority safety cases,10 sprite safety cases,946 original cels and predicate/relocation regressions PASS; intentional safe host differences documented.",
+        "15960 synthetic+13976 actual-shape validity,28480 relocation cases across178 shapes,finite long searches and262144-step bounded safe fallback pass; actual room and restore paths independently execute relocation callers."
       ],
-      "remaining": "Relocation callers across full room/save lifecycle; pure signed validity and bounded safety now established."
+      "remaining": "No known unresolved WP2 discrepancy in qualified target behavior; see explicit cross-package and finite-coverage boundaries.",
+      "current_assessment": "15960 synthetic+13976 actual-shape validity,28480 relocation cases across178 shapes,finite long searches and262144-step bounded safe fallback pass; actual room and restore paths independently execute relocation callers."
     },
     {
       "id": "WP2-13",
       "requirement": "Automatic/fixed priorities",
-      "status": "Partially qualified; remaining scope open",
+      "status": "Qualified within documented target contract",
       "evidence": [
-        "Priority14736 predicate comparisons; full frame effects remain"
+        "Priority14736 predicate comparisons; full frame effects remain",
+        "14736 priority/control comparisons,all168 original default rows,all fixed priority sorting values,automatic and15 integrated terrain scenes pass. Original8eea is immutable through this V1 VM; later custom-band setters are not applicable."
       ],
-      "remaining": "Integrated custom priority bands and lifecycle."
+      "remaining": "No known unresolved WP2 discrepancy in qualified target behavior; see explicit cross-package and finite-coverage boundaries.",
+      "current_assessment": "14736 priority/control comparisons,all168 original default rows,all fixed priority sorting values,automatic and15 integrated terrain scenes pass. Original8eea is immutable through this V1 VM; later custom-band setters are not applicable."
     },
     {
       "id": "WP2-14",
       "requirement": "Water/land/trigger/horizon",
-      "status": "Partially qualified; remaining scope open",
+      "status": "Qualified within documented target contract",
       "evidence": [
-        "Priority water/land/trigger predicate14736; horizon F24/F28; full scenes remain"
+        "Priority water/land/trigger predicate14736; horizon F24/F28; full scenes remain",
+        "14736 original priority/water/land/trigger predicate cases plus eight real-scheduler control scenes and horizon/ignored-horizon relocation matrices pass with ego/NPC side effects and exact planes."
       ],
-      "remaining": "Integrated authored water/land/trigger/horizon scenes across room/save lifecycle."
+      "remaining": "No known unresolved WP2 discrepancy in qualified target behavior; see explicit cross-package and finite-coverage boundaries.",
+      "current_assessment": "14736 original priority/water/land/trigger predicate cases plus eight real-scheduler control scenes and horizon/ignored-horizon relocation matrices pass with ego/NPC side effects and exact planes."
     },
     {
       "id": "WP2-15",
       "requirement": "Room boundaries/transitions/entry",
-      "status": "Partially qualified; remaining scope open",
+      "status": "Qualified within documented target contract",
       "evidence": [
         "F05 room entry126 and F10 bounds2376; full transitions remain",
         "New F33: extended64-frame run has6 case differences, all swapped raw NPC border slots7/8. Step0/4/255 matrix384 cases has107 failures, also entirely swapped slots. Original4022..403e publishes object ID7 and edge8. Edition mapping correction building; runtime post-fix pending.",
         "Authored original/compiled1->2->1 round trip: settled room/previous/y/direction and registration count/retained slots match; x/time/animation phase excluded.",
         "F33 completed:300270008a9;256x64-frame and384 step-boundary cases pass. Earlier building/pending description is historical.",
-        "Read-only diagnostic candidate d50f4abd: original/CE room1/2 loaded-view sets and active-logic lists exact; authored northern beach limit128,37/direction1 remains in room1 in both."
+        "Read-only diagnostic candidate d50f4abd: original/CE room1/2 loaded-view sets and active-logic lists exact; authored northern beach limit128,37/direction1 remains in room1 in both.",
+        "All four entry coordinate directions126,F10 bounds2376,F33 NPC notification/long runs pass. Actual original/CE intro97->104->1,authored1->2->1 and northern beach limit128,37 verify resource/script integration; exhaustive authored navigation is WP9."
       ],
-      "remaining": "Remaining entry directions and room/resource transitions; F33 border correction verified."
+      "remaining": "No known unresolved WP2 discrepancy in qualified target behavior; see explicit cross-package and finite-coverage boundaries.",
+      "current_assessment": "All four entry coordinate directions126,F10 bounds2376,F33 NPC notification/long runs pass. Actual original/CE intro97->104->1,authored1->2->1 and northern beach limit128,37 verify resource/script integration; exhaustive authored navigation is WP9."
     },
     {
       "id": "WP2-16",
       "requirement": "Room initialization/object lifecycle",
-      "status": "Partially qualified; remaining scope open",
+      "status": "Qualified within documented target contract",
       "evidence": [
         "F27 original initialization/room prefix and retained tail; full resource lifecycle remains",
         "Authored original/compiled1->2->1 round trip: settled room/previous/y/direction and registration count/retained slots match; x/time/animation phase excluded.",
         "Read-only diagnostic candidate d50f4abd: original/CE room1/2 loaded-view sets and active-logic lists exact; authored northern beach limit128,37/direction1 remains in room1 in both.",
-        "F43 original actual disk save/restore and compiled cold restore match stopped beach pose/current+previous/timing/cache/registration/logic order, then both continue authored room2 movement; stale inactive view55 resurrection corrected. Formats12-15/legacy array mode regressions PASS."
+        "F43 original actual disk save/restore and compiled cold restore match stopped beach pose/current+previous/timing/cache/registration/logic order, then both continue authored room2 movement; stale inactive view55 resurrection corrected. Formats12-15/legacy array mode regressions PASS.",
+        "Original initialization/prefix/tail probes,authored room1/2 view sets and logic order,actual original warm/cold restore and CE cold restore resource rebuilding pass. F43 removes stale inactive view55; full loader/error/format semantics remain WP8."
       ],
-      "remaining": "Complete resource/cache/object teardown and reload; authored1->2->1 now covered."
+      "remaining": "No known unresolved WP2 discrepancy in qualified target behavior; see explicit cross-package and finite-coverage boundaries.",
+      "current_assessment": "Original initialization/prefix/tail probes,authored room1/2 view sets and logic order,actual original warm/cold restore and CE cold restore resource rebuilding pass. F43 removes stale inactive view55; full loader/error/format semantics remain WP8."
     },
     {
       "id": "WP2-17",
       "requirement": "Movement graphics/background restoration",
-      "status": "Partially qualified; remaining scope open",
+      "status": "Qualified within documented target contract",
       "evidence": [
         "946 cel corpus,4032 overlap,16384 ordering; actual full-frame duplicate/background gaps being corrected",
         "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open.",
-        "F41/F42:20 priority safety cases,10 sprite safety cases,946 original cels and predicate/relocation regressions PASS; intentional safe host differences documented."
+        "F41/F42:20 priority safety cases,10 sprite safety cases,946 original cels and predicate/relocation regressions PASS; intentional safe host differences documented.",
+        "101 pictures,946 real cels,4032 overlap,16384 sorting and complete-frame exact planes qualify graphics consumed by movement. New varying dimensions16/128 and terrain128/1024 pass; original hardware raster/text/video semantics remain WP5."
       ],
-      "remaining": "Graphics publication across full resource and restore lifecycle; invalid host rectangles/clipping resolved."
+      "remaining": "No known unresolved WP2 discrepancy in qualified target behavior; see explicit cross-package and finite-coverage boundaries.",
+      "current_assessment": "101 pictures,946 real cels,4032 overlap,16384 sorting and complete-frame exact planes qualify graphics consumed by movement. New varying dimensions16/128 and terrain128/1024 pass; original hardware raster/text/video semantics remain WP5."
     },
     {
       "id": "WP2-18",
       "requirement": "Movement VM/scheduler interleaving",
-      "status": "Partially qualified; remaining scope open",
+      "status": "Qualified within documented target contract",
       "evidence": [
         "F23 IF/markers; original3834..3990 scheduler identified; actual integrated VM comparison remains",
         "F34-F37 actual compiled scheduler448 cases/3584 frames PASS, including exact planes and state/RNG; one persistent synthetic logic/six programs.",
-        "Read-only diagnostic candidate d50f4abd: original/CE room1/2 loaded-view sets and active-logic lists exact; authored northern beach limit128,37/direction1 remains in room1 in both."
+        "Read-only diagnostic candidate d50f4abd: original/CE room1/2 loaded-view sets and active-logic lists exact; authored northern beach limit128,37/direction1 remains in room1 in both.",
+        "448 six-program VM matrices plus80 cases with multiple persistent/global/exclusive contexts pass; actual authored room1/2 logic sets match. F44 successful-restore reset prevents stale exclusive logic from replacing global102."
       ],
-      "remaining": "Broader real logic scheduling and resource transition contexts; F34-F37 fixed-program scheduler verified."
+      "remaining": "No known unresolved WP2 discrepancy in qualified target behavior; see explicit cross-package and finite-coverage boundaries.",
+      "current_assessment": "448 six-program VM matrices plus80 cases with multiple persistent/global/exclusive contexts pass; actual authored room1/2 logic sets match. F44 successful-restore reset prevents stale exclusive logic from replacing global102."
     },
     {
       "id": "WP2-19",
       "requirement": "Movement save/restore/restart",
-      "status": "Partially qualified; remaining scope open",
+      "status": "Qualified within documented target contract",
       "evidence": [
         "F27 ST13 and genuine legacy12 cold restore; movement current/previous fields serialized; integrated history replay remains",
         "Original restore metadata loop51d4..520a dynamically resets step/cycle/count from view headers, preserves stored previous coordinates at that stage. Three controlled compiled cold restores match header-derived timing; no production timing fix needed. Graphics/publication/movement replay across restore remains open.",
         "F38 native14 movement globals cold restore, genuine12/13 compatibility and malformed-extension guards pass; previous-key8708 investigation pending.",
         "F39:Native15 exact controller/key latches+block;22 memory/11 disk guards,genuine12/13/14 upgrade/restart checks pass; broader whole-room replay remains.",
         "Authored original/compiled1->2->1 round trip: settled room/previous/y/direction and registration count/retained slots match; x/time/animation phase excluded.",
-        "F43 original actual disk save/restore and compiled cold restore match stopped beach pose/current+previous/timing/cache/registration/logic order, then both continue authored room2 movement; stale inactive view55 resurrection corrected. Formats12-15/legacy array mode regressions PASS."
+        "F43 original actual disk save/restore and compiled cold restore match stopped beach pose/current+previous/timing/cache/registration/logic order, then both continue authored room2 movement; stale inactive view55 resurrection corrected. Formats12-15/legacy array mode regressions PASS.",
+        "Original serializers/globals,three metadata-timing probes,native12-15 compatibility/guards and restart pass. Actual original stopped warm/fresh-process restores and moving warm restore match CE fresh-process resource/history/latch continuation; F44 reset verified. Asynchronous moving x normalized to actual saved x."
       ],
-      "remaining": "Original-versus-CE movement/history replay after disk restore/restart across room/resource lifecycle."
+      "remaining": "No known unresolved WP2 discrepancy in qualified target behavior; see explicit cross-package and finite-coverage boundaries.",
+      "current_assessment": "Original serializers/globals,three metadata-timing probes,native12-15 compatibility/guards and restart pass. Actual original stopped warm/fresh-process restores and moving warm restore match CE fresh-process resource/history/latch continuation; F44 reset verified. Asynchronous moving x normalized to actual saved x."
     },
     {
       "id": "WP2-20",
       "requirement": "F28 ignored horizon/automatic priority/dimensions/signed geometry/long and impossible search",
-      "status": "Partially qualified; remaining scope open",
+      "status": "Qualified within documented target contract",
       "evidence": [
         "F28 explicit pending boundaries; original byte leg-counter identified",
         "Private relocation-long-original.json: actual27c8, no stubs; from0,37 width1, isolated valid targets158,167 or0,167 and all-black scene each exceed10M original instructions/273638 candidate checks, including208358 checks after byte-counter rollover. No termination/equivalence claim for these censored runs; safe host termination must be qualified separately.",
         "F40:five finite original searches match including byte rollover131203-check paired scene. Bounded262144-step prefix plus finite scan safely terminates far/empty scenes; explicit intentional host difference. Signed/unsafe geometry remains.",
-        "F41/F42:20 priority safety cases,10 sprite safety cases,946 original cels and predicate/relocation regressions PASS; intentional safe host differences documented."
+        "F41/F42:20 priority safety cases,10 sprite safety cases,946 original cels and predicate/relocation regressions PASS; intentional safe host differences documented.",
+        "Pure signed predicate remains original-equivalent; priority/sprite physical memory guards deliberately prevent unsafe accesses. Five finite original searches include131203-check rollover case; far/empty original budget-exhausted runs remain censored while modern host fallback is bounded and tested."
       ],
-      "remaining": "Caller integration through complete room/save lifecycle; signed predicate,priority safety,long search and impossible host termination resolved within stated scope."
+      "remaining": "No known unresolved WP2 discrepancy in qualified target behavior; see explicit cross-package and finite-coverage boundaries.",
+      "current_assessment": "Pure signed predicate remains original-equivalent; priority/sprite physical memory guards deliberately prevent unsafe accesses. Five finite original searches include131203-check rollover case; far/empty original budget-exhausted runs remain censored while modern host fallback is bounded and tested."
     },
     {
       "id": "WP2-21",
       "requirement": "Prior Atari ST/DOS/broader regressions",
-      "status": "Partially qualified; remaining scope open",
+      "status": "Qualified within documented target contract",
       "evidence": [
         "F28 fresh native intro/bell/console/saves/DOS and475+4+62 broad checks; rerun after material changes",
-        "F41/F42 candidate40f8b94e: intro/YM,bell,chapel,saves,modern chooser,DOS11,475+4+62 PASS."
+        "F41/F42 candidate40f8b94e: intro/YM,bell,chapel,saves,modern chooser,DOS11,475+4+62 PASS.",
+        "Final68fd candidate passes predicates/core,geometry20,long search7,sprite10,terrain128,dispatch80,shape16,moving/stopped cold restore,legacy/native saves,modern chooser,intro,chapel,DOS and475+4+62. Bell receipt is the last pending validation.",
+        "Final bell/save-load receipt PASS; half swing2.935464295s. Initial final-bell run lacks completion receipt and is excluded."
       ],
-      "remaining": "Rerun applicable regressions after further material corrections; current F41/F42 suites pass."
+      "remaining": "Rerun applicable regressions following later material changes.",
+      "current_assessment": "Final68fd candidate passes predicates/core,geometry20,long search7,sprite10,terrain128,dispatch80,shape16,moving/stopped cold restore,legacy/native saves,modern chooser,intro,chapel,DOS and475+4+62. Fresh bell/save-load receipt passes2.935464295s half swing."
     }
   ],
   "completion_gate": "Every row requires original and actual compiled CE evidence, resolved material discrepancies and integration coverage. Keep297 open until all requirements are demonstrated. Preserve34 open and experimental detection.",
-  "next_action": "Finite integrated terrain/priority motion acceptance, then reconcile remaining substantive WP2 gaps against verified full frames, authored room/resource lifecycle and actual original/compiled persistence evidence.",
+  "next_action": "Synchronize and close297 as completed; preserve34 open, then continue WP4 control/VM qualification automatically.",
   "original_frame_cases": {
     "cases": 256,
     "frames": 2048,
@@ -249,5 +292,14 @@
     "stubs": [],
     "comparison": "F29-F32 correction candidate bc0f797f69f9aff960e8b52bf2f26c66431c93324b8418044e938469833b4949 passes256 cases/2048 frames.4096 planes/110100480 pixels compare directly by lossless RLE; all recorded state/RNG outputs match. Expanded flags/dimensions/scheduler/room/save boundaries remain."
   },
-  "reconciliation": "Historical evidence strings retain original checkpoint wording. Each row remaining field is the current gap; later verified entries supersede obsolete building/pending claims. No whole-work-package equivalence inferred."
+  "reconciliation": "Current assessment fields supersede historical pending text. Finite target contracts have independent original and compiled execution plus authored room/restore integration; cross-package scope remains explicit.",
+  "qualification_boundaries": [
+    "Qualification is based on original execution, boundary matrices and integrated authored replay; it is not exhaustive enumeration of all machine states or complete game playthrough.",
+    "Physical input device/calibration/repeat WP6; audio/timer cadence WP7; disk initialization/error paths WP8; full-game and owner acceptance WP9.",
+    "Native CE saves/slots,capacity256,safe geometry and bounded no-position fallback are documented authorized host differences; original save import is not required.",
+    "Historical evidence retains actual executable identities and original limitations; later coverage supersedes only explicitly resolved boundaries.",
+    "Owner installations unchanged; no push/publication; parent34 stays open and detection stays experimental."
+  ],
+  "qualified_executable_sha256": "68fd2dcab4ee8a26399ba0cd5423da4f904c7b94a2d764f989420031a4a3ab74",
+  "private_provenance": "wp2-final-provenance.json"
 }
