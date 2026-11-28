@@ -1,5 +1,49 @@
 # WP2 continuous execution checkpoint
 
+## Current resume point: F41/F42 verified
+
+The later entries below are historical. F41 guard build13334 completed; no
+native process or build from those checkpoints remains running. F41 candidate
+c4d78e6fe39df88f6cea3b257afea5c89977f781871124ea35f77b97784d0b04
+passes20 fixed/automatic safe-boundary cases. Predicate replay passes15960+13976
+validity,14736 priority and28480 actual-shape relocations.
+
+F42 baseline b19e56d2b491a2c0e4fe6a5ccf1bfc876a67d083323b446c393074b090b5d6a3
+fails8/10 canary-contained sprite cases. Corrected exact-ST background-list
+rectangle checks use widened arithmetic and complete160x168 bounds; direct
+drawCel clips destination pixels without skipping source consumption.
+Candidate40f8b94e4b74c59bfe3ac9e3533dec033e970d86cd9284bb9ee72d4e0959795e
+passes10/10 sprite safety cases and20/20 priority safety cases. All946 original
+cels/3784 plane crops/1814124 pixels still match. This is intentional host safety,
+not reproduction of original out-of-array memory behavior.
+
+Fresh final-candidate checks:448 scheduler cases/3584 frames, seven long-search
+cases, predicate replay above, full intro/hat/beach/YM, bell/save-load2.93002s,
+chapel paging/complete echo, CE keys/autosave/slot0/cold restores, modern chooser,
+DOS movement/save-load/format11 and475 CxxTest+4 CE+62 Snatcher PASS. Pillow was
+absent from ambient Python; console rerun passed using the existing private
+validation/cga-issue712/python bundle. No installation or network dependency change.
+
+Original hidden Hatari protected-disk authored route1->2->1 PASS, including disk
+swaps. Compiled same route matches settled room/previous room,y100,direction0,
+active count and retained slots[0,28]:room2 count1;room1 count2. Original report
+room-route-original-ready/summary.json; compiled room-route-compiled/summary.json.
+Input timing differs, so x/time/cel phase are excluded. Initial original probe
+sampled before loading completed and is explicitly INCOMPLETE/excluded; current
+readiness waits for drawn ego and finished initialization. Schema3 scheduler
+capture was rejected before native execution; schema4 latch captures used instead.
+
+Private runtime/sprite-geometry-after.exe and sprite-geometry-build-provenance.json
+record the tested dirty working tree, including unrelated owner source changes.
+Owner Test/release paths and profiles untouched; no push/detection promotion.
+
+Next substantive work is complete room/resource teardown/reload acceptance,
+original/compiled post-restore/restart movement-history replay, integrated
+priority/water/trigger scenes and broader authored scheduling. Do not regenerate
+completed scalar geometry matrices. The acceptance JSON now has a current
+remaining field per row; obsolete building/pending prose is historical. WP2 is
+still open: the two authored transitions do not satisfy whole-room acceptance.
+
 Owner objective: complete all of issue297 movement/collision/room lifecycle,
 including dependent WP4/5/7/8 work. Parent34 stays open. Do not stop at findings
 or commits. The acceptance matrix is AGI-ATARIST-WP2-ACCEPTANCE.json. The full
@@ -307,3 +351,41 @@ Nativeguardfixture/pre-fix safetycomparisonandclippingstillpending. Neworaclefil
 untrackeduntilnextcheckpoint. Noenginegeometryguardimplementedyet. Seeprevious
 sprite/getPriorityuncheckedresearch; scopeSTonlyandclassifyhostboundaryexplicitly.
 Do notsettlehere:fullWP2room/resource/scheduler/graphicslifecycle remainsopen.
+
+## F41 canary baseline build active
+
+Current60291 build-geometry-safety-baseline.log addsONLYfixedfixture andinternal
+GfxMgr testCLISwapPriorityScreen gatedCETestCLIactive, no productionguardyet.
+Afterterminalcopyruntime/geometry-safety-before.exe; run geometrytest with
+--baseline-safe-subset (fixedonly, skipsx32767widewrapcases), --original geometry-
+safety-original.json. IMPORTANTcurrentcanaryallocationprefix8192 isinsufficient
+forcurXwrap after32767 withwidth2/49; DO NOTexecutethosebaselinefixtureindices4/5.
+Valid8casebaseline subsetprobesstayinsideallocatedcanary. Beforecorrectedbuild
+expandcanaryprefix65536+tail65536 andpointeroffset65536 soallfixedwordwrapaddresses
+arecontained. Autonegativeprioritytableaccessnotcanarybacked: run--check-automatic
+ONLYafteraddingearlycheckPrioritySTphysicalbounds guard; original8unsafeaddress
+casesindependentlyrecorded. Thenall20hostcases+originalpurepositionpredicatemustpass.
+No actualunsafehostprobe required; preserve allocatedboundsinmeasurement.
+Productionguardpending: exactST rejectx<0/y<0/y>=168/width<=0/intx+width>160
+beforepriorityFromY/getPriority. PurecheckPositionunchanged. Rendererclipfuture.
+F40a47358c5cbe GitHubbodies34/297/299/300/303 updatedandexactreadbackverified.
+
+## F41 baseline captured / correction active
+
+60291terminalPASS. geometry-safety-before.exe844066b136ab981cf83a6c4080729bd8546885aae1123c934cf3c960887ba25b
+validsafe8casefixedcanarysubset fails5 cases, firsty-1 acceptedandreadslogicalpadding.
+No widewrappedcurX ornegativeautotablehostaccesswasexecutedinbaseline.
+Now13334 build-geometry-safety-correction.log live:productioncheckPriorityexactST
+rejectsnegative/out-of-screenbaseline, nonpositivewidth andintx+width>160 BEFORE
+priorityFromY/getPriority. Purepositionpredicateunchanged. Fixturecanaryexpanded
+65536prefix+65536tail, sofixedsignedwrappingaddressesnowcontainedinallocation.
+Afterterminalcopygeometry-safety-after.exe; run test_kq2_atarist_geometry_safety.py
+--check-automatic (all20) --original geometry-safety-original.json andnormalpaths.
+Thenpurepredicate15960+actual13976, priority14736, relocation28480,long7cases,
+scheduler448,core/native/DOS asappropriate. Noenginesourceeditwhile13334live.
+NextdirectdrawCel clipping/staticlistgeometry: currentSTspritebuilder rejects
+negative-top butrightusesHEIGHT168 insteadWIDTH160, usesint16sumcouldwrap.
+DirectaddToPicdrawCel canaccessnegativeY. Needcanary-backedvisual+priorityprobe,
+thenSTskipoffscreenpixels andintgeometryguard. Keeporiginalunsafeaddressbehavior
+classifiedintentionalmodernization, preserveall946onscreencelcorpus.
+F40GitHubupdatedandexactreadback; F41ledgerpendingnotclaimedqualified.

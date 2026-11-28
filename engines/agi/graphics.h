@@ -186,6 +186,9 @@ public:
 	void transition_Amiga();
 	void transition_AtariSt();
 
+	// Internal fixed native fixture only; no external buffer/path input.
+	byte *testCLISwapPriorityScreen(byte *replacement);
+	byte *testCLISwapVisualScreen(byte *replacement);
 	void block_save(int16 x, int16 y, int16 width, int16 height, byte *bufferPtr) const;
 	void block_restore(int16 x, int16 y, int16 width, int16 height, byte *bufferPtr);
 

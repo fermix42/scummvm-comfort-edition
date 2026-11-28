@@ -116,6 +116,15 @@ bool AgiEngine::checkCollision(ScreenObjEntry *screenObj) {
 }
 
 bool AgiEngine::checkPriority(ScreenObjEntry *screenObj) {
+	// Original signed-word validity can admit an off-screen baseline or a
+	// wrapped right edge. Its subsequent1c10 reads outside the row/priority
+	// arrays. Preserve the pure predicate contract, but never reproduce those
+	// memory accesses in the host implementation (including automatic bands).
+	if (isKQ2AtariST10() && (screenObj->xPos < 0 || screenObj->yPos < 0 ||
+	    screenObj->yPos >= SCRIPT_HEIGHT || screenObj->xSize <= 0 ||
+	    int(screenObj->xPos) + screenObj->xSize > SCRIPT_WIDTH))
+		return false;
+
 	bool touchedWater = false;
 	bool touchedTrigger = false;
 	bool touchedControl = true;

@@ -14,7 +14,8 @@
         "frames-before:256 cases/2048 frames; all256 cases contradicted",
         "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open.",
         "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only."
-      ]
+      ],
+      "remaining": "Broader authored scheduler and room/resource replay."
     },
     {
       "id": "WP2-02",
@@ -23,7 +24,8 @@
       "evidence": [
         "F29 original3f2a/4004/74d8 vs CE display publication; correction in progress",
         "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open."
-      ]
+      ],
+      "remaining": "Previous-position publication through complete room and restore replay."
     },
     {
       "id": "WP2-03",
@@ -32,7 +34,8 @@
       "evidence": [
         "F27 lifecycle/phase and version13 persistence; full-frame duplicate ownership under correction",
         "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open."
-      ]
+      ],
+      "remaining": "Complete resource teardown/reload and retained-tail replay across rooms."
     },
     {
       "id": "WP2-04",
@@ -42,7 +45,8 @@
         "F01 immediate step108 comparisons; F10 bounds2376 comparisons; full direction scheduling remains",
         "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only.",
         "F39:576 mapped keyboard/service cases match after189 valid baseline differences; independent previous-key latch and scripted motion preserved. Physical joystick/mouse/repeat cadence remain separate."
-      ]
+      ],
+      "remaining": "Player input integration through complete room/save lifecycle; physical input cadence is WP6."
     },
     {
       "id": "WP2-05",
@@ -52,7 +56,8 @@
         "F08 controlled kernels/consumers; multi-frame follow/wander/scripted matrix now exposes differences",
         "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open.",
         "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only."
-      ]
+      ],
+      "remaining": "Authored follow/wander/move interactions across resource transitions."
     },
     {
       "id": "WP2-06",
@@ -62,7 +67,8 @@
         "F08 196608 finite kernels; frames-before896 RNG state/draw-count frame differences",
         "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open.",
         "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only."
-      ]
+      ],
+      "remaining": "Authored scheduling/RNG order through room/save lifecycle."
     },
     {
       "id": "WP2-07",
@@ -72,7 +78,8 @@
         "Original1516/119a raw loop/cel path vs CE full-frame contradiction",
         "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open.",
         "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only."
-      ]
+      ],
+      "remaining": "Complete room and post-restore animation publication."
     },
     {
       "id": "WP2-08",
@@ -82,7 +89,8 @@
         "Existing completion components plus full-frame cycle/motion comparison; final notifications not qualified",
         "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open.",
         "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only."
-      ]
+      ],
+      "remaining": "Authored completion notifications through room/save lifecycle."
     },
     {
       "id": "WP2-09",
@@ -92,7 +100,8 @@
         "Owner shortcuts/input conditions previously qualified; integrated player/program mode remains",
         "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only.",
         "F39:576 mapped keyboard/service cases match after189 valid baseline differences; independent previous-key latch and scripted motion preserved. Physical joystick/mouse/repeat cadence remain separate."
-      ]
+      ],
+      "remaining": "Player/program modes through complete room/save lifecycle."
     },
     {
       "id": "WP2-10",
@@ -101,7 +110,8 @@
       "evidence": [
         "F25 direct1024 and stop-motion1024; full-frame rollback under correction",
         "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open."
-      ]
+      ],
+      "remaining": "Integrated collision/rollback in room and post-restore replay."
     },
     {
       "id": "WP2-11",
@@ -110,7 +120,8 @@
       "evidence": [
         "Original158e/1600/16f4 identified; full matrix not executed",
         "F34-F37:448 scheduler cases/3584 frames pass with fixed authored program inputs, exact state/RNG/planes; one persistent logic only."
-      ]
+      ],
+      "remaining": "Authored blocking interactions through resource transitions."
     },
     {
       "id": "WP2-12",
@@ -119,8 +130,10 @@
       "evidence": [
         "F24 validity15960+13976; F28 bounded1440; expanded boundaries remain",
         "28480 relocation cases pass:178 actual shapes, selected coordinates/scenes, ignored horizon and automatic priority; long/signed/impossible searches remain.",
-        "F40:five finite original searches match including byte rollover131203-check paired scene. Bounded262144-step prefix plus finite scan safely terminates far/empty scenes; explicit intentional host difference. Signed/unsafe geometry remains."
-      ]
+        "F40:five finite original searches match including byte rollover131203-check paired scene. Bounded262144-step prefix plus finite scan safely terminates far/empty scenes; explicit intentional host difference. Signed/unsafe geometry remains.",
+        "F41/F42:20 priority safety cases,10 sprite safety cases,946 original cels and predicate/relocation regressions PASS; intentional safe host differences documented."
+      ],
+      "remaining": "Relocation callers across full room/save lifecycle; pure signed validity and bounded safety now established."
     },
     {
       "id": "WP2-13",
@@ -128,7 +141,8 @@
       "status": "Partially qualified; remaining scope open",
       "evidence": [
         "Priority14736 predicate comparisons; full frame effects remain"
-      ]
+      ],
+      "remaining": "Integrated custom priority bands and lifecycle."
     },
     {
       "id": "WP2-14",
@@ -136,7 +150,8 @@
       "status": "Partially qualified; remaining scope open",
       "evidence": [
         "Priority water/land/trigger predicate14736; horizon F24/F28; full scenes remain"
-      ]
+      ],
+      "remaining": "Integrated authored water/land/trigger/horizon scenes across room/save lifecycle."
     },
     {
       "id": "WP2-15",
@@ -144,16 +159,21 @@
       "status": "Partially qualified; remaining scope open",
       "evidence": [
         "F05 room entry126 and F10 bounds2376; full transitions remain",
-        "New F33: extended64-frame run has6 case differences, all swapped raw NPC border slots7/8. Step0/4/255 matrix384 cases has107 failures, also entirely swapped slots. Original4022..403e publishes object ID7 and edge8. Edition mapping correction building; runtime post-fix pending."
-      ]
+        "New F33: extended64-frame run has6 case differences, all swapped raw NPC border slots7/8. Step0/4/255 matrix384 cases has107 failures, also entirely swapped slots. Original4022..403e publishes object ID7 and edge8. Edition mapping correction building; runtime post-fix pending.",
+        "Authored original/compiled1->2->1 round trip: settled room/previous/y/direction and registration count/retained slots match; x/time/animation phase excluded.",
+        "F33 completed:300270008a9;256x64-frame and384 step-boundary cases pass. Earlier building/pending description is historical."
+      ],
+      "remaining": "Remaining entry directions and room/resource transitions; F33 border correction verified."
     },
     {
       "id": "WP2-16",
       "requirement": "Room initialization/object lifecycle",
       "status": "Partially qualified; remaining scope open",
       "evidence": [
-        "F27 original initialization/room prefix and retained tail; full resource lifecycle remains"
-      ]
+        "F27 original initialization/room prefix and retained tail; full resource lifecycle remains",
+        "Authored original/compiled1->2->1 round trip: settled room/previous/y/direction and registration count/retained slots match; x/time/animation phase excluded."
+      ],
+      "remaining": "Complete resource/cache/object teardown and reload; authored1->2->1 now covered."
     },
     {
       "id": "WP2-17",
@@ -161,16 +181,20 @@
       "status": "Partially qualified; remaining scope open",
       "evidence": [
         "946 cel corpus,4032 overlap,16384 ordering; actual full-frame duplicate/background gaps being corrected",
-        "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open."
-      ]
+        "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open.",
+        "F41/F42:20 priority safety cases,10 sprite safety cases,946 original cels and predicate/relocation regressions PASS; intentional safe host differences documented."
+      ],
+      "remaining": "Graphics publication across full resource and restore lifecycle; invalid host rectangles/clipping resolved."
     },
     {
       "id": "WP2-18",
       "requirement": "Movement VM/scheduler interleaving",
       "status": "Partially qualified; remaining scope open",
       "evidence": [
-        "F23 IF/markers; original3834..3990 scheduler identified; actual integrated VM comparison remains"
-      ]
+        "F23 IF/markers; original3834..3990 scheduler identified; actual integrated VM comparison remains",
+        "F34-F37 actual compiled scheduler448 cases/3584 frames PASS, including exact planes and state/RNG; one persistent synthetic logic/six programs."
+      ],
+      "remaining": "Broader real logic scheduling and resource transition contexts; F34-F37 fixed-program scheduler verified."
     },
     {
       "id": "WP2-19",
@@ -180,8 +204,10 @@
         "F27 ST13 and genuine legacy12 cold restore; movement current/previous fields serialized; integrated history replay remains",
         "Original restore metadata loop51d4..520a dynamically resets step/cycle/count from view headers, preserves stored previous coordinates at that stage. Three controlled compiled cold restores match header-derived timing; no production timing fix needed. Graphics/publication/movement replay across restore remains open.",
         "F38 native14 movement globals cold restore, genuine12/13 compatibility and malformed-extension guards pass; previous-key8708 investigation pending.",
-        "F39:Native15 exact controller/key latches+block;22 memory/11 disk guards,genuine12/13/14 upgrade/restart checks pass; broader whole-room replay remains."
-      ]
+        "F39:Native15 exact controller/key latches+block;22 memory/11 disk guards,genuine12/13/14 upgrade/restart checks pass; broader whole-room replay remains.",
+        "Authored original/compiled1->2->1 round trip: settled room/previous/y/direction and registration count/retained slots match; x/time/animation phase excluded."
+      ],
+      "remaining": "Original-versus-CE movement/history replay after disk restore/restart across room/resource lifecycle."
     },
     {
       "id": "WP2-20",
@@ -190,20 +216,24 @@
       "evidence": [
         "F28 explicit pending boundaries; original byte leg-counter identified",
         "Private relocation-long-original.json: actual27c8, no stubs; from0,37 width1, isolated valid targets158,167 or0,167 and all-black scene each exceed10M original instructions/273638 candidate checks, including208358 checks after byte-counter rollover. No termination/equivalence claim for these censored runs; safe host termination must be qualified separately.",
-        "F40:five finite original searches match including byte rollover131203-check paired scene. Bounded262144-step prefix plus finite scan safely terminates far/empty scenes; explicit intentional host difference. Signed/unsafe geometry remains."
-      ]
+        "F40:five finite original searches match including byte rollover131203-check paired scene. Bounded262144-step prefix plus finite scan safely terminates far/empty scenes; explicit intentional host difference. Signed/unsafe geometry remains.",
+        "F41/F42:20 priority safety cases,10 sprite safety cases,946 original cels and predicate/relocation regressions PASS; intentional safe host differences documented."
+      ],
+      "remaining": "Caller integration through complete room/save lifecycle; signed predicate,priority safety,long search and impossible host termination resolved within stated scope."
     },
     {
       "id": "WP2-21",
       "requirement": "Prior Atari ST/DOS/broader regressions",
       "status": "Partially qualified; remaining scope open",
       "evidence": [
-        "F28 fresh native intro/bell/console/saves/DOS and475+4+62 broad checks; rerun after material changes"
-      ]
+        "F28 fresh native intro/bell/console/saves/DOS and475+4+62 broad checks; rerun after material changes",
+        "F41/F42 candidate40f8b94e: intro/YM,bell,chapel,saves,modern chooser,DOS11,475+4+62 PASS."
+      ],
+      "remaining": "Rerun applicable regressions after further material corrections; current F41/F42 suites pass."
     }
   ],
   "completion_gate": "Every row requires original and actual compiled CE evidence, resolved material discrepancies and integration coverage. Keep297 open until all requirements are demonstrated. Preserve34 open and experimental detection.",
-  "next_action": "Execute original1516 through real position/rendering paths and compare multiple objects/frames, then integrate actual VM scheduling.",
+  "next_action": "Finish finite room/resource lifecycle acceptance and original/compiled post-restore movement history; then reconcile integrated priority/control scenes and broader authored scheduler contexts. Do not regenerate completed scalar geometry matrices.",
   "original_frame_cases": {
     "cases": 256,
     "frames": 2048,
@@ -211,5 +241,6 @@
     "routine": "1516 through real animation/position/sprite paths",
     "stubs": [],
     "comparison": "F29-F32 correction candidate bc0f797f69f9aff960e8b52bf2f26c66431c93324b8418044e938469833b4949 passes256 cases/2048 frames.4096 planes/110100480 pixels compare directly by lossless RLE; all recorded state/RNG outputs match. Expanded flags/dimensions/scheduler/room/save boundaries remain."
-  }
+  },
+  "reconciliation": "Historical evidence strings retain original checkpoint wording. Each row remaining field is the current gap; later verified entries supersede obsolete building/pending claims. No whole-work-package equivalence inferred."
 }

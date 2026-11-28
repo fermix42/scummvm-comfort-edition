@@ -28,7 +28,7 @@
       "id": 2,
       "issue": 297,
       "status": "In progress",
-      "remaining": "Next: actual per-frame position/previous-position publication and motion/cycle/VM ordering. F28 ignored-horizon/automatic-priority/long-search and all other unqualified motion scope remain open."
+      "remaining": "Complete room/resource lifecycle and post-restore/restart movement history; integrated nondefault-priority/water/trigger scenes and wider authored scheduling. F24/F28/F40/F41/F42 supersede earlier pure-geometry/long-search pending entries."
     },
     {
       "id": 3,
@@ -1512,6 +1512,65 @@
         "blocked_flags": "0x4005",
         "variables_restored": true
       }
+    },
+    {
+      "id": "F41",
+      "contract": "Signed geometry safe priority-memory boundary",
+      "work_package": 2,
+      "original_status": "Verified — both",
+      "ce_status": "Intentional CE difference",
+      "original_contract": "Original293c accepts negative baseline under ignored horizon and signedword right-edge wrap; subsequent1c10 accesses outside row/priority arrays.20 controlled original cases record8 accepted out-of-range read cases.",
+      "compiled_before": {
+        "executable_sha256": "844066b136ab981cf83a6c4080729bd8546885aae1123c934cf3c960887ba25b",
+        "cases": 8,
+        "mismatches": 5,
+        "method": "Fixed-priority canary-backed safe subset, excluding wide32767 wrapping reads and all auto-table negative probes"
+      },
+      "evidence": [
+        "Private geometry-safety-original.json",
+        "Private geometry-safety-before/summary.json",
+        "Private geometry-safety-after/summary.json",
+        "Private geometry-safety-predicates/summary.json:15960+13976 validity,14736 priority,28480 relocation PASS"
+      ],
+      "limitations": [
+        "Safe host rejection is intentional, not emulation of unrelated original memory bytes.",
+        "Pure position predicate must remain equivalent; downstream renderer clipping separate.",
+        "Renderer clipping and room/resource lifecycle remain separate."
+      ],
+      "compiled_after": {
+        "executable_sha256": "c4d78e6fe39df88f6cea3b257afea5c89977f781871124ea35f77b97784d0b04",
+        "cases": 20,
+        "mismatches": 0,
+        "method": "Fixed and automatic priority, canary-backed logical plane; original pure validity retained"
+      }
+    },
+    {
+      "id": "F42",
+      "contract": "Safe sprite background rectangles and direct-cel destination clipping",
+      "work_package": 5,
+      "original_status": "Unsafe historical rendering intentionally excluded",
+      "ce_status": "Intentional CE difference",
+      "compiled_before": {
+        "executable_sha256": "b19e56d2b491a2c0e4fe6a5ccf1bfc876a67d083323b446c393074b090b5d6a3",
+        "cases": 10,
+        "failed_cases": 8
+      },
+      "compiled_after": {
+        "executable_sha256": "40f8b94e4b74c59bfe3ac9e3533dec033e970d86cd9284bb9ee72d4e0959795e",
+        "cases": 10,
+        "failed_cases": 0
+      },
+      "correction": "Exact-edition sprite list rejects nonpositive/partial/wrapped rectangles using widened arithmetic; direct cel drawing skips off-screen destinations while consuming source pixels.",
+      "evidence": [
+        "Private sprite-geometry-before/summary.json",
+        "Private sprite-geometry-after/summary.json",
+        "Private sprite-geometry-cels/summary.json:946 cels,3784 crops,1814124 pixels exact"
+      ],
+      "limitations": [
+        "Both native planes have allocated canary padding; no invalid host memory accesses used as evidence.",
+        "Ten synthetic2x2 cases establish safe host policy, not equality with unsafe original memory.",
+        "946 actual cel comparison retains its existing x8/y100,priority14/flat4 scope."
+      ]
     }
   ],
   "contracts": [
@@ -4334,6 +4393,12 @@
       "contract": "After262144 ST relocation steps, enumerate finite safe screen baselines; if none exists retain clamped geometric pose, previous=current,direction0,host no-movement flag, preserved priority/water/trigger and no fabricated completion.",
       "authorization": "Owner assignment explicitly preserves safe host boundaries and does not require unsafe original memory behavior; bounded host termination prevents an observed VM hang.",
       "evidence": "Original10M-instruction scenes censored; native before all-blocked exceeds5s, after terminates; finite original ordering qualified separately."
+    },
+    {
+      "status": "Intentional CE difference",
+      "contract": "F41/F42 safe priority bounds, complete background rectangles and clipped direct-cel destinations for exact ST1.0.",
+      "authorization": "Owner explicitly requires deterministic safe host equivalents instead of original unsafe memory behavior.",
+      "evidence": "Original F41 out-of-array reads; canary-contained compiled F41/F42 pre/post failures and 946 on-screen cel regression."
     }
   ],
   "github_pending_updates": [],
@@ -4796,6 +4861,23 @@
       ],
       "ce_executable_sha256": "295b07c3e6f0e66142819fc961a9ae61f3924bff32031c9cc89e6821545f5fb7",
       "production_change": "None: investigation disproved speculative timing-preservation correction."
+    },
+    {
+      "contract": "Authored beach/forest room and retained-registration round trip",
+      "work_package": 2,
+      "original_status": "Verified dynamic",
+      "ce_status": "Verified equivalent for recorded settled fields",
+      "coverage": "Two protected-original gameplay transitions1->2->1 with disk swaps; compiled authored route compares room/previous room,y100,direction0,count and retained slots[0,28]. Room2 count1,room1 count2.",
+      "evidence": [
+        "Private room-route-original-ready/summary.json",
+        "Private room-route-compiled/summary.json"
+      ],
+      "ce_executable_sha256": "40f8b94e4b74c59bfe3ac9e3533dec033e970d86cd9284bb9ee72d4e0959795e",
+      "limitations": [
+        "VBL versus host input transport: x/time/cel phase excluded.",
+        "Original initial room-route-original stopped during loading and is excluded; readiness corrected to drawn ego with initialization complete.",
+        "Two authored transitions do not establish all room/resource/cache/error paths."
+      ]
     }
   ],
   "regression_checkpoints": [
@@ -5091,6 +5173,25 @@
       "limitations": [
         "No equivalence claim for original censored searches; safe fallback is intentional.",
         "Signed/unsafe priority/graphics geometry and complete resource/room lifecycle remain open."
+      ]
+    },
+    {
+      "name": "F41/F42 geometry and authored room round trip",
+      "executable_sha256": "40f8b94e4b74c59bfe3ac9e3533dec033e970d86cd9284bb9ee72d4e0959795e",
+      "results": [
+        "20 safe priority cases and10 sprite safety cases PASS",
+        "946 original cels/3784 crops/1814124 pixels exact",
+        "15960+13976 validity,14736 priority,28480 relocation PASS",
+        "448 scheduler cases/3584 frames and seven long-search cases PASS",
+        "Authored original/CE beach->forest->beach recorded lifecycle fields PASS",
+        "Unskipped intro/hat/original beach/YM trace PASS",
+        "Bell/save-load half-swing2.93002s PASS",
+        "Chapel paging/full echo,CE shortcuts/autosave/slot0/cold restore,modern chooser,DOS format11 PASS",
+        "475 CxxTest+4 CE+62 Snatcher PASS"
+      ],
+      "limitations": [
+        "Working tree includes unrelated owner changes; private provenance records source hashes.",
+        "No WP2 closure, full dispatch qualification or detection promotion."
       ]
     }
   ]

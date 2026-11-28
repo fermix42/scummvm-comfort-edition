@@ -20,6 +20,7 @@ def main():
     for name in ('exe', 'tos', 'disk-a', 'disk-b', 'interpreter', 'hatari-tools', 'artifacts'):
         ap.add_argument('--' + name, type=Path, required=True)
     ap.add_argument('--skip-intro', action='store_true')
+    ap.add_argument('--room-route', action='store_true', help='Observe authored beach/forest return route instead of restart')
     args = ap.parse_args()
     prg = args.interpreter.read_bytes()
     assert hashlib.sha256(prg).hexdigest() == IDENTITY
@@ -110,6 +111,44 @@ def main():
         assert ({97, 1} if args.skip_intro else {97, 104, 1}).issubset(rooms), rooms
         report['startup_states'] = states
         report['beach_before_move'] = snapshot()
+        if args.room_route:
+            # Real authored scripts, protected original disks and physical IKBD
+            # service. Sampling is at VBL boundaries, not interpreter entries.
+            # Do not claim exact first-frame entry coordinates from these samples.
+            transitions = []
+            for scan, destination in ((77, 2), (75, 1)):
+                departure = snapshot()
+                c.key(scan)
+                samples = []
+                for _ in range(1000):
+                    disks()
+                    c.step(6)
+                    current = snapshot()
+                    samples.append(current)
+                    ready = current['registration']['objects'] and current['registration']['objects'][0]['flags'] & 1
+                    if current['room'] == destination and ready and not current['variables'][13]:
+                        break
+                else:
+                    raise AssertionError(('Room route did not arrive', destination, samples[-1]))
+                c.key(scan)
+                c.step(60)
+                arrival = snapshot()
+                assert arrival['room'] == destination and arrival['ego']['direction'] == 0, arrival
+                assert arrival['variables'][2] == departure['room'], arrival
+                assert arrival['registration']['active_count'] >= 1, arrival
+                transitions.append(dict(departure=departure, first_observed=samples[-1], settled=arrival,
+                                        samples=samples))
+                print('Original route', departure['room'], '->', destination, flush=True)
+            report['room_transitions'] = transitions
+            report['result'] = 'PASS: original authored beach/forest round trip'
+            report['limitations'] = ['Original-only gameplay evidence; no CE equivalence claim',
+                                     'VBL sampling may observe entry after several script/motion updates',
+                                     'Two authored room transitions; not complete room/resource qualification']
+            c.close()
+            assert before == {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in (args.disk_a, args.disk_b)}
+            report['source_disks_unchanged'] = True
+            (args.artifacts / 'summary.json').write_text(json.dumps(report, indent=2) + '\n')
+            return
         c.command('keydown 72')
         c.step(30)
         c.command('keyup 72')

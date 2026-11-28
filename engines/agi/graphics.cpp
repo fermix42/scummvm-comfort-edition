@@ -23,6 +23,7 @@
 #include "common/file.h"
 #include "common/textconsole.h"
 #include "engines/util.h"
+#include "engines/ce_test_cli.h"
 
 #include "graphics/cursorman.h"
 #include "graphics/paletteman.h"
@@ -509,6 +510,20 @@ byte GfxMgr::getColor(int16 x, int16 y) const {
 /**
  * Returns a priority from the priority screen
  */
+byte *GfxMgr::testCLISwapPriorityScreen(byte *replacement) {
+	if (!CETestCLI::active()) return nullptr;
+	byte *previous = _priorityScreen;
+	_priorityScreen = replacement;
+	return previous;
+}
+
+byte *GfxMgr::testCLISwapVisualScreen(byte *replacement) {
+	if (!CETestCLI::active()) return nullptr;
+	byte *previous = _gameScreen;
+	_gameScreen = replacement;
+	return previous;
+}
+
 byte GfxMgr::getPriority(int16 x, int16 y) const {
 	int offset = y * SCRIPT_WIDTH + x;
 

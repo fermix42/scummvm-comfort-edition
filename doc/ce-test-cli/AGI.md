@@ -459,3 +459,53 @@ publication. Ignored horizon, automatic priority, other dimensions, signed-wrap
 geometry, very long searches/byte leg-counter rollover, impossible-position
 termination and caller scheduling remain separate. Original script/resources
 and owner installations are unchanged.
+
+## Safe geometry and authored room round trip (F41/F42)
+
+The exact KQ2 ST target retains the original signed-word `checkPosition`
+predicate. Original execution of 20 geometry cases establishes eight accepted
+states whose subsequent priority lookup reads beyond logical row/priority arrays.
+The native implementation rejects negative/off-screen baselines, nonpositive
+widths and widened right edges beyond 160 before any priority/table lookup.
+This is an intentional host safety boundary, not equivalence with unrelated
+original memory contents. The original predicate itself is unchanged.
+
+`agi_atarist_geometry_safety_oracle.py` records original predicate/read-address
+evidence without helper stubs. `test_kq2_atarist_geometry_safety.py` compares the
+compiled predicate and safe priority contract. All 20 fixed/automatic cases pass;
+the valid eight-case baseline subset had five discrepancies. Canary allocations
+contain all probed addresses. Unsafe automatic-table accesses and the original
+small-canary wide-wrap cases were excluded from baseline execution.
+
+`test_kq2_atarist_sprite_geometry.py` checks ten fixed direct-cel/list cases with
+allocated padding around both logical planes. Before correction eight cases fail:
+row aliasing, padding writes, and incorrectly admitted background rectangles.
+The exact-target sprite list now admits only complete positive rectangles within
+160x168 using widened arithmetic. Direct cel drawing clips each destination pixel
+while consuming the complete source bitmap. All ten cases pass after correction.
+These safety cases deliberately do not emulate unsafe historical rendering.
+All 946 original on-screen cels still match (3,784 plane crops, 1,814,124 pixels).
+
+Reproduce using the existing private game/original reports and a new artifacts
+directory for each run. `agi_atarist_replay_predicates.py --original <capture> ...`
+reuses validated original scalar captures, checks identity/counts and rejects
+explicit invalid/incomplete markers. It does not regenerate original matrices.
+
+`agi_atarist_original_restart.py --skip-intro --room-route` executes the protected
+original disks through hidden Hatari IKBD input, including disk swapping. It waits
+for drawn ego and completed room initialization, then records beach1 -> forest2
+-> beach1. `test_kq2_atarist_room_route.py --original <summary.json>` executes the
+same authored route in compiled CE. Settled room/previous room, baseline,
+stopped direction, active count and retained slots agree: room2 has count1 and
+slots[0,28]; return to room1 has count2 and the same retained slots. No scripts or
+resources are substituted. VBL and host input timing differ, so x, elapsed time
+and animation phase are explicitly excluded. The initial original probe that
+sampled during loading is excluded. This is two actual room transitions, not
+complete room/resource lifecycle qualification.
+
+The F41 candidate is `c4d78e6fe39df88f6cea3b257afea5c89977f781871124ea35f77b97784d0b04`;
+the F42 candidate is `40f8b94e4b74c59bfe3ac9e3533dec033e970d86cd9284bb9ee72d4e0959795e`.
+Both are private validation copies from the authoritative working tree, which
+also contains unrelated owner changes. Neither is an owner installation update.
+Earlier sections retain their historical scope; the qualification/acceptance
+ledgers record subsequent evidence and current remaining work.

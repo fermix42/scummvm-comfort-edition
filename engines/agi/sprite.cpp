@@ -99,6 +99,17 @@ void SpritesMgr::buildSpriteListAdd(uint16 givenOrderNr, ScreenObjEntry *screenO
 	if (!(_vm->_game.dirView[screenObj->currentViewNr].flags & RES_LOADED))
 		return;
 
+	if (_vm->isKQ2AtariST10()) {
+		// Original signed-word geometry can escape the logical planes. A
+		// retained sprite needs a complete, safe background rectangle; unlike
+		// direct add.to.pic drawing, partial rectangles are not registered.
+		const int x = screenObj->xPos, y = screenObj->yPos;
+		const int width = screenObj->xSize, height = screenObj->ySize;
+		if (width <= 0 || height <= 0 || x < 0 || x + width > SCRIPT_WIDTH ||
+		    y >= SCRIPT_HEIGHT || y - height + 1 < 0)
+			return;
+	}
+
 	spriteEntry.givenOrderNr = givenOrderNr;
 //	warning("sprite add objNr %d", screenObjPtr->objectNr);
 	if (screenObj->flags & fFixedPriority) {
@@ -131,7 +142,7 @@ void SpritesMgr::buildSpriteListAdd(uint16 givenOrderNr, ScreenObjEntry *screenO
 		return;
 	}
 	int16 xRight = spriteEntry.xPos + spriteEntry.xSize;
-	if (xRight > SCRIPT_HEIGHT) {
+	if (xRight > (_vm->isKQ2AtariST10() ? SCRIPT_WIDTH : SCRIPT_HEIGHT)) {
 		warning("buildSpriteListAdd(): ignoring screen obj %d, b/c rightPos (%d) > %d", screenObj->objectNr, xRight, SCRIPT_WIDTH);
 		return;
 	}
@@ -272,7 +283,14 @@ void SpritesMgr::drawCel(ScreenObjEntry *screenObj) {
 		for (int16 loopX = 0; loopX < celWidth; loopX++) {
 			curColor = *celDataPtr++;
 
-			if (curColor != celClearKey) {
+			// Direct add.to.pic can bypass sprite-list rectangle validation.
+			// Test widened coordinates, not the wrapped int16 cursor. Advance
+			// through every source pixel even when its destination is clipped.
+			const int pixelX = int(baseX) + loopX;
+			const int pixelY = int(screenObj->yPos) - remainingCelHeight + 1;
+			const bool onScreen = !_vm->isKQ2AtariST10() ||
+				(pixelX >= 0 && pixelX < SCRIPT_WIDTH && pixelY >= 0 && pixelY < SCRIPT_HEIGHT);
+			if (curColor != celClearKey && onScreen) {
 				screenPriority = _gfx->getPriority(curX, curY);
 				if (screenPriority <= 2) {
 					// control data found

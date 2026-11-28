@@ -113,7 +113,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
 			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm",
 			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "condition_markers", "sound_driver", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
-			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "fix_position", "collision", "priority_check", "rng_motion_phase", "registry_lifecycle", "movement_frames", "movement_scheduler", "movement_persistence", "movement_reject_load", "direction_input", "relocation_search"};
+			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "fix_position", "collision", "priority_check", "rng_motion_phase", "registry_lifecycle", "movement_frames", "movement_scheduler", "movement_persistence", "movement_reject_load", "direction_input", "relocation_search", "geometry_safety", "sprite_geometry"};
 		bool known = false;
 		for (const char *name : kinds)
 			known = known || kind == name;
@@ -151,6 +151,76 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 				if (!v->isIntegerNumber() || v->asIntegerNumber() < 0 || v->asIntegerNumber() > 255)
 					return fail("invalid_fixture_byte");
 			}
+		}
+		if (kind == "sprite_geometry") {
+			const int index = CETestCLI::intField(entry, "resource", 0);
+			if (!isKQ2AtariST10() || index > 9) return fail("invalid_sprite_geometry");
+			const int positions[][2] = {{0,1},{158,167},{159,100},{160,100},{-1,100},
+				{80,0},{80,-1},{80,168},{32767,100},{-32768,100}};
+			const int x = positions[index][0], y = positions[index][1];
+			const int padding = 65536, planeSize = SCRIPT_WIDTH * SCRIPT_HEIGHT;
+			Array<byte> visual, priority;
+			visual.resize(padding * 2); priority.resize(padding * 2);
+			memset(visual.data(), 1, visual.size()); memset(priority.data(), 4, priority.size());
+			struct RestorePlanes {
+				GfxMgr &gfx; byte *visual, *priority;
+				RestorePlanes(GfxMgr &g, byte *v, byte *p) : gfx(g),
+					visual(g.testCLISwapVisualScreen(v)), priority(g.testCLISwapPriorityScreen(p)) {}
+				~RestorePlanes() { gfx.testCLISwapVisualScreen(visual); gfx.testCLISwapPriorityScreen(priority); }
+			} planes(*_gfx, visual.data() + padding, priority.data() + padding);
+			byte pixels[] = {12,12,12,12};
+			AgiViewCel cel = {}; cel.width = 2; cel.height = 2; cel.clearKey = 15; cel.rawBitmap = pixels;
+			ScreenObjEntry obj = _game.screenObjTable[0];
+			obj.objectNr = 1; obj.xPos = x; obj.yPos = y; obj.xSize = 2; obj.ySize = 2;
+			obj.priority = 6; obj.flags = fFixedPriority; obj.celData = &cel;
+			_sprites->drawCel(&obj);
+			int outside = 0, mismatches = 0, painted = 0;
+			for (int n = 0; n < padding * 2; ++n) {
+				const int offset = n - padding;
+				const bool logical = offset >= 0 && offset < planeSize;
+				const int px = logical ? offset % SCRIPT_WIDTH : -1;
+				const int py = logical ? offset / SCRIPT_WIDTH : -1;
+				const bool ink = logical && px >= x && px < x + 2 && py >= y - 1 && py <= y;
+				if (!logical && (visual[n] != 1 || priority[n] != 4)) ++outside;
+				if (logical && (visual[n] != (ink ? 12 : 1) || priority[n] != (ink ? 6 : 4))) ++mismatches;
+				if (logical && visual[n] == 12) ++painted;
+			}
+			SpriteList list;
+			_sprites->buildSpriteListAdd(0, &obj, list);
+			JSONObject result; result["kind"] = new JSONValue(kind);
+			result["registered"] = new JSONValue(!list.empty());
+			result["outside_writes"] = new JSONValue((long long)outside);
+			result["pixel_mismatches"] = new JSONValue((long long)mismatches);
+			result["painted"] = new JSONValue((long long)painted);
+			_sprites->freeList(list);
+			results.push_back(new JSONValue(result)); continue;
+		}
+		if (kind == "geometry_safety") {
+			const int index = CETestCLI::intField(entry, "resource", 0);
+			const int automatic = CETestCLI::intField(entry, "value", 0);
+			if (!isKQ2AtariST10() || index > 9 || automatic > 1) return fail("invalid_geometry_fixture");
+			const int geometry[][4] = {{0,0,1,1},{80,-1,6,32},{80,-31,6,32},{80,-32,6,32},
+				{32767,100,2,32},{32767,100,49,32},{160,100,1,32},{158,167,1,32},{159,167,1,32},{0,168,1,32}};
+			const int *g = geometry[index];
+			// Canary-backed allocation makes the old fixed-priority out-of-plane
+			// reads deterministic and safe to observe. Logical plane is still
+			// exactly160x168; padding is not valid scene data. No renderer runs.
+			Array<byte> guarded; guarded.resize(65536 + 65536);
+			memset(guarded.data(), 4, guarded.size());
+			struct RestorePlane {
+				GfxMgr &gfx; byte *previous;
+				RestorePlane(GfxMgr &g, byte *plane) : gfx(g), previous(g.testCLISwapPriorityScreen(plane)) {}
+				~RestorePlane() { gfx.testCLISwapPriorityScreen(previous); }
+			} plane(*_gfx, guarded.data() + 65536);
+			ScreenObjEntry obj;
+			obj.objectNr = 1; obj.xPos = g[0]; obj.yPos = g[1]; obj.xSize = g[2]; obj.ySize = g[3];
+			obj.flags = fIgnoreHorizon | (automatic ? 0 : fFixedPriority); obj.priority = 4;
+			_game.horizon = 36;
+			JSONObject result; result["kind"] = new JSONValue(kind);
+			result["position_valid"] = new JSONValue(checkPosition(&obj));
+			result["priority_valid"] = new JSONValue(checkPriority(&obj));
+			result["priority"] = new JSONValue((long long)obj.priority);
+			results.push_back(new JSONValue(result)); continue;
 		}
 		if (kind == "direction_input") {
 			const int keyIndex = CETestCLI::intField(entry, "resource", 0);
