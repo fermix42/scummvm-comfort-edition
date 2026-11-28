@@ -317,3 +317,11 @@ It returns validity and whether the local object stayed unchanged. Common
 mementos restore the temporary global horizon. No graphics, collision, resource,
 fix-position search or live object mutation occurs. Out-of-screen/zero-size
 values qualify only the pure predicate, not downstream graphics access.
+
+`agi_atarist_position_valid_differential.py --actual-cel-shapes` independently
+walks all186 original views/946 cels to generate boundary inputs for all178
+unique width/height pairs. This adds13,976 predicate comparisons (actual maximum
+width49,height75), alongside the default15,960 synthetic/signed-overflow cases.
+The two suites count comparisons, not a claim of distinct/exhaustive full-state
+inputs. Original293c runs without helper stubs; no downstream invalid-coordinate
+graphics access is executed by either fixture.

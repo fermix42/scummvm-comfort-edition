@@ -11,7 +11,7 @@ import itertools
 import json
 from pathlib import Path
 import struct
-from audit_agi_atarist import IDENTITY
+from audit_agi_atarist import IDENTITY, view_inventory
 from test_cli_client import Client
 from test_kq2_atarist import enter_game
 
@@ -50,6 +50,7 @@ def main():
         ap.add_argument('--'+name,type=Path,required=True)
     ap.add_argument('--exe',type=Path)
     ap.add_argument('--original-only',action='store_true')
+    ap.add_argument('--actual-cel-shapes',action='store_true')
     args=ap.parse_args()
     args.artifacts.mkdir(parents=True,exist_ok=False)
     prg=args.interpreter.read_bytes()
@@ -60,9 +61,24 @@ def main():
             (-32768,-256,-169,-168,-100,-20,-1,0,1,19,20,35,36,37,167,168,255,511,32767),
             ((0,0),(1,1),(10,20),(150,100),(159,167),(160,168),(255,255)),
             (0,36,167,255),(0,1))]
+    shape_corpus=None
+    if args.actual_cel_shapes:
+        disks=[(args.game/f'kq2st{i}.img').read_bytes() for i in (1,2)]
+        views=view_inventory(disks)
+        cels=[c for v in views['resources'] for loop in v['loops'] for c in loop]
+        shapes=sorted({(c['width'],c['height']) for c in cels})
+        shape_corpus=dict(views=len(views['resources']),cels=len(cels),unique_shapes=len(shapes),
+            max_width=max(w for w,h in shapes),max_height=max(h for w,h in shapes),
+            source_disks_sha256=[hashlib.sha256(d).hexdigest() for d in disks])
+        assert len(cels)==946 and len(shapes)==178
+        cases=[dict(kind='position_valid',x_word=x,y_word=y,width=w,height=h,horizon=36,ignore_horizon=ignore)
+            for w,h in shapes
+            for x in sorted({0,159-w,160-w,159})
+            for y in sorted({-h,1-h,h-2,h-1,h,35,36,37,167,168})
+            for ignore in (0,1)]
     expected=capture(prg,cases)
     (args.artifacts/'original.json').write_text(json.dumps(dict(cases=cases,results=expected,
-        original_interpreter_sha256=IDENTITY,stubbed_helpers=[]),indent=2)+'\n',encoding='utf-8')
+        original_interpreter_sha256=IDENTITY,shape_corpus=shape_corpus,stubbed_helpers=[]),indent=2)+'\n',encoding='utf-8')
     if args.original_only:
         print(json.dumps(dict(original_predicates=len(cases))))
         return
@@ -83,7 +99,7 @@ def main():
         for case,want,got in zip(cases,expected,actual)]
     failures=[x for x in comparisons if not x['equal']]
     report=dict(result='MISMATCH' if failures else 'PASS',predicate_cases=len(cases),mismatches=len(failures),
-        first_divergence=failures[0] if failures else None,original_interpreter_sha256=IDENTITY,
+        first_divergence=failures[0] if failures else None,original_interpreter_sha256=IDENTITY,shape_corpus=shape_corpus,
         ce_executable_sha256=hashlib.sha256(args.exe.read_bytes()).hexdigest(),comparisons=comparisons,
         limitations=['Pure validity predicate only; no collision/priority/fix-position or full motion qualification',
             'Selected signed16-bit coordinates and byte dimensions/horizons, including arithmetic-wrap boundaries',

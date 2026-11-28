@@ -28,6 +28,14 @@ bool AgiEngine::checkPosition(ScreenObjEntry *screenObj) {
 	bool result = true; // position is fine
 	debugC(4, kDebugLevelSprites, "check position @ %d, %d", screenObj->xPos, screenObj->yPos);
 
+	if (isKQ2AtariST10()) {
+		// Original $293c: word additions, right edge159, and y+height>0.
+		// Partial sprites above the picture are allowed when horizon is ignored.
+		return screenObj->xPos >= 0 && int16(screenObj->xPos + screenObj->xSize) <= SCRIPT_WIDTH - 1 &&
+			int16(screenObj->yPos + screenObj->ySize) > 0 && screenObj->yPos <= SCRIPT_HEIGHT - 1 &&
+			((screenObj->flags & fIgnoreHorizon) || screenObj->yPos > _game.horizon);
+	}
+
 	if (screenObj->xPos < 0) {
 		result = false;
 	} else {
