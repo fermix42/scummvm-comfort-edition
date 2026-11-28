@@ -8,6 +8,8 @@ Lua evaluator, memory editor or achievement-award command.
 Read [RESULTS.md](RESULTS.md) for tested capabilities and limitations. A capability
 being implemented does not imply that its runtime pilot has passed.
 The edition-specific production paths are explained in [MI4.md](MI4.md).
+Engine save/load work must follow [the CE save-slot policy](SAVE-SLOT-POLICY.md),
+including its integration checks and documented engine exceptions.
 
 ## Start and isolate
 

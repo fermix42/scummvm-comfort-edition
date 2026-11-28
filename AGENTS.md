@@ -40,6 +40,20 @@ research and private evidence. Make future fixes in this checkout.
 
 Prefer the opt-in native test interface for supported gameplay regressions. Read doc/ce-test-cli/README.md and RESULTS.md for protocol, isolation, tested renderer/engine boundaries and current evidence. Use this worktree's clean-environment script. Keep the validated integration worktree and accepted binaries unchanged. Do not use desktop input automation for these tests.
 
+## Permanent CE save-slot policy
+
+Before adding an engine or changing saving, loading, autosave, save metadata or
+either save chooser, read [the CE save-slot policy](doc/ce-test-cli/SAVE-SLOT-POLICY.md).
+It is the required contract for future engine work, not just an audit report.
+Use the shared manual-slot policy hook and chooser; enforce the same restrictions
+in the backend before any file or index write. For autosave engines, slot 0 is
+reserved, labeled Autosave and protected against manual saving. Loading an
+autosave must never overwrite the file being loaded. Preserve documented engine
+exceptions, legacy saves and session ownership. Do not invent another per-engine
+reservation convention. Validate empty and occupied reserved slots, manual-write
+rejection, automatic saving and non-destructive restores; record runtime gaps
+explicitly. Update the policy's engine table when adding or changing a policy.
+
 ## Permanent CE storage policy
 
 Strict portable storage was accepted as functionally complete on November 8,
