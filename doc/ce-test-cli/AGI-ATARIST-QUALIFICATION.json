@@ -33,8 +33,8 @@
     {
       "id": 3,
       "issue": 298,
-      "status": "In progress",
-      "remaining": "All issue scope not explicitly qualified remains outstanding"
+      "status": "Qualified",
+      "remaining": "No known unresolved core parser/dictionary/said contract; finite evidence and UI/hardware boundaries in AGI-ATARIST-WP3-ACCEPTANCE.json. Parent/final acceptance remains open."
     },
     {
       "id": 4,
@@ -1680,6 +1680,65 @@
         "sound_aliases": 3,
         "cold_save_scenarios": 3,
         "production_regression_executable_sha256": "b23923269e9128aeedc9372ce552766638d417322bd834bc0b511ce7c288518b"
+      }
+    },
+    {
+      "id": "F46",
+      "contract": "Original normal command editor accepts79 bytes; native prompt truncated to37",
+      "work_package": 3,
+      "original_status": "Verified static and dynamic",
+      "ce_status": "Verified equivalent for valid normal-editor/parser length and stream contracts",
+      "original_addresses": [
+        "6a7c normal editor",
+        "6b06 count<$4f guard",
+        "9200 current input",
+        "9252 previous input",
+        "4362 parser"
+      ],
+      "compiled_before": {
+        "executable_sha256": "92d478fa69b5e80e9d75031cc53269df35baa61f8575c54b268980dc8734bfa4",
+        "evidence": "Private wp3-parser-length-before/summary.json",
+        "effect": "Actual45-character input becomes37-character unknown token; original full-system response retains45."
+      },
+      "evidence": [
+        "Private wp3-original-parser-limits/summary.json (actual seven-command lifecycle; console response normalized from raw log)",
+        "Private wp3-editor-original.json (actual editor+Return+parser; only570a display output intercepted)",
+        "Private wp3-parser-length-original/original.json (13 new long parser boundaries)",
+        "Private wp3-parser-length-after/summary.json",
+        "Private wp3-parser79-final/summary.json",
+        "Private wp3-parser-corpora79-final/summary.json",
+        "Private wp3-final-provenance.json"
+      ],
+      "correction": "Exact target gets79-byte normal prompt limit,82-byte prompt/history buffers and sufficient physical console rows. Unknown substitution uses original character-stream wrapping rather than pre-wrapping the expanded token. Other editions retain existing limits.",
+      "limitations": [
+        "Full-system85-character attempts did not reliably submit/settle and are INCOMPLETE/excluded; they do not establish a production discrepancy.",
+        "Actual normal prompt through45 bytes and recovery is verified separately from direct original79/85 editor CPU guard.",
+        "First original-console normalization retained a wrapped cursor echo/inserted whitespace inside token; excluded comparison, corrected baseline independently shows37 versus45.",
+        "Original79/85 editor guard/Return/parser uses explicit570a display boundary; protected-game pipeline separately covers input through45 and recovery.",
+        "Native prompt/response row containment visually reviewed;85->79 has no extra acknowledgement. No full-system79/85 or pixel-equality claim."
+      ],
+      "compiled_after": {
+        "executable_sha256": "fcd5824fad1ae89afd20ce85fa9b87f610871f18a0d41a9f3a4cbd2f7cbae350",
+        "result": "PASS",
+        "new_parser_boundaries": 13,
+        "native_phases": 9,
+        "original_editor_lengths": [
+          0,
+          37,
+          38,
+          45,
+          79,
+          85
+        ],
+        "retained_lengths": [
+          0,
+          37,
+          38,
+          45,
+          79,
+          79
+        ],
+        "private_provenance": "wp3-final-provenance.json"
       }
     }
   ],
@@ -4291,11 +4350,11 @@
     },
     {
       "name": "motion/collision",
-      "original_status": "Inferred",
-      "ce_status": "Unsupported",
-      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
+      "original_status": "Verified dynamic",
+      "ce_status": "Verified equivalent within qualified WP2 contracts",
+      "disposition": "WP2 acceptance matrix reconciles movement/collision/room/restore integration; whole interpreter unfinished.",
       "limitations": [
-        "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
+        "Qualified through linked finite acceptance matrices and actual original/compiled integration; not exhaustive machine-state enumeration or whole-interpreter approval."
       ],
       "implementation_commits": [],
       "established_bounded_evidence": [
@@ -4305,28 +4364,30 @@
         "F24 pure position-validity:15960 synthetic +13976 actual-cel-shape boundary comparisons; current predicate state unchanged. Collision/priority/fix search separate.",
         "F25 collision eligibility:1024 direct+1024 stop.motion-then-predicate cases; original registered count/pointers retained. Full active-list lifecycle separate.",
         "Priority/water/trigger predicate:14736 cases incl all168 default bands and39 actual widths. Existing CE helper retained.",
-        "F28:1440 relocation comparisons, no original helper stubs; horizon pre-clamp removed and ego lateral probes restored for exact edition."
+        "F28:1440 relocation comparisons, no original helper stubs; horizon pre-clamp removed and ego lateral probes restored for exact edition.",
+        "All21 WP2 requirements reconciled;297 completed,4d59756e42f; F45 alias notifications additionally qualified."
       ],
       "remaining_qualification": [
-        "Full position validation, priority/collision/fixPosition spiral, blocks, edge flags and complete motion scheduling"
+        "No known unresolved WP2 contract; input cadence,loader errors,full text/video/audio and full-game scenarios remain their packages."
       ]
     },
     {
       "name": "parser/dictionary/said",
-      "original_status": "Inferred",
-      "ce_status": "Unsupported",
-      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
+      "original_status": "Verified dynamic",
+      "ce_status": "Verified equivalent within qualified WP3 contracts",
+      "disposition": "Core parser/dictionary/said qualified; input hardware and UI rendering remain separate packages.",
       "limitations": [
-        "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
+        "Qualified through linked finite acceptance matrices and actual original/compiled integration; not exhaustive machine-state enumeration or whole-interpreter approval."
       ],
       "implementation_commits": [],
       "established_bounded_evidence": [
         "F02 dictionary/parser matrix; e67da895a00",
         "F11 raw count and acceptance-byte said semantics /11700 cases; 723c583ae57",
-        "F16 preserved word spelling/unknown token matrix3342; 4309a3c3b53"
+        "F16 preserved word spelling/unknown token matrix3342; 4309a3c3b53",
+        "Qualified WP3 acceptance matrix; original/compiled corpus,authored prompt recovery and original79-byte editor boundary; F46 finalfcd5824f."
       ],
       "remaining_qualification": [
-        "Full parser/input/script integration and remaining string commands"
+        "Physical input/controller/editor cadence and alternative command-window UI are WP6; generalized text/font/raster behavior is WP5/WP6."
       ]
     },
     {
@@ -5129,6 +5190,32 @@
         "Sound fixture restores gameplay state/resources and stops audio; diagnostic history retained, each scenario uses a fresh disposable process. Rejected second-YM setup excluded.",
         "Other raw memory-layout aliases,current-picture/debug/cache globals,remaining load/call/scheduler transitions and sound replacement/timer behavior remain their functional contracts."
       ]
+    },
+    {
+      "id": "parser.ST10.complete_acceptance",
+      "work_package": 3,
+      "original_status": "Verified dynamic",
+      "ce_status": "Verified equivalent within documented WP3 scope",
+      "executable_sha256": "fcd5824fad1ae89afd20ce85fa9b87f610871f18a0d41a9f3a4cbd2f7cbae350",
+      "coverage": {
+        "dictionary_entries": 477,
+        "parser_inputs": 2489,
+        "preserved_text_inputs": 3342,
+        "said_outcomes": 11700,
+        "new_length_cases": 13,
+        "native_integration_phases": 9
+      },
+      "evidence": [
+        "AGI-ATARIST-WP3-ACCEPTANCE.json",
+        "Private wp3-final-provenance.json"
+      ],
+      "limitations": [
+        "Full-system85-character attempts did not reliably submit/settle and are INCOMPLETE/excluded; they do not establish a production discrepancy.",
+        "Actual normal prompt through45 bytes and recovery is verified separately from direct original79/85 editor CPU guard.",
+        "First original-console normalization retained a wrapped cursor echo/inserted whitespace inside token; excluded comparison, corrected baseline independently shows37 versus45.",
+        "Original79/85 editor guard/Return/parser uses explicit570a display boundary; protected-game pipeline separately covers input through45 and recovery.",
+        "Native prompt/response row containment visually reviewed;85->79 has no extra acknowledgement. No full-system79/85 or pixel-equality claim."
+      ]
     }
   ],
   "regression_checkpoints": [
@@ -5520,6 +5607,30 @@
       "limitations": [
         "Full native gameplay receipts belong to b239;92d adds only a fixed sound fixture. Final broad unit receipt PASS.",
         "No owner installation/release/detection change; other VM contracts remain open."
+      ]
+    },
+    {
+      "name": "F46 and final WP3 qualification",
+      "executable_sha256": "fcd5824fad1ae89afd20ce85fa9b87f610871f18a0d41a9f3a4cbd2f7cbae350",
+      "results": [
+        "wp3-parser79-final PASS",
+        "wp3-parser-corpora79-final PASS",
+        "wp3-final-intro PASS",
+        "wp3-final-bell PASS",
+        "wp3-final-console PASS",
+        "wp3-final-DOS PASS",
+        "wp3-final-keys-saves PASS",
+        "wp3-final-modern PASS",
+        "wp3-final-registration PASS",
+        "wp3-final-moving-restore PASS",
+        "wp3-final-movement-saves PASS",
+        "Clean build zero warnings/errors",
+        "475 CxxTest debug/release+4 CE+62 Snatcher PASS"
+      ],
+      "private_provenance": "wp3-final-provenance.json",
+      "limitations": [
+        "Original full-system overcapacity attempts excluded; independent editor CPU boundary retained.",
+        "Core parser qualification is not whole interpreter approval; owner installations unchanged."
       ]
     }
   ]

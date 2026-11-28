@@ -881,17 +881,21 @@ void TextMgr::promptKeyPress(uint16 newKey) {
 		return;
 	}
 
-	if (_messageState.dialogue_Open) {
-		maxChars = TEXT_STRING_MAX_SIZE - 4;
+	if (_vm->isKQ2AtariST10()) {
+		maxChars = 79; // Original $6b06 tests the input count against $4f.
 	} else {
-		maxChars = TEXT_STRING_MAX_SIZE - (_vm->getVersion() < 0x2000 ? 2 : strlen(_vm->_game.getString(0)));
+		if (_messageState.dialogue_Open) {
+			maxChars = TEXT_STRING_MAX_SIZE - 4;
+		} else {
+			maxChars = TEXT_STRING_MAX_SIZE - (_vm->getVersion() < 0x2000 ? 2 : strlen(_vm->_game.getString(0)));
+		}
+
+		if (_promptCursorPos)
+			maxChars--;
+
+		if (scriptsInputLen < maxChars)
+			maxChars = scriptsInputLen;
 	}
-
-	if (_promptCursorPos)
-		maxChars--;
-
-	if (scriptsInputLen < maxChars)
-		maxChars = scriptsInputLen;
 
 	inputEditOn();
 
@@ -929,7 +933,15 @@ void TextMgr::promptKeyPress(uint16 newKey) {
 			if (_vm->isKQ2AtariST10() && !_vm->_words->getUnknownAtariWord().empty()) {
 				const Common::String message = Common::String::format("I don't understand \"%s\".", _vm->_words->getUnknownAtariWord().c_str());
 				_vm->testCLIRecordSystemPrint(message);
-				printV1Text(message.c_str());
+				// Original $4c52 emits the unknown word into the character
+				// stream without pre-wrapping its expanded length. The ST
+				// console then wraps at40 columns, including inside the word.
+				Common::String wrapped;
+				for (uint start = 0; start < message.size(); start += FONT_COLUMN_CHARACTERS) {
+					if (start) wrapped += '\n';
+					wrapped += message.substr(start, FONT_COLUMN_CHARACTERS);
+				}
+				printV1WrappedText(wrapped.c_str());
 			}
 			promptRedraw();
 		}
@@ -1022,6 +1034,13 @@ void TextMgr::promptRedraw() {
 }
 
 void TextMgr::appendV1TextLine(const Common::String &line) {
+	if (_vm->isKQ2AtariST10() && line.size() > FONT_COLUMN_CHARACTERS) {
+		// Long entered commands occupy physical console rows, just as the
+		// original character stream wraps at40 columns.
+		for (uint start = 0; start < line.size(); start += FONT_COLUMN_CHARACTERS)
+			appendV1TextLine(line.substr(start, FONT_COLUMN_CHARACTERS));
+		return;
+	}
 	if (_v1TextLineCount == 4) {
 		for (int i = 0; i < 3; ++i)
 			_v1TextLines[i] = _v1TextLines[i + 1];
@@ -1038,7 +1057,8 @@ void TextMgr::clearV1Text() {
 
 void TextMgr::drawV1Text(bool showPrompt) {
 	showPrompt = showPrompt && !_optionCommandPromptWindow;
-	const int maxLines = showPrompt ? 3 : 4;
+	const int promptRows = showPrompt && _vm->isKQ2AtariST10() ? (3 + _promptCursorPos + FONT_COLUMN_CHARACTERS - 1) / FONT_COLUMN_CHARACTERS : 1;
+	const int maxLines = showPrompt ? 4 - promptRows : 4;
 	while (_v1TextLineCount > maxLines) {
 		for (int i = 1; i < _v1TextLineCount; ++i)
 			_v1TextLines[i - 1] = _v1TextLines[i];

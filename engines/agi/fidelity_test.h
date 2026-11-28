@@ -147,7 +147,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		if (kind.hasPrefix("rng_") && kind != "rng_all_states" && (!entry.hasChild("seed") || !entry.child("seed")->isIntegerNumber() ||
 		    entry.child("seed")->asIntegerNumber() < 0 || entry.child("seed")->asIntegerNumber() > 65535))
 			return fail("invalid_rng_seed");
-		if ((kind == "parser" || kind == "said_vm") && CETestCLI::stringField(entry, "input").size() > 38)
+		if ((kind == "parser" || kind == "said_vm") && CETestCLI::stringField(entry, "input").size() > (isKQ2AtariST10() ? 79U : 38U))
 			return fail("fixture_input_too_long");
 		// Byte fields below; seeds/candidates/priorities checked separately.
 		// No arbitrary object/variable indices.

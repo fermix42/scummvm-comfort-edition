@@ -1,0 +1,103 @@
+{
+  "schema": "ce-agi-atarist-wp3-acceptance/1",
+  "issue": 298,
+  "parent": 34,
+  "status": "Qualified",
+  "scope": "Original KQ2 Atari ST VERSION1.0 command parser/dictionary/said; original resources unchanged",
+  "qualified_executable_sha256": "fcd5824fad1ae89afd20ce85fa9b87f610871f18a0d41a9f3a4cbd2f7cbae350",
+  "contracts": [
+    {
+      "id": "WP3-01",
+      "contract": "dictionary",
+      "requirement": "Pinned477-entry dictionary lookup,phrase boundaries and IDs",
+      "status": "Qualified within documented target contract",
+      "evidence": "Original parser CPU corpus2489, compiled fresh replay; dictionary2 identity/477-entry guard; source implementation5b6c64632c9."
+    },
+    {
+      "id": "WP3-02",
+      "contract": "normalization",
+      "requirement": "ASCII case folding,space-only normalization,punctuation/apostrophes",
+      "status": "Qualified within documented target contract",
+      "evidence": "2489 original corpus plus3342 preserved-text cases replay on final candidate; tabs/punctuation/unknown suffixes included. No later-AGI cleanup inferred."
+    },
+    {
+      "id": "WP3-03",
+      "contract": "significant_words",
+      "requirement": "Ignored zero IDs and maximum five significant words",
+      "status": "Qualified within documented target contract",
+      "evidence": "Original corpus and13 new long inputs through79 bytes include long ignored-word prefixes,space runs and unknown words beyond the five-word limit; complete IDs/count/state match."
+    },
+    {
+      "id": "WP3-04",
+      "contract": "unknown_acceptance",
+      "requirement": "Whole-command rejection and unknown token text",
+      "status": "Qualified within documented target contract",
+      "evidence": "F02 fixes complete rejection; F16 preserves unknown token/spelling after433 baseline differences. Original full-system authored valid/unknown/punctuation/recovery sequence versus native exact responses and settled v9/v11 matches."
+    },
+    {
+      "id": "WP3-05",
+      "contract": "said",
+      "requirement": "One/two/three-word said,wildcards,prefixes and acceptance state",
+      "status": "Qualified within documented target contract",
+      "evidence": "F11 original1f0e/1f4c/1f58/1f86;11700 outcomes in300 fixed fixtures x39 patterns replay match after2568 pre-fix differences; original rawv9 gate and bit0 ofv11 preservation retained."
+    },
+    {
+      "id": "WP3-06",
+      "contract": "preserved_words",
+      "requirement": "Original spelling and parser consumers",
+      "status": "Qualified within documented target contract",
+      "evidence": "3342 cases compare preserved words and unknown tokens;13 new long boundaries extend to79. Original formatter character stream captured independently; rendering handled separately, actual normal-prompt responses match."
+    },
+    {
+      "id": "WP3-07",
+      "contract": "empty_malformed",
+      "requirement": "Empty,spaces,unknown and malformed separator input",
+      "status": "Qualified within documented target contract",
+      "evidence": "Component corpus includes empty/ASCII spaces,tabs,punctuation and unknown input. Actual original/native empty Return produces no action; subsequent valid commands recover and rawv9/v11 settle0."
+    },
+    {
+      "id": "WP3-08",
+      "contract": "length",
+      "requirement": "Normal editor79-byte capacity and overcapacity handling",
+      "status": "Qualified within documented target contract",
+      "evidence": "F46 original6a7c/6b06 editor guard+Return+parser executes0/37/38/45/79/85 ->0/37/38/45/79/79 with only570a display boundary. Native before retained37 of45; corrected full original-game/native45 response matches and native85 ->79 matches independent editor result."
+    },
+    {
+      "id": "WP3-09",
+      "contract": "integration",
+      "requirement": "Actual input/parser/script/console acceptance and recovery",
+      "status": "Qualified within documented target contract",
+      "evidence": "Original protected disks and physical IKBD input execute seven normal-prompt phases through45 characters. Native nine phases add editor-derived85 ->79 and recovery. Long prompt/response screenshots visually checked; all text/cursor rows fit, no extra native acknowledgement."
+    },
+    {
+      "id": "WP3-10",
+      "contract": "regressions",
+      "requirement": "Previously qualified behavior and other AGI",
+      "status": "Qualified within documented target contract",
+      "evidence": "Finalfcd candidate passes full intro/YM,bell/save-load2.94087059s,chapel,native/legacy save/chooser/DOS11 checks and475 CxxTest(debug/release)+4 CE+62 Snatcher. Exact receipts in private wp3-final-provenance.json."
+    }
+  ],
+  "implementation_commits": [
+    "5b6c64632c9",
+    "723c583ae57",
+    "4309a3c3b53"
+  ],
+  "boundaries": [
+    "No complete-interpreter or hardware timing claim. Physical input/controller ordering,editing/navigation,alternative command-window UI,font/raster and generalized text/page streams remain WP6/WP5 contracts.",
+    "Original core parser corpus stubs unknown-word display; preserved-text/editor probes intercept570a display/OS output. Actual protected-game input/parser/authored responses independently cover demonstrated normal paths.",
+    "Full-system85-character attempts did not settle/submit reliably and mixed subsequent input; excluded INCOMPLETE. Cause not established.79/85 guard behavior comes from actual original editor CPU execution, not those failed full-system probes.",
+    "Raw console normalization removes cursor echoes and console-inserted line breaks inside the unknown token; this is text equivalence, not pixel identity.",
+    "Native normal prompt caps79 safely; other AGI limits and existing optional command-window behavior unchanged. Unsafe raw strings beyond valid input are not reproduced.",
+    "Parent34 remains open; detection experimental; owner installations and proprietary assets/saves stay local."
+  ],
+  "private_evidence": [
+    "wp3-parser-corpora79-final/summary.json",
+    "wp3-parser79-final/summary.json",
+    "wp3-original-parser-limits/summary.json",
+    "wp3-editor-original.json",
+    "wp3-parser-length-before/summary.json",
+    "wp3-parser-length-original/original.json"
+  ],
+  "completion_gate": "Close298 only after original/compiled/core/integration evidence is reconciled and applicable final regressions pass; then continue remaining packages automatically.",
+  "private_provenance": "wp3-final-provenance.json"
+}

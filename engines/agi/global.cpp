@@ -67,7 +67,10 @@ byte AgiEngine::getVar(AgiVariable varNr) {
 	if (isKQ2AtariST10() && varNr == VM_VAR_KEY)
 		return _st10Key;
 	const int slot = v1Variable(varNr, isKQ2AtariST10());
-	return slot >= 0 ? _game.vars[slot] : (varNr == VM_VAR_MAX_INPUT_CHARACTERS ? 38 : 0);
+	if (slot >= 0)
+		return _game.vars[slot];
+	// Original normal input $6b06 accepts79 bytes, plus its terminator.
+	return varNr == VM_VAR_MAX_INPUT_CHARACTERS ? (isKQ2AtariST10() ? 79 : 38) : 0;
 }
 
 void AgiEngine::setVar(AgiVariable varNr, byte newValue) {

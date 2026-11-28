@@ -91,6 +91,7 @@ def main():
         ap.add_argument('--' + name, type=Path, required=True)
     ap.add_argument('--exe', type=Path)
     ap.add_argument('--original-only', action='store_true')
+    ap.add_argument('--length-boundaries', action='store_true', help='Only new original normal-prompt length boundaries through79 bytes')
     args = ap.parse_args()
     args.artifacts.mkdir(parents=True, exist_ok=False)
     prg = args.interpreter.read_bytes()
@@ -107,7 +108,11 @@ def main():
     for word in words:
         inputs.update((word, word.upper(), word.title(), 'look ' + word,
                        word + ' quux', 'QuUx ' + word, '  ' + word + '  '))
-    inputs = sorted(value for value in inputs if len(value) <= 38)
+    if args.length_boundaries:
+        inputs = {'x'*n for n in (37,38,39,45,78,79)}
+        inputs.update((' '*79, 'the '*18+'look', 'look '*15, 'look tree door key boat '+'x'*56,
+                       ' '*70+'LOOK TREE', 'look '+' '*70+'tree', 'look tree '+'the '*17, 'look tree '+'xyzzy'*13))
+    inputs = sorted(value for value in inputs if len(value) <= (79 if args.length_boundaries else 38))
     expected = capture(prg, dictionary, inputs)
     (args.artifacts / 'original.json').write_text(json.dumps({'inputs': inputs, 'results': expected,
         'original_interpreter_sha256': IDENTITY,
@@ -141,7 +146,7 @@ def main():
               'ce_executable_sha256': hashlib.sha256(args.exe.read_bytes()).hexdigest(),
               'limitations': ['Compare preserved parsed words/unknown token plus prior parser state',
                               'Original formatter captured; CE full message rendering/layout not compared',
-                              'ASCII inputs up to38 characters; initialization dictionary2/477-entry guard']}
+                              'ASCII inputs up to79 characters in length-boundaries mode, otherwise38; initialization dictionary2/477-entry guard']}
     (args.artifacts / 'summary.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps({k: v for k, v in report.items() if k != 'comparisons'}))
     if failures:

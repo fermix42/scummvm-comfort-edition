@@ -641,3 +641,48 @@ The later build adds only the sound fixture. Each receipt retains its own hash;
 private `wp4-alias-provenance.json` records the association. These are bounded
 VM contracts; remaining load/call/resource semantics and interpreter-wide
 qualification are still open. No arbitrary historical memory overlap is claimed.
+
+## WP3 parser acceptance and original normal-editor capacity (F46)
+
+`AGI-ATARIST-WP3-ACCEPTANCE.json` reconciles dictionary lookup, normalization,
+ignored/significant words, unknown-command acceptance, said, preserved spelling,
+empty/malformed/overcapacity input and actual authored prompt recovery. Original
+corpora are reused:2489 parser inputs,3342 preserved-text inputs and11700 said
+outcomes (300 fixtures x39). Thirteen new length cases extend coverage through79
+bytes; no completed original bulk matrix is regenerated.
+
+F46 corrects a demonstrated normal-prompt limit. Original `$6b06` compares the
+input count with `$4f`; `agi_atarist_editor_oracle.py` executes actual `$6a7c`
+editor, Return, copy and `$4362` parser for lengths0/37/38/45/79/85, retaining
+0/37/38/45/79/79. Only `$570a` character/display output is intercepted. The normal
+protected game independently accepts45 characters and recovers after rejection;
+CE before truncates that input to37. Exact ST now accepts79 with82-byte prompt
+and history buffers, reserves enough physical console rows, and emits the unknown
+word as the original character stream before40-column wrapping. Other editions
+retain their prior input limits and optional command-window behavior.
+
+`agi_atarist_original_parser_lifecycle.py` uses original IKBD/input/parser/scripts
+and console for valid input, unknown suffix, punctuation rejection, valid recovery,
+empty input,45-character unknown input and recovery. Its sources are protected.
+`test_kq2_atarist_parser.py --original-lifecycle <summary.json>` compares actual
+responses and settled raw v9/v11. Add `--original-editor <wp3-editor-original.json>`
+to check native85-to79 truncation and another recovery using the independent CPU
+expectation. Nine native phases pass, without extra acknowledgement. Pending long
+prompt and resulting response screenshots show all text/cursor rows contained.
+
+Full-system85-character attempts did not reliably settle/submit and mixed the
+following command; both are INCOMPLETE/excluded and their cause is not established.
+They do not establish full-system79/85 equivalence. Earlier console normalization
+also retained a wrapped cursor echo and inserted whitespace inside the token;
+that comparison is excluded. Corrected normalization derives unknown text from
+the raw response and removes console-inserted newlines inside its token. This is
+response-text equivalence, not pixel equality or physical keyboard cadence.
+
+Candidate `fcd5824fad1ae89afd20ce85fa9b87f610871f18a0d41a9f3a4cbd2f7cbae350`
+passes all above, full intro/YM, bell/save-load2.940871s, chapel paging/echo,
+native12–15 compatibility/guards, moving cold restore, CE shortcuts/autosave,
+modern slot protection, DOS11 and475 CxxTest(debug/release)+4 CE+62 Snatcher.
+Private `wp3-final-provenance.json` records actual receipts/source state. Core
+WP3 is qualified; input/controller cadence, alternate editing UI and general
+text/font/raster qualification remain their packages. Parent34 stays open and
+detection remains experimental; owner installations are unchanged.

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Replay previously captured original predicate cases against a compiled CE.
 
-Only scalar predicate captures are supported; full frames have their own runner.
+Scalar/component captures are supported; full frames have their own runner.
 Original identity and explicit invalid/incomplete markers are checked before use.
 """
 import argparse
@@ -22,16 +22,24 @@ def main():
     args = parser.parse_args()
     captures = []
     allowed = {'position_valid', 'priority_check', 'fix_position', 'collision',
-               'move_step', 'parser', 'distance', 'speed', 'room_entry', 'palette'}
+               'move_step', 'parser', 'distance', 'speed', 'room_entry', 'palette', 'said_vm'}
     for path in args.original:
         assert not any((path.parent / marker).exists() for marker in ('INVALID.txt', 'INCOMPLETE.txt'))
         data = json.loads(path.read_text())
         assert data['original_interpreter_sha256'] == IDENTITY
+        if 'inputs' in data:
+            assert all(isinstance(value,str) and len(value)<=79 for value in data['inputs'])
+            data = dict(data, cases=[dict(kind='parser',input=value) for value in data['inputs']],
+                        results=[{k:v for k,v in result.items() if k!='original_message'} for result in data['results']],
+                        limitations=['Preserved word spelling/unknown token/state; original_message stream excluded from this parser replay',
+                                     data.get('stubbed_boundary','Original boundary not specified')])
         if 'comparisons' in data:
             assert data['result'] == 'PASS' and data['cases'] == len(data['comparisons'])
             assert all(c['equal'] for c in data['comparisons'])
             data = dict(data, cases=[c['input'] for c in data['comparisons']],
                         results=[c['original'] for c in data['comparisons']])
+        if 'stubbed_helpers' in data:
+            data['limitations'] = data.get('limitations',[]) + ['Original stubbed helpers: '+str(data['stubbed_helpers'])]
         assert len(data['cases']) == len(data['results']) > 0
         assert all(case['kind'] in allowed for case in data['cases'])
         captures.append((path, data))

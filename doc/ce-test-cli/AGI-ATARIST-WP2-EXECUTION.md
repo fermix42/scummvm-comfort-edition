@@ -1,44 +1,42 @@
 # Atari ST continuous execution checkpoint
 
-## Current active: commit/synchronize F45; finish WP3 input-boundary acceptance
+## Current active: commit/synchronize WP3 completion, continue WP4 resource/VM
 
-WP2 commit4d59756e42f3f6a1d0307f747830d5f3b10019b0; GitHub297 closed completed.
-Completion comment7245278491 and WP8 milestone7245279639 read back; exact parent34
-and297 bodies/state verified. Parent open; detection experimental; no owner change.
+WP2 completed297; F45 committedcf44683ef330d8bdf8259b7dab2d4680e267379b.
+GitHub F45 detail299 comment7245691081 and299/34/303/302 exact milestone bodies
+read back. Parent34 open; detection experimental; owner paths unchanged.
 
-F45 final fixture candidate92d478fa69b5e80e9d75031cc53269df35baa61f8575c54b268980dc8734bfa4
-passes1694 complete-program cases,48 notification cases/384 frames,three full-byte
-alias cold-save scenarios and three actual SoundMgr start/completion/snapshot
-boundaries. Raw250/252/254 alias control857f,direction8581,block8583. Beforecf1b
-has363 failures;968 branch/loop/return/no-op/signed-jump cases already matched.
-Numeric access and shared notification producers now route these fields; native15
-layout unchanged and pending sound snapshot completes coherently without changing
-live pending fields. Noncanonical true bytes preserved; old boolean fallback
-retained. Original sound GIaccess is a register-file boundary; native callback
-explicitly delivered, not timer/PCM equivalence. Sound fixture uses current silent
-manager in a fresh disposable process/case; audio diagnostic history retained.
-Rejected second-YM fixture setup and test identifier build failure excluded.
+F46/WP3 final candidatefcd5824fad1ae89afd20ce85fa9b87f610871f18a0d41a9f3a4cbd2f7cbae350
+passes2489 parser inputs,3342 preserved-text inputs,11700 said outcomes and13
+new length cases using previously captured original outputs. Nine native phases
+cover original-derived valid/unknown/punctuation/recovery/empty/45-byte input,
+then independent original-editor85->79 expectation and recovery. All rawv9/v11
+settle0, no additional native acknowledgement. Long prompt/response screenshots
+visually contained in four console rows. Core parser/dictionary/said acceptance
+matrix now qualified; no whole-interpreter or hardware timing claim.
 
-Production-identical earlierb23923269e9128aeedc9372ce552766638d417322bd834bc0b511ce7c288518b
-passes full intro/YM,bell2.942253s,chapel,native12-15/registry/movement guards,
-moving cold restore,CE keys/autosave,DOS11. Later92d adds only the sound fixture;
-each receipt retains its actual identity in private wp4-alias-provenance.json.
-Final modern chooser and475 CxxTest(debug/release)+4 CE+62 Snatcher PASS.
-All build/unit/test sessions terminal; no engine build currently live.
+Original6a7c editor+6b06 guard+Return+4362 parser lengths0/37/38/45/79/85 retain
+0/37/38/45/79/79, with only570a display/OS output intercepted. Protected original
+seven-command normal lifecycle through45 bytes independently executes full IKBD,
+parser,authored scripts and console. Full-system85 attempts (-parser79 and-paced)
+did not settle/submit and mixed following input; cause unknown, INCOMPLETE/excluded.
+Use wp3-original-parser-limits/summary.json seven phases and raw console; old
+response metadata for45 has normalization artifacts. console_response derives
+correct response from raw log, removing only console-inserted token newlines.
+Correct pre-fix92d receipt wp3-parser-length-before shows37 retained versus45.
+First wrong-normalization comparison excluded. No failed fixture counted passing.
 
-WP3: original protected-game normal-prompt sequence look tree -> look tree xyzzy
--> look tree! -> look tree passes, rawv9/v11 settle0 each time. Nativeb239 responses
-and recovery match; private wp3-parser-authored-compiled/summary.json. First
-original attempt lacked ! client mapping and is INCOMPLETE/excluded; corrected
-fixture sends physical Shift+1. Reused original corpora on92d: parser2489(+108
-step),preserved text3342,said300 fixtures/11700 nested outcomes all match. No
-original matrix regenerated. New Python parser-lifecycle/replay changes remain
-for WP3 acceptance commit. Check empty/overlong normal input boundary before
-reconciling/closing298. Keep formatting/editing cadence with WP6, not core parser.
-
-Next: commit F45 scoped files/docs and GitHub299/34/303 milestone/readback, then
-WP3 finite acceptance and remaining VM load/call/resource contracts automatically.
-Do not end at a checkpoint; preserve unrelated changes and all owner paths.
+F46 exact target now79 input,82-byte prompt/history buffers,physical history row
+reservation and original unknown-token character-stream wrap at40. Other editions
+keep previous limits. First capacity candidate362496... passes45 integration;
+finalfcd also passes79/85 and rendering. All final native intro/YM,bell2.940871s,
+chapel,CE keys/autosave/modern chooser,native12-15/registry/movement guards,moving
+cold restore,DOS11 and475 CxxTest(debug/release)+4 CE+62 Snatcher PASS.
+All build/unit/native sessions terminal; no engine build live. Private final
+receipts/source state: wp3-final-provenance.json. Working sources/docs still
+uncommitted. Commit scoped F46/P3 files, update/read back298/301/34 and close298
+completed only after acceptance commit. Then continue remaining VM load/call/
+resource contracts, rather than stopping at the completed package.
 
 ## Current: WP2 qualified; continue WP4 VM/control qualification
 
