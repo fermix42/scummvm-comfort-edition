@@ -105,7 +105,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
 			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm",
 			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "condition_markers", "sound_driver", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
-			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "fix_position", "collision", "priority_check", "rng_motion_phase", "registry_lifecycle"};
+			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "fix_position", "collision", "priority_check", "rng_motion_phase", "registry_lifecycle", "movement_frames"};
 		bool known = false;
 		for (const char *name : kinds)
 			known = known || kind == name;
@@ -151,7 +151,117 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		memset(_game.flags, 0, sizeof(_game.flags));
 		JSONObject result;
 		result["kind"] = new JSONValue(kind);
-		if (kind == "have_key") {
+		if (kind == "movement_frames") {
+			const int sequence = CETestCLI::intField(entry, "resource", 0);
+			const int motion = CETestCLI::intField(entry, "value", 0);
+			const int cycling = CETestCLI::intField(entry, "value2", 0);
+			const int count = CETestCLI::intField(entry, "old_count", 1);
+			const int close = CETestCLI::intField(entry, "flags", 0);
+			if (!isKQ2AtariST10() || cases->countChildren() > 8 || sequence > 3 || motion > 3 || cycling > 3 ||
+				(count != 1 && count != 2) || close > 1 || !entry.hasChild("seed") ||
+				!entry.child("seed")->isIntegerNumber() || entry.child("seed")->asIntegerNumber() < 0 ||
+				entry.child("seed")->asIntegerNumber() > 65535) {
+				delete result["kind"]; return fail("invalid_fixed_movement_frames");
+			}
+			FixtureViewStorage viewStorage;
+			struct RestoreFrames {
+				AgiGame &game;
+				GfxMgr &gfx;
+				SpritesMgr *&manager;
+				SpritesMgr *savedManager;
+				SpritesMgr fixtureManager;
+				AgiView savedView;
+				AgiDir savedDir;
+				AgiBlock block;
+				bool control;
+				Array<byte> objects, planes;
+				RestoreFrames(AgiEngine *vm, AgiGame &g, GfxMgr &graphics, SpritesMgr *&sprites) :
+					game(g), gfx(graphics), manager(sprites), savedManager(sprites), fixtureManager(vm, &graphics),
+					savedView(g.views[254]), savedDir(g.dirView[254]), block(g.block), control(g.playerControl) {
+					objects.resize(sizeof(g.screenObjTable)); memcpy(objects.data(), g.screenObjTable, objects.size());
+					planes.resize(SCRIPT_WIDTH * SCRIPT_HEIGHT * 2);
+					gfx.block_save(0, 0, SCRIPT_WIDTH, SCRIPT_HEIGHT, planes.data());
+					manager = &fixtureManager;
+				}
+				~RestoreFrames() {
+					fixtureManager.freeAllSprites(); manager = savedManager;
+					game.views[254] = savedView; game.dirView[254] = savedDir;
+					game.block = block; game.playerControl = control;
+					memcpy(game.screenObjTable, objects.data(), objects.size());
+					gfx.block_restore(0, 0, SCRIPT_WIDTH, SCRIPT_HEIGHT, planes.data());
+				}
+			} frameOwner(this, _game, *_gfx, _sprites);
+			Array<byte> data;
+			data.resize(13); memset(data.data(), 0, 13); data[0] = data[1] = 1; data[2] = 4;
+			for (int loop = 0; loop < 4; ++loop) {
+				const uint at = data.size();
+				data[5 + loop * 2] = at & 255; data[6 + loop * 2] = at >> 8;
+				data.resize(at + 7); memset(data.data() + at, 0, 7); data[at] = 3;
+				for (int cel = 0; cel < 3; ++cel) {
+					const uint start = data.size(); const uint offset = start - at;
+					data[at + 1 + cel * 2] = offset & 255; data[at + 2 + cel * 2] = offset >> 8;
+					const byte pixels[] = {2, 2, 0, byte(((5 + loop + cel) << 4) | 2), 0, byte(((5 + loop + cel) << 4) | 2), 0};
+					for (byte value : pixels) data.push_back(value);
+				}
+			}
+			decodeViewInto(data.data(), data.size(), 254, viewStorage.view);
+			_game.views[254] = viewStorage.view; _game.dirView[254].flags |= RES_LOADED;
+			memset(_game.screenObjTable, 0, sizeof(_game.screenObjTable));
+			for (int n = 0; n < SCREENOBJECTS_MAX; ++n) _game.screenObjTable[n].objectNr = n;
+			_st10Objects.clear();
+			const int sequences[][5] = {{0,1,2,-1,-1},{0,2,1,-1,-1},{0,1,2,1,-1},{0,2,1,2,-1}};
+			for (int n : sequences[sequence]) { if (n < 0) break; _st10Objects.append(n); }
+			for (int n = 0; n < 3; ++n) {
+				ScreenObjEntry &obj = _game.screenObjTable[n];
+				obj.xPos = n == 0 ? 80 : n == 1 ? 30 : close ? 34 : 100; obj.yPos = 100;
+				setView(&obj, 254);
+				obj.xPos_prev = obj.xPos; obj.yPos_prev = 100; obj.xSize_prev = obj.ySize_prev = 2;
+				obj.stepSize = obj.stepTime = obj.stepTimeCount = obj.cycleTime = 1; obj.cycleTimeCount = count;
+				obj.direction = n == 1 ? 3 : 7; obj.motionType = n ? MotionType(motion) : kMotionNormal;
+				obj.cycle = cycling < 2 ? kCycleNormal : CycleType(cycling - 1); obj.priority = 4;
+				obj.flags = n ? fDrawn | fUpdate | fAnimated | fFixedPriority | (cycling ? fCycling : 0) : 0;
+				obj.wander_count = obj.loop_flag = 3;
+				obj.follow_stepSize = 2; obj.follow_flag = 40 + n; obj.follow_count = 255;
+				obj.move_x = obj.xPos + 4; obj.move_y = 100; obj.move_stepSize = 1; obj.move_flag = 40 + n;
+				if (motion == 2) obj.loop_flag = 2;
+				if (motion == 3) obj.loop_flag = obj.move_x;
+			}
+			_game.block.active = false;
+			_gfx->clear(0, 4);
+			_sprites->buildRegularSpriteList(); _sprites->drawRegularSpriteList();
+			_stRandom.setState(CETestCLI::intField(entry, "seed", 0));
+			JSONArray frames;
+			const char *hex = "0123456789abcdef";
+			for (int frame = 0; frame < 8; ++frame) {
+				checkAllMotions(); updateScreenObjTable();
+				JSONObject record; JSONArray objects;
+				for (int n = 0; n < 3; ++n) {
+					ScreenObjEntry &obj = _game.screenObjTable[n]; JSONObject state;
+					state["id"] = new JSONValue((long long)n);
+					state["x"] = new JSONValue((long long)obj.xPos); state["y"] = new JSONValue((long long)obj.yPos);
+					state["previous_x"] = new JSONValue((long long)obj.xPos_prev); state["previous_y"] = new JSONValue((long long)obj.yPos_prev);
+					state["direction"] = new JSONValue((long long)obj.direction); state["motion"] = new JSONValue((long long)obj.motionType);
+					state["cycle"] = new JSONValue((long long)obj.cycle); state["cel"] = new JSONValue((long long)obj.currentCelNr);
+					state["loop"] = new JSONValue((long long)obj.currentLoopNr); state["cycle_count"] = new JSONValue((long long)obj.cycleTimeCount);
+					state["flags"] = new JSONValue((long long)(obj.flags & 0x3fff)); state["priority"] = new JSONValue((long long)obj.priority);
+					state["count"] = new JSONValue((long long)(motion == 1 ? obj.wander_count : motion == 2 ? obj.follow_count : 0));
+					objects.push_back(new JSONValue(state));
+				}
+				record["objects"] = new JSONValue(objects);
+				record["seed"] = new JSONValue((long long)_stRandom.state()); record["draws"] = new JSONValue((long long)_stRandom.draws());
+				String variables;
+				for (int n = 0; n < 64; ++n) { variables += hex[_game.vars[n] >> 4]; variables += hex[_game.vars[n] & 15]; }
+				record["variables"] = new JSONValue(variables);
+				uint32 visual = 2166136261U, priority = 2166136261U;
+				for (int y = 0; y < SCRIPT_HEIGHT; ++y) for (int x = 0; x < SCRIPT_WIDTH; ++x) {
+					visual = (visual ^ _gfx->getColor(x, y)) * 16777619U;
+					priority = (priority ^ _gfx->getPriority(x, y)) * 16777619U;
+				}
+				record["visual"] = new JSONValue((long long)visual); record["priority"] = new JSONValue((long long)priority);
+				frames.push_back(new JSONValue(record));
+			}
+			result["trace"] = new JSONValue(frames);
+		} else if (kind == "have_key") {
 			const int sequence = CETestCLI::intField(entry, "resource", 0);
 			const int service = CETestCLI::intField(entry, "value2", 0);
 			if (!isKQ2AtariST10() || sequence > 7 || service > 1 || _debug.enabled || _restartGame || shouldQuit() ||

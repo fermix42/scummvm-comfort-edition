@@ -1,0 +1,146 @@
+{
+  "schema": "ce-agi-atarist-wp2-acceptance/1",
+  "issue": 297,
+  "parent": 34,
+  "scope": "Original KQ2 Atari ST VERSION1.0; complete WP2 per owner assignment",
+  "status": "In progress",
+  "baseline": "6a585e87a87 / F28",
+  "contracts": [
+    {
+      "id": "WP2-01",
+      "requirement": "Complete per-frame movement execution",
+      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
+      "evidence": []
+    },
+    {
+      "id": "WP2-02",
+      "requirement": "Current-position and previous-position publication",
+      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
+      "evidence": []
+    },
+    {
+      "id": "WP2-03",
+      "requirement": "Registration/active-prefix/retained-tail/duplicates",
+      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
+      "evidence": []
+    },
+    {
+      "id": "WP2-04",
+      "requirement": "Direction and movement step",
+      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
+      "evidence": []
+    },
+    {
+      "id": "WP2-05",
+      "requirement": "Follow/wander/scripted movement",
+      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
+      "evidence": []
+    },
+    {
+      "id": "WP2-06",
+      "requirement": "Movement RNG consumer order",
+      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
+      "evidence": []
+    },
+    {
+      "id": "WP2-07",
+      "requirement": "Movement and animation interleaving",
+      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
+      "evidence": []
+    },
+    {
+      "id": "WP2-08",
+      "requirement": "Completion notifications",
+      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
+      "evidence": []
+    },
+    {
+      "id": "WP2-09",
+      "requirement": "Player/program controlled motion",
+      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
+      "evidence": []
+    },
+    {
+      "id": "WP2-10",
+      "requirement": "Collision and rollback",
+      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
+      "evidence": []
+    },
+    {
+      "id": "WP2-11",
+      "requirement": "Blocking rectangles/object interaction",
+      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
+      "evidence": []
+    },
+    {
+      "id": "WP2-12",
+      "requirement": "Position validity and relocation",
+      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
+      "evidence": []
+    },
+    {
+      "id": "WP2-13",
+      "requirement": "Automatic/fixed priorities",
+      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
+      "evidence": []
+    },
+    {
+      "id": "WP2-14",
+      "requirement": "Water/land/trigger/horizon",
+      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
+      "evidence": []
+    },
+    {
+      "id": "WP2-15",
+      "requirement": "Room boundaries/transitions/entry",
+      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
+      "evidence": []
+    },
+    {
+      "id": "WP2-16",
+      "requirement": "Room initialization/object lifecycle",
+      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
+      "evidence": []
+    },
+    {
+      "id": "WP2-17",
+      "requirement": "Movement graphics/background restoration",
+      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
+      "evidence": []
+    },
+    {
+      "id": "WP2-18",
+      "requirement": "Movement VM/scheduler interleaving",
+      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
+      "evidence": []
+    },
+    {
+      "id": "WP2-19",
+      "requirement": "Movement save/restore/restart",
+      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
+      "evidence": []
+    },
+    {
+      "id": "WP2-20",
+      "requirement": "F28 ignored horizon/automatic priority/dimensions/signed geometry/long and impossible search",
+      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
+      "evidence": []
+    },
+    {
+      "id": "WP2-21",
+      "requirement": "Prior Atari ST/DOS/broader regressions",
+      "status": "Incomplete \u2014 existing bounded evidence must be reconciled",
+      "evidence": []
+    }
+  ],
+  "completion_gate": "Every row requires original and actual compiled CE evidence, resolved material discrepancies and integration coverage. Keep297 open until all requirements are demonstrated. Preserve34 open and experimental detection.",
+  "next_action": "Execute original1516 through real position/rendering paths and compare multiple objects/frames, then integrate actual VM scheduling.",
+  "original_frame_cases": {
+    "cases": 256,
+    "frames": 2048,
+    "evidence": "Private frames-original/original.json",
+    "routine": "1516 through real animation/position/sprite paths",
+    "stubs": [],
+    "comparison": "Compiled fixture building; no CE equivalence claim"
+  }
+}
