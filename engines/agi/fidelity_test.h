@@ -22,6 +22,7 @@ namespace {
 #include "agi/fidelity_movement_programs.h"
 #include "agi/fidelity_vm_programs.h"
 #include "agi/fidelity_reentry_programs.h"
+#include "agi/fidelity_logic_load_programs.h"
 
 struct FixtureViewStorage {
 	AgiView view;
@@ -118,7 +119,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			return fail("invalid_fixture_case");
 		const String kind = CETestCLI::stringField(entry, "kind");
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
-			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm", "vm_program", "sound_alias", "sound_sequence", "resource_body", "input_drain", "logic_decode",
+			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm", "vm_program", "sound_alias", "sound_sequence", "resource_body", "input_drain", "logic_decode", "logic_load_program", "inventory_data",
 			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "condition_markers", "sound_driver", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
 			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "fix_position", "collision", "priority_check", "rng_motion_phase", "registry_lifecycle", "movement_frames", "movement_scheduler", "movement_persistence", "movement_reject_load", "direction_input", "relocation_search", "geometry_safety", "sprite_geometry"};
 		bool known = false;
@@ -319,6 +320,76 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			for (int slot = 0; slot < 20; ++slot) controllers.push_back(new JSONValue((long long)_game.controllerOccurred[slot]));
 			result["controllers"] = new JSONValue(controllers);
 			result["remaining"] = new JSONValue((long long)((_keyQueueEnd - _keyQueueStart + KEY_QUEUE_SIZE) % KEY_QUEUE_SIZE));
+			results.push_back(new JSONValue(result)); continue;
+		}
+		if (kind == "inventory_data") {
+			if (!isKQ2AtariST10()) return fail("inventory_data_requires_exact_st");
+			JSONArray objects; const char *hex = "0123456789abcdef";
+			for (uint nr = 0; nr < _objects.size(); ++nr) {
+				String name;
+				for (uint at = 0; at < _objects[nr].name.size(); ++at) {
+					const byte character = _objects[nr].name[at]; name += hex[character >> 4]; name += hex[character & 15];
+				}
+				JSONObject object; object["name"] = new JSONValue(name);
+				object["location"] = new JSONValue((long long)objectGetLocation(nr));
+				objects.push_back(new JSONValue(object));
+			}
+			JSONObject result; result["kind"] = new JSONValue(kind); result["objects"] = new JSONValue(objects);
+			results.push_back(new JSONValue(result)); continue;
+		}
+		if (kind == "logic_load_program") {
+			const int program = CETestCLI::intField(entry, "resource", -1);
+			if (!isKQ2AtariST10() || program < 0 || program >= int(ARRAYSIZE(logicLoadPrograms)))
+				return fail("invalid_logic_load_program");
+			struct RestoreLoadProgram {
+				AgiEngine &vm; AgiLogic logics[5], *current; AgiDir dirs[5];
+				int list[256], count, global, exclusive, currentNr; bool savedExit;
+				uint32 instructions;
+				RestoreLoadProgram(AgiEngine &v) : vm(v), current(v._game._curLogic), count(v._game.max_logics),
+					global(v._game.v1GlobalLogic), exclusive(v._game.v1ExclusiveLogic), currentNr(v._game.curLogicNr),
+					savedExit(v._game.exitAllLogics), instructions(v._instructionCounter) {
+					const int ids[] = {0,1,2,99,255};
+					for (int n = 0; n < 5; ++n) {
+						logics[n] = v._game.logics[ids[n]]; dirs[n] = v._game.dirLogic[ids[n]];
+						v._game.logics[ids[n]].reset(); v._game.dirLogic[ids[n]].flags &= ~RES_LOADED;
+					}
+					for (int n = 0; n < 256; ++n) list[n] = v._game.logic_list[n];
+				}
+				~RestoreLoadProgram() {
+					const int ids[] = {0,1,2,99,255};
+					for (int n = 0; n < 5; ++n) {
+						if (n < 4) { free(vm._game.logics[ids[n]].data); free(vm._game.logics[ids[n]].texts); }
+						vm._game.logics[ids[n]] = logics[n]; vm._game.dirLogic[ids[n]] = dirs[n];
+					}
+					for (int n = 0; n < 256; ++n) vm._game.logic_list[n] = list[n];
+					vm._game._curLogic = current; vm._game.curLogicNr = currentNr; vm._game.max_logics = count;
+					vm._game.v1GlobalLogic = global; vm._game.v1ExclusiveLogic = exclusive;
+					vm._game.exitAllLogics = savedExit; vm._instructionCounter = instructions;
+				}
+			} restoreLoad(*this);
+			Array<byte> code; code.resize(logicLoadPrograms[program].size);
+			memcpy(code.data(), logicLoadPrograms[program].data, code.size());
+			_game.max_logics = 0; _game.v1GlobalLogic = _game.v1ExclusiveLogic = -1;
+			_game.exitAllLogics = false; _game.vars[13] = _game.vars[30] = 0; _instructionCounter = 0;
+			_game.logics[255].data = code.data(); _game.logics[255].size = code.size();
+			_game.dirLogic[255].flags |= RES_LOADED;
+			runLogic(255);
+			auto loaded = [&](int nr) {
+				String bytes; const char *hex = "0123456789abcdef";
+				for (uint byteIndex = 0; byteIndex < _game.dirLogic[nr].len; ++byteIndex) {
+					const byte value = _game.logics[nr].data[byteIndex]; bytes += hex[value >> 4]; bytes += hex[value & 15];
+				}
+				JSONObject resource; resource["resource"] = new JSONValue((long long)nr);
+				resource["length"] = new JSONValue((long long)_game.dirLogic[nr].len);
+				resource["bytes"] = new JSONValue(bytes); return new JSONValue(resource);
+			};
+			JSONObject result; result["kind"] = new JSONValue(kind); JSONArray entries;
+			for (int n = 0; n < _game.max_logics; ++n) entries.push_back(loaded(_game.logic_list[n]));
+			result["entries"] = new JSONValue(entries);
+			result["global_entry"] = _game.v1GlobalLogic < 0 ? new JSONValue() : loaded(_game.v1GlobalLogic);
+			result["exclusive"] = new JSONValue((long long)_game.v1ExclusiveLogic);
+			result["new_room"] = new JSONValue((long long)_game.vars[13]);
+			result["sentinel"] = new JSONValue((long long)_game.vars[30]);
 			results.push_back(new JSONValue(result)); continue;
 		}
 		if (kind == "logic_decode") {

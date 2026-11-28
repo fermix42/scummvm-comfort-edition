@@ -807,3 +807,53 @@ DOS/broad receipts keep their own preceding executable hash; this build adds onl
 the decoder fixture. Private `logic-decode-provenance.json` records association.
 Remaining command-loading/scheduler integration, errors and platform boundaries
 stay explicit WP4/WP8 work, not implied by this component corpus.
+
+## Actual VM loading, safe resource failure and WP8 acceptance (F52–F54)
+
+`agi_atarist_logic_load_programs.py` compares seven fixed complete VM programs
+through actual original `$564c`, persistent/global/call dispatcher and full disk
+loader/decryption. Only `$1762` supplies immutable sectors. Each program selects
+one appropriate physical image; no swap UI or resource helper is stubbed. Original
+ordered duplicate loads, first-global retention, exclusive index/new-room byte13,
+post-call trailing-assignment suppression and loaded decoded-body hashes all match
+compiled runLogic/loadResource/decode. Original addresses/free-memory notifications
+and native keyed-cache allocation are explicit host differences. Loaded authored
+callee bodies are not executed by this component matrix; F47 and actual authored
+intro/room/restore continuations retain their separate scope.
+
+`agi_atarist_resource_error.py` executes the supplied dangling logic98 entry:
+original low-level `$5a4c` returns0/error2 with arena rollback. Native returns
+logic_resource_load_failed, preserves recorded context and permits save/load.
+This safe host rejection replaces original outer physical retry/prompt UI; it is
+not UI equality and repairs no game data. Native init.disk is likewise an explicit
+filesystem adaptation: original `$03cc/$3246..33b8` formats26 tracks/two heads and
+writes123403 slot headers; native portable saves create owned slot files directly,
+so the command is intentionally a no-op. Physical formatter execution is excluded.
+
+`agi_atarist_inventory_loader.py` executes original `$2fde` inventory initialization,
+actual resource reading,allocation,offset/location expansion and name copying;
+only the same sector boundary is supplied. All85 initial slots match actual native
+startup names/locations. This resolves resource-data acceptance, not inventory UI
+selection/raster or altered unused-name pointer artifacts.
+
+`AGI-ATARIST-WP8-ACCEPTANCE.json` reconciles16 rows: valid directory/data/decoding,
+resource commands/cache,known error,native12–15 persistence/guards,control and sound
+snapshots,actual original stopped/moving saves and fresh-process native restore /
+continuation,slot policy,choosers,restart/native lifecycle and preservation.
+Integration candidate
+`424777f4a875733c741cf2bb30ab1a6441e5b3ed2dc6f569507be7397187fa67`
+passes raw437/434204 bytes,decoded123/369 phases,resource-program7,error continuation,
+registration/genuine12/native15+271memory/7disk guards,movement/genuine13/14+
+22memory/11disk guards,stopped/moving cold restore,three alias and pending-sound
+snapshots,CE shortcuts/autosave/slot0/modern chooser,full intro/hat/YM,bell/save-load
+2.932145s,DOS11 and475 CxxTest debug/release+4 CE+62 Snatcher. Original disk hashes
+remain unchanged. Generated original-save headers and asynchronous moving replay
+boundaries stay explicit; original save import and physical disk formatting are
+not native requirements.
+
+Later candidate `5df9006713e1bc79df1d10a75f8c0e8c9491a4b23dfd22748589b86ffbc59cb4`
+adds only read-only inventory_data;85/85 inventory,native save/cold restore and
+known-error continuation pass on that exact hash. Earlier integration receipts
+keep424777 identity. Private `wp8-final-provenance.json` associates receipts.
+WP8 is qualified; parent34/final acceptance,remaining VM/graphics/UI/timing and
+integrated packages continue. Detection experimental; owner installations unchanged.

@@ -1,6 +1,27 @@
 # Atari ST continuous execution checkpoint
 
-## Current active: WP8 decoded logic corpus comparison building
+## Latest: WP8 qualified; commit and tracking completion
+
+WP2 #297,WP3 #298 and nowWP8 #303 substantive acceptance complete; parent34 open.
+F52/F53/F54+WP8 changes not yet committed/tracked at this precise checkpoint.
+All builds/native/unit sessions terminal. No engine build live.
+WP8 matrix16rows Qualified; integration424777f4a875733c741cf2bb30ab1a6441e5b3ed2dc6f569507be7397187fa67
+passes all raw437/decode123x3/load7/error/native12-15 guard/roomrestore/slot/intro/bell/
+DOS/475+4+62 tests. Source disks unchanged;privatewp8-final-provenance.json complete.
+F54 actual original2fde/native initialdata85/85PASS. Latestreadonlyfixtureexe
+5df9006713e1bc79df1d10a75f8c0e8c9491a4b23dfd22748589b86ffbc59cb4
+passes85/nativesaves/knownerror continuation;424777fullintegrationreceiptidentityretained.
+No productionresource/decoder/inventory/command correction required byF49/F51-F54.
+Only F48soundreplacement andF50inputdrain were productionchanges this sequence;
+thosepreviouscommits/regressions already complete andGitHubreadbackverified.
+
+NEXT: commit explicitowned AGI/tools/docs/matrix paths only; preserveunrelateddirty.
+Update/readback303acceptanceandclosecompleted;34child303checked,parentopen;299shared
+load/global/callmilestone. Then automaticallyWP5actualadd.to.pic/staticcomposition,
+remainingUI/VM/soundtiming/integration. No stop atpackage milestone. No subagents.
+Historical details below retain priorreceipt identities and exclusions.
+
+## Current active: WP8 final inventory data acceptance building
 
 WP2 #297 and WP3 #298 completed; parent34 open, detection experimental.
 F47 scheduler reentry commit bb6c698510f, candidate816b9702401a566aafa95c624915792ab63c8ae700854de843205d0e7eb0f924.
@@ -84,11 +105,35 @@ zero mismatches. Native unload clears pointers/count/loadedflag, cached IP2;
 recorded room/logicIDs/loadedviews/registry restored. Same-hash192 input and
 native saves/cold PASS. No production decoder correction. F50 full regression
 receipts retain e509... identity; F51 adds fixture only. Docs/ledger/private
-logic-decode-provenance.json updated. No build remains live. Commit/GitHub pending.
-Next finite complete-VM persistent/global/call commands using actual resource
-loader; raw/decode corpora now independently established, avoid binder-only
-claims for this new matrix. Cache allocation limits/physicaldiskUI host differences
-must stay explicit. Then remaining loader errors/UI/sound/timing/qualification.
+logic-decode-provenance.json updated. F51 commit7e85e1bdc06af388c755877e30f14506a66bcf21, GitHub303
+comment7246672100 and303/299/34 bodies exact readback.
+
+Current F52 actual-resource command VM: newagi_atarist_logic_load_programs.py
+seven fixed programs, no arbitrarycodeupload. Originalfull564c VM/commands/
+3b24/dir/sector/decrypt helpers execute; only1762hardwaresector boundary. Each
+program preselects appropriate physical image and initializes protection; no swap
+UI. Programs load0/99 on firstimage or1/2 secondimage, compare loaded decodedbody
+hashes,list duplicates/order,firstglobal retained,exclusive selector,raw13 and
+postcall sentinel30. All7 original complete at logic-load-programs-original/original.json:
+0 list[0],no global/excl,sentinel1;
+1 [0,0],none,sentinel2;
+2 [],global0,sentinel3 (secondglobal99 ignored);
+3 [99,99],global0,sentinel4;
+4 [0,99],exclusive1,raw13=1,sentinel0(trailing99 skipped);
+5 [2,1],global1,exclusive1,raw13=1,sentinel0;
+6 [1,2,1],none,sentinel6.
+Nativefixed logic_load_program backs cache0/1/2/99/255,list/global/excl/currentlogic/
+exit/instructioncount; actualrunLogic(255),productionloadResource/decode. First
+build3332 failed C2061 because member exit hits forbiddenmacro; renamed savedExit.
+Current build57210/build-logic-load-programs-fixed.log ACTIVE. No engine edits
+until terminal. Then runtime/logic-load-programs.exe, run newtool with --exe,
+--extra,--game,--interpreter,--decoded-original logic-loader-original/original.json,
+--reuse-original logic-load-programs-original/original.json,--artifacts newdir.
+No production command correction inferred. F52 ledger original/baselinepending.
+Afteracceptedtestrecordhash/provenance/docs/commit/GitHub299/303/34, continue
+remaining contracts. Authoredcallee bodies not executedinnewmatrix; retain F47
+binder limit for fullschedule cases. Host memory addresses/free-KB/arena vs keyed
+cache intentionallydifferent, excludedfromequivalence. Originalassetsunchanged.
 
 Continue automatically; remaining decoded loader/cache/error/UI/soundwarm/timing
 and integrated qualification remain. Preserve all proprietary/private evidence.

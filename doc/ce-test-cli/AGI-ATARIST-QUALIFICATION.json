@@ -63,8 +63,8 @@
     {
       "id": 8,
       "issue": 303,
-      "status": "Open",
-      "remaining": "All issue scope not explicitly qualified remains outstanding"
+      "status": "Qualified",
+      "remaining": "No known unresolved functional native WP8 contract;16-row AGI-ATARIST-WP8-ACCEPTANCE.json records finite evidence and authorized hardware/filesystem/cache differences. Parent/final owner acceptance remains open."
     },
     {
       "id": 9,
@@ -1941,6 +1941,108 @@
         "gameplay_context_restored": "Room,logic IDs,loaded views,registration slots exact before/after suite",
         "regressions": "Same-hash192 input service and CE shortcuts/autosave/cold saves PASS. F50 full native/DOS/475+4+62 receipts retain e509... identity; only fixture added."
       }
+    },
+    {
+      "id": "F52",
+      "contract": "Complete VM persistent/global/call commands with actual resource reading/decryption",
+      "work_package": 4,
+      "original_status": "Verified static and dynamic",
+      "ce_status": "Verified equivalent within seven complete VM actual-resource loading programs",
+      "original_addresses": [
+        "564c VM",
+        "0a42 persistent load",
+        "0b9e call",
+        "0f20 global load",
+        "3b24 loader and actual directory/sector/decrypt helpers"
+      ],
+      "evidence": [
+        "Private logic-load-programs-original/original.json",
+        "Private logic-load-programs-compiled/summary.json"
+      ],
+      "original_capture": {
+        "programs": 7,
+        "coverage": "List order/duplicates,first global retained,exclusive selector,new-room notification,post-call trailing assignment suppression,and complete loaded decoded body hashes"
+      },
+      "limitations": [
+        "Only1762 immutable-sector floppy hardware boundary; selected physical image preselected per program and initialized protection. No physical swap/error UI.",
+        "Original arena vs native keyed-cache addresses/free memory not compared. Global0/99 programs stay on first image;1/2 programs on second.",
+        "Loaded authored bodies are not executed in this matrix; full scheduler/callee execution is separately covered by F47/scheduler fixtures with stated binder limits.",
+        "Native backed fixture executes actual runLogic/loadResource/decode; command-list/resource binding does not execute the loaded authored callees."
+      ],
+      "compiled_equivalence": {
+        "executable_sha256": "424777f4a875733c741cf2bb30ab1a6441e5b3ed2dc6f569507be7397187fa67",
+        "programs": 7,
+        "mismatches": 0,
+        "evidence": "Private logic-load-programs-compiled/summary.json",
+        "correction": "No production command change required; initial fixture-only reserved exit macro collision corrected."
+      }
+    },
+    {
+      "id": "F53",
+      "contract": "Known dangling resource98 failure and deterministic safe native rejection",
+      "work_package": 8,
+      "original_status": "Verified static and dynamic",
+      "ce_status": "Intentional CE difference",
+      "original_addresses": [
+        "61dc packed entry98",
+        "5a4c resource low-level header failure",
+        "8bca error2",
+        "90fa arena rollback"
+      ],
+      "original_capture": {
+        "pointer": 0,
+        "error": 2,
+        "arena_end": "unchanged20000",
+        "resource": 98
+      },
+      "compiled_equivalence": {
+        "executable_sha256": "424777f4a875733c741cf2bb30ab1a6441e5b3ed2dc6f569507be7397187fa67",
+        "result": "PASS",
+        "disposition": "Existing native resource_messages API reports logic_resource_load_failed; room/logic IDs/views/registry/input latches preserved; save/load afterwards succeeds."
+      },
+      "evidence": [
+        "Private resource-error-original/original.json",
+        "Private resource-error-compiled/summary.json"
+      ],
+      "limitations": [
+        "Actual supplied dangling pointer, not modified resource bytes. Only original1762 immutable-sector boundary.",
+        "Original outer59e2 physical disk retry/prompt UI excluded; native error return is safe host behavior, not original UI equality.",
+        "No proprietary game resources repaired or replaced. No production correction required."
+      ]
+    },
+    {
+      "id": "F54",
+      "contract": "Complete initial inventory object resource names and locations",
+      "work_package": 8,
+      "original_status": "Verified static and dynamic",
+      "ce_status": "Verified equivalent for complete initial inventory resource data",
+      "original_addresses": [
+        "2fde initialization inventory branch",
+        "5d54/59e2 resource reads",
+        "3c82 allocation",
+        "31b2..322c location/offset expansion/name copying",
+        "1762 sector hardware boundary"
+      ],
+      "evidence": [
+        "Private inventory-loader-original/original.json",
+        "Private inventory-loader-compiled/summary.json"
+      ],
+      "original_capture": {
+        "objects": 85,
+        "coverage": "All initial slots,names and locations, including unused255-pointer entries; actual resource loader/expander executes."
+      },
+      "limitations": [
+        "Only1762 immutable-sector boundary; initialized protection/current image.",
+        "Initial data only; inventory UI/raster/selection and pathological altered unused-name offsets remain WP6/host safety boundaries.",
+        "Read-only native inventory_data returns actual initialized object names/locations; no production inventory correction required."
+      ],
+      "compiled_equivalence": {
+        "executable_sha256": "5df9006713e1bc79df1d10a75f8c0e8c9491a4b23dfd22748589b86ffbc59cb4",
+        "objects": 85,
+        "mismatches": 0,
+        "evidence": "Private inventory-loader-compiled/summary.json",
+        "regressions": "Same-hash native shortcuts/autosave/cold saves and known resource rejection/continuation PASS. Preceding424777 full WP8 integration receipts retain their exact executable identity."
+      }
     }
   ],
   "contracts": [
@@ -2347,19 +2449,19 @@
       "name": "init.disk",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x03cc",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — static",
+      "original_contract": "Original03cc invokes3246 interactive physical save-disk initialization: confirm prompts,format26 tracks/two heads via1762 function10,write123403 save headers using function9.",
       "ce_implementation": "&cmdInitDisk",
-      "ce_status": "Unsupported",
+      "ce_status": "Intentional CE difference",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Original static03cc/3246..33b8 inspection",
+        "Compiled fresh-root first-save/autosave/cold-restore integration"
       ],
       "static_sites": 1,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "Native init.disk is a no-op because native portable save backend creates owned slot files directly; first manual/automatic save works without formatting. Original physical formatter execution excluded.",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Native save interoperability with original disk sectors is not promised; physical format/protection/hardware UI intentionally not reproduced. Generated headers remain explicit only in private original-save oracle setup."
       ],
       "regressions": [],
       "implementation_commits": []
@@ -3190,22 +3292,26 @@
       "name": "load.logics",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x0a42",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — dynamic",
+      "original_contract": "Persistent load appends resource ID to ordered logic list, retaining duplicate entries; code/message data is loaded and decoded.",
       "ce_implementation": "&cmdLoadLogic",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Actual original VM/loader execution",
+        "Actual compiled CE VM/production loader execution"
       ],
       "static_sites": 161,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "Seven complete VM programs and all123 logic decode/cache results. Original16-entry/arena and native256-entry/keyed cache capacities are host differences.",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Finite original target-domain programs; original hardware/arena addresses and larger native capacity intentionally differ. See linked findings for explicit component boundaries."
       ],
       "regressions": [],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "qualification_findings": [
+        "F51",
+        "F52"
+      ]
     },
     {
       "id": "commands.37",
@@ -3425,22 +3531,27 @@
       "name": "call",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x0b9e",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — dynamic",
+      "original_contract": "Call appends loaded resource, selects its list index exclusively, sets new-room byte13 and returns out of caller; scheduler restarts with cleared word count and retained controllers/prior borders.",
       "ce_implementation": "&cmdCallV1",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Actual original VM/loader execution",
+        "Actual compiled CE VM/production loader execution"
       ],
       "static_sites": 1,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "Actual-resource load/selection/trailing-assignment suppression; separate F47 complete-frame binder contexts establish restart observations. Loaded authored99 body not executed by F52.",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Finite original target-domain programs; original hardware/arena addresses and larger native capacity intentionally differ. See linked findings for explicit component boundaries."
       ],
       "regressions": [],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "qualification_findings": [
+        "F47",
+        "F51",
+        "F52"
+      ]
     },
     {
       "id": "commands.41",
@@ -3822,22 +3933,27 @@
       "name": "load.global.logics",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x0f20",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — dynamic",
+      "original_contract": "Load global logic only if none exists; later global-load operands are consumed but ignored. The first global resource remains independent of persistent list.",
       "ce_implementation": "&cmdLoadGlobalLogicV1",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Actual original VM/loader execution",
+        "Actual compiled CE VM/production loader execution"
       ],
       "static_sites": 1,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "Full resource load/decode plus first-global retention and mixed persistent/call contexts; hardware image selection explicit.",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Finite original target-domain programs; original hardware/arena addresses and larger native capacity intentionally differ. See linked findings for explicit component boundaries."
       ],
       "regressions": [],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "qualification_findings": [
+        "F47",
+        "F51",
+        "F52"
+      ]
     },
     {
       "id": "commands.50",
@@ -4443,21 +4559,20 @@
   "subsystems": [
     {
       "name": "disk/resources",
-      "original_status": "Verified dynamic for readable raw corpus",
-      "ce_status": "Unsupported",
-      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
+      "original_status": "Verified static and dynamic within supported target",
+      "ce_status": "Verified equivalent within qualified WP8 contracts",
+      "disposition": "WP8 acceptance reconciles valid directory/resource data,decode/cache/commands,known error,saves/restores/restart/native platform lifecycle; host hardware/filesystem differences explicit.",
       "limitations": [
         "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
       "implementation_commits": [],
       "established_bounded_evidence": [
         "F49 all437 raw bodies/434204 bytes match actual original sector assembly and compiled image loader;1166 sector reads; hardware/protection/error UI excluded.",
-        "F51 all123 decoded logic bodies/bytecode lengths/message counts match original full loader; native fresh/cache/reload369 phases plus unload ownership pass."
+        "F51 all123 decoded logic bodies/bytecode lengths/message counts match original full loader; native fresh/cache/reload369 phases plus unload ownership pass.",
+        "F52 seven complete VM actual-resource load/global/call programs match; F53 known dangling98 safe rejection/save-load continuation; F54 all85 initial inventory names/locations match.",
+        "WP8 final424777 candidate passes raw437,decoded123/369,all native12-15 persistence guards,stopped/moving original-derived cold restore,aliases/pending snapshots,slots/choosers,intro,bell,DOS11 and475+4+62."
       ],
-      "remaining_qualification": [
-        "Decoded resource/cache ownership and scheduler integration beyond authored room/restore coverage",
-        "Missing/corrupt resource and disk-error safe native disposition; controller/protection UI remains host boundary"
-      ]
+      "remaining_qualification": []
     },
     {
       "name": "VM/variables/arithmetic",

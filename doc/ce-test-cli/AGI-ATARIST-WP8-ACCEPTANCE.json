@@ -1,0 +1,133 @@
+{
+  "schema": "ce-agi-atarist-wp8-acceptance/1",
+  "issue": 303,
+  "parent": 34,
+  "scope": "Original KQ2 Atari ST VERSION1.0; functional native disk/resource/persistence/platform lifecycle contract",
+  "status": "Qualified",
+  "contracts": [
+    {
+      "id": "WP8-01",
+      "requirement": "Exact revision,source disks and startup identity",
+      "status": "Qualified",
+      "evidence": "Pinned originalPRG7b3921...,both raw image hashes preserved; actual original protected-STX boot/intro plus exact native detection/startup. F49 sector corpora and final source hash check.",
+      "limitations": "Only supplied VERSION1.0 and known two-disk image pair; alternate dumps/TOS modes outside supported target."
+    },
+    {
+      "id": "WP8-02",
+      "requirement": "INITDIR,packed addresses,sector assembly and disk image selection",
+      "status": "Qualified",
+      "evidence": "F49 actual61dc/5a4c and native directory/image loader:437 resources,434204 bytes,1166 sector reads,91 cross-track/head resources,volumes0/1/2 and both images.",
+      "limitations": "1762 immutable-sector boundary; controller/protection/physical swap UI are intentional host abstractions."
+    },
+    {
+      "id": "WP8-03",
+      "requirement": "Complete readable raw resource bodies",
+      "status": "Qualified",
+      "evidence": "F49 all123 readable logics,101 pictures,186 views,27 sounds; final candidate437/437 zero differences.",
+      "limitations": "Known dangling98 is handled by explicit error row; no repair of source data."
+    },
+    {
+      "id": "WP8-04",
+      "requirement": "Logic metadata,decryption and native cache/reload ownership",
+      "status": "Qualified",
+      "evidence": "F51 actual3b24/627e/59e2/5a4c/4bca/214e versus native loadResource/decode/unload:123 resources/369 phases,113475 bytes per corpus,cachedIP2,no double decryption,unload pointers/count/flag clear.",
+      "limitations": "Original arena and native keyed-cache allocation/limits differ; addresses/free-KB not serialized or compared."
+    },
+    {
+      "id": "WP8-05",
+      "requirement": "Picture/view/sound resource payload decoding",
+      "status": "Qualified",
+      "evidence": "All101 pictures/two planes,186 views/946 cels and27 cold sound resources independently compared in WP5/WP7 component corpora; F49 covers all source payloads.",
+      "limitations": "Graphics composition/UI and sound scheduling/PCM remain their packages; they do not leave raw resource decoding unresolved."
+    },
+    {
+      "id": "WP8-06",
+      "requirement": "Initial inventory object resource data",
+      "status": "Qualified",
+      "evidence": "F54 actual original2fde resource initialization versus native startup data:85/85 names and locations exact; no production correction needed.",
+      "limitations": "Inventory UI/raster is WP6; canonical predicate/get/drop semantics already F19."
+    },
+    {
+      "id": "WP8-07",
+      "requirement": "Dictionary and inventory data integration",
+      "status": "Qualified",
+      "evidence": "WP3 complete477-entry dictionary corpus,2489 parser,3342 preserved-text and11700said outcomes; F19 canonical inventory65536 location/room pairs and GET/DROP256 locations; authored debug acquisition.",
+      "limitations": "Input/device/UI cadence is WP6; no source-model equivalence claim."
+    },
+    {
+      "id": "WP8-08",
+      "requirement": "Actual VM resource load/global/call and room cache lifecycle",
+      "status": "Qualified",
+      "evidence": "F52 seven complete VM programs use actual loader/decryption:duplicates/order,first-global retention,exclusive selector,raw13,trailing-call assignment suppression,all loaded hashes; F47 restart state; actual authored beach/forest round trip and cold continuations.",
+      "limitations": "F52 loaded authored callee bodies not executed by that matrix; actual intro/rooms independently exercised; F47 binder limitations remain explicit."
+    },
+    {
+      "id": "WP8-09",
+      "requirement": "Known bad resource and native error continuation",
+      "status": "Qualified with intentional CE difference",
+      "evidence": "F53 actual dangling98 header rejection returns0/error2 and restores arena; compiled structured logic_resource_load_failed preserves room/list/views/registry/latches and allows subsequent save/load.",
+      "limitations": "Original outer disk retry/prompt UI replaced by deterministic host error; arbitrary malformed dump fuzzing is not implied."
+    },
+    {
+      "id": "WP8-10",
+      "requirement": "Native save state,formats12-15 and compatibility guards",
+      "status": "Qualified",
+      "evidence": "F27/F38/F39/F43/F44/F45; final registration/genuine12 upgrade/restart, genuine13/14 upgrade,native15 cold restore,271memory/7disk registry guards and22memory/11disk movement guards; three full-byte alias persistence cases.",
+      "limitations": "Legacy missing registration/key history uses documented fallback; no claim every older malformed base payload is transactional."
+    },
+    {
+      "id": "WP8-11",
+      "requirement": "Pending sound snapshot and control/global metadata",
+      "status": "Qualified with intentional CE difference",
+      "evidence": "Three sound completion aliases and coherent saved notifications; pending live state unchanged; native15 full-byte aliases survive cold restore/re-save; restored exclusive selection cleared using original52ec evidence.",
+      "limitations": "Native snapshot completes pending sound for restart rather than preserving original chip phase; source aliases and normal gameplay state remain coherent."
+    },
+    {
+      "id": "WP8-12",
+      "requirement": "Stopped/moving original disk restore versus native cold restore",
+      "status": "Qualified",
+      "evidence": "Actual protected original saves/full restore,stopped fresh-original-process restore and moving settled restore; final native fresh-process stopped/moving restore matches pose/history/resource prefix/logic order/latches and authored continuation.",
+      "limitations": "Original formatter not executed; private original oracle uses generated native slot headers; asynchronous forestX/time/animation phase excluded. Native files are not original-save import format."
+    },
+    {
+      "id": "WP8-13",
+      "requirement": "Portable slot policy,choosers,autosave and non-destructive restores",
+      "status": "Qualified intentional CE integration",
+      "evidence": "Final empty/occupied slot0 rejection,manual1,periodic autosave,protected slot0 backend,F2/F5/F7/F9,hash-preserved cold restores,both original-style and modern choosers pass.",
+      "limitations": "CE native files and owner shortcut assignments are authorized improvements; original physical disk layout is not exposed as host paths."
+    },
+    {
+      "id": "WP8-14",
+      "requirement": "Disk initialization/formatting disposition",
+      "status": "Qualified intentional CE difference",
+      "evidence": "Original03cc/3246..33b8 statically confirms physical format functions10/9 and123403 save headers; native init.disk no-op is intentional because portable backend creates fresh-root slot files directly; first-save/autosave/cold restore tested.",
+      "limitations": "No physical formatting/copy-protection emulation or original save-file interoperability promised; no original game disk writes."
+    },
+    {
+      "id": "WP8-15",
+      "requirement": "Boot,restart,shutdown and resource ownership",
+      "status": "Qualified within native platform contract",
+      "evidence": "Actual original skipped/full intro and F7 restart target100,100; native current full intro/hat/YM,confirmed/canceled ownerF9 plus registration restart,RNG lifecycle evidence and normal CLI shutdown0; temporary fixtures restore live context.",
+      "limitations": "Host entropy/allocator/clock/device and native application shutdown replace TOS/hardware mechanisms; detailed UI and timer contracts remain WP6/WP7."
+    },
+    {
+      "id": "WP8-16",
+      "requirement": "Integration,other-AGI regression and preservation",
+      "status": "Qualified",
+      "evidence": "Final424777... passes raw437,decoded123/369,load7,error continuation,registration/movement/stopped/moving saves,aliases/pending sound,choosers,fullintro,bell2.932145s,DOS11,475debug/release+4CE+62Snatcher; source disks unchanged.",
+      "limitations": "Evidence retains exact executable identities; final inventory read-only fixture will have its own hash. Owner Test/release/profile/saves unchanged; no push/publication."
+    }
+  ],
+  "qualified_integration_executable_sha256": "424777f4a875733c741cf2bb30ab1a6441e5b3ed2dc6f569507be7397187fa67",
+  "private_provenance": "wp8-final-provenance.json",
+  "qualification_boundaries": [
+    "Finite target-domain qualification,not complete playthrough or exhaustive corrupted-machine-state enumeration.",
+    "Original1762 sector boundary and native filesystem/slots/allocator/capacity/entropy are explicit authorized host differences.",
+    "Physical disk format/protection/swap UI,alternate TOS/monitor modes and original-save import are not native gameplay requirements.",
+    "WP4 full opcode reconciliation,WP5 graphics composition,WP6 input/text/UI,WP7 timing/sound andWP9 integrated owner acceptance remain separate.",
+    "Parent34 stays open; detection remains experimental; no installation,release,push or proprietary publication."
+  ],
+  "inventory_fixture_executable_sha256": "5df9006713e1bc79df1d10a75f8c0e8c9491a4b23dfd22748589b86ffbc59cb4",
+  "reconciliation": "Every functional native target row qualified or explicit authorized host disposition; no known unresolved WP8 contract. Component finite limits and other work-package scope remain explicit. Later inventory build adds only a read-only fixture; 424777 full integration identities retained.",
+  "next_action": "Close303 completed with acceptance report; retain34 open and continue WP5/remaining packages automatically."
+}
