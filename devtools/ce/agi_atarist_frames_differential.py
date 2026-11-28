@@ -48,6 +48,11 @@ def dispatch_programs(variant):
     return secondary, global_code
 
 
+def reentry_programs(variant):
+    op,resource=((64,254),(54,254),(79,253))[variant-1]
+    return bytes([1,20,op,resource,3,36,99,0]),bytes([1,21,4,31,9,4,34,7,4,35,8,4,32,13,3,33,0,255,11,0,255,3,0,3,33,1,0])
+
+
 def view_bytes(shape=0):
     # Four loops, three2x2 cels each; no transparency in their colored pixels.
     data=bytearray([1,1,4,0,0]+[0]*8)
@@ -90,16 +95,32 @@ def logical(u,base):
 
 def capture(prg,cases):
     from unicorn import Uc,UC_ARCH_M68K,UC_MODE_BIG_ENDIAN,UC_HOOK_CODE
-    from unicorn.m68k_const import UC_CPU_M68K_M68000,UC_M68K_REG_SR,UC_M68K_REG_A7,UC_M68K_REG_PC
+    from unicorn.m68k_const import UC_CPU_M68K_M68000,UC_M68K_REG_SR,UC_M68K_REG_A7,UC_M68K_REG_PC,UC_M68K_REG_D0
     text,data=struct.unpack_from('>II',prg,2)
     image=prg[28:28+text+data]
     u=Uc(UC_ARCH_M68K,UC_MODE_BIG_ENDIAN)
     u.ctl_set_cpu_model(UC_CPU_M68K_M68000)
     u.mem_map(0,0x100000)
     draws=0
+    recent=[];bindings=[];phase='helper'
     def hook(cpu,address,size,context):
         nonlocal draws
+        if case.get('reentry',0):
+            recent.append(address)
+            if len(recent)>80:recent.pop(0)
+        if case.get('reentry',0) and ((phase=='frame' and address==0x37fc) or (phase=='boundary' and address==0x3810)):
+            cpu.emu_stop();return
         if address==0x4daa: draws+=1
+        if address==0x3b24:
+            assert case.get('reentry',0), 'Unexpected original resource load'
+            sp=cpu.reg_read(UC_M68K_REG_A7)
+            ret,resource,target=struct.unpack('>IHI',bytes(cpu.mem_read(sp,10)))
+            bindings.append((resource,target,ret))
+            assert resource in (253,254)
+            pointer=0x2a000 if resource==253 else 0x29000
+            cpu.mem_write(target,struct.pack('>IIBB',pointer,0,resource,0))
+            cpu.reg_write(UC_M68K_REG_D0,pointer-2)
+            cpu.reg_write(UC_M68K_REG_A7,sp+4);cpu.reg_write(UC_M68K_REG_PC,ret)
     u.hook_add(UC_HOOK_CODE,hook)
     def call(address,args=b''):
         u.reg_write(UC_M68K_REG_SR,0x2000)
@@ -109,6 +130,7 @@ def capture(prg,cases):
         assert u.reg_read(UC_M68K_REG_PC)==0xeff00,(hex(address),case)
     results=[]
     for case in cases:
+        phase='helper';recent.clear();bindings.clear()
         u.mem_write(0,image)
         u.mem_write(text+data,bytes(0x9400-text-data))
         # Select original16-color save/restore/publish/blit dispatch targets.
@@ -180,12 +202,30 @@ def capture(prg,cases):
                     u.mem_write(0x8bb0,struct.pack('>I',0x2a000))
                 if dispatch in (3,4):
                     u.mem_write(0x9120,bytes([1]));u.mem_write(0x9144,bytes([1 if dispatch==3 else 0]))
+        if case.get('reentry',0):
+            primary,secondary=reentry_programs(case['reentry'])
+            u.mem_write(0x28000,primary);u.mem_write(0x29000,secondary);u.mem_write(0x2a000,secondary)
+            u.mem_write(0x8b1a,struct.pack('>IIBB',0x28000,0,255,0))
+            u.mem_write(0x8485+9,bytes([case['old_step']]))
+            u.mem_write(0x8485+7,bytes([2,4]))
+            u.mem_write(0x910c,bytes([case['border']])+bytes(19))
         frames=[]
         for frame in range(case.get('step_count',8)):
             if scheduler>=0:
                 u.reg_write(UC_M68K_REG_SR,0x2000);u.reg_write(UC_M68K_REG_A7,0xf0000)
-                u.emu_start(0x3834,0x37fc,count=2000000)
+                phase='frame'
+                try:
+                    u.emu_start(0x3834,0x37fc,count=2000000)
+                except Exception as error:
+                    raise RuntimeError((case,hex(u.reg_read(UC_M68K_REG_PC)),hex(u.reg_read(UC_M68K_REG_A7)),[hex(pc) for pc in recent],bindings)) from error
                 assert u.reg_read(UC_M68K_REG_PC)==0x37fc,case
+                if case.get('reentry',0):
+                    # Normalize to the next original input-preparation boundary:
+                    # actual2bb0 clears controllers;3802..380e clearsv11/v9.
+                    phase='boundary'
+                    u.emu_start(0x37fc,0x3810,count=1000)
+                    phase='helper'
+                    assert u.reg_read(UC_M68K_REG_PC)==0x3810
             else:
                 call(0x1516)
             objects=[]
@@ -204,7 +244,13 @@ def capture(prg,cases):
             if scheduler>=0:frames[-1].update(player_control=bool(u.mem_read(0x857f,1)[0]),input_direction=u.mem_read(0x8581,1)[0])
             if case.get('notification',0):frames[-1]['aliases']=[u.mem_read(0x8485+i,1)[0] for i in (250,252,254)]
         result=dict(trace=frames)
-        if scheduler>=0:result['program']=scheduler_program(scheduler).hex()
+        if scheduler>=0:result['program']=(reentry_programs(case['reentry'])[0] if case.get('reentry',0) else scheduler_program(scheduler)).hex()
+        if case.get('reentry',0):
+            count=struct.unpack('>H',u.mem_read(0x86fe,2))[0]
+            result.update(logics=[u.mem_read(0x8b1a+10*n+8,1)[0] for n in range(count)],
+                          exclusive=u.mem_read(0x9144,1)[0] if u.mem_read(0x9120,1)[0] else -1,
+                          global_=u.mem_read(0x8bb8,1)[0] if any(u.mem_read(0x8bb0,4)) else -1)
+            result['global']=result.pop('global_')
         results.append(result)
     return results
 
@@ -224,6 +270,7 @@ def main():
     ap.add_argument('--dispatch-contexts',action='store_true')
     ap.add_argument('--varying-shapes',action='store_true')
     ap.add_argument('--notification-aliases',action='store_true')
+    ap.add_argument('--reentry-contexts',action='store_true')
     args=ap.parse_args();args.artifacts.mkdir(parents=True,exist_ok=False)
     prg=args.interpreter.read_bytes();assert hashlib.sha256(prg).hexdigest()==IDENTITY
     cases=[dict(kind='movement_frames',seed=seed,resource=seq,value=mode,value2=cycle,old_count=count,flags=close)
@@ -259,6 +306,11 @@ def main():
         assert args.scheduler and not any((args.control_scenes,args.dispatch_contexts,args.varying_shapes,args.ego_frames,args.retained_block,args.long_frames,args.step_boundaries))
         cases=[dict(kind='movement_scheduler',seed=0x1234,resource=seq,value=motion,value2=cycle,old_count=1,flags=0,ego=1,word_count=3 if alias==1 else 0,notification=alias)
                for seq,motion,cycle,alias in itertools.product((0,2),range(4),(1,2),range(1,4))]
+    if args.reentry_contexts:
+        assert args.scheduler and not any((args.control_scenes,args.dispatch_contexts,args.varying_shapes,args.notification_aliases,args.ego_frames,args.retained_block,args.long_frames,args.step_boundaries))
+        cases=[dict(kind='movement_scheduler',seed=0x1234,resource=seq,value=0,value2=1,old_count=1,flags=0,ego=1,word_count=0,
+                    step_count=1,reentry=variant,old_step=words,border=controller)
+               for seq,variant,words,controller in itertools.product((0,2),range(1,4),(0,2,5),(0,1))]
     frame_count=sum(c.get('step_count',8) for c in cases)
     if args.reuse_original:
         saved=json.loads(args.reuse_original.read_text())
@@ -272,6 +324,10 @@ def main():
     else:
         expected=capture(prg,cases)
     provenance=dict(trace_schema=4 if args.scheduler else 2,original_interpreter_sha256=IDENTITY,stubbed_helpers=[],original_frame='3834..3990 script scheduler through1516 and actual16-color graphics' if args.scheduler else '1516 through3ec0/12f6/1376 and actual16-color graphics helpers',synthetic_view_sha256=hashlib.sha256(view_bytes(1 if args.varying_shapes else 0)).hexdigest(),scheduler_program_sha256=[hashlib.sha256(scheduler_program(i)).hexdigest() for i in range(6)] if args.scheduler else None)
+    if args.reentry_contexts:
+        provenance['stubbed_helpers']=['3b24 binds only fixed synthetic logic253/254; resource I/O/decoding excluded']
+        provenance['reentry_program_sha256']=[hashlib.sha256(p).hexdigest() for i in range(1,4) for p in reentry_programs(i)]
+        provenance['boundary_normalization']='Actual original37fc..3810 next-input preparation after each complete frame; callee copies capture state before that reset'
     (args.artifacts/'original.json').write_text(json.dumps(dict(cases=cases,results=expected,**provenance),indent=2)+'\n')
     if args.original_only: print(json.dumps(dict(original_cases=len(cases),frames=frame_count)));return
     assert args.exe
@@ -298,6 +354,10 @@ def main():
     if args.notification_aliases:
         report['limitations']=['Fixed2x2 views; motion/animation completion targets250/252/254; normal/end cycles,four motion modes,normal/aliased registration',
                                'Actual original scheduler,notification writes and graphics without helper stubs; sound completion and save snapshots are separate']
+    if args.reentry_contexts:
+        report['limitations']=['Three fixed call/persistent/global loading contexts; one complete frame; selected v9/controller/border inputs',
+                               'Original3b24 resource binding stubbed to fixed synthetic code, native resources preloaded; full resource loading remains unqualified',
+                               provenance['boundary_normalization']]
     (args.artifacts/'summary.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps({k:v for k,v in report.items() if k not in ('comparisons','first_divergence')}))
     if failures: print(json.dumps(failures[0])[:2500]);raise SystemExit(1)

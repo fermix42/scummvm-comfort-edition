@@ -686,3 +686,27 @@ Private `wp3-final-provenance.json` records actual receipts/source state. Core
 WP3 is qualified; input/controller cadence, alternate editing UI and general
 text/font/raster qualification remain their packages. Parent34 stays open and
 detection remains experimental; owner installations are unchanged.
+
+## Same-frame scheduler reentry (F47)
+
+Original `$38b8..38d2` clears entered word count v9 on schedule restart while
+retaining controllers and prior border bytes until the next outer input boundary.
+Inherited CE reset did the reverse for those observations. The exact ST reset
+now follows the original; other editions retain their existing reset path.
+
+`agi_atarist_frames_differential.py --scheduler --reentry-contexts` runs36 fixed
+one-frame cases: call, persistent load and global load, normal/aliased registration,
+word counts0/2/5 and controller false/true. Callee copies preserve observations
+before actual original `$37fc..3810` input preparation. Original `$3b24` alone is
+stubbed to bind fixed synthetic logic253/254; native resources are preloaded.
+This establishes scheduler behavior, not resource I/O or decoding. Explicit CPU
+stop hooks delimit both phases; earlier exception captures are incomplete/excluded.
+
+Before executable `08b17116cf84191b623d681d2907f65e87c817f4b9e5ea0066e897bfb79f3030`
+fails12 call cases;24 other contexts pass. Corrected executable
+`816b9702401a566aafa95c624915792ab63c8ae700854de843205d0e7eb0f924`
+passes all36, including state/RNG/logical planes and scheduler metadata. Same-hash
+intro/YM,bell/save-load,parser79,console,CE keys/autosave/choosers,cold restores,
+native12-15 registry/movement compatibility and DOS11 pass;475 CxxTest in debug
+and release,4 CE and62 Snatcher checks pass. Private `wp4-reentry-provenance.json`
+records receipts. WP4 remains open for remaining VM/resource contracts.

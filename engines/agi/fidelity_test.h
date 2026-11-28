@@ -21,6 +21,7 @@ namespace Agi {
 namespace {
 #include "agi/fidelity_movement_programs.h"
 #include "agi/fidelity_vm_programs.h"
+#include "agi/fidelity_reentry_programs.h"
 
 struct FixtureViewStorage {
 	AgiView view;
@@ -383,6 +384,11 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			const int dispatch = CETestCLI::intField(entry, "dispatch", 0);
 			const int shape = CETestCLI::intField(entry, "shape", 0);
 			const int notification = CETestCLI::intField(entry, "notification", 0);
+			const int reentry = CETestCLI::intField(entry, "reentry", 0);
+			if (reentry < 0 || reentry > 3 || (entry.hasChild("reentry") && !entry.child("reentry")->isIntegerNumber()) ||
+				(reentry && (program < 0 || scene || dispatch || shape || notification ||
+				(CETestCLI::intField(entry, "old_step", 0) != 0 && CETestCLI::intField(entry, "old_step", 0) != 2 && CETestCLI::intField(entry, "old_step", 0) != 5) || CETestCLI::intField(entry, "border", 0) > 1)))
+				return fail("invalid_reentry_context");
 			if (notification < 0 || notification > 3 || (entry.hasChild("notification") && !entry.child("notification")->isIntegerNumber()))
 				return fail("invalid_notification_alias");
 			if (shape < 0 || shape > 1 || (entry.hasChild("shape") && !entry.child("shape")->isIntegerNumber()))
@@ -392,7 +398,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			if (scene < 0 || scene > 8 || (entry.hasChild("scene") && !entry.child("scene")->isIntegerNumber()))
 				return fail("invalid_movement_scene");
 			if (!isKQ2AtariST10() || cases->countChildren() > 8 || sequence > 3 || motion > 3 || cycling > 3 ||
-				(count != 1 && count != 2) || close > 1 || (frameCount != 8 && frameCount != 64) ||
+				(count != 1 && count != 2) || close > 1 || (frameCount != 8 && frameCount != 64 && !(reentry && frameCount == 1)) ||
 				(step != 0 && step != 1 && step != 4 && step != 255) || (retainedBlockY2 != 0 && retainedBlockY2 != 110) || activeEgo > 1 || program >= int(ARRAYSIZE(movementPrograms)) || !entry.hasChild("seed") ||
 				!entry.child("seed")->isIntegerNumber() || entry.child("seed")->asIntegerNumber() < 0 ||
 				entry.child("seed")->asIntegerNumber() > 65535) {
@@ -524,6 +530,20 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 					if (dispatch == 3 || dispatch == 4) _game.v1ExclusiveLogic = dispatch == 3 ? 1 : 0;
 				}
 				_game.playerControl = true; _st10Direction = 7; _game.vars[12] = 7; _game.gfxMode = true;
+				if (reentry) {
+					_game.logics[255].data = const_cast<byte *>(reentryPrograms[reentry - 1].data);
+					_game.logics[255].size = reentryPrograms[reentry - 1].size;
+					for (int resource : {253,254}) {
+						_game.logics[resource].reset();
+						_game.logics[resource].data = const_cast<byte *>(reentryCallee);
+						_game.logics[resource].size = sizeof(reentryCallee);
+						_game.dirLogic[resource].flags |= RES_LOADED;
+					}
+					_game.vars[9] = CETestCLI::intField(entry, "old_step", 0);
+					_game.vars[7] = 2; _game.vars[8] = 4;
+					memset(_game.controllerOccurred, 0, sizeof(_game.controllerOccurred));
+					_game.controllerOccurred[0] = CETestCLI::intField(entry, "border", 0) != 0;
+				}
 			}
 			JSONArray frames;
 			const char *hex = "0123456789abcdef";
@@ -586,10 +606,19 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			result["trace"] = new JSONValue(frames);
 			if (program >= 0) {
 				String bytes;
-				for (uint n = 0; n < movementPrograms[program].size; ++n) {
-					const byte value = movementPrograms[program].data[n]; bytes += hex[value >> 4]; bytes += hex[value & 15];
+				const byte *code = reentry ? reentryPrograms[reentry - 1].data : movementPrograms[program].data;
+				const uint size = reentry ? reentryPrograms[reentry - 1].size : movementPrograms[program].size;
+				for (uint n = 0; n < size; ++n) {
+					const byte value = code[n]; bytes += hex[value >> 4]; bytes += hex[value & 15];
 				}
 				result["program"] = new JSONValue(bytes);
+				if (reentry) {
+					JSONArray logics;
+					for (int n = 0; n < _game.max_logics; ++n) logics.push_back(new JSONValue((long long)_game.logic_list[n]));
+					result["logics"] = new JSONValue(logics);
+					result["exclusive"] = new JSONValue((long long)_game.v1ExclusiveLogic);
+					result["global"] = new JSONValue((long long)_game.v1GlobalLogic);
+				}
 			}
 		} else if (kind == "have_key") {
 			const int sequence = CETestCLI::intField(entry, "resource", 0);

@@ -1,42 +1,44 @@
 # Atari ST continuous execution checkpoint
 
-## Current active: commit/synchronize WP3 completion, continue WP4 resource/VM
+## Current active: WP4 F47 scheduler reentry correction
 
-WP2 completed297; F45 committedcf44683ef330d8bdf8259b7dab2d4680e267379b.
-GitHub F45 detail299 comment7245691081 and299/34/303/302 exact milestone bodies
-read back. Parent34 open; detection experimental; owner paths unchanged.
+WP2 completed297,commit4d59756e42f; WP3 completed298,commitda8fe5f6c4d6c97830a42fe1b067c49635b5d188.
+P3 GitHub298 completion comment7245972966 exact readback;298 closed/completed,
+34 and301 milestone bodies exact readback; parent34 remains open. F45cf44683ef33
+and all prior qualification retained. No owner installation/release/detection change.
 
-F46/WP3 final candidatefcd5824fad1ae89afd20ce85fa9b87f610871f18a0d41a9f3a4cbd2f7cbae350
-passes2489 parser inputs,3342 preserved-text inputs,11700 said outcomes and13
-new length cases using previously captured original outputs. Nine native phases
-cover original-derived valid/unknown/punctuation/recovery/empty/45-byte input,
-then independent original-editor85->79 expectation and recovery. All rawv9/v11
-settle0, no additional native acknowledgement. Long prompt/response screenshots
-visually contained in four console rows. Core parser/dictionary/said acceptance
-matrix now qualified; no whole-interpreter or hardware timing claim.
+F47 new36-case/36-frame call/persistent/global matrix. Before08b17116cf84191b623d681d2907f65e87c817f4b9e5ea0066e897bfb79f3030
+fails12 call cases;24 persistent/global cases pass. Original38b8 clears rawv9
+before schedule restart, retains controllers and prior border bytes until outer
+input2bb0. Native inherited reset keepsv9 and clears those fields. Callee copies
+show selectedv9 expected0 vs native2/5, controller expected1 vs0, border2/4 vs0;
+object state,RNG and logical planes otherwise match.
 
-Original6a7c editor+6b06 guard+Return+4362 parser lengths0/37/38/45/79/85 retain
-0/37/38/45/79/79, with only570a display/OS output intercepted. Protected original
-seven-command normal lifecycle through45 bytes independently executes full IKBD,
-parser,authored scripts and console. Full-system85 attempts (-parser79 and-paced)
-did not settle/submit and mixed following input; cause unknown, INCOMPLETE/excluded.
-Use wp3-original-parser-limits/summary.json seven phases and raw console; old
-response metadata for45 has normalization artifacts. console_response derives
-correct response from raw log, removing only console-inserted token newlines.
-Correct pre-fix92d receipt wp3-parser-length-before shows37 retained versus45.
-First wrong-normalization comparison excluded. No failed fixture counted passing.
+Private wp4-reentry-original-boundaries/original.json complete. One explicit
+resource boundary stub3b24 binds only fixed synthetic code253/254; native code
+preloaded. This does not qualify resource I/O/decoding. Original actual37fc..3810
+next-input preparation normalizes final count/controller state, while callee
+copies capture pre-reset observations. Switching Unicorn until-boundaries required
+explicit PC stop hooks; earlier captures entered hardware-input exception and
+are INCOMPLETE/excluded. Source hooks now stop at both boundaries and36 cases pass.
 
-F46 exact target now79 input,82-byte prompt/history buffers,physical history row
-reservation and original unknown-token character-stream wrap at40. Other editions
-keep previous limits. First capacity candidate362496... passes45 integration;
-finalfcd also passes79/85 and rendering. All final native intro/YM,bell2.940871s,
-chapel,CE keys/autosave/modern chooser,native12-15/registry/movement guards,moving
-cold restore,DOS11 and475 CxxTest(debug/release)+4 CE+62 Snatcher PASS.
-All build/unit/native sessions terminal; no engine build live. Private final
-receipts/source state: wp3-final-provenance.json. Working sources/docs still
-uncommitted. Commit scoped F46/P3 files, update/read back298/301/34 and close298
-completed only after acceptance commit. Then continue remaining VM load/call/
-resource contracts, rather than stopping at the completed package.
+New fixed fidelity_reentry_programs.h, reentry fixture field and runner
+--scheduler --reentry-contexts. Cases cover normal/aliased object registration,
+counts0/2/5,controller0/1 and three loading modes; one complete frame each.
+No arbitrary code/resource mutation interface. Production exact-ST reset patch
+in cycle.cpp now clearsv9 and retains controllers/borders on repeat; others unchanged.
+Build77917 terminal PASS, zero warnings/errors. Corrected private executable
+816b9702401a566aafa95c624915792ab63c8ae700854de843205d0e7eb0f924
+passes all36 complete-frame comparisons. Same-hash full intro/YM,bell/save-load,
+parser79,console,CE shortcuts/autosave/cold restore,modern chooser,registration
+and movement save12-15 compatibility/guards,moving restore,DOS11 all PASS.
+475 CxxTest debug/release+4 CE+62 Snatcher PASS. No build remains live.
+Private wp4-reentry-provenance.json records hashes. GitHub milestone pending
+commit/readback; continue sound stop/replacement and remaining resource contracts.
+
+Next remaining contracts: actual logic/resource loader and full VM reconciliation;
+sound stop/replacement notification is also still explicitly unqualified in WP7.
+Continue automatically. All original resources,receipts,saves remain private.
 
 ## Current: WP2 qualified; continue WP4 VM/control qualification
 

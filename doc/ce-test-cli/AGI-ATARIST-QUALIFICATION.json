@@ -1740,6 +1740,44 @@
         ],
         "private_provenance": "wp3-final-provenance.json"
       }
+    },
+    {
+      "id": "F47",
+      "contract": "Same-frame script reentry clears entered word count but retains controller and prior border state",
+      "work_package": 4,
+      "original_status": "Verified static and dynamic",
+      "ce_status": "Verified equivalent",
+      "original_addresses": [
+        "38b8..38d2 scheduler restart",
+        "2bb0 controller clear at next outer input boundary",
+        "3802..380e accepted/word-count clear"
+      ],
+      "compiled_before": {
+        "executable_sha256": "08b17116cf84191b623d681d2907f65e87c817f4b9e5ea0066e897bfb79f3030",
+        "cases": 36,
+        "mismatches": 12,
+        "effect": "All12 call cases differ: native keeps rawv9 for callee and clears controller/prior border fields;24 persistent/global loading contexts match."
+      },
+      "evidence": [
+        "Private wp4-reentry-original-boundaries/original.json",
+        "Private wp4-reentry-before/summary.json",
+        "Private wp4-reentry-after/summary.json"
+      ],
+      "correction": "Exact target clears rawv9 at scheduler repeat,retains prior borders and postpones controller reset until whole-frame completion; other AGI reset paths unchanged.",
+      "limitations": [
+        "Fixed one-frame call/persistent/global contexts with selected count/controller/border state and normal/aliased object registration.",
+        "Original3b24 binds only fixed synthetic logic253/254; native code resources preloaded. Resource I/O/decoding remains separate.",
+        "Original actual37fc..3810 input preparation normalizes frame-end count/controller boundary; callee copies retain observations before that reset.",
+        "Explicit CPU stop hooks required while switching interpreter and input-preparation boundaries; earlier exception captures are INCOMPLETE/excluded."
+      ],
+      "compiled_after": {
+        "executable_sha256": "816b9702401a566aafa95c624915792ab63c8ae700854de843205d0e7eb0f924",
+        "cases": 36,
+        "frames": 36,
+        "mismatches": 0,
+        "regressions": "Full intro/YM, bell/save-load, parser79, console, CE shortcuts/autosave/cold restore, modern chooser, native12-15 registration/movement persistence, moving restore, DOS11;475 CxxTest debug/release+4 CE+62 Snatcher PASS",
+        "private_provenance": "wp4-reentry-provenance.json"
+      }
     }
   ],
   "contracts": [

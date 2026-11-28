@@ -221,15 +221,22 @@ void AgiEngine::interpretCycle(bool fixture) {
 		}
 		if (!repeat || shouldQuit() || _restartGame)
 			break;
-		setVar(VM_VAR_WORD_NOT_FOUND, 0);
-		setVar(VM_VAR_BORDER_TOUCH_OBJECT, 0);
-		setVar(VM_VAR_BORDER_CODE, 0);
+		if (isKQ2AtariST10()) {
+			// Original $38b8 restarts the script schedule after call/new.room:
+			// clear entered word count, retain controllers and prior borders.
+			// Controllers are cleared at the next outer input boundary $2bb0.
+			_game.vars[9] = 0;
+		} else {
+			setVar(VM_VAR_WORD_NOT_FOUND, 0);
+			setVar(VM_VAR_BORDER_TOUCH_OBJECT, 0);
+			setVar(VM_VAR_BORDER_CODE, 0);
+		}
 		oldScore = getVar(VM_VAR_SCORE);
 		setFlag(VM_FLAG_ENTERED_CLI, false);
 		_game.exitAllLogics = false;
 		_veryFirstInitialCycle = false;
 		artificialDelay_CycleDone();
-		resetControllers();
+		if (!isKQ2AtariST10()) resetControllers();
 
 		// Reset mouse button state after new.room, because we don't poll input.
 		// Otherwise, AGIMOUSE games that call new.room in response to a click
