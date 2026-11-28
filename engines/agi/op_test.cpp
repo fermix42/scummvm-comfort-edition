@@ -432,7 +432,8 @@ bool AgiEngine::testIfCode(int16 logicNr) {
 			}
 			continue;
 		case 0xFD:
-			notMode = true;
+			// ST VERSION 1.0 toggles its pending negation byte ($56ee).
+			notMode = isKQ2AtariST10() ? !notMode : true;
 			continue;
 		case 0x00:
 		case 0xFF:
@@ -487,8 +488,11 @@ bool AgiEngine::testIfCode(int16 logicNr) {
 	// Skip the following IF block if the condition evaluates as false
 	if (result)
 		ip += 2;
-	else
-		ip += READ_LE_UINT16(code + ip) + 2;
+	else {
+		const uint16 displacement = READ_LE_UINT16(code + ip);
+		// Original ST uses ADDA.W, including sign extension ($5684).
+		ip += (isKQ2AtariST10() ? int(int16(displacement)) : int(displacement)) + 2;
+	}
 
 	if (_debug.enabled && (_debug.logic0 || logicNr))
 		debugConsole(logicNr, 0xFF, result ? "=true" : "=false");

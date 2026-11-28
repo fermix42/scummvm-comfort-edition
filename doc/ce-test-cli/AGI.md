@@ -204,3 +204,23 @@ inspection, unchanged gameplay state during a music wait, and invalid resource
 arguments. A changed-payload negative case retains normal decryption. A separate
 already-loaded logic-0 case verifies repeat inspection and normal gameplay
 continuation afterward. All runs use the hidden native interface.
+# Additional fixed Atari ST fixtures
+
+`motion_bounds` compares the production candidate-position clamp; it does not
+establish collision or full movement-loop equivalence. `said_vm` compares raw
+v9/v11 input and accepted state. `font` reads the initialized font's 2048 bytes;
+glyph equality alone does not establish text layout equivalence.
+`sprite_priority` probes fixed one-pixel transparency, control-priority and ego
+hidden-state combinations. `view_flags` decodes a fixed asymmetric two-loop cel
+for every header flag byte. Neither establishes sprite sorting or overlap.
+
+`rng_all_states` accepts exactly one case and returns three fixed binary tables
+(hex encoded), one four-byte record per 16-bit input state: output, next-state
+high byte, next-state low byte, raw draw count. It checks raw, script and
+direction kernels; it does not accept arbitrary programs or change the live RNG.
+
+`condition_flow` accepts only byte variable inputs `value`/`value2`. It runs twelve
+fixed predicate patterns with ten fixed signed offsets each, returning predicate
+result and next instruction position. Branch destinations are never executed.
+The local program and VM pointer/context are restored before gameplay resumes.
+This fixture does not qualify whole-script execution, calls or scheduling.

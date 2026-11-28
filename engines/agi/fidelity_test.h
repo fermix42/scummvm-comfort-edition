@@ -86,7 +86,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		const String kind = CETestCLI::stringField(entry, "kind");
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
 			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm",
-			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states"};
+			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow"};
 		bool known = false;
 		for (const char *name : kinds)
 			known = known || kind == name;
@@ -132,7 +132,71 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		memset(_game.flags, 0, sizeof(_game.flags));
 		JSONObject result;
 		result["kind"] = new JSONValue(kind);
-		if (kind == "rng_all_states") {
+		if (kind == "condition_flow") {
+			if (!isKQ2AtariST10() || _debug.enabled || _restartGame || shouldQuit()) {
+				delete result["kind"];
+				return fail("fixture_requires_stable_st_vm");
+			}
+			// Fixed IF programs only; caller supplies variable bytes, never code.
+			const byte p0[] = {1, 20, 0};
+			const byte p1[] = {0xfd, 1, 20, 0};
+			const byte p2[] = {0xfd, 0xfd, 1, 20, 0};
+			const byte p3[] = {0xfd, 0xfd, 0xfd, 1, 20, 0};
+			const byte p4[] = {2, 20, 21, 3, 20, 250};
+			const byte p5[] = {0xfc, 1, 20, 0, 2, 20, 21, 0xfc};
+			const byte p6[] = {0xfc, 0xfd, 1, 20, 0, 3, 20, 250, 0xfc, 6, 20, 21};
+			const byte p7[] = {0xfc, 0xfc};
+			const byte p8[] = {0xfc, 1, 20, 0, 0xfc, 0xfc, 2, 20, 21, 0xfc};
+			const byte p9[] = {0xfd, 0xfc, 1, 20, 0, 2, 20, 21, 0xfc};
+			const byte p10[] = {7, 20};
+			const byte p11[] = {1, 20, 0, 7, 21, 4, 20, 21};
+			struct Pattern { const byte *data; uint size; };
+			const Pattern patterns[] = {{p0, sizeof(p0)}, {p1, sizeof(p1)}, {p2, sizeof(p2)}, {p3, sizeof(p3)},
+				{p4, sizeof(p4)}, {p5, sizeof(p5)}, {p6, sizeof(p6)}, {p7, sizeof(p7)}, {p8, sizeof(p8)},
+				{p9, sizeof(p9)}, {p10, sizeof(p10)}, {p11, sizeof(p11)}};
+			const int offsets[] = {-32768, -123, -20, -2, -1, 0, 1, 3, 250, 32767};
+			Array<byte> program;
+			program.resize(65536 + 16);
+			memset(program.data(), 0, program.size());
+			AgiLogic logic;
+			logic.data = program.data();
+			logic.size = 65536;
+			struct RestoreContext {
+				AgiGame &game;
+				AgiLogic *logic;
+				int nr;
+				bool savedExit, savedTest;
+				RestoreContext(AgiGame &g) : game(g), logic(g._curLogic), nr(g.curLogicNr), savedExit(g.exitAllLogics), savedTest(g.testResult) {}
+				~RestoreContext() { game._curLogic = logic; game.curLogicNr = nr; game.exitAllLogics = savedExit; game.testResult = savedTest; }
+			} restoreContext(_game);
+			_game._curLogic = &logic;
+			_game.curLogicNr = 255;
+			_game.exitAllLogics = false;
+			_game.vars[20] = CETestCLI::intField(entry, "value", 0);
+			_game.vars[21] = CETestCLI::intField(entry, "value2", 0);
+			JSONArray flows;
+			for (uint n = 0; n < ARRAYSIZE(patterns); ++n) {
+				for (int offset : offsets) {
+					const int base = offset < -64 ? 32768 : 64;
+					program[base] = 0xff;
+					memcpy(program.data() + base + 1, patterns[n].data, patterns[n].size);
+					const int end = base + 1 + patterns[n].size;
+					program[end] = 0xff;
+					program[end + 1] = byte(offset);
+					program[end + 2] = byte(uint16(offset) >> 8);
+					memset(program.data() + end + 3, 0, 16);
+					logic.cIP = base + 1;
+					const bool taken = testIfCode(255);
+					JSONObject flow;
+					flow["pattern"] = new JSONValue((long long)n);
+					flow["offset"] = new JSONValue((long long)offset);
+					flow["ip"] = new JSONValue((long long)logic.cIP);
+					flow["result"] = new JSONValue(taken);
+					flows.push_back(new JSONValue(flow));
+				}
+			}
+			result["flows"] = new JSONValue(flows);
+		} else if (kind == "rng_all_states") {
 			if (cases->countChildren() != 1) {
 				delete result["kind"];
 				return fail("exhaustive_rng_requires_single_fixture");

@@ -320,3 +320,11 @@ control markers are handled outside the command table.
 | conditions | `0d` said | `$1f86` | `condSaid3` | 173 | Mapped; full contract not certified |
 | conditions | `0e` have.key | `$2044` | `condHaveKey` | 2 | Mapped; full contract not certified |
 | conditions | `0f` said | `$1f58` | `condSaid1` | 62 | Mapped; full contract not certified |
+# Historical audit status
+
+This document preserves the initial November 27 audit, including then-missing
+handlers and provisional numeric-editor observations. Current evidence is in
+`AGI-ATARIST-QUALIFICATION.json`. Original execution subsequently established
+three entered numeric characters; the fourth buffer byte is the terminator.
+F01–F14 implementation and bounded qualification supersede historical defect
+status here. They do not establish complete interpreter fidelity.

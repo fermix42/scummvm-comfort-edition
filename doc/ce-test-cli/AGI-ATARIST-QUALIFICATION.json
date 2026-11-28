@@ -75,6 +75,41 @@
   ],
   "findings": [
     {
+      "id": "F14",
+      "contract": "IF signed displacement and repeated NOT",
+      "work_package": 4,
+      "original_status": "Verified \u2014 dynamic",
+      "ce_status": "Verified equivalent",
+      "original_addresses": [
+        "0x564c",
+        "0x5664",
+        "0x567a",
+        "0x5684",
+        "0x56e2",
+        "0x56ee"
+      ],
+      "original_contract": "Pending negation toggles on each FD marker. False IF advances past offset word using signed 16-bit displacement. Fixed AND/OR/NOT cases compare next fetch and truth path.",
+      "compiled_before": {
+        "cases": 14520,
+        "mismatches": 5135,
+        "executable_sha256": "b03752a5ed40d154364e5342f9eac449be3dc74bb47e03a2b37b56582d3050fc",
+        "evidence": "Private condition-flow-before/summary.json"
+      },
+      "compiled_equivalence": {
+        "cases": 14520,
+        "mismatches": 0,
+        "executable_sha256": "0790687c8f08719c0cc40614f804448231fb127f3a58d9a70b0c80962ab4eb5a",
+        "evidence": "Private condition-flow-after/summary.json; clean build and DOS v2 save/movement pass"
+      },
+      "implementation_commits": [],
+      "limitations": [
+        "12 fixed patterns x10 offsets x121 variable pairs; no helper stubs",
+        "Observe next original fetch before destination execution",
+        "No full script/call/return/scheduler qualification; operands exclude reserved control marker bytes",
+        "Fresh native intro regression running"
+      ]
+    },
+    {
       "id": "F01",
       "contract": "Immediate movement step",
       "work_package": 2,
@@ -428,7 +463,7 @@
         "executable_sha256": "f640e00672df14a8c8730326d745935aea5afb5b7e7bfea03662bb72b609aec0",
         "evidence": "Private view-flags-after-flags/summary.json; full cels and DOS PASS"
       },
-      "implementation_commits": [],
+      "implementation_commits": ["ba1436368a4"],
       "remaining": "Synthetic asymmetric two-loop view tests all256 flag bytes/two backgrounds. No supplied cel sets high mirror bits; no gameplay defect claimed for this finding."
     }
   ],
@@ -3241,11 +3276,10 @@
         "view flags1024",
         "all946 cels/1814124 pixels",
         "DOS movement/save/load/version11",
-        "255 font glyphs plus explicit CE UI arrow exception"
+        "255 font glyphs plus explicit CE UI arrow exception",
+        "Fresh unskipped intro/hat positions/original-driver sound0 register trace"
       ],
-      "pending": [
-        "Fresh unskipped intro on this exact candidate"
-      ]
+      "pending": []
     }
   ]
 }
