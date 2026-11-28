@@ -147,10 +147,23 @@ void condSaid(AgiGame *state, AgiEngine *vm, uint8 *p) {
 	state->testResult = vm->testSaid(p[0], p + 1);
 }
 
+static bool saidV1InputAvailable(AgiEngine *vm) {
+	// ST $1f0e/$1f60/$1f86 consult the bytecode-visible count, not a
+	// separately remembered input flag. Scripts can write that variable.
+	return vm->isKQ2AtariST10() ? vm->getVar((int16)9) != 0 : vm->getFlag(VM_FLAG_ENTERED_CLI);
+}
+
+static void acceptSaidV1(AgiEngine *vm) {
+	if (vm->isKQ2AtariST10())
+		vm->setVar((int16)11, vm->getVar((int16)11) | 1); // Original $1f4c bset #0.
+	else
+		vm->setFlag(VM_FLAG_SAID_ACCEPTED_INPUT, true);
+}
+
 void condSaid1(AgiGame *state, AgiEngine *vm, uint8 *p) {
 	state->testResult = false;
 
-	if (!vm->getFlag(VM_FLAG_ENTERED_CLI))
+	if (!saidV1InputAvailable(vm))
 		return;
 
 	int id0 = READ_LE_UINT16(p);
@@ -158,13 +171,13 @@ void condSaid1(AgiGame *state, AgiEngine *vm, uint8 *p) {
 	if ((id0 == 1 || id0 == vm->_words->getEgoWordId(0)) && vm->_words->getEgoWordId(1) == 0)
 		state->testResult = true;
 	if (state->testResult)
-		vm->setFlag(VM_FLAG_SAID_ACCEPTED_INPUT, true);
+		acceptSaidV1(vm);
 }
 
 void condSaid2(AgiGame *state, AgiEngine *vm, uint8 *p) {
 	state->testResult = false;
 
-	if (!vm->getFlag(VM_FLAG_ENTERED_CLI))
+	if (!saidV1InputAvailable(vm))
 		return;
 
 	int id0 = READ_LE_UINT16(p);
@@ -174,13 +187,13 @@ void condSaid2(AgiGame *state, AgiEngine *vm, uint8 *p) {
 	        (id1 == 1 || id1 == vm->_words->getEgoWordId(1)))
 		state->testResult = true;
 	if (state->testResult)
-		vm->setFlag(VM_FLAG_SAID_ACCEPTED_INPUT, true);
+		acceptSaidV1(vm);
 }
 
 void condSaid3(AgiGame *state, AgiEngine *vm, uint8 *p) {
 	state->testResult = false;
 
-	if (!vm->getFlag(VM_FLAG_ENTERED_CLI))
+	if (!saidV1InputAvailable(vm))
 		return;
 
 	int id0 = READ_LE_UINT16(p);
@@ -192,7 +205,7 @@ void condSaid3(AgiGame *state, AgiEngine *vm, uint8 *p) {
 	        (id2 == 1 || id2 == vm->_words->getEgoWordId(2)))
 		state->testResult = true;
 	if (state->testResult)
-		vm->setFlag(VM_FLAG_SAID_ACCEPTED_INPUT, true);
+		acceptSaidV1(vm);
 }
 
 void condBit(AgiGame *state, AgiEngine *vm, uint8 *p) {

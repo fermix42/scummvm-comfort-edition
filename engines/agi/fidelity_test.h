@@ -9,6 +9,7 @@
 #include "agi/sound.h"
 #include "agi/picture.h"
 #include "agi/sprite.h"
+#include "agi/font.h"
 #include "graphics/paletteman.h"
 #include "common/random.h"
 
@@ -65,7 +66,13 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		if (!entry.isObject())
 			return fail("invalid_fixture_case");
 		const String kind = CETestCLI::stringField(entry, "kind");
-		if (kind != "move_step" && kind != "distance" && kind != "speed" && kind != "parser" && kind != "room_entry" && kind != "palette" && kind != "picture" && kind != "rng_script" && kind != "rng_raw" && kind != "rng_direction" && kind != "rng_startup" && kind != "rng_wander" && kind != "rng_follow" && kind != "scalar_vm" && kind != "view_clip" && kind != "cels" && kind != "motion_bounds")
+		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
+			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm",
+			"view_clip", "cels", "motion_bounds", "said_vm", "font"};
+		bool known = false;
+		for (const char *name : kinds)
+			known = known || kind == name;
+		if (!known)
 			return fail("unsupported_fixture");
 		for (const char *field : {"candidate_x", "candidate_y"})
 			if (entry.hasChild(field) && (!entry.child(field)->isIntegerNumber() ||
@@ -76,10 +83,10 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		if (kind.hasPrefix("rng_") && (!entry.hasChild("seed") || !entry.child("seed")->isIntegerNumber() ||
 		    entry.child("seed")->asIntegerNumber() < 0 || entry.child("seed")->asIntegerNumber() > 65535))
 			return fail("invalid_rng_seed");
-		if (kind == "parser" && CETestCLI::stringField(entry, "input").size() > 38)
+		if ((kind == "parser" || kind == "said_vm") && CETestCLI::stringField(entry, "input").size() > 38)
 			return fail("fixture_input_too_long");
 		// All numeric inputs are bytes. No arbitrary object/variable indices.
-		for (const char *field : {"step", "value", "value2", "old_step", "x", "y", "x2", "y2", "width", "width2", "height", "horizon", "ignore_horizon", "drawn", "border", "resource", "old_count", "stationary"}) {
+		for (const char *field : {"step", "value", "value2", "word_count", "old_step", "x", "y", "x2", "y2", "width", "width2", "height", "horizon", "ignore_horizon", "drawn", "border", "resource", "old_count", "stationary"}) {
 			if (entry.hasChild(field)) {
 				JSONValue *v = entry.child(field);
 				if (!v->isIntegerNumber() || v->asIntegerNumber() < 0 || v->asIntegerNumber() > 255)
@@ -93,7 +100,66 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		memset(_game.flags, 0, sizeof(_game.flags));
 		JSONObject result;
 		result["kind"] = new JSONValue(kind);
-		if (kind == "cels") {
+		if (kind == "font") {
+			if (!isKQ2AtariST10() || _font->isFontHires()) {
+				delete result["kind"];
+				return fail("fixture_requires_st_8x8_font");
+			}
+			String bitmap;
+			const byte *font = getFontData();
+			const char *hex = "0123456789abcdef";
+			for (int n = 0; n < 2048; ++n) {
+				bitmap += hex[font[n] >> 4];
+				bitmap += hex[font[n] & 15];
+			}
+			result["bitmap"] = new JSONValue(bitmap);
+		} else if (kind == "said_vm") {
+			if (!isKQ2AtariST10()) {
+				delete result["kind"];
+				return fail("fixture_requires_exact_st_edition");
+			}
+			Words words(*_words);
+			words.parseUsingDictionary(CETestCLI::stringField(entry, "input").c_str());
+			struct RestoreWords {
+				Words *&slot;
+				Words *saved;
+				RestoreWords(Words *&s, Words *local) : slot(s), saved(s) { slot = local; }
+				~RestoreWords() { slot = saved; }
+			} restoreWords(_words, &words);
+			if (entry.hasChild("word_count"))
+				_game.vars[9] = CETestCLI::intField(entry, "word_count", 0);
+			result["word_count"] = new JSONValue((long long)_game.vars[9]);
+			JSONArray matches;
+			for (int length = 1, total = 3; length <= 3; ++length, total *= 3) {
+				for (int code = 0; code < total; ++code) {
+					byte operands[6] = {};
+					int choices = code;
+					String pattern;
+					const char *hex = "0123456789abcdef";
+					for (int n = 0; n < length; ++n) {
+						const int choice = choices % 3;
+						choices /= 3;
+						const uint16 id = choice == 0 ? words.getEgoWordId(n) : choice == 1 ? 1 : 0xffff;
+						operands[n * 2] = id & 255;
+						operands[n * 2 + 1] = id >> 8;
+						for (int b = 0; b < 2; ++b) {
+							const byte value = operands[n * 2 + b];
+							pattern += hex[value >> 4]; pattern += hex[value & 15];
+						}
+					}
+					_game.vars[11] = CETestCLI::intField(entry, "value", 0);
+					const byte op = length == 1 ? 0x0f : length == 2 ? 0x09 : 0x0d;
+					_opCodesCond[op].functionPtr(&fixture, this, operands);
+					JSONObject match;
+					match["length"] = new JSONValue((long long)length);
+					match["pattern"] = new JSONValue(pattern);
+					match["result"] = new JSONValue(fixture.testResult);
+					match["accepted"] = new JSONValue((long long)_game.vars[11]);
+					matches.push_back(new JSONValue(match));
+				}
+			}
+			result["matches"] = new JSONValue(matches);
+		} else if (kind == "cels") {
 			const int nr = CETestCLI::intField(entry, "resource");
 			if (!isKQ2AtariST10() || cases->countChildren() != 1 || nr < 0 || nr > 255 || _game.dirView[nr].offset == _EMPTY) {
 				delete result["kind"];

@@ -337,8 +337,41 @@
         "executable_sha256": "54f6375961972a128f3100c130675682c8684bdfd14f6a3b5a93fde2036457a4",
         "evidence": "Private motion-bounds-after/summary.json; motion-bounds-pilot and motion-bounds-bell PASS"
       },
-      "implementation_commits": [],
+      "implementation_commits": [
+        "5c62c34c20e"
+      ],
       "remaining": "Candidate clamping and observed right-exit integration qualified. Collision, rollback, fixPosition, other boundaries integration and full motion scheduling remain separate."
+    },
+    {
+      "id": "F11",
+      "contract": "Said input count and acceptance-bit semantics",
+      "work_package": 3,
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent",
+      "original_addresses": [
+        "0x1f0e",
+        "0x1f4c",
+        "0x1f58",
+        "0x1f86"
+      ],
+      "original_contract": "All said lengths require raw v9 nonzero. Exact ID or wildcard1 per slot; one-word form additionally requires second stored ID0; two/three-word forms do not require trailing-word exhaustion. Successful match sets bit0 of v11 preserving other bits.",
+      "compiled_before": {
+        "cases": 11700,
+        "mismatches": 2568,
+        "evidence": "Private said-before-valid/summary.json",
+        "executable_sha256": "6f527398b6332971106bd6ce161fa46fbf9b0e7301c60790a5903668abd362a5"
+      },
+      "compiled_equivalence": {
+        "cases": 11700,
+        "mismatches": 0,
+        "evidence": "Private said-after-matrix/summary.json; said-after-prompt and said-after-DOS PASS",
+        "executable_sha256": "f35fca6f3f51d72f16ab7d4cca6a0bc27b0c1e3c06708cda749de634542697e3"
+      },
+      "implementation_commits": [],
+      "remaining": "Main-loop count/reset/event ordering and alternate prompt UI remain separate. Direct controlled VM-state reachability is established; no claim all inputs occur naturally in original scripts.",
+      "excluded_evidence": [
+        "original-said and said-before used wrong initialization resource; marked INVALID and excluded; valid oracle checks dictionary resource2/477 entries"
+      ]
     }
   ],
   "contracts": [
@@ -2560,22 +2593,29 @@
       "name": "said",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x1f0e",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — both",
+      "original_contract": "Raw v9 nonzero gates matching; wildcard ID1 matches any stored ID. Successful match ORs bit0 into v11. One-word form requires second stored ID zero; two/three-word forms compare prefixes without trailing exhaustion.",
       "ce_implementation": "&condSaid2",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Original parser/condition CPU execution",
+        "Actual compiled parser and condition dispatch",
+        "Native command-prompt regression"
       ],
       "static_sites": 1053,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "11700 suite cases across 300 text/VM-state fixtures, three pattern lengths and exact/wildcard/mismatch combinations",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Original unknown-word display stubbed",
+        "Selected raw count/acceptance values; main-loop reset/event ordering separate"
       ],
-      "regressions": [],
-      "implementation_commits": []
+      "regressions": [
+        "devtools/ce/agi_atarist_said_differential.py",
+        "devtools/ce/test_kq2_atarist_parser.py"
+      ],
+      "implementation_commits": [],
+      "evidence": "Private said-after-matrix/summary.json",
+      "ce_executable_sha256": "f35fca6f3f51d72f16ab7d4cca6a0bc27b0c1e3c06708cda749de634542697e3"
     },
     {
       "id": "conditions.0a",
@@ -2648,22 +2688,29 @@
       "name": "said",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x1f86",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — both",
+      "original_contract": "Raw v9 nonzero gates matching; wildcard ID1 matches any stored ID. Successful match ORs bit0 into v11. One-word form requires second stored ID zero; two/three-word forms compare prefixes without trailing exhaustion.",
       "ce_implementation": "&condSaid3",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Original parser/condition CPU execution",
+        "Actual compiled parser and condition dispatch",
+        "Native command-prompt regression"
       ],
       "static_sites": 173,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "11700 suite cases across 300 text/VM-state fixtures, three pattern lengths and exact/wildcard/mismatch combinations",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Original unknown-word display stubbed",
+        "Selected raw count/acceptance values; main-loop reset/event ordering separate"
       ],
-      "regressions": [],
-      "implementation_commits": []
+      "regressions": [
+        "devtools/ce/agi_atarist_said_differential.py",
+        "devtools/ce/test_kq2_atarist_parser.py"
+      ],
+      "implementation_commits": [],
+      "evidence": "Private said-after-matrix/summary.json",
+      "ce_executable_sha256": "f35fca6f3f51d72f16ab7d4cca6a0bc27b0c1e3c06708cda749de634542697e3"
     },
     {
       "id": "conditions.0e",
@@ -2692,22 +2739,29 @@
       "name": "said",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x1f58",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — both",
+      "original_contract": "Raw v9 nonzero gates matching; wildcard ID1 matches any stored ID. Successful match ORs bit0 into v11. One-word form requires second stored ID zero; two/three-word forms compare prefixes without trailing exhaustion.",
       "ce_implementation": "&condSaid1",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Original parser/condition CPU execution",
+        "Actual compiled parser and condition dispatch",
+        "Native command-prompt regression"
       ],
       "static_sites": 62,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "11700 suite cases across 300 text/VM-state fixtures, three pattern lengths and exact/wildcard/mismatch combinations",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Original unknown-word display stubbed",
+        "Selected raw count/acceptance values; main-loop reset/event ordering separate"
       ],
-      "regressions": [],
-      "implementation_commits": []
+      "regressions": [
+        "devtools/ce/agi_atarist_said_differential.py",
+        "devtools/ce/test_kq2_atarist_parser.py"
+      ],
+      "implementation_commits": [],
+      "evidence": "Private said-after-matrix/summary.json",
+      "ce_executable_sha256": "f35fca6f3f51d72f16ab7d4cca6a0bc27b0c1e3c06708cda749de634542697e3"
     }
   ],
   "subsystems": [
@@ -2919,6 +2973,11 @@
       "status": "Intentional CE difference",
       "contract": "Initial entropy uses native host RandomSource low 16-bit range instead of Atari XBIOS Random; original two warmups and all subsequent shared-state consumer behavior retained",
       "authorization": "Native CE host implementation detail; exact host entropy equivalence not claimed"
+    },
+    {
+      "status": "Intentional CE difference",
+      "contract": "Existing original save-dialog glyph0x1a overridden with CE Sierra right-arrow when loading optional font",
+      "authorization": "Preserved existing CE save-dialog functionality; glyph equivalence explicitly excludes this UI character"
     }
   ],
   "github_pending_updates": [],
@@ -3043,6 +3102,21 @@
         "Non-ego sprite x=8/y=100; object priority14 over flat priority4",
         "Header step/cycle and loop/cel dimensions; setView state/timer interactions separate",
         "No full clipping integration, overlays, overlaps, sorting, control pixels, restoration or display timing qualification"
+      ]
+    },
+    {
+      "id": "font.ST10.supplied_emulator_glyphs",
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent",
+      "evidence": "Private original-font-pointers/summary.json, font-fallback/summary.json, font-sidecar/summary.json",
+      "tos_sha256": "154803e3ff4851f3dc358b91b16d6b6110d187a81d8132ecb665af49878939d5",
+      "font_sha256": "747788f5be36a4d8d1a9e19843a61a955d7f1f92dc53be8daa1478e86f55a2bb",
+      "executable_sha256": "6f527398b6332971106bd6ce161fa46fbf9b0e7301c60790a5903668abd362a5",
+      "coverage": "255 glyphs match original supplied English RGB-low console bitmap with optional agi-font-atarist.bin; existing CE UI arrow0x1a explicitly excluded",
+      "limitations": [
+        "Absent sidecar, fallback differs in246 other glyphs; not original equivalence",
+        "Does not qualify layout, rasterization, BIOS controls or other TOS/country fonts",
+        "Private assets only; extraction tool rejects unverified TOS identity"
       ]
     }
   ],
