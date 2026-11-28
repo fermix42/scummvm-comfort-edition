@@ -690,7 +690,7 @@
         "40351f599dc"
       ],
       "remaining": "Named host KEY/RESTART integration only; full have-key/event buffering remains open. Owner-requested CE F9 intentionally corresponds to original F7 restart. Original key service/raw flag writes execute; restart world/UI helpers stubbed in isolated oracle and independently exercised in live Hatari. Old lifecycle room97 expectation rejected against actual original; first original F9-action probe invalid, first F7 sample incomplete during reload, both retained.",
-      "stub_role_erratum": "Original3d3a/3d54 resets heap/timer reference and updates raw16; world/state initialization is2ea8. Earlier key-slot oracle labels swapped these roles. Stub addresses/results unchanged; independent live original restart evidence remains valid."
+      "stub_role_erratum": "Original3d3a resets heap arena90fa from9102 and clears bookmark90ca;3d54 updates free-KB raw16. World/state initialization is2ea8. Earlier world-reset and provisional timer-reset labels for3d3a were incorrect. Actual3d3a/3c82 CPU probes now confirm allocator role. Stub addresses/results unchanged; independent live original restart evidence remains valid."
     },
     {
       "id": "F21",
@@ -941,12 +941,33 @@
         "ascending_cases": 192,
         "mismatches": 144
       },
-      "remaining": "Correct eligibility first; fixed native stepTimeCount1 only. Full step-time normalization and later position/cycling/graphics phases remain separate. Allocation helpers22f8/3c82 and position phase3ec0 stubbed; actual animate commands and pre-motion routine execute.",
+      "remaining": "Eligibility correction only. Full768-case suite still512 differences from F27 order/duplicates. Native stepTimeCount fixed1; normalization of other host counter states and full position/cycle/graphics/VM-relative timing remain unqualified.",
       "original_status": "Verified — both",
-      "ce_status": "Contradicted",
+      "ce_status": "Verified equivalent",
       "compiled_before_executable_sha256": "46f51a5c190ed2877aa985d50272cddc1ab74c55dcf6043d494f2a4955cdf789",
       "evidence": "Private motion-phase-before/summary.json",
-      "implementation_commits": []
+      "implementation_commits": [],
+      "compiled_equivalence": {
+        "cases": 192,
+        "mismatches": 0,
+        "scope": "Ascending registration, fixed native stepTimeCount1",
+        "executable_sha256": "097d492bb8a53669815dc496c6ace6de6c55de59f8ce3fa0accdb0107a3fe655",
+        "evidence": "Private motion-eligibility-after-ascending/summary.json",
+        "regressions": [
+          "Ascending registration192 phase comparisons PASS after144 differences",
+          "Full768-case matrix stillMISMATCH512, explicitly unresolvedF27",
+          "Unskipped intro/hat/sound0 PASS",
+          "Bell/save-load PASS; half swing2.93553s",
+          "Chapel page acknowledgement/open-door echo PASS",
+          "CE keys/autosave/manual slot0/cold restores PASS",
+          "DOS movement/save/load/version11 PASS",
+          "Original-target cold restore/F9 RNG lifecycle PASS",
+          "475 CxxTest+CE4+Snatcher62 PASS"
+        ]
+      },
+      "baseline_reproduction_commits": [
+        "b98a13f1ca1"
+      ]
     },
     {
       "id": "F27",
@@ -970,7 +991,17 @@
       "ce_status": "Contradicted",
       "compiled_before_executable_sha256": "46f51a5c190ed2877aa985d50272cddc1ab74c55dcf6043d494f2a4955cdf789",
       "evidence": "Private motion-phase-before/summary.json",
-      "implementation_commits": []
+      "implementation_commits": [],
+      "after_eligibility_correction": {
+        "cases": 768,
+        "mismatches": 512,
+        "ascending_mismatches": 0,
+        "reverse_mismatches": 128,
+        "duplicate1_mismatches": 192,
+        "duplicate2_mismatches": 192,
+        "executable_sha256": "097d492bb8a53669815dc496c6ace6de6c55de59f8ce3fa0accdb0107a3fe655",
+        "evidence": "Private motion-eligibility-after-whole/summary.json"
+      }
     }
   ],
   "contracts": [
@@ -4139,11 +4170,52 @@
       "work_package": 2,
       "original_status": "Verified — both",
       "ce_status": "Contradicted",
-      "coverage": "768 cases;704 mismatches. Ascending subset192/144; all-animated192/128 isolates order/duplicates.",
-      "evidence": "Private motion-phase-before/summary.json",
+      "coverage": "After F26 ascending192 pass; whole768 still512 differences fromF27",
+      "evidence": [
+        "Private motion-eligibility-after-ascending/summary.json",
+        "Private motion-eligibility-after-whole/summary.json"
+      ],
       "limitations": [
         "Allocation helpers22f8/3c82 stubbed, position/graphics3ec0 skipped, cycling disabled",
         "Fixed stepTimeCount1, inactive block, two wandering NPCs; not full loop/lifecycle/persistence"
+      ]
+    },
+    {
+      "contract": "Original registration initialization and room-transition prefix",
+      "work_package": 8,
+      "original_status": "Verified — both",
+      "ce_status": "Unsupported",
+      "original_addresses": [
+        "0x2ea8",
+        "0x417c",
+        "0x4218"
+      ],
+      "coverage": "Two world-init allocation modes and one room-transition prefix; original-only",
+      "evidence": "Private object-lifecycle-original/summary.json",
+      "original_contract": "World init sets active count1/ego0 and nulls slots1..7. Room-transition prefix sets active count1 but preserves all pointer slots/tail; clears drawn/view/cel fields only for previous active prefix and sets ego flags70. Motion/cycle/direction retained at this stage. Unregistered controlled object remains untouched.",
+      "limitations": [
+        "World-init UI/resource cleanup/allocation helpers stubbed; list writes are actual",
+        "Room sound stop stubbed; stops before horizon/resource loading/entry/room logic",
+        "Full lifecycle and native persistence equivalence not established"
+      ]
+    },
+    {
+      "contract": "Original arena reset/allocator role",
+      "work_package": 8,
+      "original_status": "Verified — both",
+      "ce_status": "Intentional CE difference",
+      "original_addresses": [
+        "0x3c82",
+        "0x3d3a",
+        "0x3d54"
+      ],
+      "coverage": "Actual original arena reset and7 successful allocations, no helper stubs",
+      "evidence": "Private object-lifecycle-original/summary.json",
+      "original_contract": "3d3a restores arena cursor, clears bookmark and updates raw16 free-KB byte;3c82 returns prior cursor and advances by even size.",
+      "ce_implementation": "Native host allocator, as authorized framework modernization; obsolete ST heap capacity need not be reproduced.",
+      "limitations": [
+        "Raw v16 informational compatibility remains separately unqualified",
+        "No complete allocator failure or resource-lifetime equivalence claim"
       ]
     }
   ],
@@ -4290,6 +4362,22 @@
         "475 CxxTest+CE4+Snatcher62 PASS"
       ],
       "evidence": "Private collision-after-* and priority-check-*; build-unit-tests-after-collision-priority.log"
+    },
+    {
+      "name": "F26 pre-motion eligibility correction;F27 remains",
+      "ce_executable_sha256": "097d492bb8a53669815dc496c6ace6de6c55de59f8ce3fa0accdb0107a3fe655",
+      "checks": [
+        "Ascending registration192 phase comparisons PASS after144 differences",
+        "Full768-case matrix stillMISMATCH512, explicitly unresolvedF27",
+        "Unskipped intro/hat/sound0 PASS",
+        "Bell/save-load PASS; half swing2.93553s",
+        "Chapel page acknowledgement/open-door echo PASS",
+        "CE keys/autosave/manual slot0/cold restores PASS",
+        "DOS movement/save/load/version11 PASS",
+        "Original-target cold restore/F9 RNG lifecycle PASS",
+        "475 CxxTest+CE4+Snatcher62 PASS"
+      ],
+      "evidence": "Private motion-eligibility-after-*; build-unit-tests-after-motion-eligibility.log"
     }
   ]
 }

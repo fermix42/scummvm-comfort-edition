@@ -369,3 +369,17 @@ position/graphics3ec0 skipped. The observed registration count/pointer sequence
 is asserted before actual pre-motion execution. Native stepTimeCount is fixed1.
 This compares effects of scheduling on both NPCs and RNG, not whole-loop motion
 or save-state/register-list lifecycle completeness.
+
+`agi_atarist_motion_phase_differential.py --ascending-only` isolates192 eligibility
+cases. The full768-case matrix must remain visibly failing while reverse/duplicate
+registration order is unresolved; its per-sequence counts prevent confusing the
+eligibility correction with complete scheduling qualification.
+
+`agi_atarist_object_lifecycle_oracle.py` is original-only. It executes actual
+arena reset3d3a/availability update3d54 and allocator3c82 (no stubs), two world-init
+2ea8 cases (listed UI/resource/allocation stubs), and room-transition417c only
+through4218 (sound stop stubbed, before loading/entry). Earlier3d3a stub labels
+were corrected: it resets the heap arena, not world state or a timer.2ea8 initializes
+world state. Original addresses and earlier bounded results are unchanged.
+The room prefix preserves pointer slots beyond active count; do not replace this
+with a guessed compact list or claim post-resource/whole-room equivalence.

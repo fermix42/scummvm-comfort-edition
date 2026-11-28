@@ -82,7 +82,7 @@ def main():
     (args.artifacts / 'original.json').write_text(json.dumps({'cases': cases, 'results': expected,
         'original_interpreter_sha256': IDENTITY,
         'stubbed_helpers': ['character output570a', 'restart prompt254e', 'confirmation2798',
-                            'timer reset3d3a', 'world/state initialization2ea8']}, indent=2) + '\n')
+                            'heap arena reset3d3a', 'world/state initialization2ea8']}, indent=2) + '\n')
     if args.original_only:
         print(json.dumps({'key_restart_slot_cases': len(cases)}))
         return

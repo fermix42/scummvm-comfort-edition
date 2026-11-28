@@ -258,9 +258,11 @@ void AgiEngine::checkMotion(ScreenObjEntry *screenObj) {
 void AgiEngine::checkAllMotions() {
 	ScreenObjEntry *screenObj;
 
+	// Original ST $1530 requires drawn/update for pre-motion AI. Its
+	// animated bit controls later position movement, not these consumers.
+	const uint16 motionFlags = isKQ2AtariST10() ? (fUpdate | fDrawn) : (fAnimated | fUpdate | fDrawn);
 	for (screenObj = _game.screenObjTable; screenObj < &_game.screenObjTable[SCREENOBJECTS_MAX]; screenObj++) {
-		if ((screenObj->flags & (fAnimated | fUpdate | fDrawn)) == (fAnimated | fUpdate | fDrawn)
-		        && screenObj->stepTimeCount == 1) {
+		if ((screenObj->flags & motionFlags) == motionFlags && screenObj->stepTimeCount == 1) {
 			checkMotion(screenObj);
 		}
 	}
