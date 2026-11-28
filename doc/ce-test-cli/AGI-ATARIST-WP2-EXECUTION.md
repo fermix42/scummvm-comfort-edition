@@ -1,6 +1,6 @@
 # Atari ST continuous execution checkpoint
 
-## Current active: WP6 enabled input service baseline building
+## Current active: WP8 decoded logic corpus comparison building
 
 WP2 #297 and WP3 #298 completed; parent34 open, detection experimental.
 F47 scheduler reentry commit bb6c698510f, candidate816b9702401a566aafa95c624915792ab63c8ae700854de843205d0e7eb0f924.
@@ -65,9 +65,30 @@ Build90779 terminal PASS zero warnings/errors. input-drain-after.exe
 passes192/192 plus actual parser79,chapel paging/echo,CEshortcuts/autosave/cold,
 modern chooser,DOS11,bell/save-load2.927286s,full intro/hat/YM and475 CxxTest
 debug/release+4 CE+62 Snatcher PASS. All native/unit sessions terminal, no build live.
-F50 ledger/docs/private input-drain-provenance.json complete. Commit/GitHub301/34
-pending. Next actual logic decoding using full original resource loader, then
-remaining cache/UI/sound/timing. Preserve cached original raw437 corpus.
+F50 commit372e810d5058935210277f605baf5f97f22ef3b7; GitHub301 comment7246597895,
+301/34 bodies exact readback. Preserve cached original raw437 corpus.
+
+Current F51 decoded logic resources: extended original resource oracle optional
+logic_id runs actual3b24/627e/59e2/5a4c/4bca/214e; only1762 disk boundary as F49.
+All123 readable original decoded logics complete in logic-loader-original/original.json.
+Metadata includes full decrypted body hash,bytecode length,message count; codeptr
+and messageptr layout asserted. Dangling98 excluded. No new decoder discrepancy
+inferred. New native logic_decode fixture backs original cached logic+directory,
+executes actualloadResource/decodeLogic on fresh entry,cached load(reset cIP),
+actualunloadResource then reload; returns allthree full bodies/metadata and verifies
+unload clears owned pointers/count/loadedflag; restores original gameplay cache.
+Build78431 terminal PASS zero warnings/errors. logic-decode.exe
+4bff360a3d4629470e3fc88bc41c3787e03240e41d57cb18dfd217c30926686b
+passes123 resources/369 cold-cache-reload phases,113475 bytes per phase-corpus,
+zero mismatches. Native unload clears pointers/count/loadedflag, cached IP2;
+recorded room/logicIDs/loadedviews/registry restored. Same-hash192 input and
+native saves/cold PASS. No production decoder correction. F50 full regression
+receipts retain e509... identity; F51 adds fixture only. Docs/ledger/private
+logic-decode-provenance.json updated. No build remains live. Commit/GitHub pending.
+Next finite complete-VM persistent/global/call commands using actual resource
+loader; raw/decode corpora now independently established, avoid binder-only
+claims for this new matrix. Cache allocation limits/physicaldiskUI host differences
+must stay explicit. Then remaining loader errors/UI/sound/timing/qualification.
 
 Continue automatically; remaining decoded loader/cache/error/UI/soundwarm/timing
 and integrated qualification remain. Preserve all proprietary/private evidence.

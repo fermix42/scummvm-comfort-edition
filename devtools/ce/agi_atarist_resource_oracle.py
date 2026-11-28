@@ -11,7 +11,7 @@ from pathlib import Path
 from audit_agi_atarist import IDENTITY,init_resource,resource
 
 
-def capture(prg,disks,packed):
+def capture(prg,disks,packed,logic_id=None):
     from unicorn import Uc,UC_ARCH_M68K,UC_MODE_BIG_ENDIAN,UC_HOOK_CODE
     from unicorn.m68k_const import UC_CPU_M68K_M68000,UC_M68K_REG_SR,UC_M68K_REG_A7,UC_M68K_REG_PC,UC_M68K_REG_D0
     text,data=struct.unpack_from('>II',prg,2)
@@ -34,7 +34,18 @@ def capture(prg,disks,packed):
     descriptor=call(0x61dc,struct.pack('>I',0x10000));assert descriptor
     pointer=call(0x5a4c,struct.pack('>III',descriptor,0,0x11000));assert pointer==0x20000,hex(pointer)
     length=struct.unpack('>H',bytes(u.mem_read(0x11000,2)))[0];body=bytes(u.mem_read(pointer,length))
-    return dict(length=length,sha256=hashlib.sha256(body).hexdigest(),reads=reads,arena_end=struct.unpack('>I',bytes(u.mem_read(0x90fa,4)))[0])
+    result=dict(length=length,sha256=hashlib.sha256(body).hexdigest(),reads=reads,arena_end=struct.unpack('>I',bytes(u.mem_read(0x90fa,4)))[0])
+    if logic_id is not None:
+        u.mem_write(0x90fa,struct.pack('>I',0x20000));u.mem_write(0x9066,struct.pack('>I',0x12000))
+        u.mem_write(0x12000+logic_id*3,packed);reads.clear()
+        loaded=call(0x3b24,struct.pack('>HI',logic_id,0x13000));assert loaded==0x20000
+        descriptor=bytes(u.mem_read(0x13000,10));code,messages,nr,count=struct.unpack('>IIBB',descriptor)
+        assert code==loaded+2 and nr==logic_id
+        decoded=bytes(u.mem_read(loaded,length));bytecode_length=int.from_bytes(decoded[:2],'little')
+        assert messages==loaded+bytecode_length+3
+        result['decoded']=dict(length=length,sha256=hashlib.sha256(decoded).hexdigest(),bytecode_length=bytecode_length,message_count=count,resource=nr)
+        result['decode_reads']=list(reads)
+    return result
 
 
 def main():

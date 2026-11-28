@@ -1901,6 +1901,46 @@
         "mismatches": 0,
         "regressions": "Parser79,console,CE shortcuts/autosave/cold saves,modern chooser,DOS11,bell/save-load2.927286s,475 CxxTest debug/release+4 CE+62 Snatcher PASS; full intro/hat/YM PASS"
       }
+    },
+    {
+      "id": "F51",
+      "contract": "Valid logic loading/decryption/metadata and native cold/cache/reload ownership",
+      "work_package": 8,
+      "original_status": "Verified static and dynamic",
+      "ce_status": "Verified equivalent for complete readable decoded logic corpus and native cache/reload results",
+      "original_addresses": [
+        "3b24 logic loader",
+        "627e directory lookup",
+        "59e2/5a4c resource assembly",
+        "4bca message metadata",
+        "214e decryption",
+        "1762 immutable-sector hardware boundary"
+      ],
+      "evidence": [
+        "Private logic-loader-original/original.json",
+        "Private logic-decode-compiled/summary.json",
+        "Private logic-decode-provenance.json"
+      ],
+      "original_capture": {
+        "resources": 123,
+        "coverage": "Every readable logic, full decoded bytes and bytecode/message metadata; complete original loader executes."
+      },
+      "limitations": [
+        "Known dangling98 excluded; original protection initialized successful/current volume selected. No controller/protection/error UI comparison.",
+        "One isolated original fresh load per resource; native fresh/cached/reloaded output will compare against that result. Cache allocation/lifetime is host-managed.",
+        "No production decoder change required; native fixture backs gameplay cache while testing actual load/decode/unload operations.",
+        "Cross-resource cache eviction/room reset/scheduler lifetime remain separate."
+      ],
+      "compiled_equivalence": {
+        "executable_sha256": "4bff360a3d4629470e3fc88bc41c3787e03240e41d57cb18dfd217c30926686b",
+        "resources": 123,
+        "decoded_phases": 369,
+        "bytes_per_phase_corpus": 113475,
+        "mismatches": 0,
+        "native_unload_ownership": "Data/text pointers,loaded flag,message count cleared for all123",
+        "gameplay_context_restored": "Room,logic IDs,loaded views,registration slots exact before/after suite",
+        "regressions": "Same-hash192 input service and CE shortcuts/autosave/cold saves PASS. F50 full native/DOS/475+4+62 receipts retain e509... identity; only fixture added."
+      }
     }
   ],
   "contracts": [
@@ -4411,7 +4451,8 @@
       ],
       "implementation_commits": [],
       "established_bounded_evidence": [
-        "F49 all437 raw bodies/434204 bytes match actual original sector assembly and compiled image loader;1166 sector reads; hardware/protection/error UI excluded."
+        "F49 all437 raw bodies/434204 bytes match actual original sector assembly and compiled image loader;1166 sector reads; hardware/protection/error UI excluded.",
+        "F51 all123 decoded logic bodies/bytecode lengths/message counts match original full loader; native fresh/cache/reload369 phases plus unload ownership pass."
       ],
       "remaining_qualification": [
         "Decoded resource/cache ownership and scheduler integration beyond authored room/restore coverage",

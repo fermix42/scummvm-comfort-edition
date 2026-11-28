@@ -779,3 +779,31 @@ Native parser79, chapel paging/full echo, CE shortcuts/autosave/cold saves,
 modern chooser, DOS11, bell/save-load2.927286s and475 CxxTest debug/release+4 CE+
 62 Snatcher pass. Full unskipped intro/hat/original YM register trace also passes. Private
 `input-drain-provenance.json` records exact receipts. WP6 remains open.
+
+## Full readable logic load/decode and native cache/reload (F51)
+
+`agi_atarist_logic_loader_oracle.py --raw-original <F49-original.json>` extends
+original execution through `$3b24/$627e/$59e2/$5a4c` and actual `$4bca` metadata /
+`$214e` message decryption. No resource/metadata/decryption helper is stubbed.
+The same `$1762` immutable-sector hardware boundary, initialized protection and
+selected volume exclusions apply. All123 readable logics execute, dangling98
+excluded. Full decoded bodies, code/message pointer layout, bytecode length and
+message count are captured independently of CE.
+
+`agi_atarist_logic_loader_differential.py --original <original.json>` compares
+actual production loadResource/decodeLogic against those bytes/counts/lengths.
+Its backed logic_decode fixture runs fresh load, cached load after changing cIP,
+actual unload and fresh reload. All369 phase results match,113475 bytes per corpus;
+cached cIP resets to2, cached bytes are not decrypted twice, and unload clears
+owned data/text pointers,loaded flag and message count for all123. Recorded room,
+logic IDs,loaded views and registration slots are restored before/after the suite.
+Original arena allocation and native keyed cache allocation are different host
+strategies; this does not qualify cross-resource eviction or room-reset scheduling.
+
+Candidate `4bff360a3d4629470e3fc88bc41c3787e03240e41d57cb18dfd217c30926686b`
+passes all123/369 plus same-hash192 input service and CE shortcuts/autosave/cold
+restores. No production decoder change was required. F50 full intro/parser/UI/
+DOS/broad receipts keep their own preceding executable hash; this build adds only
+the decoder fixture. Private `logic-decode-provenance.json` records association.
+Remaining command-loading/scheduler integration, errors and platform boundaries
+stay explicit WP4/WP8 work, not implied by this component corpus.

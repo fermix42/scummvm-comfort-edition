@@ -118,7 +118,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			return fail("invalid_fixture_case");
 		const String kind = CETestCLI::stringField(entry, "kind");
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
-			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm", "vm_program", "sound_alias", "sound_sequence", "resource_body", "input_drain",
+			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm", "vm_program", "sound_alias", "sound_sequence", "resource_body", "input_drain", "logic_decode",
 			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "condition_markers", "sound_driver", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
 			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "fix_position", "collision", "priority_check", "rng_motion_phase", "registry_lifecycle", "movement_frames", "movement_scheduler", "movement_persistence", "movement_reject_load", "direction_input", "relocation_search", "geometry_safety", "sprite_geometry"};
 		bool known = false;
@@ -319,6 +319,47 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			for (int slot = 0; slot < 20; ++slot) controllers.push_back(new JSONValue((long long)_game.controllerOccurred[slot]));
 			result["controllers"] = new JSONValue(controllers);
 			result["remaining"] = new JSONValue((long long)((_keyQueueEnd - _keyQueueStart + KEY_QUEUE_SIZE) % KEY_QUEUE_SIZE));
+			results.push_back(new JSONValue(result)); continue;
+		}
+		if (kind == "logic_decode") {
+			const int nr = CETestCLI::intField(entry, "resource", -1);
+			if (!isKQ2AtariST10() || nr < 0 || nr > 255 || _game.dirLogic[nr].offset == _EMPTY)
+				return fail("invalid_logic_decode_fixture");
+			struct RestoreDecodedLogic {
+				AgiEngine &vm; int nr; AgiLogic logic; AgiDir directory;
+				RestoreDecodedLogic(AgiEngine &v, int resource) : vm(v), nr(resource), logic(v._game.logics[resource]), directory(v._game.dirLogic[resource]) {
+					v._game.logics[nr].reset(); v._game.dirLogic[nr].flags &= ~RES_LOADED;
+				}
+				~RestoreDecodedLogic() {
+					free(vm._game.logics[nr].data); free(vm._game.logics[nr].texts);
+					vm._game.logics[nr] = logic; vm._game.dirLogic[nr] = directory;
+				}
+			} restoreDecoded(*this, nr);
+			JSONArray phases;
+			bool unloadCleared = false;
+			for (int phase = 0; phase < 3; ++phase) {
+				if (phase == 1) _game.logics[nr].cIP = _game.logics[nr].size;
+				if (phase == 2) {
+					unloadResource(RESOURCETYPE_LOGIC, nr);
+					unloadCleared = !(_game.dirLogic[nr].flags & RES_LOADED) && !_game.logics[nr].data &&
+						!_game.logics[nr].texts && !_game.logics[nr].numTexts;
+				}
+				if (loadResource(RESOURCETYPE_LOGIC, nr) != errOK) return fail("logic_decode_load_failed");
+				const AgiLogic &logic = _game.logics[nr];
+				String bytes; const char *hex = "0123456789abcdef";
+				for (uint byteIndex = 0; byteIndex < _game.dirLogic[nr].len; ++byteIndex) {
+					bytes += hex[logic.data[byteIndex] >> 4]; bytes += hex[logic.data[byteIndex] & 15];
+				}
+				JSONObject decoded;
+				decoded["bytes"] = new JSONValue(bytes);
+				decoded["length"] = new JSONValue((long long)_game.dirLogic[nr].len);
+				decoded["bytecode_length"] = new JSONValue((long long)(logic.size - 2));
+				decoded["message_count"] = new JSONValue((long long)logic.numTexts);
+				decoded["ip"] = new JSONValue((long long)logic.cIP);
+				phases.push_back(new JSONValue(decoded));
+			}
+			JSONObject result; result["kind"] = new JSONValue(kind);
+			result["phases"] = new JSONValue(phases); result["unload_cleared"] = new JSONValue(unloadCleared);
 			results.push_back(new JSONValue(result)); continue;
 		}
 		if (kind == "resource_body") {
