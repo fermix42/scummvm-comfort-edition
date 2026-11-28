@@ -708,6 +708,13 @@ int AgiEngine::waitAnyKey() {
 	while (!(shouldQuit() || _restartGame)) {
 		wait(10);
 		key = doPollKeyboard();
+		if (isKQ2AtariST10()) {
+			// Original $26ea accepts text, Escape and controller11 ('=' as
+			// Enter), discarding directions and other controller events.
+			if (key == '=') key = AGI_KEY_ENTER;
+			else if (key > 0xff || key == 9 || key == 20 || key == 19 ||
+				key == 16 || key == 5 || key == 3 || key == 10) key = 0;
+		}
 		if (key)
 			break;
 	}

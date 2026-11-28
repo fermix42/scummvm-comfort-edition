@@ -948,3 +948,37 @@ Same79658... full intro/hat/YM, bell/save-load2.93840878s,192queued-input,18warm
 3SoundMgr stop/replacement notifications,parser,chapel text,CE shortcuts/autosave/
 slot0/cold saves,modern chooser,DOS11 and475debug/release+4CE+62Snatcher PASS.
 Remaining UI/controller/pause/timing scope continues; WP2/WP3/WP5/WP8 completed.
+
+
+## F59/F60 prompt controls and pause
+
+`agi_atarist_prompt_builtins.py` executes original2bd4/6b62/6b94/6c08/6c2a
+with only570a character sink:8 cases,32 controller-service boundaries. Cancel
+clears the partial line; recall appends the previous suffix from current length
+instead of replacing it (xy + previous look tree -> xyok tree). Native normal
+Ctrl-C/Ctrl-E/authored-parser responses fail6/8 on79658...; corrected prompt-only
+2b6df44624bdd5a410d7747cfe790357241d95e21fd76b9c2c34c674f5de2c16
+and combined candidate below pass8/8. Controller flags stay script-visible;
+independent repeat latches and recall-before-cancel order match original dispatch.
+F2 remains the owner-requested recall binding. This is functional buffer behavior,
+not pixel/character-sink equivalence or physical repeat timing.
+
+`agi_atarist_pause.py` executes original2bd4/25b6/34f6/3640/2738/26ea/25dc/3660;
+only3e96 console BIOS supplies raw keys. Six initial paths are reused with
+--extend-from for four controller-key paths,not regenerated. Ordinary text,Enter,
+Escape and equals-as-Enter resume; directions,function keys and other controller
+bindings do not. Native baseline79658... Escape fails to pause (300ms cycles10->15).
+The first pause candidate fixes six classes butCtrlC still resumes; that retained
+7case/1failure receipt motivated the final control-key filter. Combined candidate
+87b93c8feb20d0933dbd4c62b8e8bf839b85c63c7627876932f5d14770f5522d
+passes10/10 steady-clock pause/resume paths with >=3 timer callbacks per300ms hold,
+unchanged script cycle count,ignored-key/sound stability and subsequent script
+progress. The native pause uses the normal key wait without PauseToken,so audio/
+timer continues while scripts stop. Original CPU capture establishes control flow,
+not interrupt timing; native normalized input/layout and unsupported character
+handling remain host boundaries. No universal raw-key or cycle-perfect claim.
+
+Same combined candidate passes prompt8,input192,F58 active/muted bell controls,
+parser,chapel,CE keys/autosave/slot0/cold saves,modern chooser,DOS11,bell/save-load
+2.93515258s and475debug/release+4CE+62Snatcher. Full unskipped intro remains running
+at this source checkpoint; its eventual receipt retains this exact hash.

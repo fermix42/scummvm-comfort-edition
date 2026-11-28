@@ -747,6 +747,9 @@ private:
 	byte _st10Direction = 0; // Original $8581, separate from published v12.
 	byte _st10KeyDirection = 0; // Original $8708 previous keyboard direction.
 	bool _st10SoundToggleReady = true; // Original $9007 controller17 repeat latch.
+	bool _st10PromptCancelReady = true; // Original $9004 controller14.
+	bool _st10PromptRecallReady = true; // Original $9005 controller15.
+	bool _st10PauseReady = true; // Original $9006 controller16.
 
 	bool _allowSynthetic;
 

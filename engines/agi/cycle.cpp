@@ -344,6 +344,25 @@ uint16 AgiEngine::processAGIEvents() {
 			_menu->execute();
 		}
 		if (isKQ2AtariST10() && _text->promptIsEnabled()) {
+			// Original $2bdc..$2c28 services recall before line cancellation.
+			// These flags remain visible to scripts; their repeat latches are
+			// independent of the sound controller's consumed-event flag.
+			for (int controller : {15, 14}) {
+				bool &ready = controller == 15 ? _st10PromptRecallReady : _st10PromptCancelReady;
+				if (!_game.controllerOccurred[controller]) ready = true;
+				else if (ready) {
+					if (controller == 15) _text->promptEchoLine();
+					else _text->promptCancelLine();
+					ready = false;
+				}
+			}
+			if (!_game.controllerOccurred[16]) _st10PauseReady = true;
+			else if (_st10PauseReady) {
+				// Original $2c28..$2c54 flushes input and waits in $2738;
+				// its interrupt-driven sound/timer continues while scripts stop.
+				_st10PauseReady = false;
+				waitAnyKey();
+			}
 			// Original $2c54..$2cca runs after the translated queue drains.
 			// A held controller does not toggle again until an absent service.
 			if (!_game.controllerOccurred[17]) {

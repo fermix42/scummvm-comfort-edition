@@ -1,5 +1,124 @@
 # Atari ST continuous execution checkpoint
 
+## Latest F59/F60 bounded checks pass; final intro active
+
+Combinedcandidate runtime/pause-controls.exe SHA
+87b93c8feb20d0933dbd4c62b8e8bf839b85c63c7627876932f5d14770f5522d.
+All10pause and8prompt casesPASS. Samehashinput192,F58builtinactive/mutedbell,
+parser,chapel,keys/autosave/slot0/coldsaves,modernchooser,DOS11,bell/save2.93515258s,
+475debug/release+4CE+62Snatcher PASS. Allunitbuilds terminal.
+ONLYunskippedintro session34769 stillactive; R/pause-regression-intro.
+CommitF59/F60source+tools+docsnow, thenreadintrocompletion beforeGitHubclaim.
+Noenginebuildlive. Newcustomprompttool untrackedexcludedfromF59/F60commit.
+
+F61custompromptformalnativebaseline R/custom-prompt-baseline/summary.json
+on2b6df... MISMATCHfirstcase:CtrlPdoesnotopenstringdialog. Original6casesin
+custom-prompt-original/original.json; toolagi_atarist_custom_prompt.py nowhas
+nativeharness --reuse-original/--exe/game/extra. It expectsread-onlyst_prompt
+state (notyetimplemented) afterrealinner_loop0dialog and actualkeys. Cancellation
+comparesunchangedcurrentprefix relation (nativepriorAC vsoriginalindependent'>').
+NextimplementTextMgrdefaultprefix'>',readPromptST10max29,enabledcontroller19
+withrepeatlatch,draw/echo/rowreservationprefix+space,readonlyst_prompt; original
+prefixruntimepreferenceoutsidepayload,notgamestate. DoNOTeditbeforecommitting
+F59/F60ownedfiles;keepcustomprompttooloutofthatcommit. Thenbuildandnative6case
+comparison; preserveallpriorhashes/regressions. RemainingWP1/4/6/7/9continue.
+WP2/WP3/WP5/WP8completed,parentopen/detectionexperimental/ownerunchanged.
+
+## Current F60 control-key correction building; final combined regressions next
+
+Pausebasic build66880terminal0warnings/0errors; runtime/pause-basic.exe.
+Actualnativefull10matrix first6pathsPASS,7thCtrlC prematurelyresumes =>
+R/pause-basic/summary.json MISMATCH7cases/1failure (stoppedfirstdivergence).
+Nowkeyboard.cpp exactSTwaitAnyKeyalsoignoresASCII9/20/19/16/5/3/10,
+matchingoriginalcontrollerbindings. BUILD85862ACTIVE
+R/build-pause-controls.log. Noengineeditsuntilterminal. Nextcopyruntime/
+pause-controls.exe; runagi_atarist_pause.py --reuse-original pause-original-controls/
+original.json full10; thenF59prompt8cachedoriginalcases. Needactualpostresult
+beforeclaim. Afterpass runcombinednativeproductionregressions once:
+F58builtintoggle(authored bellsave),input192,parser/console/saves/modern,DOS,
+fullintro/bell(save),475debug/release+4CE+62Snatcher. F59/F60stilluncommitted.
+PreviousF59compiled2b6df...8/8PASS after79658...6baselinefails.
+F57/F58commitfca71602117 allGitHub301/302/34exactreadbackscomplete.
+WP2/WP3/WP5/WP8completed; keepcontinuous remainingpackages.
+
+NextF61customprompt originalalreadycaptured6cases,no nativebaselineyet:
+newuntrackedagi_atarist_custom_prompt.py, R/custom-prompt-original/original.json.
+Actualcontroller19dispatcher2cda/2af8editor/2362copy/4c52/cursorhelpers;
+2738supplieslogicalkeys and570acharactersink. Enterempty=>empty, Royal=>Royal,
+29/35x=>29x,AB-backspace-C=>AC,Changed-Escape=>unchanged '>'. Adjacent256vars
+preserved. Capacity30includesNUL,29characters. CurrentnativeCtrlPmaps19but
+noaction; mustcaptureactualbaselinebeforefix. FutureTextMgrcustomprefixruntime
+fielddefault'>', readPromptST10dialogmax29, replaceexactST'> ' drawing/echo/
+rowreservation withprefix+space. Originalprefix8467outsidevars/savepayload:
+currentpreference survivesrestore, shouldnotserializeasgamestate. ReadonlyCLI
+promptdiagnosticcanmakefunctionalprefixassertionreviewable. No currentengine
+customprefixchanges (buildlive). DoNOTstagecustomprompttoolwithF59/F60commit.
+
+## Current F59 verified; F60 pause building, control-key filter follow-up required
+
+F59 after8/8PASS onruntime/prompt-builtins.exe SHA
+2b6df44624bdd5a410d7747cfe790357241d95e21fd76b9c2c34c674f5de2c16.
+Original8/32cached;baseline79658...6/8fail. No fullregressionsyet: combineF59/F60
+productioninputchanges inonefinalregressioncandidate oncepausepasses.
+F59 engineagi.h/cycle/fidelity+tool stilluncommitted.
+
+F60 baseline actualnormalESC on79658... doesnotpause:300ms cycles10->15,
+timerdelta5. R/pause-baseline/summary.json. Actualoriginal6CPUcases captured,
+now extended4validcontroller-keycases reusing6 priorrows:
+R/pause-original-controls/original.json ten paths; CtrlC/E/S/Tab allignoredwhile
+paused beforelettera resumes. Toolagi_atarist_pause.py newuntracked original+
+nativeharness, --extend-from original6 or --reuse-original full10.
+F60 currentproductionedits:pauseboolready,postqueuecontroller16 waitAnyKey,
+waitAnyKey exactST maps '='toEnter andignoreskeys>255. Fidelitybacks4latches.
+BUILD66880ACTIVE R/build-pause.log. Noengineeditsuntilterminal.
+IMPORTANT currentfilterINCOMPLETE: mustalsoignore nativeASCII control keys
+9,20,19,16,5,3,10 (alloriginalcontrollerbindingsotherthanESCand'='). This was
+identifiedduringbuild byactual26ea/3660 tableand4newCPUcases; doNOTclaimfullF60.
+Afterterminal copyruntime/pause-basic.exe; runfull10cachedoriginal matrix to
+capture actualnativeCtrlC earlyresume (expectedfirst6pass,7thfail) beforefix.
+Then updatefilteronlyexactST toignorethosecontrolbytes, rebuildandcompare10,
+rerunF59eight, thencombinednative/DOS/broad productionregressions once.
+Preserveall failed/intermediate receipts. Avoidunboundedkeypermutations; ten
+finitecasesestablishordinary/arrow/function/controller/Enter/ESC/equalclasses.
+No PauseToken used: nativeaudio/timer mustcontinuewhileVMblocked;harness checks
+steadyclockhold andtimerdelta>=3per300ms, ignoredkeysstaypaused/soundunchanged,
+acceptedkeysresumescriptprogress. Userdoesnotrequirecycle-perfecthardware.
+WP2/WP3/WP5/WP8completed; remainingWP1/WP4/WP6/WP7/WP9continueautomatically.
+F57/F58 commitfca71602117 GitHub301/302/34 exactreadbacks alreadycomplete.
+
+## Current active F59 Ctrl-C/Ctrl-E correction building
+
+F57/F58 commitfca71602117; GitHub301comment7247458987,302comment7247459742,
+301/302/34 bodies exactreadback; allregressions terminalPASS on79658... .
+WP2/WP3/WP5/WP8 completed, parentopen/detectionexperimental/ownerunchanged.
+
+F59 formalnativebaseline R/prompt-builtins-baseline/summary.json on79658...
+MISMATCH8cases/6fail, usingnormalnativeCtrlC/CtrlE andauthoredparser responses.
+Original8cases/32serviceboundaries cachedprompt-builtins-original/original.json.
+Toolagi_atarist_prompt_builtins.py newuntracked, original+compiled runner.
+CtrlCclearsall partials; CtrlEappends previous suffix atcurrentlength:
+empty/lo->look tree;xy->xyok tree;longerlook tree extra staysunchanged.
+Scopeduncommitted agi.h adds2repeatlatches; cycle.cpp enabledpostqueue service
+recall15beforecancel14 via existingpromptEchoLine/promptCancelLine; flags remain
+visibletoscripts asoriginal; nochangeownerF2recall. Fidelityouterguard backs3latches.
+BUILD41801ACTIVE R/build-prompt-builtins.log; noengineeditsuntilterminal.
+Nextcopyruntime/prompt-builtins.exe, run8cachedoriginalcases; inspectbeforeclaim,
+thenapplicablenativeparser/inputdrain/console/saves/F58toggle/intro/bell/modern/DOS/
+broad regressions becauseproductioninputchanged. No sourceeditduringunitbuild.
+Docs/ledger/commit301/34 checkpointafterverified. Preserveall unrelateddirty.
+
+Next F60 pauseoriginal captured6finite actualdispatcher/keyboardpaths:
+R/pause-original/original.json; newuntracked agi_atarist_pause.py.
+Actual2bd4/25b6/34f6/3640/2738/26ea/25dc/3660; only3e96consoleBIOS supplieskeys.
+Letter97 resumes; arrowthenletter andF1thenletter ignorefirstevent;equals maps13,
+ESC27,Enter13. Originalcontroller16 retained/latch9006cleared. NoCPUtimer/audio
+progression claim. Nativepausebaseline stillrequired. ExistingwaitAnyKey returns
+alllogicalkeys, unlikeoriginalfilter; exactST waitAnyKey shouldignorehighkeys and
+map'='toEnter fororiginaldialogkey semantics. Nativebuiltin16missing (currently
+onlymapscontroller). Needverifybeforefix. Sourcepause dispatcher shouldpreserve
+originalaudio interrupt progression (avoidPauseTokenhostaudiofreeze); nativewaitAnyKey
+pollswhileVMblocked,goodframeworkbase. Currenttoolonlyoriginal,no nativeharnessyet.
+
 ## Latest F57/F58 verified; commit/GitHub checkpoint next
 
 AllF58 productioncandidate79658aeab39532da8a1b4fa7acb70122831e09ca4a88426a7fb8b28dcfd5ddbc

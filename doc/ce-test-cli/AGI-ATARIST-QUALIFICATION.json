@@ -2227,6 +2227,89 @@
         "Console message equality; pixel/raster and remaining builtins are separate."
       ],
       "regressions": "Same79658... fullintro/hat/YM,bell/save2.93840878s,192input,18warm,3SoundMgrsequences,parser,chapel,CEkeys/autosave/slot0/coldrestore,modernchooser,DOS11 PASS;475debug/release+4CE+62Snatcher PASS"
+    },
+    {
+      "id": "F59",
+      "contract": "Built-in controller14 prompt cancellation and15 suffix recall",
+      "work_package": 6,
+      "original_status": "Verified dynamic",
+      "ce_status": "Verified functional equivalence in bounded editor integration",
+      "original_addresses": [
+        "2bd4 dispatcher",
+        "6b62 cancel",
+        "6b94 recall",
+        "6c08/6c2a cursor"
+      ],
+      "original_capture": {
+        "cases": 8,
+        "service_boundaries": 32,
+        "coverage": "Two controllers;empty,matching-prefix,mismatched-prefix,longer-than-previous partials;pressed/held/absent/pressed"
+      },
+      "compiled_before": {
+        "executable_sha256": "79658aeab39532da8a1b4fa7acb70122831e09ca4a88426a7fb8b28dcfd5ddbc",
+        "cases": 8,
+        "mismatches": 6
+      },
+      "compiled_after": {
+        "executable_sha256": "87b93c8feb20d0933dbd4c62b8e8bf839b85c63c7627876932f5d14770f5522d",
+        "regressions": "Same-hash prompt8,pause10,input192,builtin sound,parser,chapel,saves/shortcuts/autosave/slot0/coldrestore,modernchooser,DOS11,bell/save2.93515258s PASS;475debug/release+4CE+62Snatcher PASS; fullintro pending at commit checkpoint.",
+        "cases": 8,
+        "mismatches": 0,
+        "earlier_prompt_only_candidate": "2b6df44624bdd5a410d7747cfe790357241d95e21fd76b9c2c34c674f5de2c16"
+      },
+      "evidence": [
+        "Private prompt-builtins-original/original.json",
+        "Private prompt-builtins-baseline/summary.json",
+        "Private prompt-builtins-after/summary.json",
+        "Private pause-regression-prompt/summary.json"
+      ],
+      "correction": "Exact-target enabled postqueue dispatch recalls before cancellation,using existing editor functions with independent original-derived repeat latches; controller flags remain visible; ownerF2 unchanged.",
+      "limitations": [
+        "Only570a character sink in original; native real key events and authored parser responses,not direct buffer/raster equality.",
+        "Recall appends previous suffix at current length:xy plus previous look tree becomes xyok tree; longer partial unchanged.",
+        "Original logical latch audited; native physical repeat cadence outside this finite suite."
+      ]
+    },
+    {
+      "id": "F60",
+      "contract": "Built-in controller16 pause,resume key classes and timer progression",
+      "work_package": 6,
+      "original_status": "Verified dynamic",
+      "ce_status": "Verified functional equivalence in bounded native pause integration",
+      "original_addresses": [
+        "2bd4 dispatcher",
+        "25b6 flush",
+        "3640 hardware drain",
+        "2738/26ea wait",
+        "25dc/3660 translation"
+      ],
+      "original_capture": {
+        "cases": 10,
+        "coverage": "Ordinary letter,arrow/function/controller keys ignored,equals->Enter,Escape,Enter; original6 reused plus4 controller-key cases"
+      },
+      "compiled_before": {
+        "executable_sha256": "79658aeab39532da8a1b4fa7acb70122831e09ca4a88426a7fb8b28dcfd5ddbc",
+        "effect": "Escape did not pause:300ms VM cycles10->15"
+      },
+      "intermediate": "pause-basic first6 paths pass,butCtrlC prematurely resumes;7case receipt retains first divergence.",
+      "compiled_after": {
+        "executable_sha256": "87b93c8feb20d0933dbd4c62b8e8bf839b85c63c7627876932f5d14770f5522d",
+        "regressions": "Same-hash prompt8,pause10,input192,builtin sound,parser,chapel,saves/shortcuts/autosave/slot0/coldrestore,modernchooser,DOS11,bell/save2.93515258s PASS;475debug/release+4CE+62Snatcher PASS; fullintro pending at commit checkpoint.",
+        "cases": 10,
+        "mismatches": 0
+      },
+      "evidence": [
+        "Private pause-original-controls/original.json",
+        "Private pause-baseline/summary.json",
+        "Private pause-basic/summary.json",
+        "Private pause-controls-after/summary.json"
+      ],
+      "correction": "Exact-target enabled controller16 flush/wait with repeat latch; waitAnyKey ignores normalized direction/function and control-key bindings,maps equals toEnter; no PauseToken freezes audio.",
+      "limitations": [
+        "Original only3e96 console BIOS supplies fixed raw events; no original CPU interrupt progression claim.",
+        "Native300ms script holds retain cycle count while timer advances; ignored events retain pause/sound state; accepted events resume. Functional steady-clock proof,not hardware cycle equality.",
+        "Native normalized input/layout and defensive unsupported character behavior remain host boundaries; not a universal raw-key matrix."
+      ]
     }
   ],
   "contracts": [
