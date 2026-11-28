@@ -135,6 +135,7 @@ Common::JSONValue *AgiEngine::testCLIState() {
 	if (isKQ2AtariST10()) {
 		state["st_rng_seed"] = new JSONValue((long long)_stRandom.state());
 		state["st_input_direction"] = new JSONValue((long long)_st10Direction);
+		state["st_key_direction"] = new JSONValue((long long)_st10KeyDirection);
 		JSONArray block;
 		for (int value : {int(_game.block.active), int(_game.block.x1), int(_game.block.y1), int(_game.block.x2), int(_game.block.y2)}) block.push_back(new JSONValue((long long)value));
 		state["st_block"] = new JSONValue(block);

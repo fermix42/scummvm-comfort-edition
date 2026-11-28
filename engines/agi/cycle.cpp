@@ -390,7 +390,8 @@ uint16 AgiEngine::processAGIEvents() {
 
 void AgiEngine::playGame() {
 	if (isKQ2AtariST10()) {
-		_st10Direction = 0; // Original world initialization $2f72.
+		_st10Direction = 0;
+		_st10KeyDirection = 0; // Original world initialization $2f72.
 		_st10Objects.reset();
 		// Original object identities are initialized with the object table.
 		// The generic per-room reset formerly supplied this host bookkeeping.

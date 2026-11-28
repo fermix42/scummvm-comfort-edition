@@ -744,7 +744,8 @@ private:
 	int _keyQueueEnd;
 	ST10ObjectRegistry _st10Objects;
 	byte _st10Key = 0; // Host input latch; never an original bytecode variable.
-	byte _st10Direction = 0; // Original $8581 controller direction, separate from published v12.
+	byte _st10Direction = 0; // Original $8581, separate from published v12.
+	byte _st10KeyDirection = 0; // Original $8708 previous keyboard direction.
 
 	bool _allowSynthetic;
 

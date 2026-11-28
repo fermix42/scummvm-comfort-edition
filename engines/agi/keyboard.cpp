@@ -624,6 +624,16 @@ bool AgiEngine::handleController(uint16 key) {
 		}
 	}
 
+	if (newDirection && isKQ2AtariST10()) {
+		// Original25dc toggles keyboard directions against8708, independently
+		// of controller8581 and ego's scripted direction/motion. Service69de
+		// delivers only the controller byte; it does not stop scripted motion.
+		if (_st10KeyDirection == newDirection) newDirection = 0;
+		_st10KeyDirection = newDirection;
+		setVar(VM_VAR_EGO_DIRECTION, newDirection);
+		screenObjEgo->flags &= ~fAdjEgoXY; // Preserve CE mouse-to-key handoff.
+		return true;
+	}
 	if (newDirection || key == AGI_KEY_STATIONARY) {
 		// TODO: not sure, what original AGI did with AdjEgoXY
 		screenObjEgo->flags &= ~fAdjEgoXY;

@@ -50,7 +50,7 @@ MacVenture, Gooka, Operation Stealth (Cine), and Castle Master (Freescape).
 
 | Engine/path | Autosave | Manual slots | Notes |
 |---|---:|---:|---|
-| AGI | 0 | 1–999 | Both original and modern chooser; ST registry/movement saves use format 14, read legacy 12/13 with explicit missing-history fallback; other AGI formats unchanged |
+| AGI | 0 | 1–999 | Both original and modern chooser; ST registry/movement saves use format 15, read legacy 12/13/14 with explicit missing-history fallback; other AGI formats unchanged |
 | Snatcher | 0 | 5–99 | Slots 1–4 remain internal; existing migration unchanged |
 | MacVenture | 0 | 1–999 | Existing slot policy and guard, completed metadata/bounds |
 | Gooka | 0 | 1–99 | Added explicit policy and normal-API guard |

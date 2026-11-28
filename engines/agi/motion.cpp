@@ -315,6 +315,7 @@ void AgiEngine::motionMoveObjStop(ScreenObjEntry *screenObj) {
 	if (isEgoView(screenObj)) {
 		_game.playerControl = true;
 		setVar(VM_VAR_EGO_DIRECTION, 0);
+		if (isKQ2AtariST10()) _st10KeyDirection = 0;
 	}
 }
 

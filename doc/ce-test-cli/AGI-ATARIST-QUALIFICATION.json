@@ -1444,21 +1444,55 @@
       "contract": "Direction keyboard previous-key latch and motion preservation",
       "work_package": 2,
       "original_status": "Verified — both",
-      "ce_status": "Contradicted — correction pending",
+      "ce_status": "Verified equivalent — bounded keyboard and persistence cases",
       "original_contract": "Original real keyboard3660/373c through25dc toggles against8708, then enabled69de updates8581 only; it preserves ego direction and motion even under player control.",
       "compiled_before": {
         "executable_sha256": "0f4c5b527817160dbdadec49d989292da3c71c151e171d156631d0a2cd5fe0cf",
         "cases": 576,
-        "mismatches": 405
+        "mismatches": 189,
+        "evidence": "Private direction-input-mapped-before/summary.json"
       },
       "test": "devtools/ce/agi_atarist_direction_input_differential.py",
       "evidence": [
-        "Private direction-input-before/summary.json"
+        "Private direction-input-mapped-before/summary.json",
+        "Private direction-input-mapped-after/summary.json",
+        "Private save-key-direction-original.json",
+        "Private direction-input-persistence/summary.json"
       ],
       "limitations": [
-        "Eight mapped direction keys; TOS console BIOS records stubbed, real translation/queue/service run at base0 and observed relocated1b018.",
-        "Compiled baseline has no independent previous-key state; compares input latch, ego direction and motion, with original key latch separately recorded.",
-        "Stationary/mouse/joystick/keyboard repeat hardware cadence separate."
+        "Default original map7c5e uses cardinal scan codes and diagonal numeric keypad characters; CE compares corresponding normalized logical direction keys.",
+        "TOS console BIOS records stubbed; real keyboard translation/queue/enabled service at base0 and relocated1b018.",
+        "Original-mode unmapped diagonal scan attempt405/288 aggregates excluded with NORMALIZATION-GAP receipts; valid mapped baseline189/576.",
+        "Stationary/mouse/joystick/physical repeat cadence separate."
+      ],
+      "compiled_after": {
+        "executable_sha256": "857a534b7e2919886643118485a30de05ba6503acf16d9c5e08ce6713d75dbd5",
+        "cases": 576,
+        "mismatches": 0
+      },
+      "persistence": "Native15 stores both controller8581 and previous-key8708 plus block globals. Genuine12/13/14 remain loadable; missing key history explicitly derives from controller state."
+    },
+    {
+      "id": "F40",
+      "contract": "Relocation spiral byte leg counter and bounded host termination",
+      "work_package": 2,
+      "original_status": "Verified — both for finite ordering; censored for nonreturning scenes",
+      "ce_status": "Contradicted — correction pending",
+      "original_contract": "Original27c8 uses byte remaining steps with word leg size. With two open pixels129,37 and129,166, returns129,37 after131203 checks; inherited CE returns129,166. All-blocked original exceeds10M instruction budget; CE fails to return within5s and owned test child is aborted.",
+      "compiled_before": {
+        "executable_sha256": "29d9076313264ccf05645fc784d193982ebbecb53615d485f5c9f045c7d79b35",
+        "finite_cases": 5,
+        "finite_mismatches": 1,
+        "all_blocked_timeout": true
+      },
+      "evidence": [
+        "Private relocation-search-order-original.json",
+        "Private relocation-search-before/summary.json"
+      ],
+      "limitations": [
+        "Nonreturn within budget is not proof of eternal nontermination.",
+        "Safe host termination is authorized, independently of original-equivalence classification.",
+        "Width1/height1,NPCstart0,37,fixed4,horizon36; no graphics."
       ]
     }
   ],
@@ -4995,6 +5029,25 @@
       "limitations": [
         "Full previous-key/input/room/graphics/save lifecycle and long/impossible relocation remain open.",
         "All proprietary evidence private; unrelated dirty sources remain in build; no owner installations modified."
+      ]
+    },
+    {
+      "name": "F39 independent direction keyboard and save15",
+      "executable_sha256": "857a534b7e2919886643118485a30de05ba6503acf16d9c5e08ce6713d75dbd5",
+      "results": [
+        "576 keyboard comparisons pass after189 valid baseline failures",
+        "448 scheduler cases/3584 frames pass",
+        "Distinct original controller7/key3/block globals preserved by native15 cold restore",
+        "22 memory/11 disk malformed-extension guards pass atomically",
+        "Genuine13/14 upgrade/source preservation and genuine12 upgrade/restart pass",
+        "Fresh unskipped intro/hat/beach100,100/original YM register trace pass",
+        "Bell/save-load half-swing2.93432s pass",
+        "F2/F5/F7/F9/autosave/manual0/cold restores and DOS movement/save-load/version11 pass",
+        "Modern chooser empty/occupied slot0/manual1 pass",
+        "475 CxxTest+4 CE+62 Snatcher checks pass"
+      ],
+      "pending": [
+        "Long/signed/impossible relocation, broader room/resource lifecycle and graphics publication remain open."
       ]
     }
   ]

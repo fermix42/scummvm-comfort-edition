@@ -129,7 +129,7 @@ def main():
     (args.artifacts/'original.json').write_text(json.dumps(dict(cases=cases,flows=expected,
         original_interpreter_sha256=IDENTITY,
         relocated_base=0x1b018, relocation_equivalent=True,
-        stubbed_helpers=['keyboard hardware fetch3510','joystick hardware fetch3660']),indent=2)+'\n',encoding='utf-8')
+        stubbed_helpers=['joystick hardware fetch3510','keyboard hardware fetch3660']),indent=2)+'\n',encoding='utf-8')
     if args.original_only:
         print(json.dumps(dict(original_predicates=sum(map(len,expected)),samples=expected[:5])))
         return

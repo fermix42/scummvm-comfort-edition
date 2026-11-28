@@ -206,3 +206,68 @@ add independent keylatch reset/save/legacy compatibility thenrerun originalmatri
 Unit script movement-save14-unit.log live handle16699; awaitbeforeengineedits.
 Github34/297/299/300/303 checkpointbodies and34/297/299/303 comments exactreadback
 verified; new F39 willfollow withcorrectionmilestone. Save14 remainsbounded.
+
+## F39 correction build in flight
+
+Implementation checkpoint15f3b0299dc records F34-F38 plus F39 contradicted fixture.
+Broader unit log movement-save14-unit.log PASS475 CxxTest+4 CE+62 Snatcher.
+F39 source now separates _st10KeyDirection(8708), keyboardtoggles it and preserves
+scripted ego motion, resetsonworldinit andego movecompletiononly. Native15 extension
+STM2 is15bytes (old14 STM1 remains14bytes); legacy13registry remains265. Reader
+supports12/13/14/15:12arrayorder,13controller/keyderivepublishedv12+emptyblock,
+14keyderivesrecordedcontroller,15exactbothlatches+block. DOS stays11.
+Build-direction-input-correction.log live handle70113. Do noteditenginesuntilterminal.
+After success copyprivate runtime/direction-input-after.exe; run directiontool576
+cases (nowcomparesall4 fields includingkey_direction); then movementpersistence
+--original save-key-direction-original.json --legacy13 F27-identities-registration/
+new-run/saves/cli-game.001 --legacy14 movement-save14-atomic-persistence/run/saves/
+cli-game.003. Currenttool expects15,22memory/11diskguards,genuine13/14 upgrades.
+Registrationtool updated15/280extension; restoretimingaccepts15. Mustrerun native
+saves/intro/DOS/modern/bell andschedulerall448 aftercorrection. Originalnewsaveoracle
+passed distinctcontroller7/key3/blockrect. Stationarycenter/mouse/joystick remain
+separate; eightmappedarrowkeysarecurrentF39 matrix. Keepownerpathsuntouched.
+
+## F39 final mapped result and current active build
+
+Candidate857a534b7e2919886643118485a30de05ba6503acf16d9c5e08ce6713d75dbd5
+runtime/direction-input-after.exe PASS576 mappeddirectioncases, versus189 valid
+baselinefailures on0f4c. Initial405/288 aggregates excluded: originaldefault8582=0
+maps fourcardinalscans+numericdiagonalchars, notPagekeys. Validmappedtool nowfeeds
+rawcardinalscans andASCII9/3/1/7, normalizedCElogicaldirections; compareskeylatchtoo.
+Noenginecorrectionwasbasedonunmappeddiagonalresults; receiptsNORMALIZATION-GAP.
+Fresh448scheduler/3584frames, intro/hat/beach100,100/YM, bell/save-load2.93432s,
+15persistence22memory/11diskguards,genuine13/14upgrade,genuine12upgrade/restart,
+F2/F5/F7/F9/autosave/manual0/coldrestores,DOS11 allPASS. Intro32380/bell71025/
+nativeregistration+saves+DOS49251 terminal. BroadunitafterF39 andmodernchooserdue.
+
+Original relocation-search-order-original.json proves finite131203-check search
+pastbytecounterrollover: opens(129,37),(129,166), originalreturns(129,37).
+Four otherfinitecasesreturn6/40039/65537/65538checks. Far-only(158,167) andallblocked
+arecensoredafter269108checks, noeternalnonterminationclaim. Originalnoroutinestubs.
+Current build-relocation-search-baseline.log live28405 addsfixedrelocation_search
+fixtureonly, nosearchproductionchange. Awaitterminal/copyprivatecandidate, run
+ test_kq2_atarist_relocation_search.py --exe ... --game... --extra... --artifactsNEW
+ --original ../validation/atarist-reconstruction-20261127/relocation-search-order-original.json
+Thetooluses5sownedprocesstimeoutonblockedscene, recordsfailureandabortsONLYowned
+hiddenCLIchild. Needcaptureactualcompiledlong-orderdifferenceandimpossiblehang,
+thenSTbytecountercorrectionandboundedscan/safegeometricfallback, perauthorized
+safehostboundaries. Keeporiginalreturnequivalence distinctfromcensoredsafetermination.
+Original28f? bytecountdecrements, wordleglengthd7; zero byte means256 steps.
+Likelycorrectionpreservebytecounts/wordwrap, cap262144steps thenexplicitfinite
+rowmajoronscreensearch; ifnopositionkeepclampedvalidgeometricpose/direction0/
+nonmovementflag ratherthanhang. Investigatecaller/graphics safety beforefinalizing.
+DoNOTengineeditwhile28405buildlive. Noownerinstallationsorpublicproprietarydata.
+
+F39 modernchooser andfreshunit475+4+62 PASS. Allknownnativehandles terminal.
+Longfixture build28405terminalPASS; runtime/relocation-search-before.exe
+29d9076313264ccf05645fc784d193982ebbecb53615d485f5c9f045c7d79b35
+actualfinitepairedcase6 returns129,166 vsoriginal129,37 (first4finitepass).
+Faronly158,167returnsCE (originalcensored), allblocked5timesout5s, ownedchildaborted.
+F40recordedcontradicted. No buildlive now. Nextimplementbytecounter+boundedscan.
+Hostguardresearch: GfxMgr::getPriority readsunchecked; priorityFromY indexesnegative.
+STcheckPosition deliberatelymatchesoriginalnegative/signedwrappredicate, so downstream
+checkPrioritymustrejectoffscreenbaseline/overflowwidthbeforememoryaccess; classify
+safehostboundary. Spritebuildalreadyrejectspartialabove-top butrightguardusesHEIGHT
+168insteadofWIDTH160; addSTintgeometryguard. DirectdrawCel usedbyaddToPicmustskip
+SToffscreenpixels toavoidunsafeoriginalwrites. Qualifycontrolledclippingseparately.
+GitHub34/297/299/301/303 F39commentsreadbackverified; priorcommit15f3b0299dc linked.

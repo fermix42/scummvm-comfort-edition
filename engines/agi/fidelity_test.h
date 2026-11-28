@@ -82,9 +82,11 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		byte speed;
 		byte &direction;
 		byte savedDirection;
+		byte &keyDirection;
+		byte savedKeyDirection;
 		int16 horizon;
 		ScreenObjEntry ego;
-		RestoreVariables(AgiGame &g, byte &inputDirection) : game(g), speed(g.speedLevel), direction(inputDirection), savedDirection(inputDirection), horizon(g.horizon), ego(g.screenObjTable[0]) {
+		RestoreVariables(AgiGame &g, byte &inputDirection, byte &key) : game(g), speed(g.speedLevel), direction(inputDirection), savedDirection(inputDirection), keyDirection(key), savedKeyDirection(key), horizon(g.horizon), ego(g.screenObjTable[0]) {
 			memcpy(vars, game.vars, sizeof(vars));
 			memcpy(flags, game.flags, sizeof(flags));
 		}
@@ -92,11 +94,11 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			memcpy(game.vars, vars, sizeof(vars));
 			memcpy(game.flags, flags, sizeof(flags));
 			game.speedLevel = speed;
-			direction = savedDirection;
+			direction = savedDirection; keyDirection = savedKeyDirection;
 			game.horizon = horizon;
 			game.screenObjTable[0] = ego;
 		}
-	} restore(_game, _st10Direction);
+	} restore(_game, _st10Direction, _st10KeyDirection);
 	JSONArray results;
 	auto fail = [&results](const char *message) -> JSONValue * {
 		for (auto *value : results)
@@ -111,7 +113,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
 			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm",
 			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "condition_markers", "sound_driver", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
-			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "fix_position", "collision", "priority_check", "rng_motion_phase", "registry_lifecycle", "movement_frames", "movement_scheduler", "movement_persistence", "movement_reject_load", "direction_input"};
+			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "fix_position", "collision", "priority_check", "rng_motion_phase", "registry_lifecycle", "movement_frames", "movement_scheduler", "movement_persistence", "movement_reject_load", "direction_input", "relocation_search"};
 		bool known = false;
 		for (const char *name : kinds)
 			known = known || kind == name;
@@ -168,13 +170,13 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			_game.screenObjTable[0].direction = direction;
 			_game.screenObjTable[0].motionType = static_cast<MotionType>(motion);
 			_st10Direction = latch;
-			// Baseline has no independent previous-key latch. Parameter is
-			// deliberately not substituted into ego state: that absence is tested.
+			_st10KeyDirection = previous;
 			const uint16 keys[] = {AGI_KEY_UP, AGI_KEY_UP_RIGHT, AGI_KEY_RIGHT, AGI_KEY_DOWN_RIGHT,
 				AGI_KEY_DOWN, AGI_KEY_DOWN_LEFT, AGI_KEY_LEFT, AGI_KEY_UP_LEFT};
 			handleController(keys[keyIndex]);
 			JSONObject result; result["kind"] = new JSONValue(kind);
 			result["input_direction"] = new JSONValue((long long)_st10Direction);
+			result["key_direction"] = new JSONValue((long long)_st10KeyDirection);
 			result["ego_direction"] = new JSONValue((long long)_game.screenObjTable[0].direction);
 			result["motion"] = new JSONValue((long long)_game.screenObjTable[0].motionType);
 			results.push_back(new JSONValue(result)); continue;
@@ -187,14 +189,14 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			byte vars[MAX_VARS], flags[MAX_FLAGS];
 			memcpy(vars, _game.vars, sizeof(vars)); memcpy(flags, _game.flags, sizeof(flags));
 			const AgiBlock block = _game.block;
-			const byte direction = _st10Direction;
+			const byte direction = _st10Direction, keyDirection = _st10KeyDirection;
 			MemoryWriteStreamDynamic before(DisposeAfterUse::YES), after(DisposeAfterUse::YES);
 			_st10Objects.write(before);
 			const Common::Error loaded = loadGameState(4);
 			_st10Objects.write(after);
 			const bool unchanged = memcmp(objects.data(), _game.screenObjTable, objects.size()) == 0 &&
 				memcmp(vars, _game.vars, sizeof(vars)) == 0 && memcmp(flags, _game.flags, sizeof(flags)) == 0 &&
-				direction == _st10Direction && block.active == _game.block.active &&
+				direction == _st10Direction && keyDirection == _st10KeyDirection && block.active == _game.block.active &&
 				block.x1 == _game.block.x1 && block.y1 == _game.block.y1 && block.x2 == _game.block.x2 && block.y2 == _game.block.y2 &&
 				before.size() == after.size() && memcmp(before.getData(), after.getData(), before.size()) == 0;
 			JSONObject result; result["kind"] = new JSONValue(kind);
@@ -212,11 +214,11 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			} restoreBlock(_game);
 			// Fixed values independently restored by original54dc/4fb4. This
 			// writes only normal manual slot3 through the production guard.
-			_st10Direction = 7; _game.block.active = true;
+			_st10Direction = 7; _st10KeyDirection = 3; _game.block.active = true;
 			_game.block.x1 = 31; _game.block.y1 = 99;
 			_game.block.x2 = 103; _game.block.y2 = 110;
 			ST10MovementState source;
-			source.direction = 7; source.active = true;
+			source.direction = 7; source.keyDirection = 3; source.active = true;
 			source.x1 = 31; source.y1 = 99; source.x2 = 103; source.y2 = 110;
 			MemoryWriteStreamDynamic bytes(DisposeAfterUse::YES);
 			if (!source.write(bytes)) return fail("movement_write_failed");
@@ -224,22 +226,22 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			for (uint offset = 0; offset < ST10MovementState::kSerializedSize; ++offset) {
 				Array<byte> damaged; damaged.resize(bytes.size());
 				memcpy(damaged.data(), bytes.getData(), bytes.size());
-				if (offset >= 6) continue; // Every signed coordinate is valid.
+				if (offset >= 6 && offset != 14) continue; // Every signed coordinate is valid.
 				damaged[offset] = offset < 4 ? 0 : 255;
 				MemoryReadStream input(damaged.data(), damaged.size());
 				ST10MovementState pending = source;
-				if (pending.read(input) || pending.direction != 7 || pending.x1 != 31) return fail("movement_corruption_accepted");
+				if (pending.read(input) || pending.direction != 7 || pending.keyDirection != 3 || pending.x1 != 31) return fail("movement_corruption_accepted");
 				++rejected;
 			}
 			for (uint length = 0; length < bytes.size(); ++length) {
 				MemoryReadStream input(bytes.getData(), length);
 				ST10MovementState pending = source;
-				if (pending.read(input) || pending.direction != 7 || pending.x1 != 31) return fail("movement_truncation_accepted");
+				if (pending.read(input) || pending.direction != 7 || pending.keyDirection != 3 || pending.x1 != 31) return fail("movement_truncation_accepted");
 				++rejected;
 			}
 			MemoryReadStream input(bytes.getData(), bytes.size());
 			ST10MovementState pending;
-			if (!pending.read(input) || pending.direction != 7 || !pending.active || pending.x1 != 31 || pending.y1 != 99 || pending.x2 != 103 || pending.y2 != 110)
+			if (!pending.read(input) || pending.direction != 7 || pending.keyDirection != 3 || !pending.active || pending.x1 != 31 || pending.y1 != 99 || pending.x2 != 103 || pending.y2 != 110)
 				return fail("movement_roundtrip_failed");
 			const Common::Error saved = saveGameState(3, "Original-derived movement persistence", false);
 			if (saved.getCode() != Common::kNoError) return fail("movement_save_failed");
@@ -778,13 +780,14 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			memcpy(before.data(), _game.screenObjTable, before.size());
 			result["collision"] = new JSONValue(checkCollision(&_game.screenObjTable[0]));
 			result["objects_unchanged"] = new JSONValue(memcmp(before.data(), _game.screenObjTable, before.size()) == 0);
-		} else if (kind == "fix_position") {
+		} else if (kind == "fix_position" || kind == "relocation_search") {
+			const bool search = kind == "relocation_search";
 			const int scenario = CETestCLI::intField(entry, "resource", 0);
 			const int ego = CETestCLI::intField(entry, "ego", 0);
-			const int width = CETestCLI::intField(entry, "width", 1);
-			const int x = CETestCLI::intField(entry, "candidate_x", 80);
-			const int y = CETestCLI::intField(entry, "candidate_y", 100);
-			if (!isKQ2AtariST10() || scenario > 3 || ego > 1 ||
+			const int width = search ? 1 : CETestCLI::intField(entry, "width", 1);
+			const int x = search ? 0 : CETestCLI::intField(entry, "candidate_x", 80);
+			const int y = search ? 37 : CETestCLI::intField(entry, "candidate_y", 100);
+			if (!isKQ2AtariST10() || scenario > (search ? 6 : 3) || ego > (search ? 0 : 1) ||
 				width < 1 || width > 49 || x < -1 || x > 160 || y < 0 || y > 168 ||
 				CETestCLI::intField(entry, "height", 32) < 1 || CETestCLI::intField(entry, "height", 32) > 75 ||
 				CETestCLI::intField(entry, "ignore_horizon", 0) > 1 || CETestCLI::intField(entry, "value", 0) > 1) {
@@ -809,19 +812,28 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			_st10Objects.clear(); _st10Objects.append(0); _st10Objects.append(1); _st10Objects.append(2);
 			for (int n = 0; n < SCREENOBJECTS_MAX; ++n) _game.screenObjTable[n].objectNr = n;
 			ScreenObjEntry &obj = _game.screenObjTable[ego ? 0 : 1];
-			obj.xPos = x; obj.yPos = y; obj.xSize = width; obj.ySize = CETestCLI::intField(entry, "height", 32);
+			obj.xPos = x; obj.yPos = y; obj.xSize = width; obj.ySize = search ? 1 : CETestCLI::intField(entry, "height", 32);
 			obj.xPos_prev = x; obj.yPos_prev = y;
 			obj.flags = fDrawn | (CETestCLI::intField(entry, "value", 0) ? 0 : fFixedPriority) |
 				(CETestCLI::intField(entry, "ignore_horizon", 0) ? fIgnoreHorizon : 0); obj.priority = 4;
 			ScreenObjEntry &other = _game.screenObjTable[2];
 			other.xPos = 80; other.yPos = other.yPos_prev = 100; other.xSize = 10;
-			other.flags = scenario == 3 ? fDrawn : 0;
+			other.flags = !search && scenario == 3 ? fDrawn : 0;
 			_game.horizon = 36;
 			_gfx->clear(0, 4);
-			if (scenario == 1 || scenario == 2)
+			if (!search && (scenario == 1 || scenario == 2))
 				for (int py = 98; py <= 102; ++py)
 					for (int px = 75; px <= 90; ++px)
 						_gfx->putPixel(px, py, GFX_SCREEN_MASK_PRIORITY, 0, scenario == 1 ? 0 : 2);
+			if (search) {
+				_gfx->clear(0, 0);
+				const int targets[][2] = {{1,38},{100,100},{127,165},{128,165},{158,167}};
+				if (scenario < 5) _gfx->putPixel(targets[scenario][0], targets[scenario][1], GFX_SCREEN_MASK_PRIORITY, 0, 4);
+				if (scenario == 6) {
+					_gfx->putPixel(129, 37, GFX_SCREEN_MASK_PRIORITY, 0, 4);
+					_gfx->putPixel(129, 166, GFX_SCREEN_MASK_PRIORITY, 0, 4);
+				}
+			}
 			_game.vars[4] = 17; _game.vars[10] = 23;
 			fixPosition(&obj);
 			result["x"] = new JSONValue((long long)obj.xPos);

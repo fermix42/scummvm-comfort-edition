@@ -18,7 +18,7 @@ from test_kq2_atarist import enter_game,state,ego,wait_for
 
 
 def object_offset(data):
-    assert data[:4]==b'AGI:' and data[35] in (13,14) and data[36:40]==b'THMB'
+    assert data[:4]==b'AGI:' and data[35] in (13,14,15) and data[36:40]==b'THMB'
     p=36+struct.unpack_from('>I',data,40)[0]
     p+=4+2+1+4+1+8+32+1+31+32+256
     p+=30+168+2+2+1+2+2
