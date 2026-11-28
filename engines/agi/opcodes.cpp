@@ -115,7 +115,7 @@ static const AgiOpCodeDefinitionEntry opCodesV1[] = {
 	{ "set.v",              "v",        &cmdSetV },             // 3C
 	{ "reset.v",            "v",        &cmdResetV },           // 3D
 	{ "toggle.v",           "v",        &cmdToggleV },          // 3E
-	{ "new.room.v",         "v",        &cmdNewRoom },          // 3F
+	{ "new.room.v",         "v",        &cmdNewRoomF },         // 3F
 	{ "call",               "n",        &cmdCallV1 },           // 40 TODO
 	{ "quit",               "",         &cmdQuitV1 },           // 41
 	{ "set.speed",          "v",        &cmdSetSpeed },         // 42
@@ -129,15 +129,15 @@ static const AgiOpCodeDefinitionEntry opCodesV1[] = {
 	{ "observe.objs",       "n",        &cmdObserveObjs },      // 4A
 	{ "distance",           "nnv",      &cmdDistance },         // 4B
 	{ "object.on.land",     "n",        &cmdObjectOnLand },     // 4C
-	{ "set.priority.v",     "nv",       &cmdUnknown },          // 4D # set.priority.v / set.priority.f
+	{ "set.priority.v",     "nv",       &cmdSetPriorityF },     // 4D
 	{ "show.obj",           "n",        &cmdShowObj },          // 4E # show.obj (KQ2)
-	{ "load.logics",        "n",        &cmdLoadLogic },        // 4F # load.global.logics
+	{ "load.global.logics", "n",        &cmdLoadGlobalLogicV1 }, // 4F
 	{ "display",            "nnns",     &cmdDisplay },          // 50 TODO: 4 vs 3 args
-	{ "prevent.input",      "",         &cmdUnknown },          // 51 TODO: disables input by clearing a global, reset on new.room
+	{ "prevent.input",      "",         &cmdPreventInputV1 },   // 51
 	{ "...",                "",         &cmdUnknown },          // 52 nop, 0 args
-	{ "text.screen",        "n",        &cmdUnknown },          // 53
-	{ "graphics",           "",         &cmdUnknown },          // 54
-	{ "stop.motion",        "",         &cmdStopMotion },       // 55
+	{ "text.screen",        "n",        &cmdTextScreen },       // 53
+	{ "graphics",           "",         &cmdGraphics },         // 54
+	{ "clear.text",         "",         &cmdClearTextV1 },       // 55
 	{ "discard.view",       "n",        &cmdDiscardView },      // 56
 	{ "discard.pic",        "v",        &cmdDiscardPic },       // 57
 	{ "set.item.view",      "nn",       &cmdSetItemView },      // 58

@@ -525,6 +525,32 @@ bool AgiEngine::handleController(uint16 key) {
 
 	debugC(3, kDebugLevelInput, "key = %04x", key);
 
+	if (getVersion() < 0x2000) {
+		const bool stKeys = getPlatform() == Common::kPlatformAtariST;
+		if (stKeys && key == AGI_KEY_F2) {
+			if (_text->promptIsEnabled())
+				_text->promptEchoLine();
+			return true;
+		}
+		// V1 has a built-in key table, not a set.key opcode. These are the
+		// script controller IDs. CE uses F5 save, F7 restore and F9 restart
+		// for ST V1; Tab retains the inventory controller.
+		const int v1Keys[][2] = {
+			{ AGI_KEY_F10, 0 }, { AGI_KEY_F1, 17 }, { AGI_KEY_F2, 2 },
+			{ AGI_KEY_F3, stKeys ? 2 : 3 }, { AGI_KEY_F4, 4 }, { AGI_KEY_F5, stKeys ? 3 : 5 },
+			{ AGI_KEY_F6, 6 }, { AGI_KEY_F7, stKeys ? 5 : 7 }, { AGI_KEY_F8, 8 },
+			{ AGI_KEY_F9, stKeys ? 7 : 15 }, { 9, 10 }, { '=', 11 }, { 20, 18 },
+			{ 19, 17 }, { 16, 19 }, { 5, 15 }, { AGI_KEY_ESCAPE, 16 },
+			{ 3, 14 }, { 10, 13 }
+		};
+		for (const auto &binding : v1Keys) {
+			if (key == binding[0]) {
+				_game.controllerOccurred[binding[1]] = true;
+				return true;
+			}
+		}
+	}
+
 	for (uint16 curMapping = 0; curMapping < MAX_CONTROLLER_KEYMAPPINGS; curMapping++) {
 		if (_game.controllerKeyMapping[curMapping].keycode == key) {
 			debugC(3, kDebugLevelInput, "event %d: key press", _game.controllerKeyMapping[curMapping].controllerSlot);

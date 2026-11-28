@@ -24,11 +24,71 @@
 
 #include "agi/agi.h"
 #include "agi/graphics.h"
+#include "agi/sound.h"
 
 namespace Agi {
 
 #define VM_VAR_GOLDRUSH_CYCLE_COUNT       156
 #define VM_VAR_GOLDRUSH_CYCLES_PER_SECOND 166
+
+// System slots in the original v1 Atari interpreter. Numeric operands in game
+// bytecode still address the variable array directly; only named engine slots
+// use this translation. V2-only state must never overwrite v1 game variables.
+static int v1Variable(AgiVariable var) {
+	switch (var) {
+	case VM_VAR_CURRENT_ROOM: return 1;
+	case VM_VAR_PREVIOUS_ROOM: return 2;
+	case VM_VAR_BORDER_TOUCH_EGO: return 3;
+	case VM_VAR_SCORE: return 6;
+	case VM_VAR_BORDER_TOUCH_OBJECT: return 7;
+	case VM_VAR_BORDER_CODE: return 8;
+	case VM_VAR_EGO_DIRECTION: return 12;
+	case VM_VAR_MAX_SCORE: return 14;
+	case VM_VAR_KEY: return 15;
+	default: return -1;
+	}
+}
+
+static int v1FlagVariable(AgiFlag flag) {
+	switch (flag) {
+	case VM_FLAG_EGO_WATER: return 4;
+	case VM_FLAG_EGO_INVISIBLE: return 5;
+	case VM_FLAG_EGO_TOUCHED_P2: return 10;
+	case VM_FLAG_SAID_ACCEPTED_INPUT: return 11;
+	case VM_FLAG_NEW_ROOM_EXEC: return 13;
+	default: return -1;
+	}
+}
+
+byte AgiEngine::getVar(AgiVariable varNr) {
+	if (getVersion() >= 0x2000)
+		return getVar((int16)varNr);
+	const int slot = v1Variable(varNr);
+	return slot >= 0 ? _game.vars[slot] : (varNr == VM_VAR_MAX_INPUT_CHARACTERS ? 38 : 0);
+}
+
+void AgiEngine::setVar(AgiVariable varNr, byte newValue) {
+	if (getVersion() >= 0x2000) {
+		setVar((int16)varNr, newValue);
+	} else {
+		const int slot = v1Variable(varNr);
+		if (slot >= 0)
+			_game.vars[slot] = varNr == VM_VAR_KEY ? (newValue != 0) : newValue;
+	}
+}
+
+bool AgiBase::getFlag(AgiFlag flagNr) {
+	const int slot = getVersion() < 0x2000 && getGameType() != GType_PreAGI ? v1FlagVariable(flagNr) : -1;
+	return slot >= 0 ? _game.vars[slot] != 0 : getFlag((int16)flagNr);
+}
+
+void AgiBase::setFlag(AgiFlag flagNr, bool newState) {
+	const int slot = getVersion() < 0x2000 && getGameType() != GType_PreAGI ? v1FlagVariable(flagNr) : -1;
+	if (slot >= 0)
+		_game.vars[slot] = newState ? 1 : 0;
+	else
+		setFlag((int16)flagNr, newState);
+}
 
 bool AgiBase::getFlag(int16 flagNr) {
 	uint8 *flagPtr = _game.flags;
@@ -65,6 +125,8 @@ void AgiBase::setFlagOrVar(int16 flagNr, bool newState) {
 void AgiEngine::setVar(int16 varNr, byte newValue) {
 	byte oldValue = _game.vars[varNr];
 	_game.vars[varNr] = newValue;
+	if (getVersion() < 0x2000)
+		return;
 
 	switch (varNr) {
 	case VM_VAR_SECONDS:
@@ -84,6 +146,8 @@ void AgiEngine::setVar(int16 varNr, byte newValue) {
 }
 
 byte AgiEngine::getVar(int16 varNr) {
+	if (getVersion() < 0x2000)
+		return _game.vars[varNr];
 	switch (varNr) {
 	case VM_VAR_SECONDS:
 		getVarSecondsHeuristicTrigger();
@@ -110,7 +174,7 @@ byte AgiEngine::getVar(int16 varNr) {
 void AgiEngine::applyVolumeToMixer() {
 	debug(2, "applyVolumeToMixer() volume: %d _veryFirstInitialCycle: %d getFeatures(): %d gameId: %d", _game.vars[VM_VAR_VOLUME], _veryFirstInitialCycle, getFeatures(), getGameID());
 
-	byte gameVolume = CLIP<byte>(_game.vars[VM_VAR_VOLUME], 0, 15);
+	byte gameVolume = CLIP<byte>(getVar(VM_VAR_VOLUME), 0, 15);
 
 	if (_veryFirstInitialCycle) {
 		// WORKAROUND:
@@ -191,7 +255,9 @@ void AgiEngine::getVarSecondsHeuristicTrigger() {
 
 // In-Game timer, used for timer VM Variables
 void AgiEngine::inGameTimerReset(uint32 newPlayTime) {
-	_lastUsedPlayTimeInCycles = newPlayTime / 50;
+	_lastUsedPlayTimeInCycles = newPlayTime / ((getVersion() < 0x2000 && getPlatform() == Common::kPlatformAtariST) ? 60 : 50);
+	if (getVersion() < 0x2000 && getPlatform() == Common::kPlatformAtariST && _sound)
+		_sound->getAtariSTTimerTicks(_lastUsedPlayTimeInCycles);
 	_lastUsedPlayTimeInSeconds = newPlayTime / 1000;
 	_playTimeInSecondsAdjust = 0; // no adjust for now
 	setTotalPlayTime(newPlayTime);
@@ -230,7 +296,15 @@ void AgiEngine::setVarSecondsTrigger(byte newSeconds) {
 // This is also called in the main loop, because the game needs to be sync'd to 40 cycles per second
 void AgiEngine::inGameTimerUpdate() {
 	uint32 curPlayTimeMilliseconds = inGameTimerGet();
-	uint32 curPlayTimeCycles = curPlayTimeMilliseconds / 25;
+	// ST V1's logical timer is the 50 Hz system timer divided by three.
+	// Both its script speed and PSG rows count these 60 ms ticks.
+	const uint32 tickMillis = getVersion() < 0x2000 && getPlatform() == Common::kPlatformAtariST ? 60 : 25;
+	uint32 curPlayTimeCycles = curPlayTimeMilliseconds / tickMillis;
+	// The original $399e interrupt advances both counters before returning to
+	// game logic. Independent wall/audio clocks add a cycle to each sound loop.
+	// Retain wall timing when the mixer is unavailable.
+	if (getVersion() < 0x2000 && getPlatform() == Common::kPlatformAtariST && _sound)
+		_sound->getAtariSTTimerTicks(curPlayTimeCycles);
 
 	if (curPlayTimeCycles == _lastUsedPlayTimeInCycles) {
 		// No difference, skip updating
@@ -243,6 +317,10 @@ void AgiEngine::inGameTimerUpdate() {
 		_passedPlayTimeCycles += playTimeCycleDelta;
 	}
 	_lastUsedPlayTimeInCycles = curPlayTimeCycles;
+	// Preserve cycle scheduling, but do not write the V2 clock into V1's
+	// parser, direction, room-init and maximum-score variables (11-14).
+	if (getVersion() < 0x2000)
+		return;
 
 	// Now calculate current play time in seconds
 	if (_playTimeInSecondsAdjust) {

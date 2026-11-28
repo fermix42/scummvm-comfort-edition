@@ -9,6 +9,28 @@
 #endif
 #include "../backends/saves/savefile.cpp"
 #include "backends/saves/default/default-saves.h"
+#include "audio/mixer_intern.h"
+#include "backends/mixer/mixer.h"
+
+class AcceptanceMixerManager : public MixerManager {
+public:
+	void init() override { _mixer = new Audio::MixerImpl(44100, true, 1024); _mixer->setReady(true); }
+	void suspendAudio() override {}
+	int resumeAudio() override { return 0; }
+};
+
+class AudioAcceptanceSystem : public OSystem_NULL {
+public:
+	AudioAcceptanceSystem() : OSystem_NULL(true) {
+		_mixerManager = new AcceptanceMixerManager();
+	}
+	void initBackend() override { OSystem_NULL::initBackend(); _mixerManager->init(); }
+};
+
+void Common::install_null_g_system_with_audio() {
+	g_system = new AudioAcceptanceSystem();
+	g_system->initBackend();
+}
 
 class AcceptanceSaveSystem : public OSystem_NULL {
 public:

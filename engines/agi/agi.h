@@ -212,7 +212,7 @@ enum AgiMouseButton {
 /**
  * AGI variables.
  */
-enum {
+enum AgiVariable {
 	VM_VAR_CURRENT_ROOM = 0,        // 0
 	VM_VAR_PREVIOUS_ROOM,           // 1
 	VM_VAR_BORDER_TOUCH_EGO,        // 2
@@ -278,7 +278,7 @@ enum AgiSoundType {
 /**
  * AGI flags
  */
-enum {
+enum AgiFlag {
 	VM_FLAG_EGO_WATER = 0,  // 0
 	VM_FLAG_EGO_INVISIBLE,
 	VM_FLAG_ENTERED_CLI,
@@ -441,6 +441,8 @@ struct AgiGame {
 	bool testResult;
 
 	int max_logics;
+	int v1GlobalLogic;
+	int v1ExclusiveLogic;
 	int logic_list[256];
 
 	// used to detect situations, where the game shows some text and changes rooms right afterwards
@@ -529,6 +531,8 @@ struct AgiGame {
 		testResult = false;
 
 		max_logics = 0;
+		v1GlobalLogic = -1;
+		v1ExclusiveLogic = -1;
 		memset(logic_list, 0, sizeof(logic_list));
 
 		nonBlockingTextShown = false;
@@ -604,6 +608,7 @@ public:
 	Mouse _mouse;
 
 	bool _noSaveLoadAllowed;
+	bool _inInterpreterCycle = false;
 
 	virtual bool promptIsEnabled() {
 		return false;
@@ -626,7 +631,9 @@ public:
 	int _soundemu;
 
 	bool getFlag(int16 flagNr);
+	bool getFlag(AgiFlag flagNr);
 	void setFlag(int16 flagNr, bool newState);
+	void setFlag(AgiFlag flagNr, bool newState);
 	void flipFlag(int16 flagNr);
 	/** Sets a flag in AGIv2+, sets a variable in AGIv1 */
 	void setFlagOrVar(int16 flagNr, bool newState);
@@ -709,6 +716,7 @@ public:
 
 	Common::JSONValue *testCLIState() override;
 	Common::JSONValue *testCLICommand(Common::JSONValue &request) override;
+	void testCLIRecordPrint(int16 textNr);
 
 	bool promptIsEnabled() override;
 
@@ -723,6 +731,8 @@ private:
 	uint32 _testCLISoundWaitStarted = 0;
 	uint32 _testCLILastSoundWaitMs = 0;
 	uint32 _testCLISoundWaits = 0;
+	Common::String _testCLILastPrint;
+	uint64 _testCLIPrintSerial = 0;
 	int _keyQueueStart;
 	int _keyQueueEnd;
 
@@ -797,7 +807,9 @@ public:
 	void clearKeyQueue() override;
 
 	byte getVar(int16 varNr);
+	byte getVar(AgiVariable varNr);
 	void setVar(int16 varNr, byte newValue);
+	void setVar(AgiVariable varNr, byte newValue);
 
 private:
 	void applyVolumeToMixer();

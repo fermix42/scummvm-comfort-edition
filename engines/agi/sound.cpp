@@ -31,6 +31,7 @@
 #include "common/textconsole.h"
 #include "audio/mixer.h"
 #include "engines/ce_test_cli.h"
+#include "agi/sound_atari.h"
 
 namespace Agi {
 
@@ -51,6 +52,14 @@ Common::JSONValue *SoundMgr::testCLIState() const {
 SoundGen::SoundGen(AgiBase *vm, Audio::Mixer *pMixer) : _vm(vm), _mixer(pMixer) {
 	_sampleRate = pMixer->getOutputRate();
 	_soundHandle = new Audio::SoundHandle();
+}
+
+bool SoundMgr::getAtariSTTimerTicks(uint32 &ticks) const {
+	if (_vm->getPlatform() != Common::kPlatformAtariST || _vm->getVersion() > 0x2001 ||
+	    !_soundGen->_mixer->isReady())
+		return false;
+	ticks = static_cast<SoundGenAtariST *>(_soundGen)->getTimerTicks();
+	return true;
 }
 
 SoundGen::~SoundGen() {
@@ -198,12 +207,18 @@ SoundMgr::SoundMgr(AgiBase *agi, Audio::Mixer *pMixer) {
 	_endflag = -1;
 	_playingSound = -1;
 
+	if (agi->getVersion() <= 0x2001 && agi->getPlatform() == Common::kPlatformAtariST) {
+		_soundGen = new SoundGenAtariST(_vm, pMixer);
+		return;
+	}
+
 	// FIXME: AGIv1 sounds are only supported by SoundGenPCJr, so we must not
 	// use SoundGenSarien for those games or it will crash because it expects
 	// the later AGI sound format. This means we cannot currently play these
 	// sounds in PC Speaker mode (SOUND_EMU_PC) or accept SOUND_EMU_NONE,
 	// because SoundGenSarien supports these but SoundGenPCJr does not.
-	if (agi->getVersion() <= 0x2001 && agi->getPlatform() == Common::kPlatformDOS) {
+	if (agi->getVersion() <= 0x2001 &&
+	    agi->getPlatform() == Common::kPlatformDOS) {
 		if (_vm->_soundemu != SOUND_EMU_PCJR) {
 			warning("Unsupported sound emulation %d for AGIv1 sounds, using PCjr", _vm->_soundemu);
 			_vm->_soundemu = SOUND_EMU_PCJR;

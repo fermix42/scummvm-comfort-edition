@@ -44,6 +44,9 @@
 #include "agi/words.h"
 
 #define SAVEGAME_CURRENT_VERSION 11
+// V1 needs its persistent logic schedule and speed as well as loaded resources.
+// Keep V2/V3 saves byte-compatible at version 11.
+#define SAVEGAME_V1_VERSION 12
 
 //
 // Version 0 (Sarien):   view table has 64 entries
@@ -100,7 +103,7 @@ int AgiEngine::saveGame(const Common::String &fileName, const Common::String &de
 	assert(SAVEDGAME_DESCRIPTION_LEN + 1 == 31); // safety
 	out->write(description, 31);
 
-	out->writeByte(SAVEGAME_CURRENT_VERSION);
+	out->writeByte(getVersion() < 0x2000 ? SAVEGAME_V1_VERSION : SAVEGAME_CURRENT_VERSION);
 	debugC(5, kDebugLevelSavegame, "Writing save game version (%d)", SAVEGAME_CURRENT_VERSION);
 
 	// Thumbnail
@@ -151,8 +154,12 @@ int AgiEngine::saveGame(const Common::String &fileName, const Common::String &de
 
 	for (i = 0; i < MAX_FLAGS; i++)
 		out->writeByte(_game.flags[i]);
+	// V1 sound playback is not serialized. Complete its pending notification
+	// in the saved snapshot so a restored script can restart a looping sound
+	// instead of waiting forever. Do not interrupt live music for autosaving.
+	const int soundCompletion = getVersion() < 0x2000 && getPlatform() == Common::kPlatformAtariST ? _sound->getCompletionFlag() : -1;
 	for (i = 0; i < MAX_VARS; i++)
-		out->writeByte(_game.vars[i]);
+		out->writeByte(i == soundCompletion ? 1 : _game.vars[i]);
 
 	out->writeSint16BE((int16)_game.horizon);
 	out->writeSint16BE((int16)_text->statusRow_Get());
@@ -328,6 +335,14 @@ int AgiEngine::saveGame(const Common::String &fileName, const Common::String &de
 
 	//Write which file number AGIPAL is using (0 if not being used)
 	out->writeSint16BE(_gfx->getAGIPalFileNum());
+	if (getVersion() < 0x2000) {
+		out->writeUint16BE(_game.max_logics);
+		out->writeSint16BE(_game.v1GlobalLogic);
+		out->writeSint16BE(_game.v1ExclusiveLogic);
+		out->writeByte(_game.speedLevel);
+		for (int j = 0; j < _game.max_logics; ++j)
+			out->writeByte(_game.logic_list[j]);
+	}
 
 	out->finalize();
 	if (out->err()) {
@@ -390,8 +405,13 @@ int AgiEngine::loadGame(const Common::String &fileName, bool checkId) {
 	if (saveVersion < 3)
 		warning("This save game contains no AGIPAL data, if the game is using the AGIPAL hack, it won't work correctly");
 
-	if (saveVersion > SAVEGAME_CURRENT_VERSION)
+	if (saveVersion > SAVEGAME_V1_VERSION)
 		error("Saved game was created with a newer version of ScummVM. Unable to load.");
+	if (getVersion() < 0x2000 && saveVersion < SAVEGAME_V1_VERSION) {
+		warning("AGI v1 save lacks the persistent logic schedule; game not restored");
+		delete in;
+		return errBadResource;
+	}
 
 	if (saveVersion >= 4) {
 		// We don't need the thumbnail here, so just read it and discard it
@@ -729,6 +749,27 @@ int AgiEngine::loadGame(const Common::String &fileName, bool checkId) {
 	// Load AGIPAL Data
 	if (saveVersion >= 3)
 		_gfx->setAGIPal(in->readSint16BE());
+	if (saveVersion >= SAVEGAME_V1_VERSION) {
+		const int count = in->readUint16BE();
+		const int global = in->readSint16BE();
+		const int exclusive = in->readSint16BE();
+		const byte speed = in->readByte();
+		if (getVersion() >= 0x2000 || count < 1 || count > 256 ||
+		    global < -1 || global > 255 || exclusive < -1 || exclusive >= count) {
+			delete in;
+			return errBadResource;
+		}
+		_game.max_logics = count;
+		_game.v1GlobalLogic = global;
+		_game.v1ExclusiveLogic = exclusive;
+		_game.speedLevel = speed;
+		for (int j = 0; j < count; ++j)
+			_game.logic_list[j] = in->readByte();
+		if (in->err() || in->eos()) {
+			delete in;
+			return errBadResource;
+		}
+	}
 
 	delete in;
 	debugC(3, kDebugLevelSavegame, "Closed %s", fileName.c_str());
@@ -746,6 +787,8 @@ int AgiEngine::loadGame(const Common::String &fileName, bool checkId) {
 	_picture->showPictureWithTransition();
 	_game.pictureShown = true;
 	_text->statusDraw(true, true);
+	if (getVersion() < 0x2000)
+		_text->clearV1Text();
 	_text->promptRedraw();
 
 	// copy everything over (we should probably only copy over the remaining parts of the screen w/o play screen
@@ -791,6 +834,8 @@ int AgiEngine::scummVMSaveLoadDialog(bool isSave) {
 }
 
 int AgiEngine::doSave(int slot, const Common::String &desc) {
+	if (slot <= 0 || slot > 999)
+		return errBadResource; // Slot 0 is reserved for framework autosaves.
 	Common::String fileName = getSaveStateName(slot);
 	debugC(8, kDebugLevelResources, "file is [%s]", fileName.c_str());
 
@@ -899,7 +944,7 @@ bool AgiEngine::getSavegameInformation(int16 slotId, Common::String &saveDescrip
 		}
 
 		saveVersion = in->readByte();
-		if (saveVersion > SAVEGAME_CURRENT_VERSION) {
+		if (saveVersion > SAVEGAME_V1_VERSION) {
 			warning("save from a future ScummVM, not supported");
 			delete in;
 			saveDescription += "[ScummVM: not supported]";
@@ -1084,6 +1129,8 @@ Common::Error AgiEngine::loadGameState(int slot) {
 }
 
 Common::Error AgiEngine::saveGameState(int slot, const Common::String &description, bool isAutosave) {
+	if (slot < 0 || slot > 999 || (isAutosave ? slot != getAutosaveSlot() : slot == getAutosaveSlot()))
+		return Common::kWritingFailed;
 	Common::String saveLoadSlot = getSaveStateName(slot);
 	if (saveGame(saveLoadSlot, description) == errOK)
 		return Common::kNoError;

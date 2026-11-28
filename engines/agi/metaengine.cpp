@@ -246,6 +246,8 @@ public:
 
 	SaveStateList listSaves(const char *target) const override;
 	int getMaximumSaveSlot() const override;
+	int getAutosaveSlot() const override { return 0; }
+	bool isSaveSlotAllowed(const char *, int slot) const override { return slot > 0 && slot <= 999; }
 	bool removeSaveState(const char *target, int slot) const override;
 	SaveStateDescriptor querySaveMetaInfos(const char *target, int slot) const override;
 
@@ -335,7 +337,9 @@ SaveStateList AgiMetaEngine::listSaves(const char *target) const {
 
 				delete in;
 
-				saveList.push_back(SaveStateDescriptor(this, slotNr, description));
+				SaveStateDescriptor descriptor(this, slotNr, description);
+				descriptor.setDeletableFlag(true);
+				saveList.push_back(descriptor);
 			}
 		}
 	}
@@ -379,10 +383,12 @@ SaveStateDescriptor AgiMetaEngine::querySaveMetaInfos(const char *target, int sl
 			delete in;
 
 			SaveStateDescriptor descriptor(this, slotNr, "[broken saved game]");
+			descriptor.setDeletableFlag(true);
 			return descriptor;
 		}
 
 		SaveStateDescriptor descriptor(this, slotNr, description);
+		descriptor.setDeletableFlag(true);
 
 		char saveVersion = in->readByte();
 		if (saveVersion >= 4) {
@@ -421,7 +427,7 @@ SaveStateDescriptor AgiMetaEngine::querySaveMetaInfos(const char *target, int sl
 		return descriptor;
 
 	} else {
-		SaveStateDescriptor emptySave;
+		SaveStateDescriptor emptySave(this, slotNr, slotNr == 0 ? "Autosave" : "");
 		// Do not allow save slot 0 (used for auto-saving) to be overwritten.
 		if (slotNr == 0) {
 			emptySave.setAutosave(true);
@@ -448,6 +454,9 @@ bool AgiBase::canLoadGameStateCurrently(Common::U32String *msg) {
 		return false;
 	}
 
+	if (getVersion() < 0x2000 && getPlatform() == Common::kPlatformAtariST)
+		return !_noSaveLoadAllowed && !_inInterpreterCycle && !cycleInnerLoopIsActive() && promptIsEnabled();
+
 	if (getFlag(VM_FLAG_MENUS_ACCESSIBLE)) {
 		if (!_noSaveLoadAllowed) {
 			if (!cycleInnerLoopIsActive()) {
@@ -470,6 +479,9 @@ bool AgiBase::canSaveGameStateCurrently(Common::U32String *msg) {
 			*msg = _("This game does not support saving");
 		return false;
 	}
+
+	if (getVersion() < 0x2000 && getPlatform() == Common::kPlatformAtariST)
+		return !_noSaveLoadAllowed && !_inInterpreterCycle && !cycleInnerLoopIsActive() && promptIsEnabled();
 
 	if (getGameID() == GID_BC) // Technically in Black Cauldron we may save anytime
 		return true;

@@ -43,7 +43,7 @@ void cmdIncrement(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	uint16 varNr = parameter[0];
 	byte   varVal = vm->getVar(varNr);
 
-	byte maxValue = (vm->getVersion() < 0x2000) ? 0xf0 : 0xff;
+	byte maxValue = (vm->getVersion() < 0x2000) ? 250 : 0xff;
 	if (varVal < maxValue) {
 		varVal++;
 		vm->setVar(varNr, varVal);
@@ -273,6 +273,27 @@ void cmdLoadLogic(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	uint16 resourceNr = parameter[0];
 
 	vm->loadResource(RESOURCETYPE_LOGIC, resourceNr);
+	if (vm->getVersion() < 0x2000) {
+		if (state->max_logics >= 256)
+			error("AGI v1 logic list overflow");
+		state->logic_list[state->max_logics++] = resourceNr;
+	}
+}
+
+void cmdLoadGlobalLogicV1(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
+	if (state->v1GlobalLogic < 0) {
+		vm->loadResource(RESOURCETYPE_LOGIC, parameter[0]);
+		state->v1GlobalLogic = parameter[0];
+	}
+}
+
+void cmdPreventInputV1(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
+	vm->_text->promptDisable();
+}
+
+void cmdClearTextV1(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
+	// Opcode 55 in the ST interpreter clears the four rows below the picture.
+	vm->_text->clearV1Text();
 }
 
 void cmdLoadSound(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
@@ -1154,7 +1175,12 @@ void cmdDrawPicV1(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	uint16 resourceNr = vm->getVar(varNr);
 
 	debugC(6, kDebugLevelScripts, "=== draw pic V1 %d ===", resourceNr);
+	vm->_sprites->eraseSprites();
 	vm->_picture->decodePicture(resourceNr, true);
+	vm->_sprites->buildAllSpriteLists();
+	vm->_sprites->drawAllSpriteLists();
+	vm->_picture->showPicture();
+	state->pictureShown = true;
 
 	// TODO: check, if this was really done
 	vm->_text->promptClear();
@@ -1261,20 +1287,13 @@ void cmdAnimateObj(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	uint16 objectNr = parameter[0];
 	ScreenObjEntry *screenObj = &state->screenObjTable[objectNr];
 
-	if (vm->getVersion() < 0x2000) {
-		if (screenObj->flags & fDidntMove)
-			return;
-	} else {
+	if (vm->getVersion() >= 0x2000) {
 		if (screenObj->flags & fAnimated)
 			return;
 	}
 
 	debugC(4, kDebugLevelScripts, "animate vt entry #%d", objectNr);
 	screenObj->flags = fAnimated | fUpdate | fCycling;
-
-	if (vm->getVersion() < 0x2000) {
-		screenObj->flags |= fDidntMove;
-	}
 
 	screenObj->motionType = kMotionNormal;
 	screenObj->cycle = kCycleNormal;
@@ -1438,8 +1457,8 @@ void cmdReposition(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 
 void cmdRepositionV1(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	uint16 objectNr = parameter[0];
-	uint16 xPosPlus = parameter[1];
-	uint16 yPosPlus = parameter[2];
+	uint16 xPosPlus = vm->getVar(parameter[1]);
+	uint16 yPosPlus = vm->getVar(parameter[2]);
 	ScreenObjEntry *screenObj = &state->screenObjTable[objectNr];
 
 	screenObj->xPos_prev = screenObj->xPos;
@@ -1539,7 +1558,7 @@ void cmdReverseLoopV1(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 
 	debugC(4, kDebugLevelScripts, "o%d, f%d", objectNr, loopFlag);
 	screenObj->cycle = kCycleRevLoop;
-	vm->setCel(screenObj, 0);
+	vm->setCel(screenObj, screenObj->celCount - 1);
 	screenObj->flags |= (fDontUpdate | fUpdate | fCycling);
 	screenObj->setLoopFlag(loopFlag);
 	//screenObj->parm3 = 0;
@@ -1723,8 +1742,10 @@ void cmdMoveObjF(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	if (stepSize != 0)
 		screenObj->stepSize = stepSize;
 
-	vm->setFlag(screenObj->move_flag, false);
+	vm->setFlagOrVar(screenObj->move_flag, false);
 	screenObj->flags |= fUpdate;
+	if (vm->getVersion() < 0x2000)
+		screenObj->flags |= fAnimated;
 
 	vm->motionActivated(screenObj);
 
@@ -1832,6 +1853,8 @@ void cmdConfigureScreen(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 void cmdTextScreen(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	GfxMgr  *gfxMgr = vm->_gfx;
 	TextMgr *textMgr = vm->_text;
+	if (vm->getVersion() < 0x2000)
+		textMgr->charAttrib_Set(parameter[0], 0);
 
 	debugC(4, kDebugLevelScripts, "switching to text mode");
 
@@ -2146,7 +2169,13 @@ void cmdDisplay(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	int16 textRow = parameter[0];
 	int16 textColumn = parameter[1];
 
+	if (vm->getVersion() < 0x2000) {
+		vm->_text->charAttrib_Push();
+		vm->_text->charAttrib_Set(parameter[2], 0);
+	}
 	vm->_text->display(textNr, textRow, textColumn);
+	if (vm->getVersion() < 0x2000)
+		vm->_text->charAttrib_Pop();
 }
 
 void cmdDisplayF(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
@@ -2308,33 +2337,12 @@ void cmdCallV1(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	uint16 resourceNr = parameter[0];
 
 	vm->loadResource(RESOURCETYPE_LOGIC, resourceNr);
-	// FIXME: The following instruction looks incomplete.
-	// Maybe something is meant to be assigned to, or read from,
-	// the logic_list entry?
-//	state->logic_list[++state->max_logics];
-	// For now, just do the increment, to silence a clang warning
-	++state->max_logics;
-	vm->setVar(13, 1); // ???? maybe create another enum vor VM Vars
-}
-
-void cmdNewRoomV1(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
-	uint16 resourceNr = parameter[0];
-
-	warning("cmdNewRoomV1()");
-	vm->loadResource(RESOURCETYPE_LOGIC, resourceNr);
-	state->max_logics = 1;
-	state->logic_list[1] = resourceNr;
-	vm->setVar(13, 1);
-}
-
-void cmdNewRoomVV1(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
-	uint16 resourceNr = vm->getVar(parameter[0]);
-
-	warning("cmdNewRoomVV1()");
-	vm->loadResource(RESOURCETYPE_LOGIC, resourceNr);
-	state->max_logics = 1;
-	state->logic_list[1] = resourceNr;
-	vm->setVar(13, 1);
+	if (state->max_logics >= 256)
+		error("AGI v1 logic list overflow");
+	state->v1ExclusiveLogic = state->max_logics;
+	state->logic_list[state->max_logics++] = resourceNr;
+	vm->setFlag(VM_FLAG_NEW_ROOM_EXEC, true);
+	state->exitAllLogics = true;
 }
 
 void cmdNearWater(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
@@ -2407,10 +2415,6 @@ void cmdUnknown(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
  */
 int AgiEngine::runLogic(int16 logicNr) {
 	AgiGame *state = &_game;
-	//int logic_index = 0;
-
-	state->logic_list[0] = 0;
-	state->max_logics = 0;
 
 	debugC(2, kDebugLevelScripts, "=================");
 	debugC(2, kDebugLevelScripts, "runLogic(%d)", logicNr);
@@ -2483,17 +2487,6 @@ int AgiEngine::runLogic(int16 logicNr) {
 		_previousDisplayRow = -1;
 #endif
 
-//			if (vm->getVersion() < 0x2000) {
-//				if (logic_index < state->max_logics) {
-//					n = state->logic_list[++logic_index];
-//					state->_curLogic = &state->logics[n];
-//					state->lognum = n;
-//					ip = 2;
-//					warning("running logic %d", n);
-//					break;
-//				}
-//				_v[13]=0;
-//			}
 
 			_game.execStack.pop_back();
 			return 1;
@@ -2514,13 +2507,6 @@ int AgiEngine::runLogic(int16 logicNr) {
 		}
 		}
 
-//		if ((op == 0x0B || op == 0x3F || op == 0x40) && logic_index < state->max_logics) {
-//			n = state->logic_list[++logic_index];
-//			state->_curLogic = &state->logics[n];
-//			state->lognum = n;
-//			state->_curLogic_cIP = 2;
-//			warning("running logic %d", n);
-//		}
 
 		if (_game.exitAllLogics)
 			break;

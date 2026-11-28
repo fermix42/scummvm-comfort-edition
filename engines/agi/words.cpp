@@ -57,7 +57,9 @@ int Words::loadDictionary_v1(Common::SeekableReadStream &stream) {
 		// Store word in dictionary
 		if (k > 0) {
 			WordEntry newWord;
-			newWord.word = Common::String(str, k + 1);
+			// The terminator is framing, not part of the word. Including it
+			// prevents every V1 dictionary word from matching typed input.
+			newWord.word = Common::String(str, k);
 			newWord.id = stream.readUint16LE();
 			_dictionary[str[0]].push_back(newWord);
 		}
@@ -380,6 +382,8 @@ void Words::parseUsingDictionary(const char *rawUserInput) {
 	}
 
 	_egoWordCount = wordCount;
+	if (_vm->getVersion() < 0x2000)
+		_vm->setVar(9, wordCount);
 
 	debugC(4, kDebugLevelScripts, "ego word count = %d", _egoWordCount);
 	if (_egoWordCount > 0) {

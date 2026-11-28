@@ -403,7 +403,37 @@ void TextMgr::print(int16 textNr) {
 	const char *logicTextPtr = nullptr;
 	if (textNr >= 1 && textNr <= _vm->_game._curLogic->numTexts) {
 		logicTextPtr = _vm->_game._curLogic->texts[textNr - 1];
-		messageBox(logicTextPtr);
+		_vm->testCLIRecordPrint(textNr);
+		if (_vm->getVersion() < 0x2000) {
+			// V1 prints in the four text rows below the picture. Only a full
+			// page waits for a key; the final page leaves the scripts running.
+			const Common::String wrapped(stringWordWrap(stringPrintf(logicTextPtr), 40));
+			const char *line = wrapped.c_str();
+			int pageLines = 0;
+			while (*line && !_vm->shouldQuit()) {
+				if (pageLines == 4) {
+					drawV1Text(false);
+					_vm->waitAnyKey();
+					clearV1Text();
+					pageLines = 0;
+				}
+				const char *end = strchr(line, '\n');
+				if (!end)
+					end = line + strlen(line);
+				appendV1TextLine(Common::String(line, end - line));
+				++pageLines;
+				line = *end ? end + 1 : end;
+			}
+			// A full final page must be acknowledged before the prompt takes
+			// its last row. Otherwise drawing the prompt silently loses line 1.
+			if (_promptEnabled && pageLines == 4 && !_vm->shouldQuit()) {
+				drawV1Text(false);
+				_vm->waitAnyKey();
+			}
+			drawV1Text(_promptEnabled);
+		} else {
+			messageBox(logicTextPtr);
+		}
 	}
 }
 
@@ -827,7 +857,7 @@ void TextMgr::promptKeyPress(uint16 newKey) {
 	if (_messageState.dialogue_Open) {
 		maxChars = TEXT_STRING_MAX_SIZE - 4;
 	} else {
-		maxChars = TEXT_STRING_MAX_SIZE - strlen(_vm->_game.getString(0)); // string 0 is the prompt string prefix
+		maxChars = TEXT_STRING_MAX_SIZE - (_vm->getVersion() < 0x2000 ? 2 : strlen(_vm->_game.getString(0)));
 	}
 
 	if (_promptCursorPos)
@@ -865,6 +895,8 @@ void TextMgr::promptKeyPress(uint16 newKey) {
 			// parse text
 			_vm->_words->parseUsingDictionary((char *)&_prompt);
 
+			if (_vm->getVersion() < 0x2000)
+				appendV1TextLine(Common::String("> ") + (char *)_prompt);
 			_promptCursorPos = 0;
 			_prompt[0] = 0;
 			promptRedraw();
@@ -923,6 +955,11 @@ void TextMgr::promptEchoLine() {
 }
 
 void TextMgr::promptRedraw() {
+	if (_vm->getVersion() < 0x2000) {
+		if (_promptEnabled)
+			drawV1Text(true);
+		return;
+	}
 	if (_promptEnabled) {
 		if (_optionCommandPromptWindow) {
 			// Abort, in case command prompt window is active
@@ -950,6 +987,50 @@ void TextMgr::promptRedraw() {
 			charPos_Set(_promptRow, FONT_COLUMN_CHARACTERS - 1);
 		}
 	}
+}
+
+void TextMgr::appendV1TextLine(const Common::String &line) {
+	if (_v1TextLineCount == 4) {
+		for (int i = 0; i < 3; ++i)
+			_v1TextLines[i] = _v1TextLines[i + 1];
+		--_v1TextLineCount;
+	}
+	_v1TextLines[_v1TextLineCount++] = line;
+}
+
+void TextMgr::clearV1Text() {
+	_v1TextLineCount = 0;
+	_promptRow = 21;
+	clearLines(21, 24, 0);
+}
+
+void TextMgr::drawV1Text(bool showPrompt) {
+	showPrompt = showPrompt && !_optionCommandPromptWindow;
+	const int maxLines = showPrompt ? 3 : 4;
+	while (_v1TextLineCount > maxLines) {
+		for (int i = 1; i < _v1TextLineCount; ++i)
+			_v1TextLines[i - 1] = _v1TextLines[i];
+		--_v1TextLineCount;
+	}
+	charAttrib_Push();
+	charAttrib_Set(15, 0);
+	clearLines(21, 24, 0);
+	for (int i = 0; i < _v1TextLineCount; ++i) {
+		charPos_Set(21 + i, 0);
+		displayText(_v1TextLines[i].c_str());
+	}
+	_promptRow = 21 + MIN<int>(_v1TextLineCount, 3);
+	if (showPrompt) {
+		_inputCursorChar = '_'; // V1's built-in prompt/cursor, not V2 script strings.
+		// The old cursor was erased with the console. inputEditOn() would
+		// backspace over the last character of the history we just drew.
+		_inputEditEnabled = true;
+		charPos_Set(_promptRow, 0);
+		displayText("> ");
+		displayText((char *)_prompt);
+		inputEditOff();
+	}
+	charAttrib_Pop();
 }
 
 // for AGI1

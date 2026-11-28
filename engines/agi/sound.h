@@ -129,6 +129,9 @@ public:
 
 	void soundIsFinished();
 	bool isPlaying() const { return _playingSound != -1; }
+	int getCompletionFlag() const { return _endflag; }
+	// ST V1 advances script timing and PSG rows in the same timer interrupt.
+	bool getAtariSTTimerTicks(uint32 &ticks) const;
 	Common::JSONValue *testCLIState() const;
 
 private:

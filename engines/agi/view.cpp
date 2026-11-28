@@ -68,7 +68,7 @@ void AgiEngine::updateView(ScreenObjEntry *screenObj) {
 				break;
 		}
 		if (!screenObj->ignoreLoopFlag) {
-			setFlag(screenObj->loop_flag, true);
+			setFlagOrVar(screenObj->loop_flag, true);
 		} else {
 			warning("kCycleEndOfLoop: skip setting flag %d", screenObj->loop_flag);
 		}
@@ -83,7 +83,7 @@ void AgiEngine::updateView(ScreenObjEntry *screenObj) {
 				break;
 		}
 		if (!screenObj->ignoreLoopFlag) {
-			setFlag(screenObj->loop_flag, true);
+			setFlagOrVar(screenObj->loop_flag, true);
 		} else {
 			warning("kCycleRevLoop: skip setting flag %d", screenObj->loop_flag);
 		}
@@ -103,6 +103,12 @@ void AgiEngine::updateView(ScreenObjEntry *screenObj) {
 	}
 
 	setCel(screenObj, celNr);
+	if (getVersion() < 0x2000) {
+		// V1's internal animation advance clears the inhibit bit (ST $12ca).
+		// setCel() clips coordinates and sets it again for script-driven changes;
+		// retaining that bit here would suppress every other animation advance.
+		screenObj->flags &= ~fDontUpdate;
+	}
 }
 
 /**
@@ -497,7 +503,7 @@ void AgiEngine::setView(ScreenObjEntry *screenObj, int16 viewNr) {
 	if (getVersion() < 0x2000) {
 		screenObj->stepSize = screenObj->viewResource->headerStepSize;
 		screenObj->cycleTime = screenObj->viewResource->headerCycleTime;
-		screenObj->cycleTimeCount = 0;
+		screenObj->cycleTimeCount = screenObj->cycleTime;
 	}
 	if (screenObj->currentLoopNr >= screenObj->loopCount) {
 		setLoop(screenObj, 0);

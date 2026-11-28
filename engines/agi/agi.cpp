@@ -56,8 +56,32 @@
 
 namespace Agi {
 
+void AgiEngine::testCLIRecordPrint(int16 textNr) {
+	if (CETestCLI::active() && textNr >= 1 && textNr <= _game._curLogic->numTexts) {
+		_testCLILastPrint = Common::U32String(_game._curLogic->texts[textNr - 1], Common::kDos850).encode(Common::kUtf8);
+		++_testCLIPrintSerial;
+	}
+}
+
 Common::JSONValue *AgiEngine::testCLICommand(Common::JSONValue &request) {
-	if (!CETestCLI::active() || CETestCLI::stringField(request, "cmd") != "resource_messages")
+	if (!CETestCLI::active())
+		return CETestCLI::unsupported();
+	const Common::String command = CETestCLI::stringField(request, "cmd");
+	if (command == "save" || command == "load") {
+		const int slot = CETestCLI::intField(request, "slot");
+		if (slot < 0 || slot > 999)
+			return CETestCLI::error("invalid_save_slot");
+		if (command == "save" ? !canSaveGameStateCurrently() : !canLoadGameStateCurrently())
+			return CETestCLI::error("save_load_not_allowed");
+		const Common::Error result = command == "save" ?
+			saveGameState(slot, CETestCLI::stringField(request, "description"), false) : loadGameState(slot);
+		if (result.getCode() != Common::kNoError)
+			return CETestCLI::error("save_load_failed");
+		Common::JSONObject response;
+		response["ok"] = new Common::JSONValue(true);
+		return new Common::JSONValue(response);
+	}
+	if (command != "resource_messages")
 		return CETestCLI::unsupported();
 	const int nr = CETestCLI::intField(request, "logic");
 	if (nr < 0 || nr >= MAX_DIRECTORY_ENTRIES)
@@ -88,11 +112,26 @@ Common::JSONValue *AgiEngine::testCLIState() {
 	state["platform"] = new JSONValue(getPlatformCode(getPlatform()));
 	state["cycles_started"] = new JSONValue((long long)_testCLICycles);
 	state["cycles_completed"] = new JSONValue((long long)_testCLICompletedCycles);
-	state["room"] = new JSONValue((long long)_game.vars[VM_VAR_CURRENT_ROOM]);
+	state["room"] = new JSONValue((long long)getVar(VM_VAR_CURRENT_ROOM));
 	state["monitor_type"] = new JSONValue((long long)_game.vars[VM_VAR_MONITOR]);
 	state["logic"] = new JSONValue((long long)_game.curLogicNr);
-	state["time_delay"] = new JSONValue((long long)_game.vars[VM_VAR_TIME_DELAY]);
+	state["time_delay"] = new JSONValue((long long)(getVersion() < 0x2000 ? _game.speedLevel : _game.vars[VM_VAR_TIME_DELAY]));
 	state["player_control"] = new JSONValue(_game.playerControl);
+	state["inner_loop"] = new JSONValue(_game.cycleInnerLoopActive ? (long long)_game.cycleInnerLoopType : -1LL);
+	state["can_save"] = new JSONValue(canSaveGameStateCurrently());
+	state["can_load"] = new JSONValue(canLoadGameStateCurrently());
+	state["last_print"] = new JSONValue(_testCLILastPrint);
+	state["print_serial"] = new JSONValue((long long)_testCLIPrintSerial);
+	if (getVersion() < 0x2000) {
+		JSONArray variables;
+		for (int i = 0; i < 32; ++i)
+			variables.push_back(new JSONValue((long long)_game.vars[i]));
+		state["v1_variables"] = new JSONValue(variables);
+		JSONArray logics;
+		for (int i = 0; i < _game.max_logics; ++i)
+			logics.push_back(new JSONValue((long long)_game.logic_list[i]));
+		state["v1_logics"] = new JSONValue(logics);
+	}
 	state["sound_enabled"] = new JSONValue(getFlag(VM_FLAG_SOUND_ON));
 	state["sound_wait"] = new JSONValue(_testCLISoundWait);
 	state["sound_waits"] = new JSONValue((long long)_testCLISoundWaits);
@@ -189,6 +228,9 @@ int AgiEngine::agiInit() {
 	// setup emulation
 
 	switch (getVersion() >> 12) {
+	case 1:
+		debug("Emulating Sierra AGI v1");
+		break;
 	case 2:
 		debug("Emulating Sierra AGI v%x.%03x",
 		      (int)(getVersion() >> 12) & 0xF,

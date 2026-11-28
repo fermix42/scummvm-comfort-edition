@@ -107,10 +107,18 @@ void AgiEngine::newRoom(int16 newRoomNr) {
 	uint16 agiVersion = getVersion();
 
 	if (agiVersion < 0x2000) {
-		warning("STUB: NewRoom(%d)", newRoomNr);
-
-		screenObjEgo->flags &= ~fDidntMove;
-		// animateObject(0);
+		_game.max_logics = 2;
+		_game.logic_list[0] = 0;
+		_game.logic_list[1] = newRoomNr;
+		_game.v1ExclusiveLogic = -1;
+		setVar(VM_VAR_BORDER_TOUCH_EGO, 0);
+		setFlag(VM_FLAG_NEW_ROOM_EXEC, true);
+		_game.exitAllLogics = true;
+		_text->promptEnable();
+		_text->clearV1Text();
+		screenObjEgo->flags = fAnimated | fUpdate | fCycling;
+		screenObjEgo->motionType = kMotionNormal;
+		screenObjEgo->cycle = kCycleNormal;
 		loadResource(RESOURCETYPE_VIEW, screenObjEgo->currentViewNr);
 		setView(screenObjEgo, screenObjEgo->currentViewNr);
 
@@ -156,6 +164,7 @@ void AgiEngine::resetControllers() {
 }
 
 void AgiEngine::interpretCycle() {
+	_inInterpreterCycle = true;
 	if (CETestCLI::active())
 		++_testCLICycles;
 	ScreenObjEntry *screenObjEgo = &_game.screenObjTable[SCREENOBJECTS_EGO_ENTRY];
@@ -174,7 +183,23 @@ void AgiEngine::interpretCycle() {
 	resetGetVarSecondsHeuristic();
 
 	_game.exitAllLogics = false;
-	while (runLogic(0) == 0 && !(shouldQuit() || _restartGame)) {
+	bool repeat;
+	do {
+		if (getVersion() < 0x2000) {
+			// V1 load.logics schedules persistent per-cycle scripts. new.room
+			// replaces the room list; call switches to an exclusive script.
+			for (int i = 0; i < _game.max_logics && !_game.exitAllLogics; ++i) {
+				if (_game.v1ExclusiveLogic < 0 || _game.v1ExclusiveLogic == i)
+					runLogic(_game.logic_list[i]);
+			}
+			if (!_game.exitAllLogics && _game.v1ExclusiveLogic < 0 && _game.v1GlobalLogic >= 0)
+				runLogic(_game.v1GlobalLogic);
+			repeat = _game.exitAllLogics;
+		} else {
+			repeat = runLogic(0) == 0;
+		}
+		if (!repeat || shouldQuit() || _restartGame)
+			break;
 		setVar(VM_VAR_WORD_NOT_FOUND, 0);
 		setVar(VM_VAR_BORDER_TOUCH_OBJECT, 0);
 		setVar(VM_VAR_BORDER_CODE, 0);
@@ -190,7 +215,7 @@ void AgiEngine::interpretCycle() {
 		// will enter an infinite loop due to the mouse button global (27) never
 		// resetting to zero. Bug #10737
 		_mouse.button = kAgiMouseButtonUp;
-	}
+	} while (true);
 	_veryFirstInitialCycle = false;
 	artificialDelay_CycleDone();
 	resetControllers();
@@ -205,12 +230,17 @@ void AgiEngine::interpretCycle() {
 	setFlag(VM_FLAG_NEW_ROOM_EXEC, false);
 	setFlag(VM_FLAG_RESTART_GAME, false);
 	setFlag(VM_FLAG_RESTORE_JUST_RAN, false);
+	if (getVersion() < 0x2000)
+		_game.vars[9] = 0; // entered word count (not V2's unknown-word slot)
 
 	if (_game.gfxMode) {
 		updateScreenObjTable();
 	}
+	if (getVersion() < 0x2000)
+		_text->promptRedraw();
 	_gfx->updateScreen();
 	//_gfx->doUpdate();
+	_inInterpreterCycle = false;
 	if (CETestCLI::active()) {
 		++_testCLICompletedCycles;
 		CETestCLI::frame();
@@ -351,6 +381,15 @@ void AgiEngine::playGame() {
 
 	_game.gfxMode = true;
 	_text->promptRow_Set(22);
+	if (getVersion() < 0x2000) {
+		_game.max_logics = 1;
+		_game.logic_list[0] = 0;
+		_game.v1GlobalLogic = -1;
+		_game.v1ExclusiveLogic = -1;
+		_text->configureScreen(0);
+		_text->promptRow_Set(21);
+		_text->clearV1Text();
+	}
 
 	debug(0, "Running AGI script");
 
@@ -410,7 +449,9 @@ void AgiEngine::playGame() {
 		//               2 resulted in around 10 frames per second
 		//               0 however resulted in no limits at all, so the game ran as fast as possible
 		// We obviously do not want the game to run as fast as possible, so we will use 40 frames per second instead.
-		timeDelay = timeDelay * 2;
+		// ST V1 already counts 60 ms ticks; the other paths count 25 ms ticks.
+		if (!(getVersion() < 0x2000 && getPlatform() == Common::kPlatformAtariST))
+			timeDelay = timeDelay * 2;
 		if (!timeDelay)
 			timeDelay = 1;
 

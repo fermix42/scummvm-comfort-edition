@@ -22,6 +22,8 @@
 #ifndef AGI_TEXT_H
 #define AGI_TEXT_H
 
+#include "common/str.h"
+
 namespace Agi {
 
 struct TextPos_Struct {
@@ -79,6 +81,10 @@ private:
 	GfxMgr *_gfx;
 	AgiEngine *_vm;
 	SystemUI *_systemUI;
+	Common::String _v1TextLines[4];
+	uint8 _v1TextLineCount = 0;
+	void appendV1TextLine(const Common::String &line);
+	void drawV1Text(bool showPrompt);
 
 public:
 	TextMgr(AgiEngine *vm, Words *words, GfxMgr *gfx);
@@ -189,6 +195,7 @@ public:
 	void promptEchoLine();
 	void promptRedraw();
 	void promptClear(); // for AGI1
+	void clearV1Text();
 	void promptRememberForAutoComplete(bool entered = false); // for auto-completion
 
 	void promptCommandWindow(bool recallLastCommand, uint16 newKey);

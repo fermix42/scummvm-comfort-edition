@@ -1,24 +1,38 @@
 # AGI timing inspection
 
+See the [Atari ST interpreter fidelity audit](AGI-ATARIST-FIDELITY-AUDIT.md)
+for the original dispatch ledger, reproducible CPU/resource audit and confirmed
+remaining differences. Working game paths are not full interpreter qualification.
+
 The normal executable's opt-in native CLI can launch detected AGI games with
-`engine:"agi"`, their normal game ID, and `platform:"coco3"`. Detection is still
+`engine:"agi"`, their normal game ID, and the detected platform (`coco3`,
+`atari`, `dos`, etc.). Detection is still
 required. No platform override bypass or resource mutation is provided.
 
 `inspect.adapter` reports started/completed logic-cycle counters, current
-room/logic, script variable 10 (`time_delay`), player control, sound enabled,
+room/logic, script variable 10 (`time_delay`, or V1's internal speed level), player control, sound enabled,
 music-wait count/current elapsed/last elapsed milliseconds, and the first 32
 animated or drawn screen objects (ID, position, view, loop, cel, cycle time).
 These are observations, not commands. Inspecting does not advance a counter.
 
+The [Atari ST KQ2 V1 pilot](KQ2-ATARIST.md) adds read-only `inner_loop`
+(`-1` when inactive), `last_print` and `print_serial` observations. V1 also
+reports its first 32 raw variables and its persistent `v1_logics` schedule.
+
 `monitor_type` reports the actual AGI variable 26. CGA RGB in v2/v3 games
 reports 1, while the earlier composite/booter path reports 0. This read-only
 field does not change the game's monitor setting.
+In V1, slot 26 is a game variable; do not interpret it as a monitor diagnostic.
 
 `sound` reports current resource and playback status. For the CoCo3 generator,
 `sound.generator` reports the last resource, number of starts, actual queued
 note count, raw duration sum, selected duration units per second, and queued
 microseconds. Durations are counted in the existing playback loop without
 changing its scheduling or its existing KQ3 interpreter heuristic.
+
+For Atari ST V1, `sound.generator` exposes the YM2149 driver name, update count,
+position, playback state, register-write count and trace hash. See the
+[original Atari driver analysis and corpus checks](AGI-ATARIST-SOUND.md).
 
 AGI's `advance.frames` means completed `interpretCycle()` calls. Blocking music
 does not complete a cycle. Inspect and input remain available through the
@@ -31,8 +45,15 @@ normal decoded logic messages, returned as a UTF-8 `messages` array. It uses
 the production resource loader/decoder without executing the script. A resource
 that was already loaded remains loaded; one loaded for inspection is unloaded
 after copying its messages. The command accepts no paths or file-write options.
-Other engines report unsupported. Gameplay variables, flags and object state
-are not modified. AGI's save/load capabilities remain unchanged.
+Other engines report unsupported. This inspection does not modify gameplay
+variables, flags or object state.
+
+`can_save` and `can_load` report the production runtime availability checks.
+The native `save` (integer `slot`, string `description`) and `load` (integer
+`slot`) commands call the normal engine APIs at safe points. Slots must be
+0–999; manual writes to autosave slot 0 are rejected. Tests exercise periodic
+autosave through an isolated profile's normal `autosave_period` setting, not
+through a special autosave command.
 
 ## CGA RGB regression — November 25, 2026
 

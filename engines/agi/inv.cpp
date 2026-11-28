@@ -50,7 +50,7 @@ void InventoryMgr::getPlayerInventory() {
 	_activeItemNr = 0;
 
 	for (uint16 objectNr = 0; objectNr < game.numObjects; objectNr++) {
-		if (_vm->objectGetLocation(objectNr) == EGO_OWNED) {
+		if (_vm->objectGetLocation(objectNr) == (_vm->getVersion() < 0x2000 ? EGO_OWNED_V1 : EGO_OWNED)) {
 			// item is in the possession of ego, so add it to our internal list
 			if (objectNr == selectedInventoryItem) {
 				// it's the currently selected inventory item, remember that

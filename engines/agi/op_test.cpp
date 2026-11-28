@@ -155,8 +155,10 @@ void condSaid1(AgiGame *state, AgiEngine *vm, uint8 *p) {
 
 	int id0 = READ_LE_UINT16(p);
 
-	if ((id0 == 1 || id0 == vm->_words->getEgoWordId(0)))
+	if ((id0 == 1 || id0 == vm->_words->getEgoWordId(0)) && vm->_words->getEgoWordId(1) == 0)
 		state->testResult = true;
+	if (state->testResult)
+		vm->setFlag(VM_FLAG_SAID_ACCEPTED_INPUT, true);
 }
 
 void condSaid2(AgiGame *state, AgiEngine *vm, uint8 *p) {
@@ -171,6 +173,8 @@ void condSaid2(AgiGame *state, AgiEngine *vm, uint8 *p) {
 	if ((id0 == 1 || id0 == vm->_words->getEgoWordId(0)) &&
 	        (id1 == 1 || id1 == vm->_words->getEgoWordId(1)))
 		state->testResult = true;
+	if (state->testResult)
+		vm->setFlag(VM_FLAG_SAID_ACCEPTED_INPUT, true);
 }
 
 void condSaid3(AgiGame *state, AgiEngine *vm, uint8 *p) {
@@ -187,6 +191,8 @@ void condSaid3(AgiGame *state, AgiEngine *vm, uint8 *p) {
 	        (id1 == 1 || id1 == vm->_words->getEgoWordId(1)) &&
 	        (id2 == 1 || id2 == vm->_words->getEgoWordId(2)))
 		state->testResult = true;
+	if (state->testResult)
+		vm->setFlag(VM_FLAG_SAID_ACCEPTED_INPUT, true);
 }
 
 void condBit(AgiGame *state, AgiEngine *vm, uint8 *p) {
