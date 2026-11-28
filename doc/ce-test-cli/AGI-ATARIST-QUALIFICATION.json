@@ -994,7 +994,7 @@
       "compiled_before_executable_sha256": "46f51a5c190ed2877aa985d50272cddc1ab74c55dcf6043d494f2a4955cdf789",
       "evidence": "Private motion-phase-before/summary.json",
       "implementation_commits": [
-        "See F27 implementation commit containing this ledger update"
+        "f9b162882db"
       ],
       "after_eligibility_correction": {
         "cases": 768,
@@ -4425,7 +4425,8 @@
         "Strict storage5 contract tests and executable boundary checks PASS",
         "Bell/save-load half-swing2.93424s PASS",
         "Chapel paging/door echo PASS",
-        "475 CxxTest +4 CE +62 Snatcher tests PASS"
+        "475 CxxTest +4 CE +62 Snatcher tests PASS",
+        "1024 stop-motion/collision comparisons PASS"
       ],
       "rejected_candidates": [
         "F27-initial: neutral host counter prevented title movement completion",
@@ -4433,7 +4434,9 @@
       ],
       "limitations": [
         "Full per-frame AI/cycle/VM scheduling, previous-position/graphics publication and duplicate sprite background ownership remain unqualified. Original allocator/resource helpers stubbed in component probes. Capacity256 replaces original8 as host modernization; version12 compatibility cannot recover unrecorded history."
-      ]
+      ],
+      "implementation_commit": "f9b162882db",
+      "github_readback": "Parent34 and WP1-WP9 issues296-304 updated and exact body readback verified"
     }
   ]
 }
