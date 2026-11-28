@@ -8,6 +8,7 @@
 #include "agi/opcodes.h"
 #include "agi/sound.h"
 #include "agi/picture.h"
+#include "agi/sprite.h"
 #include "graphics/paletteman.h"
 #include "common/random.h"
 
@@ -64,7 +65,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		if (!entry.isObject())
 			return fail("invalid_fixture_case");
 		const String kind = CETestCLI::stringField(entry, "kind");
-		if (kind != "move_step" && kind != "distance" && kind != "speed" && kind != "parser" && kind != "room_entry" && kind != "palette" && kind != "picture" && kind != "rng_script" && kind != "rng_raw" && kind != "rng_direction" && kind != "rng_startup" && kind != "rng_wander" && kind != "rng_follow" && kind != "scalar_vm" && kind != "view_clip")
+		if (kind != "move_step" && kind != "distance" && kind != "speed" && kind != "parser" && kind != "room_entry" && kind != "palette" && kind != "picture" && kind != "rng_script" && kind != "rng_raw" && kind != "rng_direction" && kind != "rng_startup" && kind != "rng_wander" && kind != "rng_follow" && kind != "scalar_vm" && kind != "view_clip" && kind != "cels")
 			return fail("unsupported_fixture");
 		if (kind.hasPrefix("rng_") && !isKQ2AtariST10())
 			return fail("fixture_requires_exact_st_edition");
@@ -88,7 +89,99 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		memset(_game.flags, 0, sizeof(_game.flags));
 		JSONObject result;
 		result["kind"] = new JSONValue(kind);
-		if (kind == "view_clip") {
+		if (kind == "cels") {
+			const int nr = CETestCLI::intField(entry, "resource");
+			if (!isKQ2AtariST10() || cases->countChildren() != 1 || nr < 0 || nr > 255 || _game.dirView[nr].offset == _EMPTY) {
+				delete result["kind"];
+				return fail("invalid_cel_fixture");
+			}
+			AgiDir directory = _game.dirView[nr];
+			byte *data = _loader->loadVolumeResource(&directory);
+			if (!data) {
+				delete result["kind"];
+				return fail("cel_fixture_load_failed");
+			}
+			AgiView view;
+			struct FreeView {
+				AgiView &view;
+				FreeView(AgiView &v) : view(v) {}
+				~FreeView() {
+					for (int l = 0; l < view.loopCount; ++l) {
+						for (int c = 0; c < view.loop[l].celCount; ++c)
+							delete[] view.loop[l].cel[c].rawBitmap;
+						delete[] view.loop[l].cel;
+					}
+					delete[] view.loop;
+					delete[] view.description;
+				}
+			} freeView(view);
+			decodeViewInto(data, directory.len, nr, view);
+			free(data);
+			struct RestorePlanes {
+				GfxMgr *gfx;
+				Array<byte> visual, priority;
+				RestorePlanes(GfxMgr *g) : gfx(g) {
+					visual.resize(SCRIPT_WIDTH * SCRIPT_HEIGHT);
+					priority.resize(SCRIPT_WIDTH * SCRIPT_HEIGHT);
+					for (int y = 0; y < SCRIPT_HEIGHT; ++y)
+						for (int x = 0; x < SCRIPT_WIDTH; ++x) {
+							visual[y * SCRIPT_WIDTH + x] = gfx->getColor(x, y);
+							priority[y * SCRIPT_WIDTH + x] = gfx->getPriority(x, y);
+						}
+				}
+				~RestorePlanes() {
+					for (int y = 0; y < SCRIPT_HEIGHT; ++y)
+						for (int x = 0; x < SCRIPT_WIDTH; ++x)
+							gfx->putPixel(x, y, GFX_SCREEN_MASK_ALL, visual[y * SCRIPT_WIDTH + x], priority[y * SCRIPT_WIDTH + x]);
+				}
+			} restorePlanes(_gfx);
+			result["step"] = new JSONValue((long long)view.headerStepSize);
+			result["cycle"] = new JSONValue((long long)view.headerCycleTime);
+			JSONArray loops;
+			for (int l = 0; l < view.loopCount; ++l) {
+				JSONObject loop;
+				loop["loop"] = new JSONValue((long long)l);
+				JSONArray cels;
+				for (int c = 0; c < view.loop[l].celCount; ++c) {
+					AgiViewCel &cel = view.loop[l].cel[c];
+					JSONObject record;
+					record["cel"] = new JSONValue((long long)c);
+					record["width"] = new JSONValue((long long)cel.width);
+					record["height"] = new JSONValue((long long)cel.height);
+					JSONArray backgrounds;
+					for (byte background : {0, 15}) {
+						ScreenObjEntry obj;
+						obj.objectNr = 1;
+						obj.xPos = 8;
+						obj.yPos = 100;
+						obj.priority = 14;
+						obj.celData = &cel;
+						for (int y = 101 - cel.height; y <= 100; ++y)
+							for (int x = 8; x < 8 + cel.width; ++x)
+								_gfx->putPixel(x, y, GFX_SCREEN_MASK_ALL, background, 4);
+						_sprites->drawCel(&obj);
+						String visual, priority;
+						const char *hex = "0123456789abcdef";
+						for (int y = 101 - cel.height; y <= 100; ++y)
+							for (int x = 8; x < 8 + cel.width; ++x) {
+								const byte v = _gfx->getColor(x, y), p = _gfx->getPriority(x, y);
+								visual += hex[v >> 4]; visual += hex[v & 15];
+								priority += hex[p >> 4]; priority += hex[p & 15];
+							}
+						JSONObject pixels;
+						pixels["background"] = new JSONValue((long long)background);
+						pixels["visual"] = new JSONValue(visual);
+						pixels["priority"] = new JSONValue(priority);
+						backgrounds.push_back(new JSONValue(pixels));
+					}
+					record["backgrounds"] = new JSONValue(backgrounds);
+					cels.push_back(new JSONValue(record));
+				}
+				loop["cels"] = new JSONValue(cels);
+				loops.push_back(new JSONValue(loop));
+			}
+			result["loops"] = new JSONValue(loops);
+		} else if (kind == "view_clip") {
 			ScreenObjEntry &obj = fixture.screenObjTable[1];
 			obj.xPos = CETestCLI::intField(entry, "x", 0);
 			obj.yPos = CETestCLI::intField(entry, "y", 0);

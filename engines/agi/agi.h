@@ -915,6 +915,7 @@ public:
 	void updateScreenObjTable();
 	void unloadView(int16 viewNr);
 	int decodeView(byte *resourceData, uint16 resourceSize, int16 viewNr);
+	int decodeViewInto(byte *resourceData, uint16 resourceSize, int16 viewNr, AgiView &view);
 
 private:
 	void unpackViewCelData(AgiViewCel *celData, byte *compressedData, uint16 compressedSize, int16 viewNr);

@@ -3,10 +3,12 @@
 ## Original-versus-compiled-CE fixtures
 
 `agi_fixtures` is an opt-in AGI V1 test command with at most 128 fixed cases:
-`move_step`, `distance`, `speed`, `parser`, `room_entry`, `palette`, and `picture`.
+`move_step`, `distance`, `speed`, `parser`, `room_entry`, `palette`, `picture`,
+`scalar_vm`, `view_clip`, `cels` and the fixed `rng_*` suites below.
 It invokes the existing compiled
 handlers/parser on separate fixture objects. It temporarily uses and restores
-the engine's variable/flag arrays and speed while the engine/audio are paused;
+the engine's variable/flag arrays, speed, horizon, ego and RNG state while the
+engine/audio are paused;
 the live dictionary is copied. It requires an initialized silent engine. No
 arbitrary opcode/program, object/variable index, path or persistent state write
 is accepted. Unknown fixture kinds, out-of-byte numeric values and parser input
@@ -21,6 +23,31 @@ PictureMgr, returns both logical planes and restores the live planes. It does
 not display the picture, change the image stack or retain resource-cache edits.
 The original-versus-compiled plane corpus runner is
 `devtools/ce/agi_atarist_picture_differential.py`.
+
+`cels` accepts one existing view-resource number and runs the production decoder
+into a private temporary view, then the production sprite blitter for every cel
+against black and white backgrounds at x=8/y=100, priority 14 over priority 4.
+It returns cropped logical visual/priority pixels, restores both live planes,
+frees temporary view data and never edits the live resource cache. Original
+`agi_atarist_cel_oracle.py` executes the actual ST metadata routines and 16-color
+blitter, verifies doubled physical pixels, and saves private normalized crops.
+`agi_atarist_cel_differential.py` compares the entire 186-view/946-cel corpus.
+Overlaps, sorting, control pixels and restoration remain separate contracts.
+
+`view_clip` exercises the production clipping helper on a local object. The
+original oracle stubs only cel-metadata lookup to isolate coordinates/flags.
+`scalar_vm` executes a fixed suite of 12 commands and seven conditions with
+byte inputs, not a caller-selected opcode. Commands return all variable bytes;
+conditions return their actual result. Script decoding/scheduling are separate.
+
+The exact-edition `rng_raw`, `rng_script`, `rng_direction`, `rng_startup`,
+`rng_wander` and `rng_follow` suites accept controlled 16-bit seeds in isolated
+fixtures. Streams have exactly 512 outputs; startup/motion are bounded single
+operations. Output state and raw draw counts are returned and live RNG state is
+restored. There is no live seed setter. Native read-only `st_rng_seed` and
+`st_rng_draws` support ordinary cold-restore/F9 lifecycle tests against original
+CPU advances. Native initial entropy replaces XBIOS; exact entropy equivalence
+is not claimed. The original shared recurrence and two warmups are retained.
 
 `devtools/ce/test_kq2_atarist_debug.py` reaches logic 99 using the game's own
 "fast talk" command and ordinary movement. It exercises numeric input, variable

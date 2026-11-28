@@ -303,7 +303,9 @@
         "executable_sha256": "155ee4e27df70fe78b3918057b2bda7803092aee6e9c5ddcfad1f8d3637058b6",
         "evidence": "Private view-clip-after/summary.json; view-clip-DOS PASS"
       },
-      "implementation_commits": [],
+      "implementation_commits": [
+        "f30c1483eba"
+      ],
       "remaining": "Clipping helper qualified within matrix; full view decode/composition/motion integration remains separate."
     }
   ],
@@ -2978,6 +2980,56 @@
         "Wander count/sign/stationary boundaries; follow selected positions/counts/steps",
         "Non-ego objects; no full motion scheduler or consumer interleaving qualification",
         "Restart helpers stubbed in original; native lifecycle checks pending"
+      ]
+    },
+    {
+      "id": "views.ST10.cel_corpus",
+      "original_status": "Verified — dynamic",
+      "ce_status": "Verified equivalent",
+      "original_addresses": [
+        "0x6cb0",
+        "0x6e34",
+        "0x6f42",
+        "0x758c"
+      ],
+      "methods": [
+        "Original M68000 metadata and real 16-color blitter, no helper stubs",
+        "Compiled production view decoder and sprite drawCel, private temporary view"
+      ],
+      "coverage": {
+        "views": 186,
+        "cels": 946,
+        "backgrounds": 2,
+        "plane_crops": 3784,
+        "pixels": 1814124,
+        "mismatches": 0,
+        "metadata_mismatches": 0
+      },
+      "executable_sha256": "a0e6db490beb25a900cce849cd7248ed8c63009cda0bc880dcbedb4ca2fb1f5e",
+      "evidence": "Private original-cels and compiled-cels/summary.json",
+      "limitations": [
+        "Non-ego sprite x=8/y=100; object priority14 over flat priority4",
+        "Header step/cycle and loop/cel dimensions; setView state/timer interactions separate",
+        "No full clipping integration, overlays, overlaps, sorting, control pixels, restoration or display timing qualification"
+      ]
+    }
+  ],
+  "regression_checkpoints": [
+    {
+      "candidate_sha256": "a0e6db490beb25a900cce849cd7248ed8c63009cda0bc880dcbedb4ca2fb1f5e",
+      "private_evidence_prefix": "cels-",
+      "passed": [
+        "core 3196 cases",
+        "scalar 7372 comparisons",
+        "RNG 13640 checks",
+        "view clipping 1512 cases",
+        "pictures 101/202 planes/5429760 pixels",
+        "DOS v2 movement/save/load/version11",
+        "F2/F5/F7/F9, slot0 periodic autosave/manual protection/cold restores"
+      ],
+      "pending": [
+        "Fresh unskipped intro",
+        "Fresh bell/save-load"
       ]
     }
   ]

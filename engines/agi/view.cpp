@@ -118,7 +118,11 @@ void AgiEngine::updateView(ScreenObjEntry *screenObj) {
  * @param viewNr number of view resource to decode
  */
 int AgiEngine::decodeView(byte *resourceData, uint16 resourceSize, int16 viewNr) {
-	AgiView *viewData = &_game.views[viewNr];
+	return decodeViewInto(resourceData, resourceSize, viewNr, _game.views[viewNr]);
+}
+
+int AgiEngine::decodeViewInto(byte *resourceData, uint16 resourceSize, int16 viewNr, AgiView &view) {
+	AgiView *viewData = &view;
 
 	debugC(5, kDebugLevelResources, "decodeView(%d)", viewNr);
 
