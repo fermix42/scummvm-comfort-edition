@@ -15,7 +15,7 @@ import sys
 from audit_agi_atarist import IDENTITY
 
 
-def main():
+def main(session_setup=None, lifecycle=None):
     ap = argparse.ArgumentParser(description=__doc__)
     for name in ('exe', 'tos', 'disk-a', 'disk-b', 'interpreter', 'hatari-tools', 'artifacts'):
         ap.add_argument('--' + name, type=Path, required=True)
@@ -40,6 +40,7 @@ def main():
     report['original_restart_key'] = 'F7'
     report['original_restart_scancode'] = 65
     try:
+        runtime_disks = session_setup(args, c) if session_setup else (args.disk_a, args.disk_b)
         c.step(2400)
         needle = b'If you have two floppy disk drives'
         found = c.command('find ' + needle.hex())
@@ -57,7 +58,7 @@ def main():
             log = (c.root / 'stderr.log').read_text(encoding='utf-8', errors='replace')
             prompts = re.findall(r'Please insert disk ([12])', log)
             if len(prompts) > handled:
-                c.command('disk a ' + str((args.disk_a if prompts[-1] == '1' else args.disk_b).resolve()))
+                c.command('disk a ' + str(runtime_disks[0 if prompts[-1] == '1' else 1].resolve()))
                 c.step(30)
                 c.key(28)
                 handled = len(prompts)
@@ -66,11 +67,17 @@ def main():
             variables = list(c.peek(program + 0x8485, 32))
             ptr = int.from_bytes(c.peek(program + 0x919a, 4), 'big')
             ego = None
+            ego_history = None
             if 0 < ptr < 1024 * 1024 - 66:
                 raw = c.peek(ptr, 66)
                 ego = {'x': int.from_bytes(raw[4:6], 'big', signed=True),
                        'y': int.from_bytes(raw[6:8], 'big', signed=True),
                        'direction': int.from_bytes(raw[0x34:0x36], 'big')}
+                ego_history = dict(previous_x=int.from_bytes(raw[0x26:0x28], 'big', signed=True),
+                                   previous_y=int.from_bytes(raw[0x28:0x2a], 'big', signed=True),
+                                   step=int.from_bytes(raw[0x2e:0x30], 'big'),
+                                   period=int.from_bytes(raw[0x30:0x32], 'big'),
+                                   count=int.from_bytes(raw[0x32:0x34], 'big'))
             count = int.from_bytes(c.peek(program + 0x86fc, 2), 'big')
             pointers = struct.unpack('>8I', c.peek(program + 0x8712, 32))
             slots, registered = [], []
@@ -97,6 +104,7 @@ def main():
             return {'frame': status['frames'], 'pc': status['pc'], 'variables': variables,
                     'room': variables[1], 'restart_flag': variables[15], 'ego': ego,
                     'loaded_views': loaded_views, 'active_logics': active_logics,
+                    'ego_history': ego_history,
                     'registration': dict(active_count=count, slots=slots, objects=registered)}
 
         states, rooms, settled, skipped = [], set(), 0, False
@@ -119,6 +127,13 @@ def main():
         assert ({97, 1} if args.skip_intro else {97, 104, 1}).issubset(rooms), rooms
         report['startup_states'] = states
         report['beach_before_move'] = snapshot()
+        if lifecycle:
+            lifecycle(args, c, report, snapshot, disks)
+            c.close()
+            assert before == {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in (args.disk_a, args.disk_b)}
+            report['source_disks_unchanged'] = True
+            (args.artifacts / 'summary.json').write_text(json.dumps(report, indent=2) + '\n')
+            return
         if args.room_route:
             # Real authored scripts, protected original disks and physical IKBD
             # service. Sampling is at VBL boundaries, not interpreter entries.

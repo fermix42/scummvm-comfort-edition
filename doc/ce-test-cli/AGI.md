@@ -526,3 +526,39 @@ a northward room transition or staged through blocked scene geometry; those are
 excluded fixture attempts, not production defects. The full regression results
 above belong to the F42 executable; this later executable adds only read-only
 diagnostics and has fresh resource-list and authored-boundary comparisons.
+
+## Active-prefix restore and authored movement replay (F43)
+
+`agi_atarist_original_save_lifecycle.py` shares the hidden original startup
+session, creates read-only private game copies and a disposable native save
+image, and executes original F3/a save, room2 displacement, F5/a restore to
+beach `(100,100)`, then movement into room2 again. It executes actual original
+UI, serializer, disk I/O, metadata/resource reconstruction and authored scripts.
+There are no interpreter/resource/RAM substitutions. The source disks, private
+game copies and source save remain unchanged by restore.
+
+Original disk initialization is excluded: its `init disk` formatting failed in
+this emulator setup. The fixture supplies native slot-header magic `123403` at
+the original two-track slot boundaries. Unused header byte13 is nonzero because
+Hatari otherwise discards a raw image on ejection. This does not replace any
+original save payload or establish formatter equivalence. Failed setup/format
+probes remain private and excluded.
+
+`test_kq2_atarist_room_persistence.py --original <summary.json>` performs the
+same functional sequence with compiled CE, including a fresh process before
+restore and a displaced world before loading. The baseline diagnostic executable
+loads stale inactive intro view55 in addition to the original saved view set.
+Original `$51d4..$5208` rebuilds metadata through the saved ordered active prefix;
+CE formerly fixed every host table slot. The exact-target correction follows
+that prefix, including aliases, and clears unused host metadata pointers.
+Explicit legacy array-order saves and other AGI retain their existing behavior.
+
+Candidate `52a1d8b7c28cb1e48ca9ba97eacf8557a1ad744049f81498b6c0f4309d2885c4`
+matches original pose, previous position, header-derived timing, registration,
+loaded-view sets and logic order, then subsequent authored room movement. Both
+source saves are unchanged by loading. Forest x/time/animation phase remain
+excluded because input transports differ. This is a stopped-ego beach save;
+moving-save states and cold original boot are separate coverage boundaries.
+Fresh formats12–15/legacy-mode regressions, native save/chooser/slot protection,
+intro/YM, bell/save-load, chapel text, DOS11, predicate/relocation/scheduler/sprite
+checks and475 CxxTest+4 CE+62 Snatcher pass on this candidate.

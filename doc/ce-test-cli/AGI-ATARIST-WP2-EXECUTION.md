@@ -1,5 +1,50 @@
 # WP2 continuous execution checkpoint
 
+## F43 verified resume point
+
+57849 clean build terminal PASS. Private runtime/restore-active-prefix.exe
+52a1d8b7c28cb1e48ca9ba97eacf8557a1ad744049f81498b6c0f4309d2885c4
+passes save-lifecycle-after against actual original save-lifecycle-original.
+Stopped-beach current/previous/timing/cache/registry/logic fields and subsequent
+room2 movement match; source saves unchanged by restore. Baseline recorded
+view55 resurrection is corrected by active-prefix metadata reconstruction.
+
+Fresh genuine12/13/14/native15 compatibility/upgrades/restart, registry guards,
+22 movement memory/11 disk guards, predicate15960+13976/priority14736/relocation28480,
+320 scheduler/2560 frames,sprite safety10,intro/hat/beach/YM,bell/save-load2.93454s,
+chapel paging/full echo,CE shortcuts/autosave/slot0/cold restore,modern chooser,
+DOS11 and475+4+62 PASS. All native/build handles from this checkpoint terminal.
+Legacy12 executable was read-copied into private runtime/legacy-native12.exe;
+owner installation itself was neither run nor changed for these fresh checks.
+
+Next: finite integrated terrain/priority motion acceptance and substantive WP2
+acceptance reconciliation. Do not regenerate completed scalar matrices or use
+the earlier historical pending lists as current blockers without checking later
+evidence. WP2 remains open; owner paths and detection remain unchanged.
+
+## Active F43 restore-metadata correction
+
+Original save-lifecycle-original/summary.json PASS: actual protected-game F3/a
+save, authored room2 displacement, F5/a restore to beach100,100 and subsequent
+room2 movement. Native save disk and original resources remain unchanged by
+restore; current/previous positions, timing, cache and active lists recorded.
+Generated native slot headers use123403 and unused byte13=2 for Hatari host
+persistence. Original init-disk probes fail in this emulator setup and remain
+excluded; no formatter/hardware equivalence claimed.
+
+Actual baseline d50f4abd save-lifecycle-before-recorded/summary.json MISMATCH:
+cold restore additionally resurrects inactive intro view55. Original51d4..5208
+uses saved ordered active prefix, whereas CE pointer fix-up scans all256 slots.
+Correction in saveload.cpp uses loadedRegistry active prefix for exact ST
+nonlegacy13+ saves, clears unused host metadata pointers, preserves explicit
+legacy array mode and other AGI. Current clean build handle57849/log
+build-restore-active-prefix-correction.log is linking. Do not edit engine sources
+while it is live. After completion copy private runtime/restore-active-prefix.exe
+and run test_kq2_atarist_room_persistence.py against the original report, then
+legacy12/13/14/15 persistence, geometry/scheduler and native/DOS/broad regressions.
+No owner installation changes. New original_save_lifecycle and room_persistence
+tools are uncommitted until correction verification.
+
 ## Current resume point: F41/F42 verified
 
 Subsequent resource observation build8225 completed successfully. Candidate

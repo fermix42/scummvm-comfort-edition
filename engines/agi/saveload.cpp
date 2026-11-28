@@ -747,9 +747,22 @@ int AgiEngine::loadGame(const Common::String &fileName, bool checkId) {
 	if (isKQ2AtariST10()) _st10KeyDirection = _st10Direction = _game.vars[12] <= 8 ? _game.vars[12] : 0;
 
 	// Fix some pointers in screenObjTable
-
-	for (i = 0; i < SCREENOBJECTS_MAX; i++) {
-		ScreenObjEntry *screenObj = &_game.screenObjTable[i];
+	// Original ST $51d4..$5208 rebuilds metadata through the saved active
+	// registration prefix, including aliases. Scanning every host table entry
+	// resurrects stale views (e.g. intro view55 after restoring the beach) and
+	// resets timing on objects the original does not visit. Legacy array-order
+	// saves retain their explicitly recorded compatibility behavior.
+	const bool stActivePrefix = isKQ2AtariST10() && saveVersion >= SAVEGAME_ST10_REGISTRY_VERSION && !loadedRegistry.isLegacy();
+	if (stActivePrefix) {
+		for (i = 0; i < SCREENOBJECTS_MAX; ++i) {
+			_game.screenObjTable[i].viewResource = nullptr;
+			_game.screenObjTable[i].loopData = nullptr;
+			_game.screenObjTable[i].celData = nullptr;
+		}
+	}
+	const uint metadataEntries = stActivePrefix ? loadedRegistry.count() : SCREENOBJECTS_MAX;
+	for (uint entry = 0; entry < metadataEntries; ++entry) {
+		ScreenObjEntry *screenObj = &_game.screenObjTable[stActivePrefix ? loadedRegistry.at(entry) : entry];
 
 		if (_game.dirView[screenObj->currentViewNr].offset == _EMPTY)
 			continue;

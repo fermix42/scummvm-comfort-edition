@@ -1573,6 +1573,35 @@
         "946 actual cel comparison retains its existing x8/y100,priority14/flat4 scope."
       ],
       "implementation_commit": "7efe0d71f37"
+    },
+    {
+      "id": "F43",
+      "contract": "Restore metadata follows saved active registration prefix",
+      "work_package": 8,
+      "original_status": "Verified static and dynamic",
+      "ce_status": "Verified equivalent for active-prefix restoration",
+      "original_contract": "Original51d4..5208 rebuilds metadata by ordered active saved registration slots. Actual original protected-game save->room2->restore beach->room2 keeps the saved view set and previous-position/timing state.",
+      "compiled_before": {
+        "executable_sha256": "d50f4abd6aa7e738729558e62b643155254fdc362992614d3af945942883f0a0",
+        "discrepancy": "Compiled cold restore additionally loads stale inactive intro view55; position/history,registry,logic order otherwise match."
+      },
+      "evidence": [
+        "Private save-lifecycle-original/summary.json",
+        "Private save-lifecycle-before-recorded/summary.json",
+        "Private save-lifecycle-after/summary.json"
+      ],
+      "limitations": [
+        "Generated native save-slot headers; original initialization/formatting remains unqualified.",
+        "Unused header byte13 is nonzero only to satisfy Hatari image-persistence validation.",
+        "One stopped ego save and authored beach/forest replay; other moving-save histories remain.",
+        "Further moving-save, cold-original boot and other-room histories remain outside this finite scenario."
+      ],
+      "compiled_after": {
+        "executable_sha256": "52a1d8b7c28cb1e48ca9ba97eacf8557a1ad744049f81498b6c0f4309d2885c4",
+        "result": "PASS",
+        "coverage": "Actual original disk save/restore versus compiled fresh-process restore: pose,previous coordinates,timing,registration,view cache,logic order and subsequent authored room movement. Source save unchanged."
+      },
+      "correction": "Exact ST nonlegacy13+ rebuilds metadata through saved ordered active prefix; inactive host pointers cleared. Explicit legacy array mode and other AGI retain old reconstruction."
     }
   ],
   "contracts": [
@@ -5231,6 +5260,23 @@
       ],
       "implementation_commit": "7efe0d71f37",
       "github_readback": "Owner explicitly approved disclosure after automatic-review rejection. Issue bodies34/297/300 exact readback and detailed297 comment7244396711 verified; all remain open."
+    },
+    {
+      "name": "F43 active-prefix restore correction",
+      "executable_sha256": "52a1d8b7c28cb1e48ca9ba97eacf8557a1ad744049f81498b6c0f4309d2885c4",
+      "results": [
+        "Original actual save->room2->restore beach->room2 PASS with controlled native disk headers",
+        "Compiled cold restore matches exact pose/history/cache/registration/logic fields and subsequent movement",
+        "Genuine12/13/14 compatibility/upgrades/restart and native15 pass",
+        "22 movement memory/11 disk guards plus registry guards PASS",
+        "15960+13976 validity,14736 priority,28480 relocations,320 scheduler cases/2560 frames and10 sprite safety cases PASS",
+        "Fresh intro/hat/beach/YM,bell/save-load2.93454s,chapel paging/echo,CE keys/autosave/slot0/cold restore,modern chooser,DOS11 PASS",
+        "475 CxxTest+4 CE+62 Snatcher PASS"
+      ],
+      "limitations": [
+        "Original init-disk/formatting not qualified; generated slot headers and unused byte13 satisfy image-persistence guard.",
+        "Other moving-save/room histories remain distinct."
+      ]
     }
   ]
 }

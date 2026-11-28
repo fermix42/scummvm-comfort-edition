@@ -23,7 +23,8 @@
       "status": "Partially qualified; remaining scope open",
       "evidence": [
         "F29 original3f2a/4004/74d8 vs CE display publication; correction in progress",
-        "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open."
+        "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open.",
+        "F43 original actual disk save/restore and compiled cold restore match stopped beach pose/current+previous/timing/cache/registration/logic order, then both continue authored room2 movement; stale inactive view55 resurrection corrected. Formats12-15/legacy array mode regressions PASS."
       ],
       "remaining": "Previous-position publication through complete room and restore replay."
     },
@@ -33,7 +34,8 @@
       "status": "Partially qualified; remaining scope open",
       "evidence": [
         "F27 lifecycle/phase and version13 persistence; full-frame duplicate ownership under correction",
-        "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open."
+        "F29-F32 bounded complete-frame matrix:256 cases/2048 frames now match; further listed boundaries remain open.",
+        "F43 original actual disk save/restore and compiled cold restore match stopped beach pose/current+previous/timing/cache/registration/logic order, then both continue authored room2 movement; stale inactive view55 resurrection corrected. Formats12-15/legacy array mode regressions PASS."
       ],
       "remaining": "Complete resource teardown/reload and retained-tail replay across rooms."
     },
@@ -173,7 +175,8 @@
       "evidence": [
         "F27 original initialization/room prefix and retained tail; full resource lifecycle remains",
         "Authored original/compiled1->2->1 round trip: settled room/previous/y/direction and registration count/retained slots match; x/time/animation phase excluded.",
-        "Read-only diagnostic candidate d50f4abd: original/CE room1/2 loaded-view sets and active-logic lists exact; authored northern beach limit128,37/direction1 remains in room1 in both."
+        "Read-only diagnostic candidate d50f4abd: original/CE room1/2 loaded-view sets and active-logic lists exact; authored northern beach limit128,37/direction1 remains in room1 in both.",
+        "F43 original actual disk save/restore and compiled cold restore match stopped beach pose/current+previous/timing/cache/registration/logic order, then both continue authored room2 movement; stale inactive view55 resurrection corrected. Formats12-15/legacy array mode regressions PASS."
       ],
       "remaining": "Complete resource/cache/object teardown and reload; authored1->2->1 now covered."
     },
@@ -208,7 +211,8 @@
         "Original restore metadata loop51d4..520a dynamically resets step/cycle/count from view headers, preserves stored previous coordinates at that stage. Three controlled compiled cold restores match header-derived timing; no production timing fix needed. Graphics/publication/movement replay across restore remains open.",
         "F38 native14 movement globals cold restore, genuine12/13 compatibility and malformed-extension guards pass; previous-key8708 investigation pending.",
         "F39:Native15 exact controller/key latches+block;22 memory/11 disk guards,genuine12/13/14 upgrade/restart checks pass; broader whole-room replay remains.",
-        "Authored original/compiled1->2->1 round trip: settled room/previous/y/direction and registration count/retained slots match; x/time/animation phase excluded."
+        "Authored original/compiled1->2->1 round trip: settled room/previous/y/direction and registration count/retained slots match; x/time/animation phase excluded.",
+        "F43 original actual disk save/restore and compiled cold restore match stopped beach pose/current+previous/timing/cache/registration/logic order, then both continue authored room2 movement; stale inactive view55 resurrection corrected. Formats12-15/legacy array mode regressions PASS."
       ],
       "remaining": "Original-versus-CE movement/history replay after disk restore/restart across room/resource lifecycle."
     },
@@ -236,7 +240,7 @@
     }
   ],
   "completion_gate": "Every row requires original and actual compiled CE evidence, resolved material discrepancies and integration coverage. Keep297 open until all requirements are demonstrated. Preserve34 open and experimental detection.",
-  "next_action": "Finish finite room/resource lifecycle acceptance and original/compiled post-restore movement history; then reconcile integrated priority/control scenes and broader authored scheduler contexts. Do not regenerate completed scalar geometry matrices.",
+  "next_action": "Finite integrated terrain/priority motion acceptance, then reconcile remaining substantive WP2 gaps against verified full frames, authored room/resource lifecycle and actual original/compiled persistence evidence.",
   "original_frame_cases": {
     "cases": 256,
     "frames": 2048,
