@@ -755,3 +755,27 @@ fixture; F48 full native/DOS/broad receipts retain their preceding executable
 identity. Private `resource-body-provenance.json` associates source/receipts.
 Decoded metadata/message/cache ownership and missing/corrupt-resource handling
 remain separate WP4/WP8 contracts; WP8 is not complete.
+
+## Normal input-service queue ordering (F50)
+
+Original `$69de` consumes all queued direction/controller records before returning
+to the script loop. `agi_atarist_input_drain.py` executes actual `$25dc` queue,
+`$3660` raw keyboard translation and `$2bd4` controller dispatch with only TOS
+console BIOS `$3e96` supplied fixed key records. All192 original results also
+match after relocation to observed base `$1b018`. Eight empty/single/multiple/
+repeated direction and controller4/6/8 sequences cover enabled/disabled input,
+initial input0/7, prior key0/3/7 and player/program control.
+
+Before candidate `2181c580255a8185417d789f0ea4956bb0e2f47da3a2af708051f91a3b14e2f6`
+fails72 enabled multi-event cases: one event is handled and the rest remain
+queued, so scripts can observe partial direction/controller state. Empty/single
+and disabled contexts already match. Exact ST normal service now drains its
+already-polled finite queue; input disable, active dialogs, quit/restart and
+other editions retain their boundaries. Corrected
+`e5091f99a3aa47214665b79e7d2a5b0e2e09416af0a9ad3c6befa1228b1ebd5b`
+passes192/192. This comparison excludes text/Enter, UI builtin controllers13..19,
+physical event arrival cadence, joystick hardware and full input/VM frame traces.
+Native parser79, chapel paging/full echo, CE shortcuts/autosave/cold saves,
+modern chooser, DOS11, bell/save-load2.927286s and475 CxxTest debug/release+4 CE+
+62 Snatcher pass. Full unskipped intro/hat/original YM register trace also passes. Private
+`input-drain-provenance.json` records exact receipts. WP6 remains open.

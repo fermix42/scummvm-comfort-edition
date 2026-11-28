@@ -1858,6 +1858,49 @@
         "evidence": "Private resource-body-compiled/summary.json",
         "regressions": "Same-hash sound3 and CE shortcut/autosave/cold saves PASS; production-identical preceding sound candidate retains full intro/YM,bell,DOS11,475+4+62 receipts under its own hash."
       }
+    },
+    {
+      "id": "F50",
+      "contract": "Enabled normal input service drains queued keyboard direction/controller events before returning",
+      "work_package": 6,
+      "original_status": "Verified static and dynamic",
+      "ce_status": "Verified equivalent within fixed normal-service event sequences",
+      "original_addresses": [
+        "69de..6a72 enabled service loop",
+        "25dc..26e8 event queue",
+        "3660 keyboard translation",
+        "2bd4 controller builtin dispatch"
+      ],
+      "evidence": [
+        "Private input-drain-original/original.json",
+        "Private input-drain-before/summary.json",
+        "Private input-drain-after/summary.json",
+        "Private input-drain-provenance.json"
+      ],
+      "original_capture": {
+        "cases": 192,
+        "relocated_base": "0x1b018",
+        "relocation_equivalence": true
+      },
+      "limitations": [
+        "Eight fixed empty/single/multiple/repeated direction/controller4/6/8 sequences; input0/1,initial direction0/7,previous0/3/7,playercontrol0/1.",
+        "Only TOS console BIOS3e96 returns fixed raw key records; all translation/queue/service code executes.",
+        "No text/Enter,UI controller13..19,physical keyboard cadence/joystick or full frame input/VM interleaving claim.",
+        "Native service drains only the finite already-polled queue; new host events and dialog-owned input retain their boundaries. No physical arrival timing equivalence claimed."
+      ],
+      "compiled_before": {
+        "cases": 192,
+        "mismatches": 72,
+        "executable_sha256": "2181c580255a8185417d789f0ea4956bb0e2f47da3a2af708051f91a3b14e2f6",
+        "effect": "All enabled multi-event sequences return early with queued events and partial direction/controller state; empty/single and disabled cases match."
+      },
+      "correction": "Exact-target enabled normal service processes already-polled finite queue before returning; disabled input/inner dialogs/other editions unchanged.",
+      "compiled_after": {
+        "executable_sha256": "e5091f99a3aa47214665b79e7d2a5b0e2e09416af0a9ad3c6befa1228b1ebd5b",
+        "cases": 192,
+        "mismatches": 0,
+        "regressions": "Parser79,console,CE shortcuts/autosave/cold saves,modern chooser,DOS11,bell/save-load2.927286s,475 CxxTest debug/release+4 CE+62 Snatcher PASS; full intro/hat/YM PASS"
+      }
     }
   ],
   "contracts": [

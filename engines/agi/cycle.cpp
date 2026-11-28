@@ -320,7 +320,12 @@ uint16 AgiEngine::processAGIEvents() {
 	if (!cycleInnerLoopIsActive()) {
 		// no inner loop active at the moment, regular processing
 
-		if (key) {
+		// Original ST $69de drains the translated queue before scripts run.
+		// Bound this service to the queue already polled; dialogs retain their
+		// own input loop and newly arriving host events wait for the next poll.
+		int pendingKeys = isKQ2AtariST10() && _text->promptIsEnabled() ?
+			(_keyQueueEnd - _keyQueueStart + KEY_QUEUE_SIZE) % KEY_QUEUE_SIZE : 0;
+		while (key) {
 			if (!handleController(key)) {
 				// Only set VAR_KEY, when no controller/direction was detected
 				setVar(VM_VAR_KEY, key & 0xFF);
@@ -328,6 +333,11 @@ uint16 AgiEngine::processAGIEvents() {
 					_text->promptKeyPress(key);
 				}
 			}
+			if (!pendingKeys || _keyQueueStart == _keyQueueEnd || cycleInnerLoopIsActive() ||
+				!_text->promptIsEnabled() || shouldQuit() || _restartGame)
+				break;
+			--pendingKeys;
+			key = getKeypress();
 		}
 
 		if (_menu->delayedExecuteActive()) {

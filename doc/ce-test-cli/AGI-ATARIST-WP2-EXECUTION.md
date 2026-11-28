@@ -1,6 +1,6 @@
 # Atari ST continuous execution checkpoint
 
-## Current active: WP7 F48 verified; WP8 resource corpus comparison building
+## Current active: WP6 enabled input service baseline building
 
 WP2 #297 and WP3 #298 completed; parent34 open, detection experimental.
 F47 scheduler reentry commit bb6c698510f, candidate816b9702401a566aafa95c624915792ab63c8ae700854de843205d0e7eb0f924.
@@ -42,10 +42,35 @@ resource fixture added since production-regression3f545bc...; identities separat
 No production loader correction. F49 ledger/docs/private provenance updated.
 No build remains live. Decode/cache/error semantics still open.
 
-After accepted resource test: record exact hashes/provenance, commit only owned
-AGI/tools/docs, update/readback302(F48),303(resource),34 and relevant299 ledger.
-Continue automatically into remaining loader/cache/UI/sound/timing/integration
-contracts; no owner installation/release/profile/source asset mutation.
+F48/F49 commit287af90a7c614d4d123b893c3c3554de3f5186cb; GitHub302
+comment7246452260,303comment7246452980 exact readback;34/299/302/303 bodies exact
+readback. No owner paths changed. No packages closed at these bounded milestones.
+
+Current next WP6 enabled input service. Original69de drains queue before scripts;
+CE processAGIEvents currently takes one per call. New input-drain-original/original.json
+captures192 cases with actual69de/25dc/3660/2bd4 and onlyTOS BIOS3e96 fixed records,
+also relocated0x1b018 equality. Eight fixed direction/controller4/6/8 sequences,
+input enabled0/1, two direction latches and playercontrol0/1. No text/Enter/UIbuiltins,
+physical keyboard cadence or joystick qualification claim. Native input_drain fixture
+calls actualprocessAGIEvents once, backs queue/controllers/prompt/mouse/state.
+Baseline build32698 terminal PASS. runtime/input-drain-before.exe
+2181c580255a8185417d789f0ea4956bb0e2f47da3a2af708051f91a3b14e2f6
+compares192 cases,72 mismatches: all enabled multi-event sequences2..7.
+Empty/single/disabled contexts pass; native pending events and partial final
+controller/direction state differ. Original/compiled receipts input-drain-original,
+input-drain-before. Correction exact-ST processAGIEvents drains snapshot of already-polled finite
+queue, stopping on innerdialog/inputdisable/restart/quit. Other AGI unchanged.
+Build90779 terminal PASS zero warnings/errors. input-drain-after.exe
+ e5091f99a3aa47214665b79e7d2a5b0e2e09416af0a9ad3c6befa1228b1ebd5b
+passes192/192 plus actual parser79,chapel paging/echo,CEshortcuts/autosave/cold,
+modern chooser,DOS11,bell/save-load2.927286s,full intro/hat/YM and475 CxxTest
+debug/release+4 CE+62 Snatcher PASS. All native/unit sessions terminal, no build live.
+F50 ledger/docs/private input-drain-provenance.json complete. Commit/GitHub301/34
+pending. Next actual logic decoding using full original resource loader, then
+remaining cache/UI/sound/timing. Preserve cached original raw437 corpus.
+
+Continue automatically; remaining decoded loader/cache/error/UI/soundwarm/timing
+and integrated qualification remain. Preserve all proprietary/private evidence.
 
 ## Current: WP2 qualified; continue WP4 VM/control qualification
 

@@ -118,7 +118,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			return fail("invalid_fixture_case");
 		const String kind = CETestCLI::stringField(entry, "kind");
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
-			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm", "vm_program", "sound_alias", "sound_sequence", "resource_body",
+			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm", "vm_program", "sound_alias", "sound_sequence", "resource_body", "input_drain",
 			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "condition_markers", "sound_driver", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
 			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "fix_position", "collision", "priority_check", "rng_motion_phase", "registry_lifecycle", "movement_frames", "movement_scheduler", "movement_persistence", "movement_reject_load", "direction_input", "relocation_search", "geometry_safety", "sprite_geometry"};
 		bool known = false;
@@ -279,6 +279,46 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			JSONObject result; result["kind"] = new JSONValue(kind);
 			result["rejected"] = new JSONValue(loaded.getCode() != Common::kNoError);
 			result["unchanged"] = new JSONValue(unchanged);
+			results.push_back(new JSONValue(result)); continue;
+		}
+		if (kind == "input_drain") {
+			const int sequence = CETestCLI::intField(entry, "resource", 0);
+			const int enabled = CETestCLI::intField(entry, "flags", 0);
+			if (!isKQ2AtariST10() || sequence < 0 || sequence > 7 || enabled > 1 ||
+				cycleInnerLoopIsActive() || _keyQueueStart != _keyQueueEnd || ConfMan.getBool("tts_enabled"))
+				return fail("input_drain_requires_idle_input");
+			struct RestoreDrain {
+				AgiEngine &vm; int queue[KEY_QUEUE_SIZE], start, end; byte key;
+				bool controllers[MAX_CONTROLLERS], prompt; Mouse mouse;
+				RestoreDrain(AgiEngine &v) : vm(v), start(v._keyQueueStart), end(v._keyQueueEnd), key(v._st10Key), prompt(v._text->promptIsEnabled()), mouse(v._mouse) {
+					memcpy(queue, v._keyQueue, sizeof(queue)); memcpy(controllers, v._game.controllerOccurred, sizeof(controllers));
+				}
+				~RestoreDrain() {
+					memcpy(vm._keyQueue, queue, sizeof(queue)); vm._keyQueueStart = start; vm._keyQueueEnd = end; vm._st10Key = key;
+					memcpy(vm._game.controllerOccurred, controllers, sizeof(controllers)); vm._mouse = mouse;
+					if (prompt) vm._text->promptEnable(); else vm._text->promptDisable();
+				}
+			} restoreDrain(*this);
+			const int queues[][5] = {{0}, {AGI_KEY_UP, 0}, {AGI_KEY_UP, AGI_KEY_RIGHT, 0},
+				{AGI_KEY_F4, AGI_KEY_F6, 0}, {AGI_KEY_UP, AGI_KEY_F8, AGI_KEY_DOWN, 0},
+				{AGI_KEY_UP, AGI_KEY_UP, 0}, {AGI_KEY_F8, AGI_KEY_F8, 0},
+				{AGI_KEY_F4, AGI_KEY_RIGHT, AGI_KEY_F6, AGI_KEY_DOWN, 0}};
+			_keyQueueStart = _keyQueueEnd = 0; _st10Key = 0;
+			resetControllers();
+			_st10Direction = CETestCLI::intField(entry, "value", 0);
+			_st10KeyDirection = CETestCLI::intField(entry, "value2", 0);
+			_game.playerControl = CETestCLI::intField(entry, "ego", 0);
+			_game.screenObjTable[0].direction = 3; _game.screenObjTable[0].motionType = kMotionNormal;
+			for (int key : queues[sequence]) if (key) keyEnqueue(key);
+			if (enabled) _text->promptEnable(); else _text->promptDisable();
+			processAGIEvents();
+			JSONObject result; result["kind"] = new JSONValue(kind);
+			result["input_direction"] = new JSONValue((long long)_st10Direction);
+			result["key_direction"] = new JSONValue((long long)_st10KeyDirection);
+			JSONArray controllers;
+			for (int slot = 0; slot < 20; ++slot) controllers.push_back(new JSONValue((long long)_game.controllerOccurred[slot]));
+			result["controllers"] = new JSONValue(controllers);
+			result["remaining"] = new JSONValue((long long)((_keyQueueEnd - _keyQueueStart + KEY_QUEUE_SIZE) % KEY_QUEUE_SIZE));
 			results.push_back(new JSONValue(result)); continue;
 		}
 		if (kind == "resource_body") {
