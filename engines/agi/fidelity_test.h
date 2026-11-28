@@ -97,7 +97,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		const String kind = CETestCLI::stringField(entry, "kind");
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
 			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm",
-			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "sound_driver"};
+			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "sound_driver", "sprite_overlap"};
 		bool known = false;
 		for (const char *name : kinds)
 			known = known || kind == name;
@@ -301,6 +301,84 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			for (int n = 0; n < 2; ++n)
 				_gfx->putPixel(8 + n, 100, GFX_SCREEN_MASK_ALL, visual[n], priority[n]);
 			result["samples"] = new JSONValue(samples);
+		} else if (kind == "sprite_overlap") {
+			const int aPriority = CETestCLI::intField(entry, "value", 14);
+			const int bPriority = CETestCLI::intField(entry, "value2", 14);
+			const int background = CETestCLI::intField(entry, "flags", 4);
+			const int reverse = CETestCLI::intField(entry, "border", 0);
+			const int transparent = CETestCLI::intField(entry, "drawn", 0);
+			const int solidBelow = CETestCLI::intField(entry, "stationary", 0);
+			if (!isKQ2AtariST10() || aPriority > 15 || bPriority > 15 || background > 15 || reverse > 1 || transparent > 3 || solidBelow > 1) {
+				delete result["kind"];
+				return fail("invalid_overlap_fixture");
+			}
+			Array<byte> ownerVisual, ownerPriority, baselineVisual, baselinePriority;
+			ownerVisual.resize(SCRIPT_WIDTH * SCRIPT_HEIGHT);
+			ownerPriority.resize(SCRIPT_WIDTH * SCRIPT_HEIGHT);
+			for (int y = 0; y < SCRIPT_HEIGHT; ++y)
+				for (int x = 0; x < SCRIPT_WIDTH; ++x) {
+					ownerVisual[y * SCRIPT_WIDTH + x] = _gfx->getColor(x, y);
+					ownerPriority[y * SCRIPT_WIDTH + x] = _gfx->getPriority(x, y);
+				}
+			for (int x = 8; x <= 10; ++x) {
+				for (int y = 0; y < SCRIPT_HEIGHT; ++y)
+					_gfx->putPixel(x, y, GFX_SCREEN_MASK_PRIORITY, 0, background);
+				if (solidBelow)
+					_gfx->putPixel(x, 101, GFX_SCREEN_MASK_PRIORITY, 0, 4);
+				_gfx->putPixel(x, 100, GFX_SCREEN_MASK_VISUAL, x - 7, 0);
+			}
+			baselineVisual = ownerVisual;
+			baselinePriority = ownerPriority;
+			for (int x = 8; x <= 10; ++x) {
+				for (int y = 0; y < SCRIPT_HEIGHT; ++y)
+					baselinePriority[y * SCRIPT_WIDTH + x] = solidBelow && y == 101 ? 4 : background;
+				baselineVisual[100 * SCRIPT_WIDTH + x] = x - 7;
+			}
+			byte pixels[2][2] = {{5, 6}, {7, 8}};
+			AgiViewCel cels[2];
+			ScreenObjEntry objects[2];
+			SpriteList list;
+			for (int index = 0; index < 2; ++index) {
+				const int n = reverse ? 1 - index : index;
+				cels[n].width = 2;
+				cels[n].height = 1;
+				cels[n].clearKey = transparent & (1 << n) ? pixels[n][0] : 0;
+				cels[n].mirrored = false;
+				cels[n].rawBitmap = pixels[n];
+				objects[n].objectNr = n + 1;
+				objects[n].xPos = 8 + n;
+				objects[n].yPos = 100;
+				objects[n].priority = n ? bPriority : aPriority;
+				objects[n].celData = &cels[n];
+				Sprite sprite = {};
+				sprite.screenObjPtr = &objects[n];
+				sprite.xPos = 8 + n;
+				sprite.yPos = 100;
+				sprite.xSize = 2;
+				sprite.ySize = 1;
+				sprite.backgroundBuffer = (byte *)malloc(4);
+				list.push_back(sprite);
+			}
+			_sprites->drawSprites(list);
+			String visual, priority;
+			const char *hex = "0123456789abcdef";
+			for (int x = 8; x <= 10; ++x) {
+				const byte v = _gfx->getColor(x, 100), p = _gfx->getPriority(x, 100);
+				visual += hex[v >> 4]; visual += hex[v & 15];
+				priority += hex[p >> 4]; priority += hex[p & 15];
+			}
+			_sprites->eraseSprites(list); // Production reverse restoration and free.
+			bool restored = true;
+			for (int y = 0; y < SCRIPT_HEIGHT; ++y)
+				for (int x = 0; x < SCRIPT_WIDTH; ++x) {
+					const int pos = y * SCRIPT_WIDTH + x;
+					if (_gfx->getColor(x, y) != baselineVisual[pos] || _gfx->getPriority(x, y) != baselinePriority[pos])
+						restored = false;
+					_gfx->putPixel(x, y, GFX_SCREEN_MASK_ALL, ownerVisual[pos], ownerPriority[pos]);
+				}
+			result["visual"] = new JSONValue(visual);
+			result["priority"] = new JSONValue(priority);
+			result["restored"] = new JSONValue(restored);
 		} else if (kind == "sprite_priority") {
 			const int y = CETestCLI::intField(entry, "bottom", 0) ? 167 : 100;
 			const byte savedVisual = _gfx->getColor(8, y);

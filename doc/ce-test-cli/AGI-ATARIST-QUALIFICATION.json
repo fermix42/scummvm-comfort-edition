@@ -78,7 +78,7 @@
       "id": "F14",
       "contract": "IF signed displacement and repeated NOT",
       "work_package": 4,
-      "original_status": "Verified \u2014 dynamic",
+      "original_status": "Verified â€” dynamic",
       "ce_status": "Verified equivalent",
       "original_addresses": [
         "0x564c",
@@ -101,7 +101,9 @@
         "executable_sha256": "0790687c8f08719c0cc40614f804448231fb127f3a58d9a70b0c80962ab4eb5a",
         "evidence": "Private condition-flow-after/summary.json; clean build and DOS v2 save/movement pass"
       },
-      "implementation_commits": ["3de4469f1f2"],
+      "implementation_commits": [
+        "3de4469f1f2"
+      ],
       "limitations": [
         "12 fixed patterns x10 offsets x121 variable pairs; no helper stubs",
         "Observe next original fetch before destination execution",
@@ -182,7 +184,7 @@
       "id": "F04",
       "contract": "Missing commands 44â€“47 / no-op 52",
       "work_package": 4,
-      "original_status": "Verified — both",
+      "original_status": "Verified â€” both",
       "ce_status": "Inferred",
       "evidence": "doc/ce-test-cli/AGI-ATARIST-FIDELITY-AUDIT.md",
       "compiled_equivalence": {
@@ -277,7 +279,7 @@
       "id": "F08",
       "contract": "Random sequence and lifecycle",
       "work_package": 7,
-      "original_status": "Verified — both",
+      "original_status": "Verified â€” both",
       "ce_status": "Verified equivalent",
       "evidence": "doc/ce-test-cli/AGI-ATARIST-FIDELITY-AUDIT.md",
       "compiled_equivalence": {
@@ -320,7 +322,7 @@
       "id": "F09",
       "contract": "Cel-change coordinate clipping and horizon branch",
       "work_package": 5,
-      "original_status": "Verified — both",
+      "original_status": "Verified â€” both",
       "ce_status": "Verified equivalent",
       "original_addresses": [
         "0x6ec8"
@@ -347,7 +349,7 @@
       "id": "F10",
       "contract": "Motion candidate clamping and border notification",
       "work_package": 2,
-      "original_status": "Verified — both",
+      "original_status": "Verified â€” both",
       "ce_status": "Verified equivalent",
       "original_addresses": [
         "0x3ec0",
@@ -381,7 +383,7 @@
       "id": "F11",
       "contract": "Said input count and acceptance-bit semantics",
       "work_package": 3,
-      "original_status": "Verified — both",
+      "original_status": "Verified â€” both",
       "ce_status": "Verified equivalent",
       "original_addresses": [
         "0x1f0e",
@@ -414,7 +416,7 @@
       "id": "F12",
       "contract": "Sprite priority writes over control pixels",
       "work_package": 5,
-      "original_status": "Verified — both",
+      "original_status": "Verified â€” both",
       "ce_status": "Verified equivalent",
       "original_addresses": [
         "0x758c",
@@ -443,7 +445,7 @@
       "id": "F13",
       "contract": "Cel-header upper bits are ignored by original ST blitter",
       "work_package": 5,
-      "original_status": "Verified — both",
+      "original_status": "Verified â€” both",
       "ce_status": "Verified equivalent",
       "original_addresses": [
         "0x6cb0",
@@ -463,7 +465,9 @@
         "executable_sha256": "f640e00672df14a8c8730326d745935aea5afb5b7e7bfea03662bb72b609aec0",
         "evidence": "Private view-flags-after-flags/summary.json; full cels and DOS PASS"
       },
-      "implementation_commits": ["ba1436368a4"],
+      "implementation_commits": [
+        "ba1436368a4"
+      ],
       "remaining": "Synthetic asymmetric two-loop view tests all256 flag bytes/two backgrounds. No supplied cel sets high mirror bits; no gameplay defect claimed for this finding."
     }
   ],
@@ -473,7 +477,7 @@
       "name": "increment",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x0064",
-      "original_status": "Verified — dynamic",
+      "original_status": "Verified â€” dynamic",
       "original_contract": "Increment variable if below 250; values 250..255 remain unchanged.",
       "ce_implementation": "&cmdIncrement",
       "ce_status": "Verified equivalent",
@@ -500,7 +504,7 @@
       "name": "decrement",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x009c",
-      "original_status": "Verified — dynamic",
+      "original_status": "Verified â€” dynamic",
       "original_contract": "Decrement variable unless already zero.",
       "ce_implementation": "&cmdDecrement",
       "ce_status": "Verified equivalent",
@@ -527,7 +531,7 @@
       "name": "assignn",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x00ca",
-      "original_status": "Verified — dynamic",
+      "original_status": "Verified â€” dynamic",
       "original_contract": "Assign immediate byte to operand variable.",
       "ce_implementation": "&cmdAssignN",
       "ce_status": "Verified equivalent",
@@ -554,7 +558,7 @@
       "name": "assignv",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x00e8",
-      "original_status": "Verified — dynamic",
+      "original_status": "Verified â€” dynamic",
       "original_contract": "Assign source-variable byte to destination variable.",
       "ce_implementation": "&cmdAssignV",
       "ce_status": "Verified equivalent",
@@ -581,7 +585,7 @@
       "name": "addn",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x0118",
-      "original_status": "Verified — dynamic",
+      "original_status": "Verified â€” dynamic",
       "original_contract": "Add immediate modulo 256.",
       "ce_implementation": "&cmdAddN",
       "ce_status": "Verified equivalent",
@@ -608,7 +612,7 @@
       "name": "addv",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x0154",
-      "original_status": "Verified — dynamic",
+      "original_status": "Verified â€” dynamic",
       "original_contract": "Add source-variable byte modulo 256.",
       "ce_implementation": "&cmdAddV",
       "ce_status": "Verified equivalent",
@@ -635,7 +639,7 @@
       "name": "subn",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x01a2",
-      "original_status": "Verified — dynamic",
+      "original_status": "Verified â€” dynamic",
       "original_contract": "Subtract immediate modulo 256.",
       "ce_implementation": "&cmdSubN",
       "ce_status": "Verified equivalent",
@@ -662,7 +666,7 @@
       "name": "subv",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x01de",
-      "original_status": "Verified — dynamic",
+      "original_status": "Verified â€” dynamic",
       "original_contract": "Subtract source-variable byte modulo 256.",
       "ce_implementation": "&cmdSubV",
       "ce_status": "Verified equivalent",
@@ -1811,7 +1815,7 @@
       "name": "set.v",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x0b28",
-      "original_status": "Verified — dynamic",
+      "original_status": "Verified â€” dynamic",
       "original_contract": "Set operand variable to 1.",
       "ce_implementation": "&cmdSetV",
       "ce_status": "Verified equivalent",
@@ -1838,7 +1842,7 @@
       "name": "reset.v",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x0b42",
-      "original_status": "Verified — dynamic",
+      "original_status": "Verified â€” dynamic",
       "original_contract": "Set operand variable to 0.",
       "ce_implementation": "&cmdResetV",
       "ce_status": "Verified equivalent",
@@ -1865,7 +1869,7 @@
       "name": "toggle.v",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x0b5a",
-      "original_status": "Verified — dynamic",
+      "original_status": "Verified â€” dynamic",
       "original_contract": "XOR operand variable with 1, preserving higher bits.",
       "ce_implementation": "&cmdToggleV",
       "ce_status": "Verified equivalent",
@@ -2060,7 +2064,7 @@
       "name": "assign.v",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x0d2a",
-      "original_status": "Verified — dynamic",
+      "original_status": "Verified â€” dynamic",
       "original_contract": "Read destination index from first variable and value from second variable, then store v[v[a]]=v[b].",
       "ce_implementation": "&cmdUnknown",
       "ce_status": "Verified equivalent",
@@ -2475,7 +2479,7 @@
       "name": "equaln",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x1e4e",
-      "original_status": "Verified — dynamic",
+      "original_status": "Verified â€” dynamic",
       "original_contract": "Unsigned variable equals immediate.",
       "ce_implementation": "&condEqual",
       "ce_status": "Verified equivalent",
@@ -2502,7 +2506,7 @@
       "name": "equalv",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x1e64",
-      "original_status": "Verified — dynamic",
+      "original_status": "Verified â€” dynamic",
       "original_contract": "Unsigned variable equals source variable.",
       "ce_implementation": "&condEqualV",
       "ce_status": "Verified equivalent",
@@ -2529,7 +2533,7 @@
       "name": "lessn",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x1e7e",
-      "original_status": "Verified — dynamic",
+      "original_status": "Verified â€” dynamic",
       "original_contract": "Unsigned variable less than immediate.",
       "ce_implementation": "&condLess",
       "ce_status": "Verified equivalent",
@@ -2556,7 +2560,7 @@
       "name": "lessv",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x1e94",
-      "original_status": "Verified — dynamic",
+      "original_status": "Verified â€” dynamic",
       "original_contract": "Unsigned variable less than source variable.",
       "ce_implementation": "&condLessV",
       "ce_status": "Verified equivalent",
@@ -2583,7 +2587,7 @@
       "name": "greatern",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x1eae",
-      "original_status": "Verified — dynamic",
+      "original_status": "Verified â€” dynamic",
       "original_contract": "Unsigned variable greater than immediate.",
       "ce_implementation": "&condGreater",
       "ce_status": "Verified equivalent",
@@ -2610,7 +2614,7 @@
       "name": "greaterv",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x1ec4",
-      "original_status": "Verified — dynamic",
+      "original_status": "Verified â€” dynamic",
       "original_contract": "Unsigned variable greater than source variable.",
       "ce_implementation": "&condGreaterV",
       "ce_status": "Verified equivalent",
@@ -2637,7 +2641,7 @@
       "name": "isset",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x1ede",
-      "original_status": "Verified — dynamic",
+      "original_status": "Verified â€” dynamic",
       "original_contract": "Operand variable is nonzero.",
       "ce_implementation": "&condIsSetV1",
       "ce_status": "Verified equivalent",
@@ -2686,7 +2690,7 @@
       "name": "said",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x1f0e",
-      "original_status": "Verified — both",
+      "original_status": "Verified â€” both",
       "original_contract": "Raw v9 nonzero gates matching; wildcard ID1 matches any stored ID. Successful match ORs bit0 into v11. One-word form requires second stored ID zero; two/three-word forms compare prefixes without trailing exhaustion.",
       "ce_implementation": "&condSaid2",
       "ce_status": "Verified equivalent",
@@ -2781,7 +2785,7 @@
       "name": "said",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x1f86",
-      "original_status": "Verified — both",
+      "original_status": "Verified â€” both",
       "original_contract": "Raw v9 nonzero gates matching; wildcard ID1 matches any stored ID. Successful match ORs bit0 into v11. One-word form requires second stored ID zero; two/three-word forms compare prefixes without trailing exhaustion.",
       "ce_implementation": "&condSaid3",
       "ce_status": "Verified equivalent",
@@ -2832,7 +2836,7 @@
       "name": "said",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x1f58",
-      "original_status": "Verified — both",
+      "original_status": "Verified â€” both",
       "original_contract": "Raw v9 nonzero gates matching; wildcard ID1 matches any stored ID. Successful match ORs bit0 into v11. One-word form requires second stored ID zero; two/three-word forms compare prefixes without trailing exhaustion.",
       "ce_implementation": "&condSaid1",
       "ce_status": "Verified equivalent",
@@ -3078,7 +3082,7 @@
     {
       "contract": "All supplied sound resources: cold driver event streams",
       "work_package": 7,
-      "original_status": "Verified \u2014 dynamic",
+      "original_status": "Verified â€” dynamic",
       "ce_status": "Verified equivalent",
       "original_addresses": [
         "0x6652",
@@ -3133,7 +3137,7 @@
     },
     {
       "id": "picture.ST10.clear_decode",
-      "original_status": "Verified — dynamic",
+      "original_status": "Verified â€” dynamic",
       "ce_status": "Verified equivalent",
       "coverage": {
         "resources": 101,
@@ -3156,7 +3160,7 @@
     },
     {
       "id": "numeric.ST10.accepted_entry",
-      "original_status": "Verified — dynamic",
+      "original_status": "Verified â€” dynamic",
       "ce_status": "Verified equivalent",
       "original_addresses": [
         "0x0ca2",
@@ -3174,7 +3178,7 @@
     },
     {
       "id": "RNG.ST10.controlled_consumers",
-      "original_status": "Verified — dynamic",
+      "original_status": "Verified â€” dynamic",
       "ce_status": "Verified equivalent",
       "original_addresses": [
         "0x4d88",
@@ -3195,7 +3199,7 @@
     },
     {
       "id": "views.ST10.cel_corpus",
-      "original_status": "Verified — dynamic",
+      "original_status": "Verified â€” dynamic",
       "ce_status": "Verified equivalent",
       "original_addresses": [
         "0x6cb0",
@@ -3226,7 +3230,7 @@
     },
     {
       "id": "font.ST10.supplied_emulator_glyphs",
-      "original_status": "Verified — both",
+      "original_status": "Verified â€” both",
       "ce_status": "Verified equivalent",
       "evidence": "Private original-font-pointers/summary.json, font-fallback/summary.json, font-sidecar/summary.json",
       "tos_sha256": "154803e3ff4851f3dc358b91b16d6b6110d187a81d8132ecb665af49878939d5",
@@ -3241,7 +3245,7 @@
     },
     {
       "id": "RNG.ST10.finite_kernels",
-      "original_status": "Verified — dynamic",
+      "original_status": "Verified â€” dynamic",
       "ce_status": "Verified equivalent",
       "original_addresses": [
         "0x4daa",
@@ -3265,6 +3269,28 @@
         "Finite kernel qualification only; not exhaustive interpreter/scheduler qualification",
         "Host entropy separate; script rejection used at most4 raw draws across all input states",
         "Fixed fixture rejects multi-case bulk requests and live RNG restoration is independently checked"
+      ]
+    },
+    {
+      "contract": "Two-cel overlap and reverse background restoration",
+      "work_package": 5,
+      "original_status": "Verified â€” dynamic",
+      "ce_status": "Verified equivalent",
+      "original_addresses": [
+        "0x7404",
+        "0x758c",
+        "0x748c"
+      ],
+      "compiled_equivalence": {
+        "cases": 4032,
+        "mismatches": 0,
+        "ce_executable_sha256": "af8e40cf48bff79f40508a0009dc4d69174022a06644e2f45465cb87526a9a8e"
+      },
+      "evidence": "Private overlap-compiled/summary.json; agi_atarist_overlap_differential.py",
+      "limitations": [
+        "Two2x1 cels at x8/x9,y100; six priorities per cel/seven backgrounds/both orders/four transparency combinations/two control tails",
+        "No original helper stubs; whole original physical and CE logical buffers restored exactly",
+        "Specified list order, not live list construction/sorting or animated display publication"
       ]
     }
   ],
@@ -3307,6 +3333,18 @@
         "Fresh unskipped intro/hat positions/original-driver sound0 register trace"
       ],
       "pending": []
+    },
+    {
+      "source_checkpoint": "8e6699a6f8b",
+      "private_evidence": "build-unit-tests.log",
+      "passed": [
+        "475 CxxTest tests (post-build and explicit rerun)",
+        "CE native4 contract tests",
+        "Snatcher62 contract tests"
+      ],
+      "limitations": [
+        "Does not replace original-versus-CE subsystem qualification"
+      ]
     }
   ]
 }

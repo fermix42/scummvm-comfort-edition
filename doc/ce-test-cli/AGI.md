@@ -206,6 +206,13 @@ already-loaded logic-0 case verifies repeat inspection and normal gameplay
 continuation afterward. All runs use the hidden native interface.
 # Additional fixed Atari ST fixtures
 
+`sprite_overlap` draws two fixed 2x1 cels through production `drawSprites`, then
+calls production `eraseSprites` on its local list. Inputs select two priorities,
+background priority, order, transparency bits and a fixed control-pixel tail.
+It compares the three overlapping pixels and asserts whole logical-plane
+restoration, then restores the owner's planes. It never changes live sprite
+lists. List filtering/sorting and animation publication are separate contracts.
+
 `sound_driver` loads one existing sound into a local instance of the production
 driver, with a recording register sink. It accepts one case only, resource
 number, `value` enabled 0/1 and `value2` stop tick 0/2/17. It never touches the
