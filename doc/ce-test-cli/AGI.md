@@ -325,3 +325,13 @@ width49,height75), alongside the default15,960 synthetic/signed-overflow cases.
 The two suites count comparisons, not a claim of distinct/exhaustive full-state
 inputs. Original293c runs without helper stubs; no downstream invalid-coordinate
 graphics access is executed by either fixture.
+
+
+`collision` uses two fixed objects with eight contact/crossing geometries,
+all drawn/animated/ignore-object combinations and equal/distinct IDs. `value`
+selects geometry0..7; `flags`/`drawn` select three-bit subject/other switches;
+`value2` selects same ID0/1. It temporarily backs/replaces the entire object
+table, calls production `checkCollision`, verifies no object changes, then
+restores exact owner object bytes/pointers. No sprites, resources, graphics or
+input are processed. Original1d62 uses two explicitly registered list entries;
+active-list construction/lifecycle and unregistered drawn objects are separate.

@@ -98,7 +98,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
 			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm",
 			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "condition_markers", "sound_driver", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
-			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid"};
+			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "collision"};
 		bool known = false;
 		for (const char *name : kinds)
 			known = known || kind == name;
@@ -276,6 +276,42 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			_opCodesCond[11].functionPtr(&fixture, this, operands);
 			_game.controllerOccurred[nr] = saved;
 			result["result"] = new JSONValue(fixture.testResult);
+		} else if (kind == "collision") {
+			const int geometry = CETestCLI::intField(entry, "value", 0);
+			const int subject = CETestCLI::intField(entry, "flags", 0);
+			const int other = CETestCLI::intField(entry, "drawn", 0);
+			const int sameID = CETestCLI::intField(entry, "value2", 0);
+			if (!isKQ2AtariST10() || geometry > 7 || subject > 7 || other > 7 || sameID > 1) {
+				delete result["kind"]; return fail("invalid_fixed_collision_fixture");
+			}
+			struct RestoreObjects {
+				ScreenObjEntry *objects;
+				Array<byte> saved;
+				RestoreObjects(AgiGame &game) : objects(game.screenObjTable) {
+					saved.resize(sizeof(game.screenObjTable));
+					memcpy(saved.data(), objects, saved.size());
+				}
+				~RestoreObjects() { memcpy(objects, saved.data(), saved.size()); }
+			} restoreObjects(_game);
+			const int geometries[][4] = {{100, 105, 100, 100}, {100, 111, 100, 100}, {100, 110, 100, 100},
+				{100, 90, 100, 100}, {98, 105, 99, 100}, {102, 105, 101, 100},
+				{100, 105, 99, 100}, {100, 105, 101, 100}};
+			const int *g = geometries[geometry];
+			memset(_game.screenObjTable, 0, sizeof(_game.screenObjTable));
+			for (int n = 0; n < SCREENOBJECTS_MAX; ++n) _game.screenObjTable[n].objectNr = n;
+			for (int n = 0; n < 2; ++n) {
+				ScreenObjEntry &obj = _game.screenObjTable[n];
+				obj.objectNr = !n || sameID ? 0 : 1;
+				obj.xPos = n ? g[1] : 100; obj.yPos = n ? g[2] : 100;
+				obj.yPos_prev = n ? g[3] : g[0]; obj.xSize = 10;
+				const int mask = n ? other : subject;
+				obj.flags = (mask & 1 ? fDrawn : 0) | (mask & 2 ? fAnimated : 0) | (mask & 4 ? fIgnoreObjects : 0);
+			}
+			Array<byte> before;
+			before.resize(sizeof(_game.screenObjTable));
+			memcpy(before.data(), _game.screenObjTable, before.size());
+			result["collision"] = new JSONValue(checkCollision(&_game.screenObjTable[0]));
+			result["objects_unchanged"] = new JSONValue(memcmp(before.data(), _game.screenObjTable, before.size()) == 0);
 		} else if (kind == "position_valid") {
 			if (!isKQ2AtariST10()) { delete result["kind"]; return fail("fixture_requires_exact_st_edition"); }
 			for (const char *field : {"x_word", "y_word"})

@@ -835,7 +835,9 @@
         "evidence": "Private position-valid-before/summary.json"
       },
       "original_evidence": "Private position-valid-before/original.json; original293c executes without helper stubs.",
-      "implementation_commits": [],
+      "implementation_commits": [
+        "5e85001bbbf"
+      ],
       "remaining": "Pure predicate with selected signedword coordinates/byte sizes/horizons, including word overflow in synthetic suite. Actual178 dimension pairs from all946 cels separately checked at selected boundaries. Collision/priority/fix-position search, list membership and full motion remain separate; out-of-screen and zero-size cases do not qualify downstream memory access.",
       "compiled_before_actual_cel_shapes": {
         "cases": 13976,
@@ -872,6 +874,27 @@
           "475 CxxTest+CE4+Snatcher62 PASS"
         ]
       }
+    },
+    {
+      "id": "F25",
+      "contract": "Collision eligibility includes registered drawn objects without animated flag",
+      "work_package": 2,
+      "original_status": "Verified — both",
+      "ce_status": "Contradicted",
+      "original_addresses": [
+        "0x1d62",
+        "0x089a"
+      ],
+      "original_contract": "For two registered objects, collision considers another drawn object unless either ignores objects or IDs match. Animated flag is not required. Horizontal boundary contact is inclusive; strict previous/current baseline crossing and same-baseline overlap collide.",
+      "compiled_before": {
+        "cases": 1024,
+        "mismatches": 20,
+        "executable_sha256": "1fcb837413ef1c81fbc883044e0329c68f76012af051913a1e2bd6c9f0fba0cb",
+        "evidence": "Private collision-before/summary.json"
+      },
+      "original_evidence": "Private collision-before/original.json; original1d62 executes without helper stubs on two explicit registered-list entries.",
+      "implementation_commits": [],
+      "remaining": "Correction pending; actual stop.motion-then-collision extension pending. Only two registered entries, eight fixed normal-coordinate contact/crossing geometries and all three-bit eligibility combinations. Full active-list lifecycle/unregistered drawn objects/priority/fix-position/full motion remain separate."
     }
   ],
   "contracts": [
@@ -3975,6 +3998,21 @@
         "Pure predicate, not fix-position/collision/priority/motion; selected signed coordinates, byte dimensions/horizons including arithmetic-wrap boundaries"
       ],
       "ce_executable_sha256": "9ce71b41dde54b4694c899e6c9008f7c1b0dd2cf362373467e48e651c95e8a13"
+    },
+    {
+      "contract": "Collision eligibility includes registered drawn objects without animated flag",
+      "work_package": 2,
+      "original_status": "Verified — both",
+      "ce_status": "Contradicted",
+      "original_addresses": [
+        "0x1d62",
+        "0x089a"
+      ],
+      "coverage": "1024 cases;20 differences",
+      "evidence": "Private collision-before/summary.json",
+      "limitations": [
+        "Correction pending; actual stop.motion-then-collision extension pending. Only two registered entries, eight fixed normal-coordinate contact/crossing geometries and all three-bit eligibility combinations. Full active-list lifecycle/unregistered drawn objects/priority/fix-position/full motion remain separate."
+      ]
     }
   ],
   "regression_checkpoints": [
