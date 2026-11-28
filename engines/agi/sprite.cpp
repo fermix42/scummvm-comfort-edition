@@ -504,13 +504,22 @@ void SpritesMgr::addToPic(int16 viewNr, int16 loopNr, int16 celNr, int16 xPos, i
 	screenObj->xPos = xPos;
 	screenObj->yPos_prev = yPos;
 	screenObj->yPos = yPos;
-	screenObj->flags = fIgnoreObjects | fIgnoreHorizon | fFixedPriority;
-	screenObj->priority = 15;
-	_vm->fixPosition(screenObj);
-	if (priority == 0) {
-		screenObj->flags = fIgnoreHorizon;
+	if (_vm->isKQ2AtariST10()) {
+		// Original $10b8/$27c8 places the temporary sprite with its requested
+		// priority and ordinary horizon/object/control checks. Existing static
+		// control boxes can therefore relocate a later add.to.pic call.
+		screenObj->flags = priority ? fFixedPriority : 0;
+		screenObj->priority = priority;
+		_vm->fixPosition(screenObj);
+	} else {
+		screenObj->flags = fIgnoreObjects | fIgnoreHorizon | fFixedPriority;
+		screenObj->priority = 15;
+		_vm->fixPosition(screenObj);
+		if (priority == 0) {
+			screenObj->flags = fIgnoreHorizon;
+		}
+		screenObj->priority = priority;
 	}
-	screenObj->priority = priority;
 
 	eraseSprites();
 

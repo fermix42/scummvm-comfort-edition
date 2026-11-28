@@ -119,7 +119,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			return fail("invalid_fixture_case");
 		const String kind = CETestCLI::stringField(entry, "kind");
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
-			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm", "vm_program", "sound_alias", "sound_sequence", "resource_body", "input_drain", "logic_decode", "logic_load_program", "inventory_data",
+			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm", "vm_program", "sound_alias", "sound_sequence", "resource_body", "input_drain", "logic_decode", "logic_load_program", "inventory_data", "add_to_pic",
 			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "condition_markers", "sound_driver", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
 			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "fix_position", "collision", "priority_check", "rng_motion_phase", "registry_lifecycle", "movement_frames", "movement_scheduler", "movement_persistence", "movement_reject_load", "direction_input", "relocation_search", "geometry_safety", "sprite_geometry"};
 		bool known = false;
@@ -320,6 +320,55 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			for (int slot = 0; slot < 20; ++slot) controllers.push_back(new JSONValue((long long)_game.controllerOccurred[slot]));
 			result["controllers"] = new JSONValue(controllers);
 			result["remaining"] = new JSONValue((long long)((_keyQueueEnd - _keyQueueStart + KEY_QUEUE_SIZE) % KEY_QUEUE_SIZE));
+			results.push_back(new JSONValue(result)); continue;
+		}
+		if (kind == "add_to_pic") {
+			const int index = CETestCLI::intField(entry, "resource", -1);
+			const int priority = CETestCLI::intField(entry, "value", 0);
+			const int background = CETestCLI::intField(entry, "value2", 4);
+			if (!isKQ2AtariST10() || cases->countChildren() != 1 || index < 0 || index > 3 ||
+				(priority != 0 && priority != 14) || (background != 4 && background != 10) || CETestCLI::intField(entry, "flags", 0) > 1 || CETestCLI::intField(entry, "drawn", 0) > 1)
+				return fail("invalid_add_to_pic_fixture");
+			const byte views[] = {21,0,124,55}; const byte nr = views[index];
+			struct RestoreStaticPicture {
+				AgiEngine &vm; SpritesMgr *savedManager; SpritesMgr manager;
+				ScreenObjEntry add; Common::Stack<ImageStackElement> stack; AgiDir directory;
+				Array<byte> planes; bool loaded;
+				RestoreStaticPicture(AgiEngine &v, byte resource) : vm(v), savedManager(v._sprites), manager(&v, v._gfx),
+					add(v._game.addToPicView), stack(v._imageStack), directory(v._game.dirView[resource]), loaded((directory.flags & RES_LOADED) != 0), nr(resource) {
+					planes.resize(SCRIPT_WIDTH * SCRIPT_HEIGHT * 2); v._gfx->block_save(0, 0, SCRIPT_WIDTH, SCRIPT_HEIGHT, planes.data());
+					v._sprites = &manager; v._imageStack.clear();
+				}
+				byte nr;
+				~RestoreStaticPicture() {
+					manager.freeAllSprites(); vm._sprites = savedManager; vm._game.addToPicView = add; vm._imageStack = stack;
+					if (!loaded) vm.unloadResource(RESOURCETYPE_VIEW, nr); vm._game.dirView[nr] = directory;
+					vm._gfx->block_restore(0, 0, SCRIPT_WIDTH, SCRIPT_HEIGHT, planes.data());
+				}
+			} restoreStatic(*this, nr);
+			_st10Objects.clear(); // Truly empty isolated actor prefix; outer guard restores owner.
+			_gfx->clear(3, background);
+			const byte right[] = {155,153,110,139};
+			byte parameters[] = {nr,0,0,byte(CETestCLI::intField(entry, "flags", 0) ? right[index] : 8),100,byte(priority)};
+			for (int call = 0; call <= CETestCLI::intField(entry, "drawn", 0); ++call)
+				_opCodes[0x32].functionPtr(&_game, this, parameters);
+			auto plane = [&](bool priorityPlane) {
+				String encoded; const char *hex = "0123456789abcdef"; int last = -1, count = 0;
+				auto append = [&]() {
+					if (!count) return;
+					for (int shift = 12; shift >= 0; shift -= 4) encoded += hex[(count >> shift) & 15];
+					encoded += hex[(last >> 4) & 15]; encoded += hex[last & 15];
+				};
+				for (int y = 0; y < SCRIPT_HEIGHT; ++y) for (int x = 0; x < SCRIPT_WIDTH; ++x) {
+					int value = priorityPlane ? _gfx->getPriority(x,y) : _gfx->getColor(x,y);
+					if (value != last) { append(); last = value; count = 0; } ++count;
+				}
+				append(); return new JSONValue(encoded);
+			};
+			JSONObject result; result["kind"] = new JSONValue(kind); result["visual"] = plane(false); result["priority"] = plane(true);
+			JSONObject object; object["x"] = new JSONValue((long long)_game.addToPicView.xPos);
+			object["y"] = new JSONValue((long long)_game.addToPicView.yPos); object["priority"] = new JSONValue((long long)_game.addToPicView.priority);
+			result["object"] = new JSONValue(object); result["stack_added"] = new JSONValue((long long)_imageStack.size());
 			results.push_back(new JSONValue(result)); continue;
 		}
 		if (kind == "inventory_data") {
@@ -620,12 +669,13 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 				AgiLogic savedLogic, savedLogic2, savedLogic3, *curLogic;
 				AgiDir savedLogicDir, savedLogicDir2, savedLogicDir3;
 				Array<byte> objects, planes, logicList, controllers;
+				ScreenObjEntry savedAdd; Common::Stack<ImageStackElement> &imageStack; Common::Stack<ImageStackElement> savedImageStack;
 				RestoreFrames(AgiEngine *vm, AgiGame &g, GfxMgr &graphics, SpritesMgr *&sprites) :
 					game(g), gfx(graphics), manager(sprites), savedManager(sprites), fixtureManager(vm, &graphics),
 					savedView(g.views[254]), savedDir(g.dirView[254]), block(g.block), control(g.playerControl), graphics(g.gfxMode), savedExit(g.exitAllLogics), savedTest(g.testResult),
 					maxLogics(g.max_logics), globalLogic(g.v1GlobalLogic), exclusiveLogic(g.v1ExclusiveLogic), logicNr(g.curLogicNr),
 					savedLogic(g.logics[255]), savedLogic2(g.logics[254]), savedLogic3(g.logics[253]), curLogic(g._curLogic),
-					savedLogicDir(g.dirLogic[255]), savedLogicDir2(g.dirLogic[254]), savedLogicDir3(g.dirLogic[253]) {
+					savedLogicDir(g.dirLogic[255]), savedLogicDir2(g.dirLogic[254]), savedLogicDir3(g.dirLogic[253]), savedAdd(g.addToPicView), imageStack(vm->_imageStack), savedImageStack(vm->_imageStack) {
 					objects.resize(sizeof(g.screenObjTable)); memcpy(objects.data(), g.screenObjTable, objects.size());
 					planes.resize(SCRIPT_WIDTH * SCRIPT_HEIGHT * 2);
 					gfx.block_save(0, 0, SCRIPT_WIDTH, SCRIPT_HEIGHT, planes.data());
@@ -635,6 +685,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 				}
 				~RestoreFrames() {
 					fixtureManager.freeAllSprites(); manager = savedManager;
+					game.addToPicView = savedAdd; imageStack = savedImageStack;
 					game.views[254] = savedView; game.dirView[254] = savedDir;
 					game.block = block; game.playerControl = control; game.gfxMode = graphics; game.exitAllLogics = savedExit; game.testResult = savedTest;
 					game.max_logics = maxLogics; game.v1GlobalLogic = globalLogic; game.v1ExclusiveLogic = exclusiveLogic;

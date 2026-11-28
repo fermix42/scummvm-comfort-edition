@@ -35,6 +35,8 @@ def scheduler_program(index):
         code+=when(1,[0x22,31,99,35,103])+when(4,[0x23,0x1f,1,40,100,1,45])
     elif index==5:
         code+=when(1,[0x1f,0,84,100,1,46])
+    elif index==6:
+        code+=when(1,[0x32,254,0,0,80,100,0])+when(4,[0x32,254,1,1,32,100,14])
     else: raise ValueError(index)
     return code+bytes(1)
 
@@ -93,16 +95,16 @@ def logical(u,base):
     return b''.join(colors(w) for w in struct.iter_unpack('>4H',raw))
 
 
-def capture(prg,cases):
-    from unicorn import Uc,UC_ARCH_M68K,UC_MODE_BIG_ENDIAN,UC_HOOK_CODE
-    from unicorn.m68k_const import UC_CPU_M68K_M68000,UC_M68K_REG_SR,UC_M68K_REG_A7,UC_M68K_REG_PC,UC_M68K_REG_D0
+def capture(prg,cases,static_identity=None,static_observations=None):
+    from unicorn import Uc,UC_ARCH_M68K,UC_MODE_BIG_ENDIAN,UC_HOOK_CODE,UC_HOOK_MEM_WRITE
+    from unicorn.m68k_const import UC_CPU_M68K_M68000,UC_M68K_REG_SR,UC_M68K_REG_A7,UC_M68K_REG_A6,UC_M68K_REG_PC,UC_M68K_REG_D0
     text,data=struct.unpack_from('>II',prg,2)
     image=prg[28:28+text+data]
     u=Uc(UC_ARCH_M68K,UC_MODE_BIG_ENDIAN)
     u.ctl_set_cpu_model(UC_CPU_M68K_M68000)
     u.mem_map(0,0x100000)
     draws=0
-    recent=[];bindings=[];phase='helper'
+    recent=[];bindings=[];phase='helper';static_live={}
     def hook(cpu,address,size,context):
         nonlocal draws
         if case.get('reentry',0):
@@ -110,6 +112,16 @@ def capture(prg,cases):
             if len(recent)>80:recent.pop(0)
         if case.get('reentry',0) and ((phase=='frame' and address==0x37fc) or (phase=='boundary' and address==0x3810)):
             cpu.emu_stop();return
+        if address==0x10c0 and case.get('word_count')==6:
+            identity_address=cpu.reg_read(UC_M68K_REG_A6)-64
+            prior=int.from_bytes(cpu.mem_read(identity_address,2),'big')
+            observation=dict(case=dict(case),address=identity_address,prior=prior,seed=static_identity,writes=[],collision_reads=[])
+            static_live.clear();static_live.update(address=identity_address,record=observation)
+            if static_observations is not None:static_observations.append(observation)
+            if static_identity is not None:cpu.mem_write(identity_address,struct.pack('>H',static_identity))
+        if address==0x1da6 and static_live:
+            static_live['record']['collision_reads'].append(int.from_bytes(cpu.mem_read(static_live['address'],2),'big'))
+        if address==0x1190:static_live.clear()
         if address==0x4daa: draws+=1
         if address==0x3b24:
             assert case.get('reentry',0), 'Unexpected original resource load'
@@ -121,6 +133,10 @@ def capture(prg,cases):
             cpu.mem_write(target,struct.pack('>IIBB',pointer,0,resource,0))
             cpu.reg_write(UC_M68K_REG_D0,pointer-2)
             cpu.reg_write(UC_M68K_REG_A7,sp+4);cpu.reg_write(UC_M68K_REG_PC,ret)
+    def memory_write(cpu,access,address,size,value,context):
+        if static_live and address < static_live['address']+2 and address+size > static_live['address']:
+            static_live['record']['writes'].append(dict(pc=cpu.reg_read(UC_M68K_REG_PC),address=address,size=size,value=value))
+    u.hook_add(UC_HOOK_MEM_WRITE,memory_write)
     u.hook_add(UC_HOOK_CODE,hook)
     def call(address,args=b''):
         u.reg_write(UC_M68K_REG_SR,0x2000)
@@ -130,7 +146,7 @@ def capture(prg,cases):
         assert u.reg_read(UC_M68K_REG_PC)==0xeff00,(hex(address),case)
     results=[]
     for case in cases:
-        phase='helper';recent.clear();bindings.clear()
+        phase='helper';recent.clear();bindings.clear();static_live.clear()
         u.mem_write(0,image)
         u.mem_write(text+data,bytes(0x9400-text-data))
         # Select original16-color save/restore/publish/blit dispatch targets.
@@ -271,6 +287,8 @@ def main():
     ap.add_argument('--varying-shapes',action='store_true')
     ap.add_argument('--notification-aliases',action='store_true')
     ap.add_argument('--reentry-contexts',action='store_true')
+    ap.add_argument('--static-pictures',action='store_true')
+    ap.add_argument('--static-identity',type=int,choices=(0,1,65535))
     args=ap.parse_args();args.artifacts.mkdir(parents=True,exist_ok=False)
     prg=args.interpreter.read_bytes();assert hashlib.sha256(prg).hexdigest()==IDENTITY
     cases=[dict(kind='movement_frames',seed=seed,resource=seq,value=mode,value2=cycle,old_count=count,flags=close)
@@ -311,9 +329,17 @@ def main():
         cases=[dict(kind='movement_scheduler',seed=0x1234,resource=seq,value=0,value2=1,old_count=1,flags=0,ego=1,word_count=0,
                     step_count=1,reentry=variant,old_step=words,border=controller)
                for seq,variant,words,controller in itertools.product((0,2),range(1,4),(0,2,5),(0,1))]
+    if args.static_pictures:
+        assert args.scheduler and not any((args.control_scenes,args.dispatch_contexts,args.varying_shapes,args.notification_aliases,args.reentry_contexts,args.ego_frames,args.retained_block,args.long_frames,args.step_boundaries))
+        cases=[dict(kind='movement_scheduler',seed=0x1234,resource=seq,value=motion,value2=cycle,old_count=1,flags=1,ego=ego,word_count=6)
+               for seq,motion,cycle,ego in itertools.product(range(4),(0,1),(0,3),(0,1))]
+    assert args.static_identity is None or args.static_pictures
+    static_observations=[]
     frame_count=sum(c.get('step_count',8) for c in cases)
     if args.reuse_original:
         saved=json.loads(args.reuse_original.read_text())
+        assert saved.get('static_identity')==args.static_identity
+        static_observations=saved.get('static_identity_observations',[])
         assert saved['original_interpreter_sha256']==IDENTITY and saved['cases']==cases and saved['trace_schema']==(4 if args.scheduler else 2)
         assert saved['synthetic_view_sha256']==hashlib.sha256(view_bytes(1 if args.varying_shapes else 0)).hexdigest()
         assert not any((args.reuse_original.parent/n).exists() for n in ('INVALID.txt','INCOMPLETE.txt'))
@@ -322,8 +348,11 @@ def main():
             assert all(saved['scheduler_program_sha256'][i]==hashlib.sha256(scheduler_program(i)).hexdigest() for i in {c['word_count'] for c in cases})
             for case,result in zip(cases,expected):result.setdefault('program',scheduler_program(case['word_count']).hex())
     else:
-        expected=capture(prg,cases)
-    provenance=dict(trace_schema=4 if args.scheduler else 2,original_interpreter_sha256=IDENTITY,stubbed_helpers=[],original_frame='3834..3990 script scheduler through1516 and actual16-color graphics' if args.scheduler else '1516 through3ec0/12f6/1376 and actual16-color graphics helpers',synthetic_view_sha256=hashlib.sha256(view_bytes(1 if args.varying_shapes else 0)).hexdigest(),scheduler_program_sha256=[hashlib.sha256(scheduler_program(i)).hexdigest() for i in range(6)] if args.scheduler else None)
+        expected=capture(prg,cases,args.static_identity,static_observations)
+    provenance=dict(trace_schema=4 if args.scheduler else 2,original_interpreter_sha256=IDENTITY,stubbed_helpers=[],original_frame='3834..3990 script scheduler through1516 and actual16-color graphics' if args.scheduler else '1516 through3ec0/12f6/1376 and actual16-color graphics helpers',synthetic_view_sha256=hashlib.sha256(view_bytes(1 if args.varying_shapes else 0)).hexdigest(),scheduler_program_sha256=[hashlib.sha256(scheduler_program(i)).hexdigest() for i in range(7)] if args.scheduler else None)
+    if args.static_pictures:
+        provenance['static_identity']=args.static_identity
+        provenance['static_identity_observations']=static_observations
     if args.reentry_contexts:
         provenance['stubbed_helpers']=['3b24 binds only fixed synthetic logic253/254; resource I/O/decoding excluded']
         provenance['reentry_program_sha256']=[hashlib.sha256(p).hexdigest() for i in range(1,4) for p in reentry_programs(i)]
@@ -341,6 +370,8 @@ def main():
     comparisons=[dict(input=case,original=want,ce={k:got[k] for k in want},equal=all(got[k]==v for k,v in want.items())) for case,want,got in zip(cases,expected,actual)]
     failures=[x for x in comparisons if not x['equal']]
     report=dict(result='MISMATCH' if failures else 'PASS',cases=len(cases),frames=frame_count,mismatches=len(failures),first_divergence=failures[0] if failures else None,**provenance,ce_executable_sha256=hashlib.sha256(args.exe.read_bytes()).hexdigest(),comparisons=comparisons,limitations=['Fixed synthetic4-loop3-cel2x2 views; one persistent synthetic logic/six fixed programs; input/timer wait/room/save excluded'] if args.scheduler else ['Fixed synthetic4-loop3-cel2x2 views; no script scheduler/input/room/save integration in this suite'])
+    if args.static_pictures:
+        report['limitations']=['32 real-VM full-frame static-picture/actor contexts; frame1 auto addition and frame4 fixed14 addition,active/inactive ego,normal/wander and forward/reverse cycles,all4 registration sequences','No original helper stubs; fixed2x2 synthetic views; static composition overlaps live sprites and affects their subsequent movement/control sampling; save/input/timer excluded']
     if args.control_scenes:
         report['limitations']=['Fixed2x2 views; eight terrain/priority scenes, one persistent program, active ego and normal/aliased registration',
                                'Land/water,trigger,conditional/black barriers,ignore-blocks,automatic priority and priority15; input/timer/room/save excluded']

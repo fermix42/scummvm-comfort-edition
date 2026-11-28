@@ -2043,6 +2043,100 @@
         "evidence": "Private inventory-loader-compiled/summary.json",
         "regressions": "Same-hash native shortcuts/autosave/cold saves and known resource rejection/continuation PASS. Preceding424777 full WP8 integration receipts retain their exact executable identity."
       }
+    },
+    {
+      "id": "F55",
+      "contract": "Actual add.to.pic placement,visual composition and control-priority box",
+      "work_package": 5,
+      "original_status": "Verified static and dynamic",
+      "ce_status": "Verified equivalent in bounded actual-resource composition matrix",
+      "original_addresses": [
+        "564c/098a command",
+        "10b8 temporary sprite setup",
+        "27c8 relocation",
+        "1cca static drawing/control box",
+        "real16-color graphics dispatch"
+      ],
+      "evidence": [
+        "Private add-to-pic-original/original.json",
+        "Private add-to-pic-original-expanded/original.json",
+        "Private add-to-pic-static-sites-corrected.json",
+        "Private add-to-pic-baseline/summary.json",
+        "Private add-to-pic-after/summary.json"
+      ],
+      "original_capture": {
+        "cases": 64,
+        "views": [
+          21,
+          0,
+          124,
+          55
+        ],
+        "dimensions": [
+          "4x4",
+          "6x32",
+          "49x22",
+          "20x75"
+        ],
+        "coverage": "First16 captures reused;48 new right-edge-fitting/repeated-placement cases. Supplied scripts contain10 valid static sites; no runtime reachability claim. Earlier hypothetical row-wrap formula was a DBRA-target misread and is INVALID; captured controls remain within sprite width."
+      },
+      "limitations": [
+        "Actual view payloads preloaded in original cache; no helper stubs; sixteen-color dispatch selected as platform init.",
+        "Original full VM command compared with actual native handler; full script decoding separately qualified.",
+        "No live actor overlap or offscreen geometry in this matrix; individual946cels/fullframes/safety retain prior evidence.",
+        "Initial ego-contaminated compiled run excluded; corrected empty-registry baseline establishes64 failures. Incorrect DBRA row-wrap inference explicitly rejected; no special box kernel implemented."
+      ],
+      "compiled_before": {
+        "executable_sha256": "a25fd27dbec8ef00a9d9219d403de0b56739e1bdc704cc0d92b9077469ce85a0",
+        "cases": 64,
+        "mismatches": 64,
+        "differing_fields": {
+          "priority": 64,
+          "object": 32,
+          "visual": 24
+        },
+        "effect": "Control box paints255 instead of0; all32 repeated placements bypass original control relocation. First repeat expected7,101 versus native8,100."
+      },
+      "correction": "Exact ST V1 control border0; static placement uses requested priority and original ordinary horizon/object/control checks, not inherited fixed15/ignore flags. Other editions retain previous behavior.",
+      "compiled_after": {
+        "executable_sha256": "4291045f8ee4a22297bca0be1689b84a4319525c72ef1b156741654d35c5f58a",
+        "cases": 64,
+        "mismatches": 0,
+        "coverage": "Exact visual/priority planes, temporary position/priority and recorded-call count"
+      }
+    },
+    {
+      "id": "F56",
+      "contract": "Actual static picture additions interleaved with live actors in complete VM/rendering frames",
+      "work_package": 5,
+      "original_status": "Verified dynamic",
+      "ce_status": "Verified equivalent with explicit deterministic temporary-identity host difference",
+      "evidence": [
+        "Private static-frames-original/original.json",
+        "Private static-frames-compiled/summary.json",
+        "Private static-identity-original/summary.json",
+        "Private static-frames-original-nonalias/original.json",
+        "Private static-frames-compiled-nonalias/summary.json"
+      ],
+      "original_capture": {
+        "cases": 32,
+        "frames": 256,
+        "stubs": [],
+        "coverage": "Frame1 automatic add at80,100;frame4 fixed14 at32,100;active/inactive ego,normal/wander,forward/reverse cycles,allfour registration sequences including aliases."
+      },
+      "limitations": [
+        "Fixed2x2 synthetic view payloads; actual originalVM/add/placement/actor/background/priority/graphics paths execute.",
+        "No save/input/timer/room claim; actual authored resource dimensions separatelyF55.",
+        "Original10b8 leaves temporary identity word+2 uninitialized; collision1da6 reads it. Independent memory hooks prove no identity write during helper. Three controlled seeds0/1/65535 produce different results. Native existing identity-1 is the deterministic distinct-actor equivalent; arbitrary original caller-memory histories are excluded."
+      ],
+      "compiled_after": {
+        "executable_sha256": "4291045f8ee4a22297bca0be1689b84a4319525c72ef1b156741654d35c5f58a",
+        "cases": 32,
+        "frames": 256,
+        "mismatches": 0,
+        "original_temporary_identity": 65535,
+        "unseeded_comparison": "16/32 mismatches, exclusively active ego; receipt preserved. Not claimed equivalent to uninitialized original identity0."
+      }
     }
   ],
   "contracts": [

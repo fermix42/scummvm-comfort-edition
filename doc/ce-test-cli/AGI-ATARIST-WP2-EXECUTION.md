@@ -1,25 +1,42 @@
 # Atari ST continuous execution checkpoint
 
-## Latest: WP8 qualified; commit and tracking completion
+## Latest active: WP5 F55/F56 correction verified, regression qualification
 
-WP2 #297,WP3 #298 and nowWP8 #303 substantive acceptance complete; parent34 open.
-F52/F53/F54+WP8 changes not yet committed/tracked at this precise checkpoint.
-All builds/native/unit sessions terminal. No engine build live.
-WP8 matrix16rows Qualified; integration424777f4a875733c741cf2bb30ab1a6441e5b3ed2dc6f569507be7397187fa67
-passes all raw437/decode123x3/load7/error/native12-15 guard/roomrestore/slot/intro/bell/
-DOS/475+4+62 tests. Source disks unchanged;privatewp8-final-provenance.json complete.
-F54 actual original2fde/native initialdata85/85PASS. Latestreadonlyfixtureexe
-5df9006713e1bc79df1d10a75f8c0e8c9491a4b23dfd22748589b86ffbc59cb4
-passes85/nativesaves/knownerror continuation;424777fullintegrationreceiptidentityretained.
-No productionresource/decoder/inventory/command correction required byF49/F51-F54.
-Only F48soundreplacement andF50inputdrain were productionchanges this sequence;
-thosepreviouscommits/regressions already complete andGitHubreadbackverified.
+WP2 #297, WP3 #298 and WP8 #303 completed; parent34 open, detection experimental.
+HEAD7aabeeeaace59fa61d121d5490e3ca6599d018b7; current static-picture changes uncommitted.
+Candidate runtime/add-to-pic-after.exe SHA256
+4291045f8ee4a22297bca0be1689b84a4319525c72ef1b156741654d35c5f58a.
+Build6089 completed with zero warnings/errors. No owner installation/push/release.
 
-NEXT: commit explicitowned AGI/tools/docs/matrix paths only; preserveunrelateddirty.
-Update/readback303acceptanceandclosecompleted;34child303checked,parentopen;299shared
-load/global/callmilestone. Then automaticallyWP5actualadd.to.pic/staticcomposition,
-remainingUI/VM/soundtiming/integration. No stop atpackage milestone. No subagents.
-Historical details below retain priorreceipt identities and exclusions.
+F55: actual original VM/add/placement/control rendering, four actual cels,
+64 cases including right-edge-fitting and repeated placement. Corrected isolated
+baseline a25fd27... fails64/64 (priority64, object32, visual24); candidate passes64/64.
+Exact ST border0 and ordinary requested-priority placement checks corrected;
+other editions unchanged. Initial add-to-pic-before run retained ego and is INVALID.
+Earlier DBRA row-wrap inference was wrong and explicitly rejected; corrected
+private static-site inventory retained. No special box kernel implemented.
+
+F56:32 complete-frame scenarios/256 frames with static additions and actors.
+Unseeded original comparison has16 active-ego mismatches and is preserved.
+Original10b8 does not initialize temporary identity word+2; collision1da6 reads it.
+Independent static-identity-original audit seeds0/1/65535, proves no helper write
+and observes different results. Native already uses distinct identity-1.
+Explicit original non-alias identity65535 yields32/32,256/256 exact frames,
+state/RNG/visual/priority match. This is an authorized deterministic safe host
+choice, not equivalence to arbitrary historical caller memory. Stop identity research.
+Tools: agi_atarist_add_to_pic.py, agi_atarist_static_identity.py,
+agi_atarist_frames_differential.py --scheduler --static-pictures --static-identity 65535.
+Receipts: add-to-pic-after, static-identity-original,
+static-frames-compiled-nonalias. Original captures cached, not regenerated.
+
+Same-candidate static-regression intro, bell (2.934665s), parser, console,
+saves, modern_slots and DOS PASS. Broad cleanenv -UnitTests active session68727.
+No engine edits while unit build active. Finish broad checks, document/commit
+F55/F56, GitHub300/34 exact readback, then reconcile finite WP5 acceptance.
+Consider direct static-call image-stack record/replay evidence if needed for
+persistence contract; existing full native cold restore receipts lack these sites.
+Do not repeat already-qualified matrices without demonstrated gap.
+Preserve unrelated dirty Cine/Gooka/Mohawk/etc and all historical evidence.
 
 ## Current active: WP8 final inventory data acceptance building
 

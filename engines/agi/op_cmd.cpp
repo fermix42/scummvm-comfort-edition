@@ -1514,7 +1514,8 @@ void cmdAddToPicV1(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	uint16 yPos = parameter[4];
 	uint16 priority = parameter[5];
 
-	vm->_sprites->addToPic(viewNr, loopNr, celNr, xPos, yPos, priority, -1);
+	// Original ST $1cca paints a black control box, including hidden cels.
+	vm->_sprites->addToPic(viewNr, loopNr, celNr, xPos, yPos, priority, vm->isKQ2AtariST10() ? 0 : -1);
 }
 
 void cmdAddToPicF(AgiGame *state, AgiEngine *vm, uint8 *parameter) {

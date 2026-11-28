@@ -857,3 +857,43 @@ known-error continuation pass on that exact hash. Earlier integration receipts
 keep424777 identity. Private `wp8-final-provenance.json` associates receipts.
 WP8 is qualified; parent34/final acceptance,remaining VM/graphics/UI/timing and
 integrated packages continue. Detection experimental; owner installations unchanged.
+
+
+## F55/F56 static picture composition qualification
+
+`agi_atarist_add_to_pic.py` executes original VM564c, command098a,
+temporary setup10b8, placement27c8 and static draw/control box1cca,
+with real sixteen-color dispatch and no helper stubs. Four actual resource cels
+(21/0/124/55; 4x4,6x32,49x22,20x75) cover automatic/fixed14 priority,
+background priorities4/10, left/right-fitting placement and one/two calls.
+Reuse --reuse-original for compiled comparisons; --extend-from reused the
+first16 original captures when expanding to64. Corrected isolated baseline
+`a25fd27dbec8ef00a9d9219d403de0b56739e1bdc704cc0d92b9077469ce85a0`
+fails64/64; candidate
+`4291045f8ee4a22297bca0be1689b84a4319525c72ef1b156741654d35c5f58a`
+passes64/64 exact planes, temporary position/priority and recorded-call counts.
+Exact-edition fixes use control border0 and ordinary requested-priority placement
+checks. The first compiled fixture retained ego and is excluded. A preliminary
+DBRA row-wrap inference was incorrect and explicitly rejected; no special box
+kernel was added. Supplied scripts contain10 static sites; static presence alone
+does not prove runtime reachability.
+
+`agi_atarist_frames_differential.py --scheduler --static-pictures` adds two static
+commands amid32 scenarios/256 complete frames with active/inactive ego,
+normal/wander movement, forward/reverse cycles and four registration sequences.
+The unseeded original comparison has16 active-ego failures and is retained.
+`agi_atarist_static_identity.py` independently proves that original10b8 leaves
+temporary identity word+2 uninitialized while collision1da6 reads it: memory
+hooks observe no helper writes; controlled0/1/65535 seeds change the results.
+CE already uses distinct temporary identity-1. With explicit original
+--static-identity 65535, all32 scenarios/256 frames match state,RNG and both
+planes. This is a deterministic safe host contract, not equality to arbitrary
+historical caller memory. Identity is an explicit controlled input; there are no
+helper stubs. No further caller-memory permutation search is required.
+Actual resource dimensions are covered separately by F55.
+
+Same-candidate introduction/hat/YM, bell/save-load (2.934665s), parser, chapel
+console, native shortcuts/autosave/slot0/cold restore, modern chooser and DOS
+movement/save/load/format11 pass. Broad475 CxxTest debug/release,4 CE and62
+Snatcher checks pass. WP5 acceptance and remaining interpreter packages continue.
+Evidence/resources remain private; detection experimental and owner paths unchanged.
