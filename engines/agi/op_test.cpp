@@ -313,8 +313,11 @@ bool AgiEngine::testController(uint8 cont) {
 
 bool AgiEngine::testPosn(uint8 n, uint8 x1, uint8 y1, uint8 x2, uint8 y2) {
 	ScreenObjEntry *v = &_game.screenObjTable[n];
+	// ST $1ff6..$200e uses unsigned byte comparisons on word coordinates.
+	const int16 x = isKQ2AtariST10() ? byte(v->xPos) : v->xPos;
+	const int16 y = isKQ2AtariST10() ? byte(v->yPos) : v->yPos;
 
-	bool r = v->xPos >= x1 && v->yPos >= y1 && v->xPos <= x2 && v->yPos <= y2;
+	bool r = x >= x1 && y >= y1 && x <= x2 && y <= y2;
 
 	debugC(7, kDebugLevelScripts, "(%d,%d) in (%d,%d,%d,%d): %s", v->xPos, v->yPos, x1, y1, x2, y2, r ? "true" : "false");
 

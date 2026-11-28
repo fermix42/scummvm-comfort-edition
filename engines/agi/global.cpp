@@ -31,9 +31,9 @@ namespace Agi {
 #define VM_VAR_GOLDRUSH_CYCLE_COUNT       156
 #define VM_VAR_GOLDRUSH_CYCLES_PER_SECOND 166
 
-// System slots in the original v1 Atari interpreter. Numeric operands in game
-// bytecode still address the variable array directly; only named engine slots
-// use this translation. V2-only state must never overwrite v1 game variables.
+// Named V1 engine slots; numeric bytecode operands still address the raw array.
+// Exact ST1.0 input/restart handling below keeps v15's original restart role.
+// Unqualified legacy mappings for other V1 releases remain unchanged.
 static int v1Variable(AgiVariable var) {
 	switch (var) {
 	case VM_VAR_CURRENT_ROOM: return 1;
@@ -44,18 +44,19 @@ static int v1Variable(AgiVariable var) {
 	case VM_VAR_BORDER_CODE: return 8;
 	case VM_VAR_EGO_DIRECTION: return 12;
 	case VM_VAR_MAX_SCORE: return 14;
-	case VM_VAR_KEY: return 15;
+	case VM_VAR_KEY: return 15; // Legacy fallback; exact ST1.0 uses a host latch.
 	default: return -1;
 	}
 }
 
-static int v1FlagVariable(AgiFlag flag) {
+static int v1FlagVariable(AgiFlag flag, bool st10) {
 	switch (flag) {
 	case VM_FLAG_EGO_WATER: return 4;
 	case VM_FLAG_EGO_INVISIBLE: return 5;
 	case VM_FLAG_EGO_TOUCHED_P2: return 10;
 	case VM_FLAG_SAID_ACCEPTED_INPUT: return 11;
 	case VM_FLAG_NEW_ROOM_EXEC: return 13;
+	case VM_FLAG_RESTART_GAME: return st10 ? 15 : -1;
 	default: return -1;
 	}
 }
@@ -63,6 +64,8 @@ static int v1FlagVariable(AgiFlag flag) {
 byte AgiEngine::getVar(AgiVariable varNr) {
 	if (getVersion() >= 0x2000)
 		return getVar((int16)varNr);
+	if (isKQ2AtariST10() && varNr == VM_VAR_KEY)
+		return _st10Key;
 	const int slot = v1Variable(varNr);
 	return slot >= 0 ? _game.vars[slot] : (varNr == VM_VAR_MAX_INPUT_CHARACTERS ? 38 : 0);
 }
@@ -70,6 +73,9 @@ byte AgiEngine::getVar(AgiVariable varNr) {
 void AgiEngine::setVar(AgiVariable varNr, byte newValue) {
 	if (getVersion() >= 0x2000) {
 		setVar((int16)varNr, newValue);
+	} else if (isKQ2AtariST10() && varNr == VM_VAR_KEY) {
+		// Original raw v15 is restart state ($4e0a/$397e), not input.
+		_st10Key = newValue != 0;
 	} else {
 		const int slot = v1Variable(varNr);
 		if (slot >= 0)
@@ -78,12 +84,12 @@ void AgiEngine::setVar(AgiVariable varNr, byte newValue) {
 }
 
 bool AgiBase::getFlag(AgiFlag flagNr) {
-	const int slot = getVersion() < 0x2000 && getGameType() != GType_PreAGI ? v1FlagVariable(flagNr) : -1;
+	const int slot = getVersion() < 0x2000 && getGameType() != GType_PreAGI ? v1FlagVariable(flagNr, isKQ2AtariST10()) : -1;
 	return slot >= 0 ? _game.vars[slot] != 0 : getFlag((int16)flagNr);
 }
 
 void AgiBase::setFlag(AgiFlag flagNr, bool newState) {
-	const int slot = getVersion() < 0x2000 && getGameType() != GType_PreAGI ? v1FlagVariable(flagNr) : -1;
+	const int slot = getVersion() < 0x2000 && getGameType() != GType_PreAGI ? v1FlagVariable(flagNr, isKQ2AtariST10()) : -1;
 	if (slot >= 0)
 		_game.vars[slot] = newState ? 1 : 0;
 	else

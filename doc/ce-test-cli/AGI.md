@@ -206,6 +206,25 @@ already-loaded logic-0 case verifies repeat inspection and normal gameplay
 continuation afterward. All runs use the hidden native interface.
 # Additional fixed Atari ST fixtures
 
+`agi_atarist_original_restart.py` controls the custom Hatari CLI directly,
+boots the original protected disks, and waits for new-room/restart flags to
+clear after original F7/Return. `--skip-intro` separately checks the skipped
+opening. CE preserves the owner's requested F5 save/F7 restore/F9 restart/F2
+recall; original ST uses F3 save/F5 restore/F7 restart. The native RNG lifecycle
+test now requires `--original-restart-report` from a settled valid original run.
+Its target comes from that report, rather than assuming restart replays the title.
+
+`inventory_conditions` compares HAS/OBJ.IN.ROOM for fixed object0 and caller
+byte location/room; `inventory_commands` runs fixed GET/DROP and verifies other
+inventory entries/names unchanged. The inventory vector/count are restored.
+`controller_condition` reads slots0..19 in boolean states, with TTS disabled.
+It does not dispatch input; addresses beyond the original20 entries are separate.
+`position_condition` accepts signed16-bit `x_word`/`y_word` for a temporary ego
+position and evaluates fifteen fixed rectangles. Ego state is restored.
+`key_system_slots` observes production named KEY/RESTART setters across fixed
+key/restart/cycle-clear stages. It never restarts the game or pumps input.
+Raw variables, flags and host key latch are restored before returning.
+
 `text_substitution` uses fourteen fixed one-line templates and a local parser
 copy bound temporarily to the production formatter. It accepts parser input,
 not caller templates. `logic_text` loads one existing logic into a detached

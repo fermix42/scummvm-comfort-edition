@@ -39,14 +39,23 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     for name in ('exe', 'extra', 'game', 'interpreter', 'artifacts'):
         ap.add_argument('--' + name, type=Path, required=True)
+    ap.add_argument('--original-restart-report', type=Path, required=True)
     args = ap.parse_args()
     args.artifacts.mkdir(parents=True, exist_ok=False)
     prg = args.interpreter.read_bytes()
     assert hashlib.sha256(prg).hexdigest() == IDENTITY
+    original_restart = json.loads(args.original_restart_report.read_text(encoding='utf-8'))
+    assert not any((args.original_restart_report.parent / name).exists() for name in ('INVALID.txt', 'INCOMPLETE.txt'))
+    assert original_restart['result'] == 'PASS' and original_restart['original_interpreter_sha256'] == IDENTITY
+    assert any(s['restart_flag'] == 1 for s in original_restart['restart_states']), 'Original restart action was not observed'
+    target = original_restart['after_restart']
+    assert target['restart_flag'] == target['variables'][13] == 0
     run = args.artifacts / 'run'
     c = Client(args.exe.resolve(), run, args.extra.resolve())
     report = {'ce_executable_sha256': hashlib.sha256(args.exe.read_bytes()).hexdigest(),
-              'original_interpreter_sha256': IDENTITY}
+              'original_interpreter_sha256': IDENTITY,
+              'original_restart_report_sha256': hashlib.sha256(args.original_restart_report.read_bytes()).hexdigest(),
+              'original_restart_target': {'room': target['room'], 'ego': target['ego']}}
 
     def retained(before, after):
         delta = after['st_rng_draws'] - before['st_rng_draws']
@@ -84,7 +93,12 @@ def main():
         wait_for(c, lambda s: s['inner_loop'] == 6)
         before_restart = state(c)
         key(c, 13, 13)
-        restarted = wait_for(c, lambda s: s['room'] == 97 and s['inner_loop'] == -1)
+        def restart_ready(s):
+            ego = next((o for o in s['objects'] if o['id'] == 0), None)
+            return (s['room'] == target['room'] and s['inner_loop'] == -1 and s['can_save']
+                    and s['cycles_started'] > before_restart['cycles_started'] and ego
+                    and (ego['x'], ego['y']) == (target['ego']['x'], target['ego']['y']))
+        restarted = wait_for(c, restart_ready)
         report['restart_retains_current_rng'] = retained(before_restart, restarted)
         c.close()
         report['result'] = 'PASS'

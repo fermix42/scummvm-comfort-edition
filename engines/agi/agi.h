@@ -741,6 +741,7 @@ private:
 	uint64 _testCLIPrintSerial = 0;
 	int _keyQueueStart;
 	int _keyQueueEnd;
+	byte _st10Key = 0; // Host input latch; never an original bytecode variable.
 
 	bool _allowSynthetic;
 

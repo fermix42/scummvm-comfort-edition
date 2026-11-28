@@ -97,7 +97,8 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		const String kind = CETestCLI::stringField(entry, "kind");
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
 			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm",
-			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "sound_driver", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text"};
+			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "sound_driver", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
+			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots"};
 		bool known = false;
 		for (const char *name : kinds)
 			known = known || kind == name;
@@ -143,7 +144,91 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		memset(_game.flags, 0, sizeof(_game.flags));
 		JSONObject result;
 		result["kind"] = new JSONValue(kind);
-		if (kind == "sound_driver") {
+		if (kind == "key_system_slots") {
+			const int confirm = CETestCLI::intField(entry, "value2", 0);
+			if (!isKQ2AtariST10() || confirm > 1) { delete result["kind"]; return fail("invalid_key_slot_fixture"); }
+			const byte savedKey = _st10Key;
+			_st10Key = 0;
+			_game.vars[15] = CETestCLI::intField(entry, "value", 0);
+			setVar(VM_VAR_KEY, 97);
+			result["after_key"] = new JSONValue((long long)_game.vars[15]);
+			if (confirm)
+				setFlag(VM_FLAG_RESTART_GAME, true);
+			result["after_restart"] = new JSONValue((long long)_game.vars[15]);
+			setFlag(VM_FLAG_RESTART_GAME, false);
+			result["after_cycle"] = new JSONValue((long long)_game.vars[15]);
+			_st10Key = savedKey;
+		} else if (kind == "inventory_conditions" || kind == "inventory_commands") {
+			if (!isKQ2AtariST10() || _objects.empty() || !_game.numObjects) {
+				delete result["kind"]; return fail("fixture_requires_st_inventory");
+			}
+			struct RestoreInventory {
+				Array<AgiObject> &objects;
+				Array<AgiObject> saved;
+				unsigned int &count;
+				unsigned int savedCount;
+				RestoreInventory(Array<AgiObject> &o, unsigned int &c) : objects(o), saved(o), count(c), savedCount(c) {}
+				~RestoreInventory() { objects = saved; count = savedCount; }
+			} restoreInventory(_objects, _game.numObjects);
+			const int location = CETestCLI::intField(entry, "value", 0);
+			_objects[0].location = location;
+			_game.vars[20] = CETestCLI::intField(entry, "value2", 0);
+			auto unchanged = [&](bool includeLocation) {
+				if (_objects.size() != restoreInventory.saved.size() || _game.numObjects != restoreInventory.savedCount)
+					return false;
+				for (uint n = 0; n < _objects.size(); ++n)
+					if (_objects[n].name != restoreInventory.saved[n].name ||
+						(n ? _objects[n].location != restoreInventory.saved[n].location : includeLocation && _objects[n].location != location))
+						return false;
+				return true;
+			};
+			byte operands[] = {0, 20};
+			if (kind == "inventory_conditions") {
+				_opCodesCond[8].functionPtr(&fixture, this, operands);
+				result["has"] = new JSONValue(fixture.testResult);
+				_opCodesCond[12].functionPtr(&fixture, this, operands);
+				result["in_room"] = new JSONValue(fixture.testResult);
+				result["inventory_unchanged"] = new JSONValue(unchanged(true));
+			} else {
+				_opCodes[0x14].functionPtr(&fixture, this, operands);
+				result["get_location"] = new JSONValue((long long)_objects[0].location);
+				const bool afterGet = unchanged(false);
+				_opCodes[0x15].functionPtr(&fixture, this, operands);
+				result["drop_location"] = new JSONValue((long long)_objects[0].location);
+				result["others_unchanged"] = new JSONValue(afterGet && unchanged(false));
+			}
+		} else if (kind == "controller_condition") {
+			const int nr = CETestCLI::intField(entry, "resource", 0);
+			const int value = CETestCLI::intField(entry, "value", 0);
+			if (!isKQ2AtariST10() || nr > 19 || value > 1 || ConfMan.getBool("tts_enabled")) {
+				delete result["kind"]; return fail("controller_fixture_requires_boolean_slot_and_disabled_tts");
+			}
+			const bool saved = _game.controllerOccurred[nr];
+			_game.controllerOccurred[nr] = value != 0;
+			byte operands[] = {byte(nr)};
+			_opCodesCond[11].functionPtr(&fixture, this, operands);
+			_game.controllerOccurred[nr] = saved;
+			result["result"] = new JSONValue(fixture.testResult);
+		} else if (kind == "position_condition") {
+			if (!isKQ2AtariST10()) { delete result["kind"]; return fail("fixture_requires_exact_st_edition"); }
+			for (const char *field : {"x_word", "y_word"})
+				if (entry.hasChild(field) && (!entry.child(field)->isIntegerNumber() || entry.child(field)->asIntegerNumber() < -32768 || entry.child(field)->asIntegerNumber() > 32767)) {
+					delete result["kind"]; return fail("invalid_fixture_coordinate_word");
+				}
+			_game.screenObjTable[0].xPos = CETestCLI::intField(entry, "x_word", 0);
+			_game.screenObjTable[0].yPos = CETestCLI::intField(entry, "y_word", 0);
+			const byte rectangles[][4] = {{0, 0, 159, 167}, {0, 0, 255, 255}, {1, 1, 254, 254},
+				{0, 0, 0, 0}, {255, 255, 255, 255}, {10, 20, 10, 20}, {5, 7, 15, 17}, {10, 20, 9, 19},
+				{0, 100, 159, 167}, {150, 0, 159, 167}, {200, 200, 250, 250}, {0, 0, 0, 255},
+				{0, 0, 255, 0}, {128, 128, 255, 255}, {127, 127, 128, 128}};
+			JSONArray matches;
+			for (const auto &rectangle : rectangles) {
+				byte operands[] = {0, rectangle[0], rectangle[1], rectangle[2], rectangle[3]};
+				_opCodesCond[10].functionPtr(&fixture, this, operands);
+				matches.push_back(new JSONValue(fixture.testResult));
+			}
+			result["matches"] = new JSONValue(matches);
+		} else if (kind == "sound_driver") {
 			const int nr = CETestCLI::intField(entry, "resource", -1);
 			const int enabled = CETestCLI::intField(entry, "value", 1);
 			const int stopTick = CETestCLI::intField(entry, "value2", 0);

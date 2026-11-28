@@ -611,8 +611,81 @@
           "475 CxxTest, CE4 and Snatcher62 contract tests PASS"
         ]
       },
-      "implementation_commits": [],
+      "implementation_commits": [
+        "b7f81005328"
+      ],
       "remaining": "Character streams only (CR-to-LF normalization). Console preparation/backspace/CR helpers and character sink stubbed. Raster/pagination/waits outside original comparison. Original pathological non-advancing source rewinds, terminal percent and embedded CR are bounded host cases, not equivalent claims. Initial whole-run state-equality assertion invalid because gameplay resumes between requests; retained/excluded. Native console pagination passes; broader UI still open."
+    },
+    {
+      "id": "F19",
+      "contract": "Position predicate compares coordinate low bytes",
+      "work_package": 4,
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent",
+      "original_addresses": [
+        "0x1fe2",
+        "0x1ff6",
+        "0x200e"
+      ],
+      "original_contract": "Position operands are unsigned rectangle bytes. Each word-sized object coordinate is compared through its low byte; inclusive endpoints; inverted rectangles naturally fail.",
+      "compiled_before": {
+        "coordinate_pairs": 5227,
+        "rectangles": 15,
+        "predicate_comparisons": 78405,
+        "mismatching_fixtures": 207,
+        "mismatching_predicates": 544,
+        "executable_sha256": "2f452967c4ad8b2f254dbc54d69c94ace817ed9414030eb46d9ca51636cc8e0f",
+        "evidence": "Private state-conditions-before/summary.json"
+      },
+      "compiled_equivalence": {
+        "coordinate_pairs": 5227,
+        "rectangles": 15,
+        "predicate_comparisons": 78405,
+        "mismatches": 0,
+        "executable_sha256": "027fdb11daa1c7d85b2775387a697b5dbe9b81e0c99c727bd12293b763607c23",
+        "evidence": "Private state-after-state-key-before/summary.json; all71063 fixtures pass, with20 canonical controller slots and two isolated adjacent-byte probes"
+      },
+      "implementation_commits": [],
+      "remaining": "Bounded object0 coordinate predicate. Full input/collision/VM scheduling scope remains open."
+    },
+    {
+      "id": "F20",
+      "contract": "Raw v15 is restart flag, not named KEY latch",
+      "work_package": 6,
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent",
+      "original_addresses": [
+        "0x69de",
+        "0x4dce",
+        "0x4e0a",
+        "0x397e"
+      ],
+      "original_contract": "Actual key service writes a queued ASCII character into input buffer without changing raw v15. Confirmed restart sets v15=1; canceled restart preserves it; cycle clearing writes0. Original fixed references only restart/set and cycle/clear; two authored condition sites in logics0/1.",
+      "compiled_before": {
+        "cases": 512,
+        "mismatches": 512,
+        "executable_sha256": "027fdb11daa1c7d85b2775387a697b5dbe9b81e0c99c727bd12293b763607c23",
+        "evidence": "Private state-after-key-key-before/summary.json"
+      },
+      "compiled_equivalence": {
+        "cases": 512,
+        "mismatches": 0,
+        "executable_sha256": "ead1eb3127145d2d0faa605b7adde035e7e969b280a5266437ea4c36cb8c9980",
+        "evidence": "Private key-slots-after-key/summary.json",
+        "native_regressions": [
+          "Fresh unskipped intro/hat/sound0 trace PASS",
+          "Chapel page acknowledgement/open-door echo PASS",
+          "Modern empty/occupied slot0/manual slot1 PASS",
+          "DOS movement/save/load/version11 PASS",
+          "475 CxxTest+CE4+Snatcher62 PASS",
+          "Native cold restore/F9 RNG lifecycle matches original state transitions; three legitimate intervening draws after restart",
+          "Bell/save-load route PASS; half-swing2.92899s",
+          "Skipped and unskipped opening beach pose matches live original at100,100"
+        ],
+        "original_live_evidence": "Original STX Hatari F7/Return settled restart, and skipped/unskipped beach, all at room1 x100 y100. Both source disks unchanged; private original-live-restart-F7-settled and original-skipped-intro-restart-settled."
+      },
+      "implementation_commits": [],
+      "remaining": "Named host KEY/RESTART integration only; full have-key/event buffering remains open. Owner-requested CE F9 intentionally corresponds to original F7 restart. Original key service/raw flag writes execute; restart world/UI helpers stubbed in isolated oracle and independently exercised in live Hatari. Old lifecycle room97 expectation rejected against actual original; first original F9-action probe invalid, first F7 sample incomplete during reload, both retained."
     }
   ],
   "contracts": [
@@ -1079,21 +1152,26 @@
       "name": "get",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x0426",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — both",
+      "original_contract": "GET writes inventory location249 and preserves other entries/names",
       "ce_implementation": "&cmdGetV1",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
         "original dispatch inventory",
-        "static script-site inventory"
+        "static script-site inventory",
+        "Original M68000 execution without helper stubs",
+        "Actual compiled CE production handlers"
       ],
       "static_sites": 46,
-      "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "runtime_reachability": "Isolated actual production handlers; authored branch coverage is not inferred from static sites",
+      "coverage": "256 canonical starting locations; fixed object0",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Fixed object0 for inventory/position; invalid indices/high-word inventory, input dispatch and scheduler separate"
       ],
-      "regressions": [],
+      "regressions": [
+        "state-after-state-key-before/summary.json",
+        "key-slots-after-state/summary.json (71059 canonical fixtures, controller slots0..19)"
+      ],
       "implementation_commits": []
     },
     {
@@ -1101,21 +1179,26 @@
       "name": "drop",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x0462",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — both",
+      "original_contract": "DROP writes inventory location0 and preserves other entries/names",
       "ce_implementation": "&cmdDrop",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
         "original dispatch inventory",
-        "static script-site inventory"
+        "static script-site inventory",
+        "Original M68000 execution without helper stubs",
+        "Actual compiled CE production handlers"
       ],
       "static_sites": 45,
-      "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "runtime_reachability": "Isolated actual production handlers; authored branch coverage is not inferred from static sites",
+      "coverage": "256 canonical starting locations; fixed object0",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Fixed object0 for inventory/position; invalid indices/high-word inventory, input dispatch and scheduler separate"
       ],
-      "regressions": [],
+      "regressions": [
+        "state-after-state-key-before/summary.json",
+        "key-slots-after-state/summary.json (71059 canonical fixtures, controller slots0..19)"
+      ],
       "implementation_commits": []
     },
     {
@@ -2812,21 +2895,26 @@
       "name": "has",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x1ef2",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — both",
+      "original_contract": "HAS compares word location against249",
       "ce_implementation": "&condHasV1",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
         "original dispatch inventory",
-        "static script-site inventory"
+        "static script-site inventory",
+        "Original M68000 execution without helper stubs",
+        "Actual compiled CE production handlers"
       ],
       "static_sites": 176,
-      "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "runtime_reachability": "Isolated actual production handlers; authored branch coverage is not inferred from static sites",
+      "coverage": "All65536 canonical byte location/room pairs; fixed object0",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Fixed object0 for inventory/position; invalid indices/high-word inventory, input dispatch and scheduler separate"
       ],
-      "regressions": [],
+      "regressions": [
+        "state-after-state-key-before/summary.json",
+        "key-slots-after-state/summary.json (71059 canonical fixtures, controller slots0..19)"
+      ],
       "implementation_commits": []
     },
     {
@@ -2863,21 +2951,26 @@
       "name": "posn",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x1fe2",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — both",
+      "original_contract": "POSN compares coordinate low bytes inclusively against unsigned rectangle bytes",
       "ce_implementation": "&condPosn",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
         "original dispatch inventory",
-        "static script-site inventory"
+        "static script-site inventory",
+        "Original M68000 execution without helper stubs",
+        "Actual compiled CE production handlers"
       ],
       "static_sites": 420,
-      "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "runtime_reachability": "Isolated actual production handlers; authored branch coverage is not inferred from static sites",
+      "coverage": "5227 signed coordinate pairs x15 rectangles; object0; F19",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Fixed object0 for inventory/position; invalid indices/high-word inventory, input dispatch and scheduler separate"
       ],
-      "regressions": [],
+      "regressions": [
+        "state-after-state-key-before/summary.json",
+        "key-slots-after-state/summary.json (71059 canonical fixtures, controller slots0..19)"
+      ],
       "implementation_commits": []
     },
     {
@@ -2885,21 +2978,26 @@
       "name": "controller",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x2014",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — both",
+      "original_contract": "CONTROLLER reads nonzero byte from controller table; reset loop clears20 entries",
       "ce_implementation": "&condController",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
         "original dispatch inventory",
-        "static script-site inventory"
+        "static script-site inventory",
+        "Original M68000 execution without helper stubs",
+        "Actual compiled CE production handlers"
       ],
       "static_sites": 17,
-      "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "runtime_reachability": "Isolated actual production handlers; authored branch coverage is not inferred from static sites",
+      "coverage": "Slots0..19 xboolean0/1; TTS disabled; adjacent indices20/21 probed only as isolated bytes",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Fixed object0 for inventory/position; invalid indices/high-word inventory, input dispatch and scheduler separate"
       ],
-      "regressions": [],
+      "regressions": [
+        "state-after-state-key-before/summary.json",
+        "key-slots-after-state/summary.json (71059 canonical fixtures, controller slots0..19)"
+      ],
       "implementation_commits": []
     },
     {
@@ -2907,21 +3005,26 @@
       "name": "obj.in.room",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x2024",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — both",
+      "original_contract": "OBJ.IN.ROOM compares location low byte with a variable byte",
       "ce_implementation": "&condObjInRoom",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
         "original dispatch inventory",
-        "static script-site inventory"
+        "static script-site inventory",
+        "Original M68000 execution without helper stubs",
+        "Actual compiled CE production handlers"
       ],
       "static_sites": 0,
-      "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "runtime_reachability": "Isolated actual production handlers; authored branch coverage is not inferred from static sites",
+      "coverage": "All65536 canonical byte location/room pairs; fixed object0; high location words excluded",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Fixed object0 for inventory/position; invalid indices/high-word inventory, input dispatch and scheduler separate"
       ],
-      "regressions": [],
+      "regressions": [
+        "state-after-state-key-before/summary.json",
+        "key-slots-after-state/summary.json (71059 canonical fixtures, controller slots0..19)"
+      ],
       "implementation_commits": []
     },
     {
@@ -3048,10 +3151,14 @@
       "implementation_commits": [],
       "established_bounded_evidence": [
         "F14 fixed IF/AND/OR/NOT and next-PC /14520 cases; 3de4469f1f2",
-        "Scalar conditions1..7 and said1/2/3 /11700 cases"
+        "Scalar conditions1..7 and said1/2/3 /11700 cases",
+        "Inventory HAS/OBJ.IN.ROOM all65536 canonical byte location/room pairs; GET/DROP256 source locations",
+        "F19 position predicate5227 signed coordinate pairs x15 rectangles",
+        "20 canonical controller slots xboolean0/1"
       ],
       "remaining_qualification": [
-        "Remaining conditions, reserved-marker operands, full branch/call/return execution"
+        "HAVE.KEY event consumption; reserved control-marker operands; full branch/call/return and scheduler contexts",
+        "High-word inventory, all object indices and adjacent controller alias coherence"
       ]
     },
     {
@@ -3182,7 +3289,11 @@
         "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
       "implementation_commits": [],
-      "established_bounded_evidence": [],
+      "established_bounded_evidence": [
+        "F20 named KEY/RESTART slot sequences512 cases",
+        "Live original F7 restart/settled beach and owner-requested CE F9 lifecycle match",
+        "Controller slots0..19 boolean states; isolated handlers only"
+      ],
       "remaining_qualification": [
         "Original event types, buffering, consumption, controllers, joystick and have-key semantics"
       ]
@@ -3270,7 +3381,8 @@
       "implementation_commits": [],
       "established_bounded_evidence": [
         "Original payload-range oracle excludes RNG; file helpers stubbed",
-        "Native periodic slot0/manual protection/cold restore/F2/F5/F7/F9 regression checkpoints"
+        "Native periodic slot0/manual protection/cold restore/F2/F5/F7/F9 regression checkpoints",
+        "F20 restart raw flag and live target; native cold restore/F9 RNG checks use actual original evidence"
       ],
       "remaining_qualification": [
         "Full original state coverage, error/cancel/recovery boundaries; CE format and slot policy are intentional enhancements"
@@ -3286,7 +3398,8 @@
       ],
       "implementation_commits": [],
       "established_bounded_evidence": [
-        "Native cold start, save restore, confirmed restart and intro checkpoints"
+        "Native cold start, save restore, confirmed restart and intro checkpoints",
+        "Live original F7 and native CE F9 restart target100,100; RNG progression accounts for native draws"
       ],
       "remaining_qualification": [
         "Full initialization, shutdown, resource cleanup, disk failure/retry and restore rebuild comparison"
@@ -3551,6 +3664,25 @@
         "No original helper stubs; whole original physical and CE logical buffers restored exactly",
         "Specified list order, not live list construction/sorting or animated display publication"
       ]
+    },
+    {
+      "contract": "Canonical inventory predicates/get/drop and controller byte reads",
+      "work_package": 4,
+      "original_status": "Verified — dynamic",
+      "ce_status": "Verified equivalent",
+      "evidence": "Private state-conditions-before/summary.json; all mismatches confined to position fixtures",
+      "ce_executable_sha256": "2f452967c4ad8b2f254dbc54d69c94ace817ed9414030eb46d9ca51636cc8e0f",
+      "coverage": {
+        "canonical_inventory_pairs": 65536,
+        "get_drop_source_locations": 256,
+        "controller_byte_probes": 44
+      },
+      "limitations": [
+        "Inventory object0 only, byte locations/room variables; names/other entries unchanged",
+        "Original reset loop2bb0 establishes20 controller entries; last two probe addresses alias adjacent state and do not establish alias coherence",
+        "Canonical controller domain0..19; slots20/21 only isolated byte-read probes, no full input/event processing",
+        "Original helpers unstubbed; high-word inventory/invalid indices unqualified"
+      ]
     }
   ],
   "regression_checkpoints": [
@@ -3620,6 +3752,27 @@
       "limitations": [
         "Character streams do not qualify full console raster/pagination/input waits",
         "No owner test/release installation update or detection promotion"
+      ]
+    },
+    {
+      "candidate_sha256": "ead1eb3127145d2d0faa605b7adde035e7e969b280a5266437ea4c36cb8c9980",
+      "private_evidence_prefix": "key-slots-after- / build-unit-tests-after-key.log",
+      "passed": [
+        "71059 canonical state fixtures (65536 inventory pairs,256 get/drop,40 controller,5227 x15 position predicates)",
+        "512 key/restart slot sequences",
+        "Original live F7 restart and skip/unskipped beach target room1 x100 y100",
+        "Native cold restore/F9 RNG transition (three post-restart draws accounted by original kernel)",
+        "Unskipped intro/hat/sound0 trace",
+        "Chapel paging/full open-door echo",
+        "Modern reserved slot0/manual slot1",
+        "DOS movement/save/load/version11",
+        "475 CxxTest+CE4+Snatcher62 contracts",
+        "Bell/save-load route; half-swing2.92899s"
+      ],
+      "pending": [],
+      "limitations": [
+        "Native F9 is owner-requested; original F7 maps restart",
+        "Full input event consumption/scheduler and high system aliases remain open"
       ]
     }
   ]
