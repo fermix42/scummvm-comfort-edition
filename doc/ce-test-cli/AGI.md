@@ -3,7 +3,8 @@
 ## Original-versus-compiled-CE fixtures
 
 `agi_fixtures` is an opt-in AGI V1 test command with at most 128 fixed cases:
-`move_step`, `distance`, `speed`, and `parser`. It invokes the existing compiled
+`move_step`, `distance`, `speed`, `parser`, `room_entry`, `palette`, and `picture`.
+It invokes the existing compiled
 handlers/parser on separate fixture objects. It temporarily uses and restores
 the engine's variable/flag arrays and speed while the engine/audio are paused;
 the live dictionary is copied. It requires an initialized silent engine. No
@@ -11,6 +12,25 @@ arbitrary opcode/program, object/variable index, path or persistent state write
 is accepted. Unknown fixture kinds, out-of-byte numeric values and parser input
 over 38 bytes are rejected. These are isolated contract tests, not live-state
 editing or full subsystem integration qualification.
+
+`room_entry` exercises the production coordinate helper, not the whole room
+transition. `palette` reads the active backend palette, normalized to ST 3-bit
+components. `picture` accepts one existing resource number per request for the
+exact ST edition, decodes real resource bytes through a local production
+PictureMgr, returns both logical planes and restores the live planes. It does
+not display the picture, change the image stack or retain resource-cache edits.
+The original-versus-compiled plane corpus runner is
+`devtools/ce/agi_atarist_picture_differential.py`.
+
+`devtools/ce/test_kq2_atarist_debug.py` reaches logic 99 using the game's own
+"fast talk" command and ordinary movement. It exercises numeric input, variable
+display, indirect assignment and inventory acquisition with normal key events.
+`--original-numeric` compares entered values against captures from
+`agi_atarist_numeric_oracle.py`; no CE source formula supplies the expectations.
+Numeric input capacity is three characters (the original capacity four includes
+the terminator), with ASCII-space skipping and decimal-prefix byte conversion.
+Escape's stale-stack behavior is explicitly unqualified; CE leaves the variable
+unchanged and this difference remains pending owner acceptance.
 
 `devtools/ce/agi_atarist_differential.py` executes original M68000 cases and
 compares them with that compiled endpoint. It records executable identities,

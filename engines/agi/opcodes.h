@@ -223,6 +223,9 @@ void cmdReleaseKey(AgiGame *state, AgiEngine *vm, uint8 *p);
 void cmdAdjEgoMoveToXY(AgiGame *state, AgiEngine *vm, uint8 *p);
 
 void cmdSetSpeed(AgiGame *state, AgiEngine *vm, uint8 *p);
+void cmdGetNumST10(AgiGame *state, AgiEngine *vm, uint8 *p);
+void cmdGetObjectST10(AgiGame *state, AgiEngine *vm, uint8 *p);
+void cmdPrintVariableST10(AgiGame *state, AgiEngine *vm, uint8 *p);
 void cmdSetItemView(AgiGame *state, AgiEngine *vm, uint8 *p);
 void cmdCallV1(AgiGame *state, AgiEngine *vm, uint8 *p);
 void cmdLoadGlobalLogicV1(AgiGame *state, AgiEngine *vm, uint8 *p);

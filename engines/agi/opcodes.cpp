@@ -402,6 +402,14 @@ void AgiEngine::setupOpCodes(uint16 version) {
 		_opCodesCond[opCodeNr].functionPtr = opCodesCondTable[opCodeNr].functionPtr;
 	}
 
+	if (isKQ2AtariST10()) {
+		_opCodes[0x44].functionPtr = cmdGetNumST10;
+		_opCodes[0x45].functionPtr = cmdGetObjectST10;
+		_opCodes[0x46].functionPtr = cmdLindirectV;
+		_opCodes[0x47].functionPtr = cmdPrintVariableST10;
+		_opCodes[0x52].functionPtr = cmdSetItemView; // Original $0ff6 returns without side effects.
+	}
+
 	// Alter opcode parameters for specific games
 	if (0x2000 <= version && version < 0x3000) {
 		// AGI2 adjustments

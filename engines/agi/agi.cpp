@@ -137,6 +137,10 @@ Common::JSONValue *AgiEngine::testCLIState() {
 		for (int i = 0; i < 32; ++i)
 			variables.push_back(new JSONValue((long long)_game.vars[i]));
 		state["v1_variables"] = new JSONValue(variables);
+		JSONArray locations;
+		for (uint i = 0; i < _objects.size(); ++i)
+			locations.push_back(new JSONValue((long long)objectGetLocation(i)));
+		state["object_locations"] = new JSONValue(locations);
 		JSONArray logics;
 		for (int i = 0; i < _game.max_logics; ++i)
 			logics.push_back(new JSONValue((long long)_game.logic_list[i]));

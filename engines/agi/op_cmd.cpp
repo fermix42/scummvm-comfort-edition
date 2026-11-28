@@ -2332,6 +2332,35 @@ void cmdShakeScreen(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	vm->_gfx->shakeScreen(shakeCount);
 }
 
+void cmdGetNumST10(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
+	const int message = parameter[0] - 1;
+	if (message < 0 || message >= state->_curLogic->numTexts || !state->_curLogic->texts)
+		return;
+	if (!vm->_text->readNumberST10(state->_curLogic->texts[message])) {
+		// Original Escape consumes uninitialized caller-stack text. CE keeps
+		// the destination unchanged; this is an explicit, unqualified UI difference.
+		return;
+	}
+	const byte *input = vm->_text->_inputString;
+	while (*input == ' ')
+		++input;
+	byte value = 0;
+	while (*input >= '0' && *input <= '9')
+		value = value * 10 + *input++ - '0';
+	vm->setVar(parameter[1], value);
+}
+
+void cmdGetObjectST10(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
+	vm->objectSetLocation(vm->getVar(parameter[0]), EGO_OWNED_V1);
+}
+
+void cmdPrintVariableST10(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
+	const byte index = vm->getVar(parameter[0]);
+	const Common::String text = Common::String::format("Flag %d: %d", index, vm->getVar(index));
+	vm->testCLIRecordSystemPrint(text);
+	vm->_text->printV1Text(text.c_str());
+}
+
 void cmdSetSpeed(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	byte varNr = parameter[0];
 	byte speed = vm->getVar(varNr);

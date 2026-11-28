@@ -441,6 +441,23 @@ void TextMgr::printV1Text(const char *text) {
 	drawV1Text(_promptEnabled);
 }
 
+bool TextMgr::readNumberST10(const char *leadIn) {
+	const bool hadPrompt = _promptEnabled;
+	promptDisable();
+	_vm->testCLIRecordSystemPrint(leadIn);
+	printV1Text(leadIn);
+	_vm->cycleInnerLoopActive(CYCLE_INNERLOOP_GETNUMBER);
+	stringSet("");
+	// Original $2af8 receives capacity 4, including its terminator.
+	stringEdit(3);
+	const bool entered = stringWasEntered();
+	if (entered && _v1TextLineCount)
+		_v1TextLines[_v1TextLineCount - 1] += (const char *)_inputString;
+	_promptEnabled = hadPrompt;
+	promptRedraw();
+	return entered;
+}
+
 void TextMgr::printAt(int16 textNr, int16 textPos_Row, int16 textPos_Column, int16 text_Width) {
 	// Sierra didn't do clipping, we do it for security
 	charPos_Clip(textPos_Row, textPos_Column);
@@ -1236,7 +1253,8 @@ void TextMgr::stringKeyPress(uint16 newKey) {
 			}
 
 			if (acceptableInput) {
-				if ((_vm->_game.cycleInnerLoopType == CYCLE_INNERLOOP_GETSTRING) || ((newKey >= '0') && (newKey <= '9'))) {
+				if ((_vm->_game.cycleInnerLoopType == CYCLE_INNERLOOP_GETSTRING) ||
+				    _vm->isKQ2AtariST10() || ((newKey >= '0') && (newKey <= '9'))) {
 					// Additionally check for GETNUMBER-mode, if character is a number
 					// Sierra also did not do this
 					_inputString[_inputStringCursorPos] = newKey;

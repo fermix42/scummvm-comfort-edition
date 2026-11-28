@@ -147,23 +147,45 @@
       "id": "F04",
       "contract": "Missing commands 44â€“47 / no-op 52",
       "work_package": 4,
-      "original_status": "Verified â€” static",
-      "ce_status": "Contradicted",
+      "original_status": "Verified — both",
+      "ce_status": "Inferred",
       "evidence": "doc/ce-test-cli/AGI-ATARIST-FIDELITY-AUDIT.md",
-      "compiled_equivalence": null,
+      "compiled_equivalence": {
+        "executable_sha256": "2c5e6370b5279e27fc2e8837729a277b61ce3e95015445e20d22386b09442359",
+        "accepted_numeric_cases": 15,
+        "native_debug_commands": [
+          "show flag",
+          "set flag",
+          "get object"
+        ],
+        "evidence": "Private F04b-native/summary.json",
+        "result": "PASS"
+      },
       "implementation_commits": [],
-      "remaining": "Capture compiled pre-fix failure, correct, independently compare, regress and document"
+      "remaining": "Edition-only handlers implemented; accepted input bounded evidence passes. Escape difference pending owner acceptance; indirect alias/invalid-object boundaries, no-op direct execution and full VM scheduling remain unqualified.",
+      "compiled_before": {
+        "executable_sha256": "51194a8aa9bbe35a8bd397d4091d623e968f9d9515def6b2b1b093ba9e1117fa",
+        "evidence": "Private F04-before-native/summary.json",
+        "reachability": "Authored fast talk command, ordinary room transition, show flag; logic 99 executes unknown commands 44/47"
+      }
     },
     {
       "id": "F05",
       "contract": "Left-edge room entry",
       "work_package": 2,
       "original_status": "Verified â€” both",
-      "ce_status": "Contradicted",
+      "ce_status": "Verified equivalent",
       "evidence": "doc/ce-test-cli/AGI-ATARIST-FIDELITY-AUDIT.md",
-      "compiled_equivalence": null,
-      "implementation_commits": [],
-      "remaining": "Capture compiled pre-fix failure, correct, independently compare, regress and document",
+      "compiled_equivalence": {
+        "cases": 126,
+        "mismatches": 0,
+        "executable_sha256": "51194a8aa9bbe35a8bd397d4091d623e968f9d9515def6b2b1b093ba9e1117fa",
+        "evidence": "Private F06-core/summary.json"
+      },
+      "implementation_commits": [
+        "576b8f99d76"
+      ],
+      "remaining": "Bounded coordinates only; full room lifecycle outstanding",
       "compiled_before": {
         "cases": 126,
         "mismatches": 21,
@@ -175,11 +197,26 @@
       "contract": "Edition palette",
       "work_package": 5,
       "original_status": "Verified â€” both",
-      "ce_status": "Contradicted",
+      "ce_status": "Verified equivalent",
       "evidence": "doc/ce-test-cli/AGI-ATARIST-FIDELITY-AUDIT.md",
-      "compiled_equivalence": null,
-      "implementation_commits": [],
-      "remaining": "Capture compiled pre-fix failure, correct, independently compare, regress and document"
+      "compiled_equivalence": {
+        "cases": 1,
+        "mismatches": 0,
+        "executable_sha256": "51194a8aa9bbe35a8bd397d4091d623e968f9d9515def6b2b1b093ba9e1117fa",
+        "evidence": "Private F06-core/summary.json"
+      },
+      "implementation_commits": [
+        "01e2ec42349"
+      ],
+      "remaining": "Palette only; full graphics subsystem outstanding",
+      "compiled_before": {
+        "cases": 1,
+        "mismatching_palette_indices": [
+          4,
+          12
+        ],
+        "evidence": "Private F06-before/summary.json"
+      }
     },
     {
       "id": "F07",
@@ -2680,6 +2717,12 @@
       "status": "Intentional CE difference",
       "contract": "Host scaling/aspect and output intensity normalization; preserve logical pixels",
       "authorization": "Owner reconstruction request / CE policy"
+    },
+    {
+      "status": "Inferred",
+      "contract": "Numeric input Escape leaves destination unchanged in CE; original consumes stale caller-stack text",
+      "authorization": "Pending owner acceptance; explicitly not equivalent",
+      "original_evidence": "Private original-numeric.json; original $0ca2/$2af8/$23aa with keyboard/display helpers stubbed"
     }
   ],
   "github_pending_updates": [],
@@ -2711,6 +2754,47 @@
       "limitations": [
         "Unknown-word display stubbed in original parser oracle; native prompt checks cover the demonstrated error paths",
         "Alternate command-window UI, all said conditions and full input event ordering remain unqualified"
+      ]
+    },
+    {
+      "id": "picture.ST10.clear_decode",
+      "original_status": "Verified — dynamic",
+      "ce_status": "Verified equivalent",
+      "coverage": {
+        "resources": 101,
+        "planes": 202,
+        "pixels": 5429760,
+        "mismatches": 0
+      },
+      "methods": [
+        "Original M68000 picture decoder execution",
+        "Actual compiled CE PictureMgr decoder, real disk resources"
+      ],
+      "implementation_commits": [
+        "01e2ec42349"
+      ],
+      "executable_sha256": "51194a8aa9bbe35a8bd397d4091d623e968f9d9515def6b2b1b093ba9e1117fa",
+      "evidence": "Private F06-pictures/summary.json and original audit-verified picture planes",
+      "limitations": [
+        "Clear-and-draw only; overlays, cels, composition and redraw not qualified"
+      ]
+    },
+    {
+      "id": "numeric.ST10.accepted_entry",
+      "original_status": "Verified — dynamic",
+      "ce_status": "Verified equivalent",
+      "original_addresses": [
+        "0x0ca2",
+        "0x2af8",
+        "0x23aa"
+      ],
+      "coverage": 15,
+      "executable_sha256": "2c5e6370b5279e27fc2e8837729a277b61ce3e95015445e20d22386b09442359",
+      "evidence": "Private original-numeric.json and F04b-native/summary.json",
+      "limitations": [
+        "Original key/display helpers stubbed; CE uses native event pipeline",
+        "No claim of pixel-identical text UI",
+        "Escape deliberately excluded and pending acceptance"
       ]
     }
   ]
