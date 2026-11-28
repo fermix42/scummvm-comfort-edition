@@ -49,12 +49,12 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		if (!entry.isObject())
 			return fail("invalid_fixture_case");
 		const String kind = CETestCLI::stringField(entry, "kind");
-		if (kind != "move_step" && kind != "distance" && kind != "speed" && kind != "parser")
+		if (kind != "move_step" && kind != "distance" && kind != "speed" && kind != "parser" && kind != "room_entry")
 			return fail("unsupported_fixture");
 		if (kind == "parser" && CETestCLI::stringField(entry, "input").size() > 38)
 			return fail("fixture_input_too_long");
 		// All numeric inputs are bytes. No arbitrary object/variable indices.
-		for (const char *field : {"step", "value", "old_step", "x", "y", "x2", "y2", "width", "width2", "drawn"}) {
+		for (const char *field : {"step", "value", "old_step", "x", "y", "x2", "y2", "width", "width2", "drawn", "border"}) {
 			if (entry.hasChild(field)) {
 				JSONValue *v = entry.child(field);
 				if (!v->isIntegerNumber() || v->asIntegerNumber() < 0 || v->asIntegerNumber() > 255)
@@ -97,6 +97,14 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			byte operands[] = {0, 1, 20};
 			cmdDistance(&fixture, this, operands);
 			result["value"] = new JSONValue((long long)_game.vars[20]);
+		} else if (kind == "room_entry") {
+			ScreenObjEntry &obj = fixture.screenObjTable[0];
+			obj.xPos = CETestCLI::intField(entry, "x", 100);
+			obj.yPos = CETestCLI::intField(entry, "y", 100);
+			obj.xSize = CETestCLI::intField(entry, "width", 6);
+			positionForRoomEntry(&obj, CETestCLI::intField(entry, "border", 0), 36);
+			result["x"] = new JSONValue((long long)obj.xPos);
+			result["y"] = new JSONValue((long long)obj.yPos);
 		} else if (kind == "speed") {
 			_game.vars[20] = CETestCLI::intField(entry, "value", 0);
 			byte operands[] = {20};

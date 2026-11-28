@@ -34,6 +34,16 @@
 
 namespace Agi {
 
+void AgiEngine::positionForRoomEntry(ScreenObjEntry *ego, byte border, int16 horizon) {
+	switch (border) {
+	case 1: ego->yPos = SCRIPT_HEIGHT - 1; break;
+	case 2: ego->xPos = 0; break;
+	case 3: ego->yPos = horizon + 1; break;
+	case 4: ego->xPos = SCRIPT_WIDTH - ego->xSize; break;
+	default: break;
+	}
+}
+
 /**
  * Set up new room.
  * This function is called when ego enters a new room.
@@ -87,22 +97,7 @@ void AgiEngine::newRoom(int16 newRoomNr) {
 	loadResource(RESOURCETYPE_LOGIC, newRoomNr);
 
 	// Reposition ego in the new room
-	switch (getVar(VM_VAR_BORDER_TOUCH_EGO)) {
-	case 1:
-		screenObjEgo->yPos = SCRIPT_HEIGHT - 1;
-		break;
-	case 2:
-		screenObjEgo->xPos = 0;
-		break;
-	case 3:
-		screenObjEgo->yPos = _game.horizon + 1;
-		break;
-	case 4:
-		screenObjEgo->xPos = SCRIPT_WIDTH - screenObjEgo->xSize;
-		break;
-	default:
-		break;
-	}
+	positionForRoomEntry(screenObjEgo, getVar(VM_VAR_BORDER_TOUCH_EGO), _game.horizon);
 
 	uint16 agiVersion = getVersion();
 

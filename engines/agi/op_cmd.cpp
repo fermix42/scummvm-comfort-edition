@@ -1940,6 +1940,16 @@ void cmdDistance(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	uint16 destVarNr = parameter[2];
 	ScreenObjEntry *screenObj1 = &state->screenObjTable[objectNr1];
 	ScreenObjEntry *screenObj2 = &state->screenObjTable[objectNr2];
+	if (vm->isKQ2AtariST10()) {
+		// Original $0e24 has no drawn-state guard and stores the sum as a
+		// byte ($0eb4), including wraparound rather than V2's 254 clamp.
+		const int16 x1 = screenObj1->xPos + screenObj1->xSize / 2;
+		const int16 x2 = screenObj2->xPos + screenObj2->xSize / 2;
+		const int16 dx = x1 - x2;
+		const int16 dy = screenObj1->yPos - screenObj2->yPos;
+		vm->setVar(destVarNr, (byte)(ABS(dx) + ABS(dy)));
+		return;
+	}
 
 	int d;
 	if (screenObj1->flags & fDrawn && screenObj2->flags & fDrawn) {

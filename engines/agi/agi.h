@@ -833,6 +833,7 @@ public:
 	int runGame();
 
 	void newRoom(int16 newRoomNr);
+	void positionForRoomEntry(ScreenObjEntry *ego, byte border, int16 horizon);
 	void resetControllers();
 	void interpretCycle();
 	void playGame();

@@ -19,7 +19,7 @@ from test_kq2_atarist import enter_game
 
 
 def original_scalar(code, case):
-    from unicorn import Uc, UC_ARCH_M68K, UC_MODE_BIG_ENDIAN
+    from unicorn import Uc, UC_ARCH_M68K, UC_MODE_BIG_ENDIAN, UC_HOOK_CODE
     from unicorn.m68k_const import UC_CPU_M68K_M68000, UC_M68K_REG_SR, UC_M68K_REG_A7, UC_M68K_REG_PC
     u = Uc(UC_ARCH_M68K, UC_MODE_BIG_ENDIAN)
     u.ctl_set_cpu_model(UC_CPU_M68K_M68000)
@@ -38,6 +38,20 @@ def original_scalar(code, case):
     elif case['kind'] == 'speed':
         u.mem_write(0x8485 + 20, bytes([case['value']]))
         program = bytes([0x42, 20, 0])
+    elif case['kind'] == 'room_entry':
+        u.mem_write(0x8486, bytes([3]))
+        u.mem_write(0x8488, bytes([case['border']]))
+        for offset, field in ((4, 'x'), (6, 'y'), (0x2a, 'width')):
+            u.mem_write(0x26000 + offset, struct.pack('>H', case[field]))
+
+        def skip(cpu, address, size, unused):
+            if address in (0x6770, 0x3d3a, 0x3b24, 0x6c6c, 0x5882, 0x34f6):
+                sp = cpu.reg_read(UC_M68K_REG_A7)
+                ret = int.from_bytes(cpu.mem_read(sp, 4), 'big')
+                cpu.reg_write(UC_M68K_REG_A7, sp + 4)
+                cpu.reg_write(UC_M68K_REG_PC, ret)
+        u.hook_add(UC_HOOK_CODE, skip)
+        program = bytes([0x0b, 7, 0])
     else:
         for obj, fields in [(0, ('x', 'y', 'width')), (1, ('x2', 'y2', 'width2'))]:
             base = 0x26000 + obj * 66
@@ -54,6 +68,9 @@ def original_scalar(code, case):
                 'completion': u.mem_read(0x8485 + 22, 1)[0]}
     if case['kind'] == 'speed':
         return {'value': int.from_bytes(u.mem_read(0x9198, 2), 'big')}
+    if case['kind'] == 'room_entry':
+        x, y = struct.unpack('>hh', bytes(u.mem_read(0x26004, 4)))
+        return {'x': x, 'y': y}
     return {'value': u.mem_read(0x8485 + 20, 1)[0]}
 
 
@@ -70,7 +87,7 @@ def main():
     text, data = struct.unpack_from('>II', prg, 2)
     code = prg[28:28 + text + data]
     groups = set(args.groups.split(','))
-    assert groups <= {'move_step', 'parser', 'distance', 'speed'}
+    assert groups <= {'move_step', 'parser', 'distance', 'speed', 'room_entry'}
     cases, expected = [], []
     if 'move_step' in groups:
         for step in (0, 1, 4, 7, 20, 21, 22, 128, 255):
@@ -81,17 +98,26 @@ def main():
                     expected.append(original_scalar(code, case))
     if 'distance' in groups:
         for drawn in (0, 1):
-            for x, y in ((0, 0), (10, 100), (159, 100), (255, 255)):
-                for width, width2 in ((10, 10), (1, 7), (255, 0)):
-                    case = {'kind': 'distance', 'x': x, 'y': y, 'x2': 0, 'y2': 0,
-                            'width': width, 'width2': width2, 'drawn': drawn}
-                    cases.append(case)
-                    expected.append(original_scalar(code, case))
+            points = ((0, 0), (0, 255), (255, 0), (255, 255), (100, 167), (159, 100))
+            for x, y in points:
+                for x2, y2 in points:
+                    for width, width2 in ((10, 10), (1, 7), (255, 0)):
+                        case = {'kind': 'distance', 'x': x, 'y': y, 'x2': x2, 'y2': y2,
+                                'width': width, 'width2': width2, 'drawn': drawn}
+                        cases.append(case)
+                        expected.append(original_scalar(code, case))
     if 'speed' in groups:
         for value in range(256):
             case = {'kind': 'speed', 'value': value}
             cases.append(case)
             expected.append(original_scalar(code, case))
+    if 'room_entry' in groups:
+        for border in (0, 1, 2, 3, 4, 255):
+            for width in (0, 1, 6, 80, 159, 160, 255):
+                for x, y in ((0, 0), (100, 100), (255, 255)):
+                    case = {'kind': 'room_entry', 'border': border, 'width': width, 'x': x, 'y': y}
+                    cases.append(case)
+                    expected.append(original_scalar(code, case))
     if 'parser' in groups:
         disk = (args.game / 'kq2st1.img').read_bytes()
         dictionary = init_resource(disk, 2, True)
@@ -136,6 +162,7 @@ def main():
               'ce_executable_sha256': hashlib.sha256(args.exe.read_bytes()).hexdigest(),
               'method': 'Actual M68000 code versus actual compiled CE handlers/parser; fixed isolated fixtures',
               'limitations': ['Parser unknown-word display stubbed in original oracle',
+                              'Room-entry oracle stubs sound/resource/view/display/input-reset helpers; CE executes production position helper only',
                               'Does not qualify resource, screen, event or scheduler side effects'],
               'comparisons': comparisons}
     (args.artifacts / 'summary.json').write_text(json.dumps(result, indent=2) + '\n')
