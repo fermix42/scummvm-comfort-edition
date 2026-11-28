@@ -2365,6 +2365,9 @@ void cmdSetSpeed(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	byte varNr = parameter[0];
 	byte speed = vm->getVar(varNr);
 
+	// Original ST 1.0 $0bf0 stores zero as one in the speed word.
+	if (vm->isKQ2AtariST10() && speed == 0)
+		speed = 1;
 	vm->_game.speedLevel = speed;
 }
 

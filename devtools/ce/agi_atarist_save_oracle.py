@@ -16,7 +16,7 @@ from audit_agi_atarist import IDENTITY
 
 def capture(prg):
     from unicorn import Uc, UC_ARCH_M68K, UC_MODE_BIG_ENDIAN, UC_HOOK_CODE
-    from unicorn.m68k_const import UC_CPU_M68K_M68000, UC_M68K_REG_SR, UC_M68K_REG_A7, UC_M68K_REG_PC, UC_M68K_REG_D0
+    from unicorn.m68k_const import UC_CPU_M68K_M68000, UC_M68K_REG_SR, UC_M68K_REG_A6, UC_M68K_REG_A7, UC_M68K_REG_PC, UC_M68K_REG_D0
     text, data = struct.unpack_from('>II', prg, 2)
     u = Uc(UC_ARCH_M68K, UC_MODE_BIG_ENDIAN)
     u.ctl_set_cpu_model(UC_CPU_M68K_M68000)
@@ -27,9 +27,11 @@ def capture(prg):
     u.mem_write(0x91f0, struct.pack('>HH', 66 * 16, 128))
     u.mem_write(0x9048, struct.pack('>H', 0x1234))
     writes = []
+    payloads, reads = [], []
+    restoring = False
 
     def file_helper(cpu, address, size, unused):
-        if address not in (0x637e, 0x5d54, 0x5bbc, 0x605e):
+        if address not in (0x637e, 0x5d54, 0x5bbc, 0x605e, 0x5a4c, 0x59e2):
             return
         sp = cpu.reg_read(UC_M68K_REG_A7)
         ret = int.from_bytes(cpu.mem_read(sp, 4), 'big')
@@ -38,6 +40,19 @@ def capture(prg):
             pointer, length = struct.unpack('>IH', bytes(cpu.mem_read(sp + 8, 6)))
             writes.append({'source': hex(pointer), 'length': length,
                            'includes_rng_seed': pointer <= 0x9048 < pointer + length})
+            payloads.append(bytes(cpu.mem_read(pointer, length)))
+        elif address == 0x5d54 and restoring:
+            # Successful original file-header read; payload I/O below is
+            # supplied from the actual original serializer capture.
+            cpu.mem_write(cpu.reg_read(UC_M68K_REG_A6) - 0x1fd, b'\xff')
+        elif address in (0x5a4c, 0x59e2):
+            pointer, length_pointer = struct.unpack('>II', bytes(cpu.mem_read(sp + 8, 8)))
+            payload = payloads[len(reads)]
+            cpu.mem_write(pointer, payload)
+            cpu.mem_write(length_pointer, struct.pack('>H', len(payload)))
+            reads.append({'destination': hex(pointer), 'length': len(payload),
+                          'includes_rng_seed': pointer <= 0x9048 < pointer + len(payload)})
+            result = len(payload)
         cpu.reg_write(UC_M68K_REG_D0, result)
         cpu.reg_write(UC_M68K_REG_A7, sp + 4)
         cpu.reg_write(UC_M68K_REG_PC, ret)
@@ -49,11 +64,23 @@ def capture(prg):
     assert u.reg_read(UC_M68K_REG_PC) == 0x2ff00
     assert u.reg_read(UC_M68K_REG_D0) & 0xffff == 0
     assert len(writes) == 3
+    seed_after_save = int.from_bytes(u.mem_read(0x9048, 2), 'big')
+    restoring = True
+    u.mem_write(0x9048, struct.pack('>H', 0xabcd))
+    u.reg_write(UC_M68K_REG_A7, 0x30000)
+    u.mem_write(0x30000, struct.pack('>IH', 0x2ff00, 0))
+    u.emu_start(0x4fb4, 0x2ff00, count=100000)
+    assert u.reg_read(UC_M68K_REG_PC) == 0x2ff00
+    assert u.reg_read(UC_M68K_REG_D0) & 0xffff == 0 and len(reads) == 3
     return {'original_interpreter_sha256': IDENTITY, 'routine': '0x54dc',
-            'writes': writes, 'seed_after_save': int.from_bytes(u.mem_read(0x9048, 2), 'big'),
+            'writes': writes, 'seed_after_save': seed_after_save,
+            'restore_routine': '0x4fb4', 'reads': reads,
+            'seed_before_restore': 0xabcd,
+            'seed_after_restore': int.from_bytes(u.mem_read(0x9048, 2), 'big'),
             'limitations': ['Filename generation, file create/write/close stubbed',
                             'Synthetic valid object/inventory buffer sizes',
-                            'Does not qualify restore or full-system persistence']}
+                            'Restore header and payload file reads stubbed with original serialized bytes',
+                            'Does not qualify post-restore resource rebuild or full-system persistence']}
 
 
 def main():

@@ -223,11 +223,16 @@
       "contract": "Zero speed storage",
       "work_package": 7,
       "original_status": "Verified — both",
-      "ce_status": "Contradicted",
+      "ce_status": "Verified equivalent",
       "evidence": "doc/ce-test-cli/AGI-ATARIST-FIDELITY-AUDIT.md",
-      "compiled_equivalence": null,
+      "compiled_equivalence": {
+        "cases": 256,
+        "mismatches": 0,
+        "executable_sha256": "35ce6e289091a67dbf6f9de3be248ae4c286a56d77a4cd7897509f734813b79d",
+        "evidence": "Private F07-core/summary.json; all 3196 core cases pass"
+      },
       "implementation_commits": [],
-      "remaining": "Capture compiled pre-fix failure, correct, independently compare, regress and document"
+      "remaining": "Stored speed byte contract qualified; full timer/cadence subsystem remains open"
     },
     {
       "id": "F08",
