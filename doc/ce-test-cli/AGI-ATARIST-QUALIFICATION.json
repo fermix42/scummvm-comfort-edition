@@ -255,8 +255,10 @@
         "executable_sha256": "2a06535011288ecf3fcd27980383fa24baca6a2f4204770ec426b24befbb6946",
         "evidence": "Private F08-all-consumers/summary.json; F08-core all 3196 pass; F08-DOS PASS"
       },
-      "implementation_commits": [],
-      "remaining": "Controlled-seed generator/consumers qualified within matrix. Full scheduler interleaving, ego motion side effects and native persistence/restart integration still require qualification.",
+      "implementation_commits": [
+        "cd3735ba2fb"
+      ],
+      "remaining": "Full scheduler interleaving, ego motion side effects, alternative restart/restore paths and lifecycle boundaries remain unqualified.",
       "original_additional_evidence": {
         "tool": "devtools/ce/agi_atarist_rng_oracle.py",
         "evidence": "Private original-rng-follow.json and original-save-restore-ranges.json",
@@ -271,6 +273,12 @@
         "mismatches": 4073,
         "executable_sha256": "25929a9d8aebc7a1d1d8e447c8abd59d54676c225e2defa971b270b3d89ec3a1",
         "evidence": "Private F08-script-before/summary.json"
+      },
+      "native_lifecycle": {
+        "result": "PASS",
+        "evidence": "Private RNG-native-lifecycle2/summary.json",
+        "ce_executable_sha256": "c35c2c81ab352b36ab3bff5e1fed59b44b70e9cbdaf3de252d2397bf9b7b3316",
+        "scope": "Cold restore retains fresh-process current seed rather than saved seed; F9 confirmed restart retains seed; zero intervening raw draws in both observed cases"
       }
     }
   ],
@@ -280,176 +288,216 @@
       "name": "increment",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x0064",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — dynamic",
+      "original_contract": "Increment variable if below 250; values 250..255 remain unchanged.",
       "ce_implementation": "&cmdIncrement",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Original M68000 dispatch execution",
+        "Actual compiled CE dispatch handlers in fixed isolated suite"
       ],
       "static_sites": 4,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "388 input pairs; 7372 total suite comparisons; all 256 variable bytes compared after each command; condition return value compared",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Operands fixed at variables 20/21; indirect destinations cover all bytes, with selected source alias cases",
+        "Does not qualify script decoding/control flow/scheduling"
       ],
-      "regressions": [],
-      "implementation_commits": []
+      "regressions": [
+        "devtools/ce/agi_atarist_vm_differential.py"
+      ],
+      "implementation_commits": [],
+      "evidence": "Private VM-scalar/summary.json",
+      "ce_executable_sha256": "c35c2c81ab352b36ab3bff5e1fed59b44b70e9cbdaf3de252d2397bf9b7b3316"
     },
     {
       "id": "commands.02",
       "name": "decrement",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x009c",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — dynamic",
+      "original_contract": "Decrement variable unless already zero.",
       "ce_implementation": "&cmdDecrement",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Original M68000 dispatch execution",
+        "Actual compiled CE dispatch handlers in fixed isolated suite"
       ],
       "static_sites": 73,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "388 input pairs; 7372 total suite comparisons; all 256 variable bytes compared after each command; condition return value compared",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Operands fixed at variables 20/21; indirect destinations cover all bytes, with selected source alias cases",
+        "Does not qualify script decoding/control flow/scheduling"
       ],
-      "regressions": [],
-      "implementation_commits": []
+      "regressions": [
+        "devtools/ce/agi_atarist_vm_differential.py"
+      ],
+      "implementation_commits": [],
+      "evidence": "Private VM-scalar/summary.json",
+      "ce_executable_sha256": "c35c2c81ab352b36ab3bff5e1fed59b44b70e9cbdaf3de252d2397bf9b7b3316"
     },
     {
       "id": "commands.03",
       "name": "assignn",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x00ca",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — dynamic",
+      "original_contract": "Assign immediate byte to operand variable.",
       "ce_implementation": "&cmdAssignN",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Original M68000 dispatch execution",
+        "Actual compiled CE dispatch handlers in fixed isolated suite"
       ],
       "static_sites": 524,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "388 input pairs; 7372 total suite comparisons; all 256 variable bytes compared after each command; condition return value compared",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Operands fixed at variables 20/21; indirect destinations cover all bytes, with selected source alias cases",
+        "Does not qualify script decoding/control flow/scheduling"
       ],
-      "regressions": [],
-      "implementation_commits": []
+      "regressions": [
+        "devtools/ce/agi_atarist_vm_differential.py"
+      ],
+      "implementation_commits": [],
+      "evidence": "Private VM-scalar/summary.json",
+      "ce_executable_sha256": "c35c2c81ab352b36ab3bff5e1fed59b44b70e9cbdaf3de252d2397bf9b7b3316"
     },
     {
       "id": "commands.04",
       "name": "assignv",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x00e8",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — dynamic",
+      "original_contract": "Assign source-variable byte to destination variable.",
       "ce_implementation": "&cmdAssignV",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Original M68000 dispatch execution",
+        "Actual compiled CE dispatch handlers in fixed isolated suite"
       ],
       "static_sites": 20,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "388 input pairs; 7372 total suite comparisons; all 256 variable bytes compared after each command; condition return value compared",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Operands fixed at variables 20/21; indirect destinations cover all bytes, with selected source alias cases",
+        "Does not qualify script decoding/control flow/scheduling"
       ],
-      "regressions": [],
-      "implementation_commits": []
+      "regressions": [
+        "devtools/ce/agi_atarist_vm_differential.py"
+      ],
+      "implementation_commits": [],
+      "evidence": "Private VM-scalar/summary.json",
+      "ce_executable_sha256": "c35c2c81ab352b36ab3bff5e1fed59b44b70e9cbdaf3de252d2397bf9b7b3316"
     },
     {
       "id": "commands.05",
       "name": "addn",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x0118",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — dynamic",
+      "original_contract": "Add immediate modulo 256.",
       "ce_implementation": "&cmdAddN",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Original M68000 dispatch execution",
+        "Actual compiled CE dispatch handlers in fixed isolated suite"
       ],
       "static_sites": 107,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "388 input pairs; 7372 total suite comparisons; all 256 variable bytes compared after each command; condition return value compared",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Operands fixed at variables 20/21; indirect destinations cover all bytes, with selected source alias cases",
+        "Does not qualify script decoding/control flow/scheduling"
       ],
-      "regressions": [],
-      "implementation_commits": []
+      "regressions": [
+        "devtools/ce/agi_atarist_vm_differential.py"
+      ],
+      "implementation_commits": [],
+      "evidence": "Private VM-scalar/summary.json",
+      "ce_executable_sha256": "c35c2c81ab352b36ab3bff5e1fed59b44b70e9cbdaf3de252d2397bf9b7b3316"
     },
     {
       "id": "commands.06",
       "name": "addv",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x0154",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — dynamic",
+      "original_contract": "Add source-variable byte modulo 256.",
       "ce_implementation": "&cmdAddV",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Original M68000 dispatch execution",
+        "Actual compiled CE dispatch handlers in fixed isolated suite"
       ],
       "static_sites": 6,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "388 input pairs; 7372 total suite comparisons; all 256 variable bytes compared after each command; condition return value compared",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Operands fixed at variables 20/21; indirect destinations cover all bytes, with selected source alias cases",
+        "Does not qualify script decoding/control flow/scheduling"
       ],
-      "regressions": [],
-      "implementation_commits": []
+      "regressions": [
+        "devtools/ce/agi_atarist_vm_differential.py"
+      ],
+      "implementation_commits": [],
+      "evidence": "Private VM-scalar/summary.json",
+      "ce_executable_sha256": "c35c2c81ab352b36ab3bff5e1fed59b44b70e9cbdaf3de252d2397bf9b7b3316"
     },
     {
       "id": "commands.07",
       "name": "subn",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x01a2",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — dynamic",
+      "original_contract": "Subtract immediate modulo 256.",
       "ce_implementation": "&cmdSubN",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Original M68000 dispatch execution",
+        "Actual compiled CE dispatch handlers in fixed isolated suite"
       ],
       "static_sites": 45,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "388 input pairs; 7372 total suite comparisons; all 256 variable bytes compared after each command; condition return value compared",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Operands fixed at variables 20/21; indirect destinations cover all bytes, with selected source alias cases",
+        "Does not qualify script decoding/control flow/scheduling"
       ],
-      "regressions": [],
-      "implementation_commits": []
+      "regressions": [
+        "devtools/ce/agi_atarist_vm_differential.py"
+      ],
+      "implementation_commits": [],
+      "evidence": "Private VM-scalar/summary.json",
+      "ce_executable_sha256": "c35c2c81ab352b36ab3bff5e1fed59b44b70e9cbdaf3de252d2397bf9b7b3316"
     },
     {
       "id": "commands.08",
       "name": "subv",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x01de",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — dynamic",
+      "original_contract": "Subtract source-variable byte modulo 256.",
       "ce_implementation": "&cmdSubV",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Original M68000 dispatch execution",
+        "Actual compiled CE dispatch handlers in fixed isolated suite"
       ],
       "static_sites": 47,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "388 input pairs; 7372 total suite comparisons; all 256 variable bytes compared after each command; condition return value compared",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Operands fixed at variables 20/21; indirect destinations cover all bytes, with selected source alias cases",
+        "Does not qualify script decoding/control flow/scheduling"
       ],
-      "regressions": [],
-      "implementation_commits": []
+      "regressions": [
+        "devtools/ce/agi_atarist_vm_differential.py"
+      ],
+      "implementation_commits": [],
+      "evidence": "Private VM-scalar/summary.json",
+      "ce_executable_sha256": "c35c2c81ab352b36ab3bff5e1fed59b44b70e9cbdaf3de252d2397bf9b7b3316"
     },
     {
       "id": "commands.09",
@@ -1578,66 +1626,81 @@
       "name": "set.v",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x0b28",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — dynamic",
+      "original_contract": "Set operand variable to 1.",
       "ce_implementation": "&cmdSetV",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Original M68000 dispatch execution",
+        "Actual compiled CE dispatch handlers in fixed isolated suite"
       ],
       "static_sites": 407,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "388 input pairs; 7372 total suite comparisons; all 256 variable bytes compared after each command; condition return value compared",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Operands fixed at variables 20/21; indirect destinations cover all bytes, with selected source alias cases",
+        "Does not qualify script decoding/control flow/scheduling"
       ],
-      "regressions": [],
-      "implementation_commits": []
+      "regressions": [
+        "devtools/ce/agi_atarist_vm_differential.py"
+      ],
+      "implementation_commits": [],
+      "evidence": "Private VM-scalar/summary.json",
+      "ce_executable_sha256": "c35c2c81ab352b36ab3bff5e1fed59b44b70e9cbdaf3de252d2397bf9b7b3316"
     },
     {
       "id": "commands.3d",
       "name": "reset.v",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x0b42",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — dynamic",
+      "original_contract": "Set operand variable to 0.",
       "ce_implementation": "&cmdResetV",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Original M68000 dispatch execution",
+        "Actual compiled CE dispatch handlers in fixed isolated suite"
       ],
       "static_sites": 643,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "388 input pairs; 7372 total suite comparisons; all 256 variable bytes compared after each command; condition return value compared",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Operands fixed at variables 20/21; indirect destinations cover all bytes, with selected source alias cases",
+        "Does not qualify script decoding/control flow/scheduling"
       ],
-      "regressions": [],
-      "implementation_commits": []
+      "regressions": [
+        "devtools/ce/agi_atarist_vm_differential.py"
+      ],
+      "implementation_commits": [],
+      "evidence": "Private VM-scalar/summary.json",
+      "ce_executable_sha256": "c35c2c81ab352b36ab3bff5e1fed59b44b70e9cbdaf3de252d2397bf9b7b3316"
     },
     {
       "id": "commands.3e",
       "name": "toggle.v",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x0b5a",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — dynamic",
+      "original_contract": "XOR operand variable with 1, preserving higher bits.",
       "ce_implementation": "&cmdToggleV",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Original M68000 dispatch execution",
+        "Actual compiled CE dispatch handlers in fixed isolated suite"
       ],
       "static_sites": 0,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "388 input pairs; 7372 total suite comparisons; all 256 variable bytes compared after each command; condition return value compared",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Operands fixed at variables 20/21; indirect destinations cover all bytes, with selected source alias cases",
+        "Does not qualify script decoding/control flow/scheduling"
       ],
-      "regressions": [],
-      "implementation_commits": []
+      "regressions": [
+        "devtools/ce/agi_atarist_vm_differential.py"
+      ],
+      "implementation_commits": [],
+      "evidence": "Private VM-scalar/summary.json",
+      "ce_executable_sha256": "c35c2c81ab352b36ab3bff5e1fed59b44b70e9cbdaf3de252d2397bf9b7b3316"
     },
     {
       "id": "commands.3f",
@@ -1768,7 +1831,7 @@
       "original_address": "0x0ca2",
       "original_status": "Inferred",
       "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
-      "ce_implementation": "&cmdUnknown",
+      "ce_implementation": "Exact-edition setupOpCodes override (d73a23fdc69)",
       "ce_status": "Unsupported",
       "methods": [
         "original dispatch inventory",
@@ -1778,7 +1841,8 @@
       "runtime_reachability": "Not established by static presence",
       "coverage": "No full semantic equivalence claim",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Audit source-model checks are not compiled CE execution",
+        "Accepted-input/authored-debug bounded integration evidence exists; full boundaries not qualified"
       ],
       "regressions": [],
       "implementation_commits": []
@@ -1790,7 +1854,7 @@
       "original_address": "0x0cfa",
       "original_status": "Inferred",
       "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
-      "ce_implementation": "&cmdUnknown",
+      "ce_implementation": "Exact-edition setupOpCodes override (d73a23fdc69)",
       "ce_status": "Unsupported",
       "methods": [
         "original dispatch inventory",
@@ -1800,7 +1864,8 @@
       "runtime_reachability": "Not established by static presence",
       "coverage": "No full semantic equivalence claim",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Audit source-model checks are not compiled CE execution",
+        "Accepted-input/authored-debug bounded integration evidence exists; full boundaries not qualified"
       ],
       "regressions": [],
       "implementation_commits": []
@@ -1810,22 +1875,27 @@
       "name": "assign.v",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x0d2a",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — dynamic",
+      "original_contract": "Read destination index from first variable and value from second variable, then store v[v[a]]=v[b].",
       "ce_implementation": "&cmdUnknown",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Original M68000 dispatch execution",
+        "Actual compiled CE dispatch handlers in fixed isolated suite"
       ],
       "static_sites": 1,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "388 input pairs; 7372 total suite comparisons; all 256 variable bytes compared after each command; condition return value compared",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Operands fixed at variables 20/21; indirect destinations cover all bytes, with selected source alias cases",
+        "Does not qualify script decoding/control flow/scheduling"
       ],
-      "regressions": [],
-      "implementation_commits": []
+      "regressions": [
+        "devtools/ce/agi_atarist_vm_differential.py"
+      ],
+      "implementation_commits": [],
+      "evidence": "Private VM-scalar/summary.json",
+      "ce_executable_sha256": "c35c2c81ab352b36ab3bff5e1fed59b44b70e9cbdaf3de252d2397bf9b7b3316"
     },
     {
       "id": "commands.47",
@@ -1834,7 +1904,7 @@
       "original_address": "0x0d6c",
       "original_status": "Inferred",
       "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
-      "ce_implementation": "&cmdUnknown",
+      "ce_implementation": "Exact-edition setupOpCodes override (d73a23fdc69)",
       "ce_status": "Unsupported",
       "methods": [
         "original dispatch inventory",
@@ -1844,7 +1914,8 @@
       "runtime_reachability": "Not established by static presence",
       "coverage": "No full semantic equivalence claim",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Audit source-model checks are not compiled CE execution",
+        "Accepted-input/authored-debug bounded integration evidence exists; full boundaries not qualified"
       ],
       "regressions": [],
       "implementation_commits": []
@@ -2088,7 +2159,7 @@
       "original_address": "0x0ff6",
       "original_status": "Inferred",
       "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
-      "ce_implementation": "&cmdUnknown",
+      "ce_implementation": "Exact-edition setupOpCodes override (d73a23fdc69)",
       "ce_status": "Unsupported",
       "methods": [
         "original dispatch inventory",
@@ -2098,7 +2169,8 @@
       "runtime_reachability": "Not established by static presence",
       "coverage": "No full semantic equivalence claim",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Audit source-model checks are not compiled CE execution",
+        "Accepted-input/authored-debug bounded integration evidence exists; full boundaries not qualified"
       ],
       "regressions": [],
       "implementation_commits": []
@@ -2218,154 +2290,189 @@
       "name": "equaln",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x1e4e",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — dynamic",
+      "original_contract": "Unsigned variable equals immediate.",
       "ce_implementation": "&condEqual",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Original M68000 dispatch execution",
+        "Actual compiled CE dispatch handlers in fixed isolated suite"
       ],
       "static_sites": 815,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "388 input pairs; 7372 total suite comparisons; all 256 variable bytes compared after each command; condition return value compared",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Operands fixed at variables 20/21; indirect destinations cover all bytes, with selected source alias cases",
+        "Does not qualify script decoding/control flow/scheduling"
       ],
-      "regressions": [],
-      "implementation_commits": []
+      "regressions": [
+        "devtools/ce/agi_atarist_vm_differential.py"
+      ],
+      "implementation_commits": [],
+      "evidence": "Private VM-scalar/summary.json",
+      "ce_executable_sha256": "c35c2c81ab352b36ab3bff5e1fed59b44b70e9cbdaf3de252d2397bf9b7b3316"
     },
     {
       "id": "conditions.02",
       "name": "equalv",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x1e64",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — dynamic",
+      "original_contract": "Unsigned variable equals source variable.",
       "ce_implementation": "&condEqualV",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Original M68000 dispatch execution",
+        "Actual compiled CE dispatch handlers in fixed isolated suite"
       ],
       "static_sites": 6,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "388 input pairs; 7372 total suite comparisons; all 256 variable bytes compared after each command; condition return value compared",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Operands fixed at variables 20/21; indirect destinations cover all bytes, with selected source alias cases",
+        "Does not qualify script decoding/control flow/scheduling"
       ],
-      "regressions": [],
-      "implementation_commits": []
+      "regressions": [
+        "devtools/ce/agi_atarist_vm_differential.py"
+      ],
+      "implementation_commits": [],
+      "evidence": "Private VM-scalar/summary.json",
+      "ce_executable_sha256": "c35c2c81ab352b36ab3bff5e1fed59b44b70e9cbdaf3de252d2397bf9b7b3316"
     },
     {
       "id": "conditions.03",
       "name": "lessn",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x1e7e",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — dynamic",
+      "original_contract": "Unsigned variable less than immediate.",
       "ce_implementation": "&condLess",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Original M68000 dispatch execution",
+        "Actual compiled CE dispatch handlers in fixed isolated suite"
       ],
       "static_sites": 137,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "388 input pairs; 7372 total suite comparisons; all 256 variable bytes compared after each command; condition return value compared",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Operands fixed at variables 20/21; indirect destinations cover all bytes, with selected source alias cases",
+        "Does not qualify script decoding/control flow/scheduling"
       ],
-      "regressions": [],
-      "implementation_commits": []
+      "regressions": [
+        "devtools/ce/agi_atarist_vm_differential.py"
+      ],
+      "implementation_commits": [],
+      "evidence": "Private VM-scalar/summary.json",
+      "ce_executable_sha256": "c35c2c81ab352b36ab3bff5e1fed59b44b70e9cbdaf3de252d2397bf9b7b3316"
     },
     {
       "id": "conditions.04",
       "name": "lessv",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x1e94",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — dynamic",
+      "original_contract": "Unsigned variable less than source variable.",
       "ce_implementation": "&condLessV",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Original M68000 dispatch execution",
+        "Actual compiled CE dispatch handlers in fixed isolated suite"
       ],
       "static_sites": 0,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "388 input pairs; 7372 total suite comparisons; all 256 variable bytes compared after each command; condition return value compared",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Operands fixed at variables 20/21; indirect destinations cover all bytes, with selected source alias cases",
+        "Does not qualify script decoding/control flow/scheduling"
       ],
-      "regressions": [],
-      "implementation_commits": []
+      "regressions": [
+        "devtools/ce/agi_atarist_vm_differential.py"
+      ],
+      "implementation_commits": [],
+      "evidence": "Private VM-scalar/summary.json",
+      "ce_executable_sha256": "c35c2c81ab352b36ab3bff5e1fed59b44b70e9cbdaf3de252d2397bf9b7b3316"
     },
     {
       "id": "conditions.05",
       "name": "greatern",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x1eae",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — dynamic",
+      "original_contract": "Unsigned variable greater than immediate.",
       "ce_implementation": "&condGreater",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Original M68000 dispatch execution",
+        "Actual compiled CE dispatch handlers in fixed isolated suite"
       ],
       "static_sites": 137,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "388 input pairs; 7372 total suite comparisons; all 256 variable bytes compared after each command; condition return value compared",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Operands fixed at variables 20/21; indirect destinations cover all bytes, with selected source alias cases",
+        "Does not qualify script decoding/control flow/scheduling"
       ],
-      "regressions": [],
-      "implementation_commits": []
+      "regressions": [
+        "devtools/ce/agi_atarist_vm_differential.py"
+      ],
+      "implementation_commits": [],
+      "evidence": "Private VM-scalar/summary.json",
+      "ce_executable_sha256": "c35c2c81ab352b36ab3bff5e1fed59b44b70e9cbdaf3de252d2397bf9b7b3316"
     },
     {
       "id": "conditions.06",
       "name": "greaterv",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x1ec4",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — dynamic",
+      "original_contract": "Unsigned variable greater than source variable.",
       "ce_implementation": "&condGreaterV",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Original M68000 dispatch execution",
+        "Actual compiled CE dispatch handlers in fixed isolated suite"
       ],
       "static_sites": 0,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "388 input pairs; 7372 total suite comparisons; all 256 variable bytes compared after each command; condition return value compared",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Operands fixed at variables 20/21; indirect destinations cover all bytes, with selected source alias cases",
+        "Does not qualify script decoding/control flow/scheduling"
       ],
-      "regressions": [],
-      "implementation_commits": []
+      "regressions": [
+        "devtools/ce/agi_atarist_vm_differential.py"
+      ],
+      "implementation_commits": [],
+      "evidence": "Private VM-scalar/summary.json",
+      "ce_executable_sha256": "c35c2c81ab352b36ab3bff5e1fed59b44b70e9cbdaf3de252d2397bf9b7b3316"
     },
     {
       "id": "conditions.07",
       "name": "isset",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x1ede",
-      "original_status": "Inferred",
-      "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
+      "original_status": "Verified — dynamic",
+      "original_contract": "Operand variable is nonzero.",
       "ce_implementation": "&condIsSetV1",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
-        "original dispatch inventory",
-        "static script-site inventory"
+        "Original M68000 dispatch execution",
+        "Actual compiled CE dispatch handlers in fixed isolated suite"
       ],
       "static_sites": 962,
       "runtime_reachability": "Not established by static presence",
-      "coverage": "No full semantic equivalence claim",
+      "coverage": "388 input pairs; 7372 total suite comparisons; all 256 variable bytes compared after each command; condition return value compared",
       "limitations": [
-        "Audit source-model checks are not compiled CE execution"
+        "Operands fixed at variables 20/21; indirect destinations cover all bytes, with selected source alias cases",
+        "Does not qualify script decoding/control flow/scheduling"
       ],
-      "regressions": [],
-      "implementation_commits": []
+      "regressions": [
+        "devtools/ce/agi_atarist_vm_differential.py"
+      ],
+      "implementation_commits": [],
+      "evidence": "Private VM-scalar/summary.json",
+      "ce_executable_sha256": "c35c2c81ab352b36ab3bff5e1fed59b44b70e9cbdaf3de252d2397bf9b7b3316"
     },
     {
       "id": "conditions.08",

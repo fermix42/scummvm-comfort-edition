@@ -132,6 +132,10 @@ Common::JSONValue *AgiEngine::testCLIState() {
 	state["can_load"] = new JSONValue(canLoadGameStateCurrently());
 	state["last_print"] = new JSONValue(_testCLILastPrint);
 	state["print_serial"] = new JSONValue((long long)_testCLIPrintSerial);
+	if (isKQ2AtariST10()) {
+		state["st_rng_seed"] = new JSONValue((long long)_stRandom.state());
+		state["st_rng_draws"] = new JSONValue((long long)_stRandom.draws());
+	}
 	if (getVersion() < 0x2000) {
 		JSONArray variables;
 		for (int i = 0; i < 32; ++i)

@@ -62,7 +62,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		if (!entry.isObject())
 			return fail("invalid_fixture_case");
 		const String kind = CETestCLI::stringField(entry, "kind");
-		if (kind != "move_step" && kind != "distance" && kind != "speed" && kind != "parser" && kind != "room_entry" && kind != "palette" && kind != "picture" && kind != "rng_script" && kind != "rng_raw" && kind != "rng_direction" && kind != "rng_startup" && kind != "rng_wander" && kind != "rng_follow")
+		if (kind != "move_step" && kind != "distance" && kind != "speed" && kind != "parser" && kind != "room_entry" && kind != "palette" && kind != "picture" && kind != "rng_script" && kind != "rng_raw" && kind != "rng_direction" && kind != "rng_startup" && kind != "rng_wander" && kind != "rng_follow" && kind != "scalar_vm")
 			return fail("unsupported_fixture");
 		if (kind.hasPrefix("rng_") && (!entry.hasChild("seed") || !entry.child("seed")->isIntegerNumber() ||
 		    entry.child("seed")->asIntegerNumber() < 0 || entry.child("seed")->asIntegerNumber() > 65535))
@@ -70,7 +70,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		if (kind == "parser" && CETestCLI::stringField(entry, "input").size() > 38)
 			return fail("fixture_input_too_long");
 		// All numeric inputs are bytes. No arbitrary object/variable indices.
-		for (const char *field : {"step", "value", "old_step", "x", "y", "x2", "y2", "width", "width2", "drawn", "border", "resource", "old_count", "stationary"}) {
+		for (const char *field : {"step", "value", "value2", "old_step", "x", "y", "x2", "y2", "width", "width2", "drawn", "border", "resource", "old_count", "stationary"}) {
 			if (entry.hasChild(field)) {
 				JSONValue *v = entry.child(field);
 				if (!v->isIntegerNumber() || v->asIntegerNumber() < 0 || v->asIntegerNumber() > 255)
@@ -84,7 +84,37 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		memset(_game.flags, 0, sizeof(_game.flags));
 		JSONObject result;
 		result["kind"] = new JSONValue(kind);
-		if (kind.hasPrefix("rng_")) {
+		if (kind == "scalar_vm") {
+			if (!isKQ2AtariST10()) {
+				delete result["kind"];
+				return fail("fixture_requires_exact_st_edition");
+			}
+			const byte a = CETestCLI::intField(entry, "value", 0);
+			const byte b = CETestCLI::intField(entry, "value2", 0);
+			// Fixed contract suite, never a caller-selected opcode or program.
+			for (byte op : {1, 2, 3, 4, 5, 6, 7, 8, 0x3c, 0x3d, 0x3e, 0x46}) {
+				memset(_game.vars, 0, sizeof(_game.vars));
+				_game.vars[20] = a;
+				_game.vars[21] = b;
+				byte operands[] = {20, byte(op == 3 || op == 5 || op == 7 ? b : 21)};
+				_opCodes[op].functionPtr(&fixture, this, operands);
+				String variables;
+				const char *hex = "0123456789abcdef";
+				for (byte value : _game.vars) {
+					variables += hex[value >> 4];
+					variables += hex[value & 15];
+				}
+				result[String::format("command_%02x", op)] = new JSONValue(variables);
+			}
+			for (byte op = 1; op <= 7; ++op) {
+				memset(_game.vars, 0, sizeof(_game.vars));
+				_game.vars[20] = a;
+				_game.vars[21] = b;
+				byte operands[] = {20, byte(op == 1 || op == 3 || op == 5 ? b : 21)};
+				_opCodesCond[op].functionPtr(&fixture, this, operands);
+				result[String::format("condition_%02x", op)] = new JSONValue(fixture.testResult);
+			}
+		} else if (kind.hasPrefix("rng_")) {
 			_stRandom.setState(CETestCLI::intField(entry, "seed", 0));
 			JSONArray values, seeds, draws;
 			byte operands[] = {20};
