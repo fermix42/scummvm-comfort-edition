@@ -81,6 +81,11 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		RestoreRegistry(ST10ObjectRegistry &r) : registry(r), saved(r) {}
 		~RestoreRegistry() { registry = saved; }
 	} restoreRegistry(_st10Objects);
+	struct RestoreBuiltinLatch {
+		bool &latch; bool saved;
+		RestoreBuiltinLatch(bool &value) : latch(value), saved(value) {}
+		~RestoreBuiltinLatch() { latch = saved; }
+	} restoreBuiltinLatch(_st10SoundToggleReady);
 	struct RestoreVariables {
 		AgiGame &game;
 		byte vars[MAX_VARS], flags[MAX_FLAGS];
@@ -120,7 +125,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		const String kind = CETestCLI::stringField(entry, "kind");
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
 			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm", "vm_program", "sound_alias", "sound_sequence", "resource_body", "input_drain", "logic_decode", "logic_load_program", "inventory_data", "add_to_pic",
-			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "condition_markers", "sound_driver", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
+			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "condition_markers", "sound_driver", "sound_warm", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
 			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "fix_position", "collision", "priority_check", "rng_motion_phase", "registry_lifecycle", "movement_frames", "movement_scheduler", "movement_persistence", "movement_reject_load", "direction_input", "relocation_search", "geometry_safety", "sprite_geometry"};
 		bool known = false;
 		for (const char *name : kinds)
@@ -1346,6 +1351,43 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 				matches.push_back(new JSONValue(fixture.testResult));
 			}
 			result["matches"] = new JSONValue(matches);
+		} else if (kind == "sound_warm") {
+			const int pair = CETestCLI::intField(entry, "resource", -1);
+			const int warm = CETestCLI::intField(entry, "value", 2);
+			const int mode = CETestCLI::intField(entry, "value2", 0);
+			if (!isKQ2AtariST10() || cases->countChildren() != 1 || pair < 0 || pair > 2 ||
+				(warm != 2 && warm != 17) || mode < 0 || mode > 2) {
+				delete result["kind"]; return fail("invalid_warm_sound_fixture");
+			}
+			struct WarmDriver : AtariSTSoundDriver {
+				uint32 absoluteTick = 0; String trace;
+				void writeRegister(byte reg, byte value) override {
+					const char *hex = "0123456789abcdef";
+					const byte record[] = {byte(absoluteTick >> 24), byte(absoluteTick >> 16), byte(absoluteTick >> 8), byte(absoluteTick), reg, value};
+					for (byte b : record) { trace += hex[b >> 4]; trace += hex[b & 15]; }
+				}
+			} driver;
+			const byte pairs[][2] = {{0,1},{1,0},{30,0}};
+			for (uint phase = 0; phase < 2; ++phase) {
+				AgiDir directory = _game.dirSound[pairs[pair][phase]];
+				byte *data = _loader->loadVolumeResource(&directory);
+				if (!data) { delete result["kind"]; return fail("warm_sound_load_failed"); }
+				driver.start(data, directory.len); free(data);
+				if (!phase) {
+					for (int tick = 1; tick <= warm; ++tick) { driver.absoluteTick = tick; driver.tick(true); }
+				} else {
+					for (int tick = 1; tick < 30000 && driver._state; ++tick) {
+						driver.absoluteTick = warm + tick;
+						if (mode == 2 && tick == 17) driver.requestStop();
+						driver.tick(!(mode == 1 && tick >= 4 && tick <= 8));
+					}
+				}
+			}
+			if (driver._state) { delete result["kind"]; return fail("warm_sound_tick_limit"); }
+			String registers; const char *hex = "0123456789abcdef";
+			for (byte reg : driver._regs) { registers += hex[reg >> 4]; registers += hex[reg & 15]; }
+			result["trace"] = new JSONValue(driver.trace); result["registers"] = new JSONValue(registers);
+			result["silence_tick"] = new JSONValue((long long)driver.absoluteTick);
 		} else if (kind == "sound_driver") {
 			const int nr = CETestCLI::intField(entry, "resource", -1);
 			const int enabled = CETestCLI::intField(entry, "value", 1);

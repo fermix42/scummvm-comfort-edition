@@ -343,6 +343,22 @@ uint16 AgiEngine::processAGIEvents() {
 		if (_menu->delayedExecuteActive()) {
 			_menu->execute();
 		}
+		if (isKQ2AtariST10() && _text->promptIsEnabled()) {
+			// Original $2c54..$2cca runs after the translated queue drains.
+			// A held controller does not toggle again until an absent service.
+			if (!_game.controllerOccurred[17]) {
+				_st10SoundToggleReady = true;
+			} else if (_st10SoundToggleReady) {
+				const bool enabled = getFlag(VM_FLAG_SOUND_ON);
+				if (enabled) _sound->stopSound();
+				setFlag(VM_FLAG_SOUND_ON, !enabled);
+				const char *message = enabled ? "Sound is off." : "Sound is on.";
+				testCLIRecordSystemPrint(message);
+				_text->printV1Text(message);
+				_game.controllerOccurred[17] = false;
+				_st10SoundToggleReady = false;
+			}
+		}
 
 	} else {
 		// inner loop active

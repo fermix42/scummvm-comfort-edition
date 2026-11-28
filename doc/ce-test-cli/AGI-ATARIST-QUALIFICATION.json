@@ -2137,6 +2137,96 @@
         "original_temporary_identity": 65535,
         "unseeded_comparison": "16/32 mismatches, exclusively active ego; receipt preserved. Not claimed equivalent to uninitialized original identity0."
       }
+    },
+    {
+      "id": "F57",
+      "contract": "Warm sound replacement,midstream mute and explicit stop register behavior",
+      "work_package": 7,
+      "original_status": "Verified dynamic",
+      "ce_status": "Verified equivalent",
+      "original_addresses": [
+        "6652 start",
+        "6770 stop",
+        "66fc stream",
+        "3a14 silence"
+      ],
+      "original_capture": {
+        "cases": 18,
+        "pairs": [
+          "0->1",
+          "1->0",
+          "30->0"
+        ],
+        "warm_ticks": [
+          2,
+          17
+        ],
+        "modes": [
+          "replacement",
+          "mute second ticks4..8",
+          "stop second tick17"
+        ]
+      },
+      "compiled_after": {
+        "executable_sha256": "0184c9b40ae13076d6a07e11e9080f64fb41e3f3b4f0d72de2ba87ac049b8b16",
+        "cases": 18,
+        "mismatches": 0
+      },
+      "evidence": [
+        "Private sound-warm-original/original.json",
+        "Private sound-warm-compiled/summary.json"
+      ],
+      "methods": [
+        "Actual original routines; only GIaccess hardware boundary supplied",
+        "Actual compiled shared AtariSTSoundDriver local instance; no second YM output"
+      ],
+      "limitations": [
+        "Absolute manual tick stamping preserves replacement history when driver-local tick resets.",
+        "Register stream,final registers and silence tick exact; SoundMgr notifications independentlyF48.",
+        "No PCM/host timer/pause equivalence from this fixture; existing cold27resources and liveintro/bell remain separate."
+      ],
+      "correction": "No production warm-driver correction required"
+    },
+    {
+      "id": "F58",
+      "contract": "Built-in controller17 sound toggle,notification and native console behavior",
+      "work_package": 6,
+      "original_status": "Verified dynamic",
+      "ce_status": "Verified functional equivalence with explicit host input boundaries",
+      "original_addresses": [
+        "2bd4 builtin dispatcher",
+        "2c54..2cca sound toggle",
+        "6c2a cursor",
+        "4c52 formatted console",
+        "6770 stop completion"
+      ],
+      "original_capture": {
+        "cases": 4,
+        "service_boundaries": 16,
+        "coverage": "Initial sound enabled0/1,playing0/1; pressed/held/absent/pressed controller17,raw output,latch,notification,state"
+      },
+      "compiled_before": {
+        "executable_sha256": "0184c9b40ae13076d6a07e11e9080f64fb41e3f3b4f0d72de2ba87ac049b8b16",
+        "result": "F1 leaves sound on and prints no toggle message"
+      },
+      "compiled_after": {
+        "executable_sha256": "79658aeab39532da8a1b4fa7acb70122831e09ca4a88426a7fb8b28dcfd5ddbc",
+        "result": "PASS",
+        "coverage": "Normal F1/Ctrl-S silent on/off; authored bell activeoff completion/nextstrike consumption; muted activeon retains pending sound"
+      },
+      "correction": "Exact-target postqueue enabled-input dispatch handles17,stops when disabling,toggles sound flag,prints state,clears consumed controller and applies original-derived absent-service repeat latch. Other editions unchanged.",
+      "evidence": [
+        "Private builtin-sound-original/original.json",
+        "Private builtin-sound-baseline/summary.json",
+        "Private builtin-sound-after-authored/summary.json"
+      ],
+      "limitations": [
+        "Original only570a character sink; logical controller17 inputs,not physical hardware repeat timing.",
+        "Native actual normal key events and existing authored bell save; script may consume22/start next muted strike before inspection; reset driver generation distinguishes that valid reaction.",
+        "Two save-root harness setup attempts and initial transient-flag assertion retained INCOMPLETE/excluded; accepted same-hash authored recheck uses native-owned preinitialized save root.",
+        "Console message equality; pixel/raster and remaining builtins are separate."
+      ],
+      "regressions": "Same79658... fullintro/hat/YM,bell/save2.93840878s,192input,18warm,3SoundMgrsequences,parser,chapel,CEkeys/autosave/slot0/coldrestore,modernchooser,DOS11 PASS;475debug/release+4CE+62Snatcher PASS"
     }
   ],
   "contracts": [

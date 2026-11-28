@@ -910,3 +910,41 @@ Full save byte-stream/lifecycle qualification remains WP8 evidence; this check
 specifically closes the static recorded-call redraw gap.
 AGI-ATARIST-WP5-ACCEPTANCE.json reconciles14 finite rows. WP5 graphics is qualified;
 WP6 text/UI,WP7 timing/sound and remaining VM/integrated packages continue.
+
+
+## F57/F58 warm sound and built-in input
+
+`agi_atarist_sound_warm.py` compares18 actual original warm sequences:
+0->1,1->0,30->0 after2/17 driver ticks, uninterrupted replacement,second-stream
+mute ticks4..8 and explicit stop17. Only GIaccess is supplied as a register-file
+hardware boundary. The local compiled shared AtariSTSoundDriver records absolute
+manual ticks across start resets, without creating a second YM output singleton.
+All traces,final registers and silence ticks match on
+0184c9b40ae13076d6a07e11e9080f64fb41e3f3b4f0d72de2ba87ac049b8b16
+and on corrected79658... below. No production driver correction was needed.
+SoundMgr notification semantics remain separately qualified byF48; this suite
+makes no PCM or host timer/pause claim. Reuse --reuse-original for rechecks.
+
+`agi_atarist_builtin_sound.py` executes original2bd4/2c54..2cca/6c2a/4c52/6770,
+with only570a character sink. Four initial enabled/playing combinations through
+pressed/held/absent/pressed services establish toggle,repeat latch,consumed
+controller,message and active-stop completion. Normal compiled F1 previously
+left sound enabled with no message on0184c9b40ae13076d6a07e11e9080f64fb41e3f3b4f0d72de2ba87ac049b8b16.
+Exact-target postqueue service now implements that functional contract; F1 and
+Ctrl-S use their existing controller17 bindings. Other editions retain prior input.
+Candidate79658aeab39532da8a1b4fa7acb70122831e09ca4a88426a7fb8b28dcfd5ddbc
+passes silent toggles and actual authored bell active-off/muted-active-on tests.
+Use --bell-save with a private native bell save, --reuse-original, --exe/--game/
+--extra/--artifacts. The harness initializes an owned native root,closes it,copies
+the save and reopens it before save-manager inventory; source save is preserved.
+Initial late-copy/unowned-root attempts are excluded. Initial transient22 assertion
+also excluded: the authored script consumed completion and started its next muted
+strike before inspection; reset driver generation proves that normal reaction.
+The accepted harness permits direct stopped/completed state or that next-strike
+reaction. Enabling a muted active sound preserves pending22 and its generation.
+Physical repeat cadence and console raster equality are not claimed.
+
+Same79658... full intro/hat/YM, bell/save-load2.93840878s,192queued-input,18warm,
+3SoundMgr stop/replacement notifications,parser,chapel text,CE shortcuts/autosave/
+slot0/cold saves,modern chooser,DOS11 and475debug/release+4CE+62Snatcher PASS.
+Remaining UI/controller/pause/timing scope continues; WP2/WP3/WP5/WP8 completed.

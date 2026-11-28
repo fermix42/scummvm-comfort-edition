@@ -1,5 +1,62 @@
 # Atari ST continuous execution checkpoint
 
+## Latest F57/F58 verified; commit/GitHub checkpoint next
+
+AllF58 productioncandidate79658aeab39532da8a1b4fa7acb70122831e09ca4a88426a7fb8b28dcfd5ddbc
+regressionsPASS: builtin-sound-after-authored functionalF1/CtrlS+activebell,
+18warm,192input,3stop/replacement,fullintro/hat/YM,bell/save2.93840878s,
+parser,chapel,keys/autosave/slot0/coldsaves,modernchooser,DOS11,
+475debug/release+4CE+62Snatcher. Allbuilds/unit sessions terminal.
+F57/F58ledger+AGI.md updated; commit ownedengineagi.h/cycle.cpp/fidelity_test.h,
+new sound_warm.py/builtin_sound.py,docsqualification/AGI/checkpoint.
+DoNOTstage newprompt_builtins.py yet (nextcontract onlyoriginal8cases captured).
+ThenGitHub301/302/34 milestones exactreadbacks. WP2/WP3/WP5/WP8 completed,
+parentopen/detectionexperimental/ownerpathsuntouched. No push/release/subagents.
+
+Next F59 prompt builtins: newagi_atarist_prompt_builtins.py executes original
+2bd4/6b62cancel/6b94recall/6c08/6c2a,only570a sink.8cases,32serviceboundaries
+R/prompt-builtins-original/original.json. CtrlCcontroller14 clearsbuffer;
+CtrlEcontroller15 appends previous suffix fromcurrentlength (xy+previouslooktree
+=>xyok tree),doesnotreplacealready-longer partial. NativehandleController maps
+14/15 butdoesnotrunbuiltin (likelymissing; actualcompiledbaseline required).
+ExistingTextMgr.promptCancelLine/promptEchoLine have matchingbufferfunctions;
+invoke viaenabled postqueue original-derived repeatlatches, notinventneweditor.
+Usernormal79prompt andnativeF2recall remainpreserved. Noengineeditneededbefore
+baseline. Otherremainingbuiltins:16ESCpause;19CtrlPcustomprompt;18CtrlT keyboard
+DEBUGmode (8582),NOTjoysticktoggle.13CtrlJ original33f6 joystick installprompt,
+hardwaredependentnativeinputadaptation needs explicitdisposition. DoNOTassumehelp:
+original8398 text describes joystickport0/CTRL-J, otherkeycontinues.
+
+## Current active: F57 warm sound verified; F58 built-in sound correction building
+
+WP2/WP3/WP5/WP8 completed. WP5 commit a49da290a2d,300comment7247288710;
+300closed/completed and34checkedbox exactreadbacks verified.
+F57 toolagi_atarist_sound_warm.py and local sound_warm fixture:18/18 exact
+original warm replacement/mute/stop traces,registers,silence tick on
+runtime/sound-warm.exe SHA0184c9b40ae13076d6a07e11e9080f64fb41e3f3b4f0d72de2ba87ac049b8b16.
+No production driver correction; no hosttimer/PCM claim. Tool+fixture uncommitted.
+
+F58 actualoriginal2bd4/6c2a/4c52/6770,only570a character sink,4initialenabled/
+playing combos x4pressed/held/absent/pressed service boundaries establishes:
+controller17 togglesenabled,stops/completesactive sound only when disabling,
+printsSoundison/off,clearscontrolleronlyonfirstactivation,and9007repeatlatch
+rearms onabsent service. NativeF1beforeprobe showsenabledTrue->True; formal
+baseline on0184... failsF1offdeadline,receipt builtin-sound-baseline +.log.
+Originalreceipt builtin-sound-original/original.json. Toolagi_atarist_builtin_sound.py
+nowincludes native F1/CtrlS on/off plus existing authored bellsave load/activeoff
+and mutedactiveon comparisons; no arbitrarygamestatewrites. Freshprivate slots.
+Correction uncommitted:agi.h _st10SoundToggleReady initializedtrue; cycle.cpp
+postqueueenabledservice handlescontroller17,SoundMgrstop,setFlag,printV1Text,
+clearcontroller/latch. Othereditionsunchanged; existingF1mapping already17.
+Fidelityouterguard backsnewlatch to preserveownersession. Build91336ACTIVE,
+logR/build-builtin-sound.log; noengineeditsuntilterminal. Copyruntime/builtin-sound.exe,
+run formaltool with --reuse-original builtin-sound-original/original.json and
+--bell-save static-regression-bell/run/saves/cli-game.002. Investigate failures
+beforeclaim; thenreusewarm18,inputdrain192,nativeparser/console/saves/intro/bell/
+modernchooser,DOS,broad suites justifiedbyproductioninputchange. UpdateF58ledger,
+AGI.md,checkpoint,commitexplicitownedpaths,GitHub301/302/34 exactreadback.
+Preserveunrelateddirty/ownerpaths/detectionexperimental. Continueallremainingpackages.
+
 ## Latest: WP5 qualified, continuation into VM/UI/timing
 
 WP5 matrix14rows allqualified. F55/F56 correction commit84832f7e8ef.
