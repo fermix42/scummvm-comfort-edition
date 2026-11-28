@@ -399,8 +399,37 @@
         "executable_sha256": "8b5d003b26df8c735b81ce187ecd44eb34486346c5b418418403bc614181de59",
         "evidence": "Private sprite-priority-after-matrix/summary.json; full cels, DOS, native pilot and bell/save-load PASS"
       },
-      "implementation_commits": [],
+      "implementation_commits": [
+        "12b6c984034"
+      ],
       "remaining": "Synthetic one-pixel depth/control/visibility matrix, all priorities0..15 and bottom boundaries; full-scene ordering/overlap/restoration remains separate."
+    },
+    {
+      "id": "F13",
+      "contract": "Cel-header upper bits are ignored by original ST blitter",
+      "work_package": 5,
+      "original_status": "Verified — both",
+      "ce_status": "Verified equivalent",
+      "original_addresses": [
+        "0x6cb0",
+        "0x6e34",
+        "0x758c"
+      ],
+      "original_contract": "Only low nibble supplies clear key; upper nibble never mirrors pixels. Later-AGI mirroring interpretation must not apply to this edition.",
+      "compiled_before": {
+        "cases": 1024,
+        "mismatches": 448,
+        "executable_sha256": "8517ae2054c4e2ecf4e3b867d657afdac680ecd2721136087599a67bce8ac31c",
+        "evidence": "Private view-flags-before-flags/summary.json"
+      },
+      "compiled_equivalence": {
+        "cases": 1024,
+        "mismatches": 0,
+        "executable_sha256": "f640e00672df14a8c8730326d745935aea5afb5b7e7bfea03662bb72b609aec0",
+        "evidence": "Private view-flags-after-flags/summary.json; full cels and DOS PASS"
+      },
+      "implementation_commits": [],
+      "remaining": "Synthetic asymmetric two-loop view tests all256 flag bytes/two backgrounds. No supplied cel sets high mirror bits; no gameplay defect claimed for this finding."
     }
   ],
   "contracts": [
@@ -3147,6 +3176,34 @@
         "Does not qualify layout, rasterization, BIOS controls or other TOS/country fonts",
         "Private assets only; extraction tool rejects unverified TOS identity"
       ]
+    },
+    {
+      "id": "RNG.ST10.finite_kernels",
+      "original_status": "Verified — dynamic",
+      "ce_status": "Verified equivalent",
+      "original_addresses": [
+        "0x4daa",
+        "0x03fa",
+        "0x700c"
+      ],
+      "coverage": {
+        "input_states": 65536,
+        "kernels": 3,
+        "comparisons": 196608,
+        "mismatches": 0,
+        "fields": [
+          "output",
+          "next_state",
+          "raw_draw_count"
+        ]
+      },
+      "evidence": "Private flags-current-rng-all/summary.json; original/CE binary tables have identical hashes",
+      "ce_executable_sha256": "f640e00672df14a8c8730326d745935aea5afb5b7e7bfea03662bb72b609aec0",
+      "limitations": [
+        "Finite kernel qualification only; not exhaustive interpreter/scheduler qualification",
+        "Host entropy separate; script rejection used at most4 raw draws across all input states",
+        "Fixed fixture rejects multi-case bulk requests and live RNG restoration is independently checked"
+      ]
     }
   ],
   "regression_checkpoints": [
@@ -3166,6 +3223,28 @@
       "pending": [],
       "failed": [
         "Fresh bell route: right beach exit blocked; F10 original movement-boundary mismatch identified"
+      ]
+    },
+    {
+      "candidate_sha256": "f640e00672df14a8c8730326d745935aea5afb5b7e7bfea03662bb72b609aec0",
+      "private_evidence_prefix": "flags-current- / view-flags-after-",
+      "passed": [
+        "core3196",
+        "scalar7372",
+        "said11700",
+        "sprite priority10240",
+        "motion bounds2376",
+        "view clip1512",
+        "RNG consumers13640",
+        "RNG kernels196608",
+        "native RNG cold/F9 lifecycle",
+        "view flags1024",
+        "all946 cels/1814124 pixels",
+        "DOS movement/save/load/version11",
+        "255 font glyphs plus explicit CE UI arrow exception"
+      ],
+      "pending": [
+        "Fresh unskipped intro on this exact candidate"
       ]
     }
   ]

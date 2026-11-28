@@ -156,6 +156,7 @@ def main():
     except BaseException:
         c.abort()
         raise
+    assert len(actual) == len(expected) == len(cases), "Incomplete fixture response"
     comparisons = []
     for i, (case, want, got) in enumerate(zip(cases, expected, actual)):
         normalized = {key: got[key] for key in want}

@@ -81,6 +81,7 @@ def main():
     except BaseException:
         client.abort()
         raise
+    assert len(actual) == len(expected) == len(cases), "Incomplete fixture response"
     comparisons = []
     for case, wanted, got in zip(cases, expected, actual):
         for contract, value in wanted.items():

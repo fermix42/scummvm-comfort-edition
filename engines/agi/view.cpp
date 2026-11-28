@@ -184,7 +184,7 @@ int AgiEngine::decodeViewInto(byte *resourceData, uint16 resourceSize, int16 vie
 		error("unexpected end of view data for view %d", viewNr);
 
 	// Allocate space for loop-information
-	AgiViewLoop *loopData = new AgiViewLoop[headerLoopCount];
+	AgiViewLoop *loopData = new AgiViewLoop[headerLoopCount]();
 	viewData->loop = loopData;
 
 	for (int16 loopNr = 0; loopNr < headerLoopCount; loopNr++) {
@@ -214,7 +214,7 @@ int AgiEngine::decodeViewInto(byte *resourceData, uint16 resourceSize, int16 vie
 
 		if (loopData->celCount) {
 			// Allocate space for cel-information of current loop
-			AgiViewCel *celData = new AgiViewCel[loopData->celCount];
+			AgiViewCel *celData = new AgiViewCel[loopData->celCount]();
 			loopData->cel = celData;
 
 			for (int16 celNr = 0; celNr < loopData->celCount; celNr++) {
@@ -264,7 +264,9 @@ int AgiEngine::decodeViewInto(byte *resourceData, uint16 resourceSize, int16 vie
 						}
 					} else {
 						// 2.272+: mirror data is in cel header
-						if (celHeaderTransparencyMirror & 0x80) {
+						// ST 1.0's original blitter uses only the low clear-key
+						// nibble; later AGI mirror bits have no meaning there.
+						if ((celHeaderTransparencyMirror & 0x80) && !isKQ2AtariST10()) {
 							// mirror bit is set
 							byte celHeaderMirrorLoop = (celHeaderTransparencyMirror >> 4) & 0x07;
 							if (celHeaderMirrorLoop != loopNr) {

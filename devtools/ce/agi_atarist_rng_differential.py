@@ -51,6 +51,7 @@ def main():
     except BaseException:
         client.abort()
         raise
+    assert len(actual) == len(cases) == len(requests), "Incomplete fixture response"
     comparisons = []
     for case, result in zip(cases, actual):
         if 'stream' in case:

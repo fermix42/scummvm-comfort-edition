@@ -95,6 +95,7 @@ def main():
     except BaseException:
         c.abort()
         raise
+    assert len(actual) == len(expected) == len(cases), "Incomplete fixture response"
     comparisons = [{'input': case, 'original': want, 'ce': {key: got[key] for key in want},
                     'equal': all(got[key] == value for key, value in want.items())}
                    for case, want, got in zip(cases, expected, actual)]

@@ -15,6 +15,24 @@
 
 namespace Agi {
 
+namespace {
+struct FixtureViewStorage {
+	AgiView view;
+	~FixtureViewStorage() {
+		if (view.loop) {
+			for (int l = 0; l < view.loopCount; ++l) {
+				if (view.loop[l].cel)
+					for (int c = 0; c < view.loop[l].celCount; ++c)
+						delete[] view.loop[l].cel[c].rawBitmap;
+				delete[] view.loop[l].cel;
+			}
+		}
+		delete[] view.loop;
+		delete[] view.description;
+	}
+};
+}
+
 Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 	using namespace Common;
 	// No script evaluator, opcode selector, resource writes or live-state setter.
@@ -68,7 +86,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		const String kind = CETestCLI::stringField(entry, "kind");
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
 			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm",
-			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority"};
+			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states"};
 		bool known = false;
 		for (const char *name : kinds)
 			known = known || kind == name;
@@ -93,14 +111,14 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 				return fail("invalid_motion_candidate");
 		if (kind.hasPrefix("rng_") && !isKQ2AtariST10())
 			return fail("fixture_requires_exact_st_edition");
-		if (kind.hasPrefix("rng_") && (!entry.hasChild("seed") || !entry.child("seed")->isIntegerNumber() ||
+		if (kind.hasPrefix("rng_") && kind != "rng_all_states" && (!entry.hasChild("seed") || !entry.child("seed")->isIntegerNumber() ||
 		    entry.child("seed")->asIntegerNumber() < 0 || entry.child("seed")->asIntegerNumber() > 65535))
 			return fail("invalid_rng_seed");
 		if ((kind == "parser" || kind == "said_vm") && CETestCLI::stringField(entry, "input").size() > 38)
 			return fail("fixture_input_too_long");
 		// Byte fields below; seeds/candidates/priorities checked separately.
 		// No arbitrary object/variable indices.
-		for (const char *field : {"step", "value", "value2", "word_count", "old_step", "x", "y", "x2", "y2", "width", "width2", "height", "horizon", "ignore_horizon", "drawn", "border", "resource", "old_count", "stationary"}) {
+		for (const char *field : {"step", "value", "value2", "word_count", "flags", "old_step", "x", "y", "x2", "y2", "width", "width2", "height", "horizon", "ignore_horizon", "drawn", "border", "resource", "old_count", "stationary"}) {
 			if (entry.hasChild(field)) {
 				JSONValue *v = entry.child(field);
 				if (!v->isIntegerNumber() || v->asIntegerNumber() < 0 || v->asIntegerNumber() > 255)
@@ -114,7 +132,71 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		memset(_game.flags, 0, sizeof(_game.flags));
 		JSONObject result;
 		result["kind"] = new JSONValue(kind);
-		if (kind == "sprite_priority") {
+		if (kind == "rng_all_states") {
+			if (cases->countChildren() != 1) {
+				delete result["kind"];
+				return fail("exhaustive_rng_requires_single_fixture");
+			}
+			const char *hex = "0123456789abcdef";
+			const char *names[] = {"raw", "script", "direction"};
+			byte operands[] = {20};
+			for (int mode = 0; mode < 3; ++mode) {
+				String table;
+				for (uint32 seed = 0; seed < 65536; ++seed) {
+					_stRandom.setState(uint16(seed));
+					byte value;
+					if (mode == 1) {
+						cmdRandomV1(&fixture, this, operands);
+						value = _game.vars[20];
+					} else
+						value = mode == 0 ? _stRandom.next() : _stRandom.direction();
+					assert(_stRandom.draws() <= 255);
+					const byte bytes[] = {value, byte(_stRandom.state() >> 8), byte(_stRandom.state()), byte(_stRandom.draws())};
+					for (byte b : bytes) { table += hex[b >> 4]; table += hex[b & 15]; }
+				}
+				result[names[mode]] = new JSONValue(table);
+			}
+		} else if (kind == "view_flags") {
+			if (!isKQ2AtariST10()) {
+				delete result["kind"];
+				return fail("fixture_requires_exact_st_edition");
+			}
+			byte data[] = {1, 1, 2, 0, 0, 9, 0, 9, 0, 1, 3, 0, 2, 1, byte(CETestCLI::intField(entry, "flags", 0)), 0x51, 0x61, 0};
+			FixtureViewStorage storage;
+			decodeViewInto(data, sizeof(data), 0, storage.view);
+			byte visual[2], priority[2];
+			for (int n = 0; n < 2; ++n) {
+				visual[n] = _gfx->getColor(8 + n, 100);
+				priority[n] = _gfx->getPriority(8 + n, 100);
+			}
+			JSONArray samples;
+			for (int l = 0; l < 2; ++l) {
+				for (byte background : {0, 15}) {
+					for (int n = 0; n < 2; ++n)
+						_gfx->putPixel(8 + n, 100, GFX_SCREEN_MASK_ALL, background, 4);
+					ScreenObjEntry obj;
+					obj.objectNr = 1; obj.xPos = 8; obj.yPos = 100; obj.priority = 14;
+					obj.celData = &storage.view.loop[l].cel[0];
+					_sprites->drawCel(&obj);
+					String v, p;
+					const char *hex = "0123456789abcdef";
+					for (int n = 0; n < 2; ++n) {
+						const byte color = _gfx->getColor(8 + n, 100), pri = _gfx->getPriority(8 + n, 100);
+						v += hex[color >> 4]; v += hex[color & 15];
+						p += hex[pri >> 4]; p += hex[pri & 15];
+					}
+					JSONObject sample;
+					sample["loop"] = new JSONValue((long long)l);
+					sample["background"] = new JSONValue((long long)background);
+					sample["visual"] = new JSONValue(v);
+					sample["priority"] = new JSONValue(p);
+					samples.push_back(new JSONValue(sample));
+				}
+			}
+			for (int n = 0; n < 2; ++n)
+				_gfx->putPixel(8 + n, 100, GFX_SCREEN_MASK_ALL, visual[n], priority[n]);
+			result["samples"] = new JSONValue(samples);
+		} else if (kind == "sprite_priority") {
 			const int y = CETestCLI::intField(entry, "bottom", 0) ? 167 : 100;
 			const byte savedVisual = _gfx->getColor(8, y);
 			byte savedPriority[SCRIPT_HEIGHT];
@@ -217,20 +299,8 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 				delete result["kind"];
 				return fail("cel_fixture_load_failed");
 			}
-			AgiView view;
-			struct FreeView {
-				AgiView &view;
-				FreeView(AgiView &v) : view(v) {}
-				~FreeView() {
-					for (int l = 0; l < view.loopCount; ++l) {
-						for (int c = 0; c < view.loop[l].celCount; ++c)
-							delete[] view.loop[l].cel[c].rawBitmap;
-						delete[] view.loop[l].cel;
-					}
-					delete[] view.loop;
-					delete[] view.description;
-				}
-			} freeView(view);
+			FixtureViewStorage storage;
+			AgiView &view = storage.view;
 			decodeViewInto(data, directory.len, nr, view);
 			free(data);
 			struct RestorePlanes {

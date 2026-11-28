@@ -113,6 +113,7 @@ def main():
     except BaseException:
         c.abort()
         raise
+    assert len(actual) == len(expected) == len(cases), "Incomplete fixture response"
     comparisons = []
     for case, want, got in zip(cases, expected, actual):
         assert want['word_count'] == got['word_count']
