@@ -81,11 +81,11 @@ const char gScummVMCompiler[] = ""
 	;
 
 #ifdef RELEASE_BUILD
-	const char gScummVMFullVersion[] = SCUMMVM_CE_NAME " (ScummVM " SCUMMVM_VERSION ")";
-	const char gScummVMBuildDate[] = SCUMMVM_VERSION;
+const char gScummVMFullVersion[] = SCUMMVM_CE_NAME " (ScummVM " SCUMMVM_VERSION ")";
+const char gScummVMBuildDate[] = SCUMMVM_VERSION;
 #else
-	const char gScummVMFullVersion[] = SCUMMVM_CE_NAME " (ScummVM " SCUMMVM_VERSION SCUMMVM_REVISION ") (" __DATE__ " " __TIME__ ")";
-	const char gScummVMBuildDate[] = __DATE__ " " __TIME__;
+const char gScummVMFullVersion[] = SCUMMVM_CE_NAME " (ScummVM " SCUMMVM_VERSION SCUMMVM_REVISION ") (" __DATE__ " " __TIME__ ")";
+const char gScummVMBuildDate[] = __DATE__ " " __TIME__;
 #endif
 
 const char gScummVMFeatures[] = ""
