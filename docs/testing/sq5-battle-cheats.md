@@ -38,6 +38,15 @@ including the repository root and `engines` as include directories. Assertions
 must remain enabled. Passing an optional locally extracted, decompressed script
 850 also verifies the real bytecode signatures. Do not commit extracted resources.
 
+The default run now checks hook recognition using synthetic instruction windows
+from the public source contract. It covers both probe-read opcodes, every hook,
+each signature byte corrupted independently, truncated buffers, invalid program
+counters and incorrect locals counts. These checks exercise the matcher without
+game assets; they do not establish compatibility with an original resource.
+Opponent isolation includes depleted-probe reads for all eight option combinations,
+preservation of available probes and recovery when the player's turn resumes.
+Probe recovery, like the other hooks, is restricted to the player's turn.
+
 The checks cover all eight option combinations, repeated unlimited use, restoring
 exhausted probes, all 300 packed enemy cells, both cell bytes, existing damage and
 reveal flags, preservation of the player's board, opponent-turn isolation, and

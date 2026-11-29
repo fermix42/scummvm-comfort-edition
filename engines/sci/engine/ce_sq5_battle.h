@@ -60,8 +60,8 @@ void ceApplySQ5BattleHook(CESQ5BattleHook hook, Word *locals, Word &acc,
 						  bool infiniteProbes, bool freeProbes, bool wholeBoard) {
 	switch (hook) {
 	case kCESQ5BattleReadProbes:
-		// Restore availability even when loading a save with no probes left.
-		if (infiniteProbes && locals[29].getOffset() == 0)
+		// Restore depleted probes only when control returns to the player.
+		if (infiniteProbes && locals[32].getOffset() == 0 && locals[29].getOffset() == 0)
 			locals[29].setOffset(1);
 		break;
 	case kCESQ5BattleConsumeProbe:
