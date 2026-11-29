@@ -185,7 +185,7 @@
     "engines/gooka/game.cpp": "05dc3b67a803bea526c1d334e0ec7491308217629c2d2ab451f56d2627f15b80",
     "engines/gooka/game.h": "dac5dfda0ecd7fff1d76a5c9c0b4c43697cd5c4f8606d1a070f2bea943526eb0",
     "engines/gooka/gooka.cpp": "902a38dd56b3de7a8be295b8f206ee60f705b07985066b5b900bcbcbd0857e95",
-    "engines/gooka/gooka.h": "2414658836af3cdac3667aaf3446c595311db8dcc534a045581bcce1975eeda3",
+    "engines/gooka/gooka.h": "f9c759f7703502fbac878f2ce47f07d7067ff849f5a175c1c4ba803939f12f90",
     "engines/gooka/image.cpp": "9f4b48ce63d65214a6c03045f7e45e555b1324c475fdad58216c0ee2617cadba",
     "engines/gooka/image.h": "491b360bb8e6292a9b24ffa89aa15006bcd7afc1177f34eb9cd6e11931af4003",
     "engines/gooka/inventory.cpp": "ac1959805ea46b641ffa3921110f7e551b9c8561dae4d11f96e3069040156ec5",
@@ -198,7 +198,7 @@
     "engines/gooka/localization/GLOSSARY.md": "86de96fa3851f137b0f7f072376cadd4e48a2f9697b07bffd54d4f0b8137d3bf",
     "engines/gooka/localization/README.md": "f6a7607512f31a201b1c00210d0211013728b4602289755b87f5b18311f490f9",
     "engines/gooka/localization/test_localization.py": "a775adb5f39a942750572754a0a437b56e068ccfbf5e88586b7bcc1388a17cdb",
-    "engines/gooka/metaengine.cpp": "6b7ada346b14dd2748599e69e35ff9eb029773ba2394d9c687fcf61ff8e15ed5",
+    "engines/gooka/metaengine.cpp": "eda6f4d574045bd360d9a63fd5906060641ea15c0cff4b93b7030468555c08da",
     "engines/gooka/module.mk": "d00bf5b1b9454decd9614ed794807dbb235d21c58d66eda5b5a28be050d9706a",
     "engines/gooka/music.cpp": "dd239603ed6d862827e5c935369bf0cb408b4f7840b9694d8baaa4590c28897b",
     "engines/gooka/music.h": "0becb57120969139c5d7401db094a91fc5a685599228555b8581507264498e53",
@@ -315,7 +315,7 @@
     "engines/gooka/rooms/room_template_421a20.h": "284187191f9d5b4968934b4b39e9a401254e04a76fd5ed1892639ddd1f787f08",
     "engines/gooka/rooms/rooms.cpp": "5adb89e866dd477ddef268e49092b19e682c8dda8fa90a08b9f69846416c1414",
     "engines/gooka/rooms/rooms.h": "5df783e2290b9280cec9e857fcdbe9095d7158bf88c0b2c1e2d4222a7a857522",
-    "engines/gooka/saveload.cpp": "a8a5103e13cedd4b962d1013580ead176c495a106d3969faf1c5d6d54cd18317",
+    "engines/gooka/saveload.cpp": "80418d39297d6fb44a50871e16048606779eb8fb036bc036d66cfcb2d1eedf0e",
     "engines/gooka/scene.cpp": "7bf74fe2441cb07e5b30c26852522e746277135f2b232b759d1a9cc6c8093c47",
     "engines/gooka/scene.h": "c9df31437d6688b03a79c53e57c21f38c386d24a99f32cc3dee5070a07bfdf89",
     "engines/gooka/sequencer.cpp": "025042c095f859ae77730ad6595844cdf2d3025c00e1daf585d62fb382ff7942",
@@ -337,6 +337,15 @@
     "removed": [
       "engines/gooka/localization/english.h"
     ],
-    "generated_resource": "dists/engine-data/gooka.dat"
+    "generated_resource": "dists/engine-data/gooka.dat",
+    "save_policy": {
+      "commit": "781fec1ce0d",
+      "reason": "Reserve autosave slot 0, protect reserved metadata, and reject invalid manual/automatic destinations before writes",
+      "files": [
+        "engines/gooka/gooka.h",
+        "engines/gooka/metaengine.cpp",
+        "engines/gooka/saveload.cpp"
+      ]
+    }
   }
 }
