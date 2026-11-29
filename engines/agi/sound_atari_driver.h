@@ -10,7 +10,7 @@ namespace Agi {
 class AtariSTSoundDriver {
 public:
 	AtariSTSoundDriver() : _position(0), _delay(0), _remaining(0), _state(0),
-		_toneReg(0), _toneLow(0), _newRow(true), _ticks(0), _writes(0), _hash(2166136261U) {
+						   _toneReg(0), _toneLow(0), _newRow(true), _ticks(0), _writes(0), _hash(2166136261U) {
 		memset(_regs, 0, sizeof(_regs));
 	}
 	virtual ~AtariSTSoundDriver() {}
@@ -68,6 +68,7 @@ public:
 	bool _newRow;
 	uint32 _ticks, _writes, _hash;
 	byte _regs[14];
+
 protected:
 	virtual void writeRegister(byte reg, byte value) = 0;
 	void write(byte reg, byte value) {
@@ -107,5 +108,5 @@ protected:
 	Common::Array<byte> _data;
 };
 
-}
+} // namespace Agi
 #endif

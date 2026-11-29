@@ -49,6 +49,7 @@ class MacForkStream : public SeekableReadStream {
 	DisposablePtr<SeekableReadStream> _parent;
 	uint64 _begin, _length, _pos;
 	bool _eos, _err;
+
 public:
 	MacForkStream(SeekableReadStream *parent, uint64 begin, uint64 end, DisposeAfterUse::Flag dispose = DisposeAfterUse::NO)
 		: _parent(parent, dispose), _begin(begin), _length(end - begin), _pos(0), _eos(false), _err(false) {
@@ -56,7 +57,10 @@ public:
 	}
 	bool eos() const override { return _eos; }
 	bool err() const override { return _err || _parent->err(); }
-	void clearErr() override { _eos = _err = false; _parent->clearErr(); }
+	void clearErr() override {
+		_eos = _err = false;
+		_parent->clearErr();
+	}
 	int64 size() const override { return _length; }
 	int64 pos() const override { return _pos; }
 	uint32 read(void *data, uint32 length) override {
@@ -77,10 +81,17 @@ public:
 	bool seek(int64 offset, int whence = SEEK_SET) override {
 		int64 base;
 		switch (whence) {
-		case SEEK_SET: base = 0; break;
-		case SEEK_CUR: base = _pos; break;
-		case SEEK_END: base = _length; break;
-		default: return false;
+		case SEEK_SET:
+			base = 0;
+			break;
+		case SEEK_CUR:
+			base = _pos;
+			break;
+		case SEEK_END:
+			base = _length;
+			break;
+		default:
+			return false;
 		}
 		if (offset < -base || offset > (int64)_length - base)
 			return false;
@@ -890,10 +901,7 @@ bool MacResManager::isRawFork(SeekableReadStream &stream) {
 	const uint32 dataLength = stream.readUint32BE();
 	const uint32 mapLength = stream.readUint32BE();
 
-	return !stream.eos() && !stream.err() && stream.size() >= 16
-	       && dataOffset >= 16 && mapOffset >= 16 && mapLength >= 28
-	       && resourceRangeFits(dataOffset, dataLength, stream.size())
-	       && resourceRangeFits(mapOffset, mapLength, stream.size());
+	return !stream.eos() && !stream.err() && stream.size() >= 16 && dataOffset >= 16 && mapOffset >= 16 && mapLength >= 28 && resourceRangeFits(dataOffset, dataLength, stream.size()) && resourceRangeFits(mapOffset, mapLength, stream.size());
 }
 
 bool MacResManager::loadFromMacBinary(SeekableReadStream *stream) {
@@ -960,7 +968,7 @@ bool MacResManager::load(SeekableReadStream *stream) {
 	// Embedded forks must fit their container, and every region must fit the
 	// fork itself, not merely some later bytes in the enclosing file.
 	bool valid = stream->size() >= 0 && _resForkOffset >= 0 &&
-		resourceRangeFits(_resForkOffset, _resForkSize, stream->size());
+				 resourceRangeFits(_resForkOffset, _resForkSize, stream->size());
 	if (valid && _resForkSize == 0) {
 		_stream = stream;
 		return true;
@@ -972,11 +980,11 @@ bool MacResManager::load(SeekableReadStream *stream) {
 		_dataLength = stream->readUint32BE();
 		_mapLength = stream->readUint32BE();
 		valid = !stream->err() && !stream->eos() &&
-			dataOffset >= 16 && mapOffset >= 16 && _mapLength >= 28 &&
-			resourceRangeFits(dataOffset, _dataLength, _resForkSize) &&
-			resourceRangeFits(mapOffset, _mapLength, _resForkSize) &&
-			((uint64)dataOffset + _dataLength <= mapOffset ||
-			 (uint64)mapOffset + _mapLength <= dataOffset);
+				dataOffset >= 16 && mapOffset >= 16 && _mapLength >= 28 &&
+				resourceRangeFits(dataOffset, _dataLength, _resForkSize) &&
+				resourceRangeFits(mapOffset, _mapLength, _resForkSize) &&
+				((uint64)dataOffset + _dataLength <= mapOffset ||
+				 (uint64)mapOffset + _mapLength <= dataOffset);
 		_dataOffset = (uint64)dataOffset + _resForkOffset;
 		_mapOffset = (uint64)mapOffset + _resForkOffset;
 	}
@@ -1180,7 +1188,7 @@ bool MacResManager::readMap() {
 	// A count of -1 denotes an empty type list.
 	_resMap.numTypes = count == 0xffff ? 0 : count + 1;
 	if (!resourceRangeFits((uint64)_resMap.typeOffset + 2,
-			(uint64)_resMap.numTypes * 8, _mapLength))
+						   (uint64)_resMap.numTypes * 8, _mapLength))
 		return false;
 
 	_resTypes = new ResType[_resMap.numTypes];
@@ -1191,7 +1199,7 @@ bool MacResManager::readMap() {
 		_resTypes[i].offset = _stream->readUint16BE();
 		totalItems += _resTypes[i].items;
 		if (!resourceRangeFits((uint64)_resMap.typeOffset + _resTypes[i].offset,
-				(uint64)_resTypes[i].items * 12, _mapLength))
+							   (uint64)_resTypes[i].items * 12, _mapLength))
 			return false;
 	}
 	// Bound allocations even if malicious reference lists alias each other.
@@ -1322,7 +1330,6 @@ void MacResManager::dumpRaw() {
 
 			out.flush();
 			out.close();
-
 		}
 	}
 }

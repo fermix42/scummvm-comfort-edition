@@ -67,22 +67,26 @@ const uint8 scancodeTable[26] = {
 static const uint16 kST10JoystickDirection = 0xf000;
 
 void AgiEngine::queueST10JoystickDirection() {
-	if (!_st10JoystickActive) return;
-	if (_st10JoystickFire) keyEnqueue('=');
-	if (_st10KeyDirection) return;
+	if (!_st10JoystickActive)
+		return;
+	if (_st10JoystickFire)
+		keyEnqueue('=');
+	if (_st10KeyDirection)
+		return;
 	const int deadzone = 8192; // Host analog-to-digital adapter; original has digital contacts.
 	int x = (_st10JoystickX > deadzone) - (_st10JoystickX < -deadzone);
 	int y = (_st10JoystickY > deadzone) - (_st10JoystickY < -deadzone);
 	x = CLIP<int>(x + ((_st10JoystickDpad & 8) != 0) - ((_st10JoystickDpad & 4) != 0), -1, 1);
 	y = CLIP<int>(y + ((_st10JoystickDpad & 2) != 0) - ((_st10JoystickDpad & 1) != 0), -1, 1);
-	const byte directions[3][3] = {{8,1,2},{7,0,3},{6,5,4}};
+	const byte directions[3][3] = {{8, 1, 2}, {7, 0, 3}, {6, 5, 4}};
 	keyEnqueue(kST10JoystickDirection + directions[y + 1][x + 1]);
 }
 
 void AgiEngine::processScummVMEvents() {
 	Common::Event event;
 	int key = 0;
-	if (isKQ2AtariST10()) queueST10JoystickDirection();
+	if (isKQ2AtariST10())
+		queueST10JoystickDirection();
 
 	while (_eventMan->pollEvent(event)) {
 		switch (event.type) {
@@ -99,20 +103,33 @@ void AgiEngine::processScummVMEvents() {
 				const bool pressed = event.type == Common::EVENT_JOYBUTTON_DOWN;
 				if (event.joystick.button == Common::JOYSTICK_BUTTON_A) {
 					// Original $3510 emits controller11 before the direction.
-					_st10JoystickActive = true; _st10JoystickFire = pressed;
+					_st10JoystickActive = true;
+					_st10JoystickFire = pressed;
 					queueST10JoystickDirection();
 				} else {
 					byte bit = 0;
 					switch (event.joystick.button) {
-					case Common::JOYSTICK_BUTTON_DPAD_UP: bit = 1; break;
-					case Common::JOYSTICK_BUTTON_DPAD_DOWN: bit = 2; break;
-					case Common::JOYSTICK_BUTTON_DPAD_LEFT: bit = 4; break;
-					case Common::JOYSTICK_BUTTON_DPAD_RIGHT: bit = 8; break;
-					default: break;
+					case Common::JOYSTICK_BUTTON_DPAD_UP:
+						bit = 1;
+						break;
+					case Common::JOYSTICK_BUTTON_DPAD_DOWN:
+						bit = 2;
+						break;
+					case Common::JOYSTICK_BUTTON_DPAD_LEFT:
+						bit = 4;
+						break;
+					case Common::JOYSTICK_BUTTON_DPAD_RIGHT:
+						bit = 8;
+						break;
+					default:
+						break;
 					}
 					if (bit) {
 						_st10JoystickActive = true;
-						if (pressed) _st10JoystickDpad |= bit; else _st10JoystickDpad &= ~bit;
+						if (pressed)
+							_st10JoystickDpad |= bit;
+						else
+							_st10JoystickDpad &= ~bit;
 						queueST10JoystickDirection();
 					}
 				}
@@ -120,7 +137,8 @@ void AgiEngine::processScummVMEvents() {
 			break;
 		case Common::EVENT_FOCUS_LOST:
 			if (isKQ2AtariST10()) {
-				_st10JoystickX = _st10JoystickY = 0; _st10JoystickDpad = 0;
+				_st10JoystickX = _st10JoystickY = 0;
+				_st10JoystickDpad = 0;
 				_st10JoystickFire = false;
 				queueST10JoystickDirection();
 			}
@@ -540,7 +558,8 @@ bool AgiEngine::handleController(uint16 key) {
 	if (isKQ2AtariST10() && key >= kST10JoystickDirection && key <= kST10JoystickDirection + 8) {
 		// Original $260e..$261a drops joystick directions while the independent
 		// keyboard latch is nonzero. Joystick input never changes that latch.
-		if (!_st10KeyDirection) _st10Direction = key - kST10JoystickDirection;
+		if (!_st10KeyDirection)
+			_st10Direction = key - kST10JoystickDirection;
 		return true;
 	}
 
@@ -598,13 +617,7 @@ bool AgiEngine::handleController(uint16 key) {
 		// script controller IDs. CE uses F5 save, F7 restore and F9 restart
 		// for ST V1; Tab retains the inventory controller.
 		const int v1Keys[][2] = {
-			{ AGI_KEY_F10, 0 }, { AGI_KEY_F1, 17 }, { AGI_KEY_F2, 2 },
-			{ AGI_KEY_F3, stKeys ? 2 : 3 }, { AGI_KEY_F4, 4 }, { AGI_KEY_F5, stKeys ? 3 : 5 },
-			{ AGI_KEY_F6, 6 }, { AGI_KEY_F7, stKeys ? 5 : 7 }, { AGI_KEY_F8, 8 },
-			{ AGI_KEY_F9, stKeys ? 7 : 15 }, { 9, 10 }, { '=', 11 }, { 20, 18 },
-			{ 19, 17 }, { 16, 19 }, { 5, 15 }, { AGI_KEY_ESCAPE, 16 },
-			{ 3, 14 }, { 10, 13 }
-		};
+			{AGI_KEY_F10, 0}, {AGI_KEY_F1, 17}, {AGI_KEY_F2, 2}, {AGI_KEY_F3, stKeys ? 2 : 3}, {AGI_KEY_F4, 4}, {AGI_KEY_F5, stKeys ? 3 : 5}, {AGI_KEY_F6, 6}, {AGI_KEY_F7, stKeys ? 5 : 7}, {AGI_KEY_F8, 8}, {AGI_KEY_F9, stKeys ? 7 : 15}, {9, 10}, {'=', 11}, {20, 18}, {19, 17}, {16, 19}, {5, 15}, {AGI_KEY_ESCAPE, 16}, {3, 14}, {10, 13}};
 		for (const auto &binding : v1Keys) {
 			if (key == binding[0]) {
 				_game.controllerOccurred[binding[1]] = true;
@@ -616,9 +629,10 @@ bool AgiEngine::handleController(uint16 key) {
 	if (isKQ2AtariST10() && !_game.vars[253] && key >= '0' && key <= '9') {
 		// Original normal table $7c5e consumes numeric directions before
 		// text editing; 0/5 are discarded sentinel9, not a stop command.
-		if (key == '0' || key == '5') return true;
+		if (key == '0' || key == '5')
+			return true;
 		const uint16 numeric[] = {0, AGI_KEY_DOWN_LEFT, AGI_KEY_DOWN, AGI_KEY_DOWN_RIGHT,
-			AGI_KEY_LEFT, 0, AGI_KEY_RIGHT, AGI_KEY_UP_LEFT, AGI_KEY_UP, AGI_KEY_UP_RIGHT};
+								  AGI_KEY_LEFT, 0, AGI_KEY_RIGHT, AGI_KEY_UP_LEFT, AGI_KEY_UP, AGI_KEY_UP_RIGHT};
 		key = numeric[key - '0'];
 	}
 
@@ -699,7 +713,8 @@ bool AgiEngine::handleController(uint16 key) {
 		// Original25dc toggles keyboard directions against8708, independently
 		// of controller8581 and ego's scripted direction/motion. Service69de
 		// delivers only the controller byte; it does not stop scripted motion.
-		if (_st10KeyDirection == newDirection) newDirection = 0;
+		if (_st10KeyDirection == newDirection)
+			newDirection = 0;
 		_st10KeyDirection = newDirection;
 		setVar(VM_VAR_EGO_DIRECTION, newDirection);
 		screenObjEgo->flags &= ~fAdjEgoXY; // Preserve CE mouse-to-key handoff.
@@ -773,41 +788,65 @@ int AgiEngine::waitKey() {
 void AgiEngine::updateST10ModalDirection(uint16 key) {
 	int direction = -1;
 	switch (key) {
-	case AGI_KEY_UP: direction = 1; break;
-	case AGI_KEY_UP_RIGHT: direction = 2; break;
-	case AGI_KEY_RIGHT: direction = 3; break;
-	case AGI_KEY_DOWN_RIGHT: direction = 4; break;
-	case AGI_KEY_DOWN: direction = 5; break;
-	case AGI_KEY_DOWN_LEFT: direction = 6; break;
-	case AGI_KEY_LEFT: direction = 7; break;
-	case AGI_KEY_UP_LEFT: direction = 8; break;
-	case AGI_KEY_STATIONARY: direction = 0; break;
-	default: break;
+	case AGI_KEY_UP:
+		direction = 1;
+		break;
+	case AGI_KEY_UP_RIGHT:
+		direction = 2;
+		break;
+	case AGI_KEY_RIGHT:
+		direction = 3;
+		break;
+	case AGI_KEY_DOWN_RIGHT:
+		direction = 4;
+		break;
+	case AGI_KEY_DOWN:
+		direction = 5;
+		break;
+	case AGI_KEY_DOWN_LEFT:
+		direction = 6;
+		break;
+	case AGI_KEY_LEFT:
+		direction = 7;
+		break;
+	case AGI_KEY_UP_LEFT:
+		direction = 8;
+		break;
+	case AGI_KEY_STATIONARY:
+		direction = 0;
+		break;
+	default:
+		break;
 	}
 	const bool textDialog = cycleInnerLoopIsActive() &&
-		(_game.cycleInnerLoopType == CYCLE_INNERLOOP_GETSTRING || _game.cycleInnerLoopType == CYCLE_INNERLOOP_GETNUMBER);
+							(_game.cycleInnerLoopType == CYCLE_INNERLOOP_GETSTRING || _game.cycleInnerLoopType == CYCLE_INNERLOOP_GETNUMBER);
 	// Native text/number dialogs retain their normalized logical-digit input.
 	if (!textDialog && !_game.vars[253] && key >= '0' && key <= '9') {
-		const int numeric[] = {-1,6,5,4,7,-1,3,8,1,2};
+		const int numeric[] = {-1, 6, 5, 4, 7, -1, 3, 8, 1, 2};
 		direction = numeric[key - '0'];
 	}
-	if (direction < 0) return;
+	if (direction < 0)
+		return;
 	// Original $25dc writes only $8708 here. Avoid even temporary movement,
 	// alias or mouse-flag writes: an audio completion may publish concurrently.
 	_st10KeyDirection = _st10KeyDirection == direction ? 0 : direction;
 }
 
 int AgiEngine::waitST10TextPage(bool clearInput) {
-	if (!isKQ2AtariST10()) return waitAnyKey();
+	if (!isKQ2AtariST10())
+		return waitAnyKey();
 	// Original $275e/$276c accepts only Return/Escape (controller11 is
 	// Return). $5816 page waits preserve queued input; $2798 viewer footers
 	// first flush through $25b6. Pause uses the separate $2738 any-key path.
-	if (clearInput) clearKeyQueue();
-	const bool modal = _st10ModalKeyRead; _st10ModalKeyRead = true;
+	if (clearInput)
+		clearKeyQueue();
+	const bool modal = _st10ModalKeyRead;
+	_st10ModalKeyRead = true;
 	while (!(shouldQuit() || _restartGame)) {
 		wait(10);
 		int key = doPollKeyboard();
-		if (key == '=') key = AGI_KEY_ENTER;
+		if (key == '=')
+			key = AGI_KEY_ENTER;
 		if (key == AGI_KEY_ENTER || key == AGI_KEY_ESCAPE) {
 			_st10ModalKeyRead = modal;
 			return key;
@@ -822,7 +861,8 @@ int AgiEngine::waitAnyKey() {
 
 	clearKeyQueue();
 	const bool modal = _st10ModalKeyRead;
-	if (isKQ2AtariST10()) _st10ModalKeyRead = true;
+	if (isKQ2AtariST10())
+		_st10ModalKeyRead = true;
 
 	debugC(3, kDebugLevelInput, "waiting... (any key)");
 	while (!(shouldQuit() || _restartGame)) {
@@ -831,10 +871,12 @@ int AgiEngine::waitAnyKey() {
 		if (isKQ2AtariST10()) {
 			// Original $26ea accepts text, Escape and controller11 ('=' as
 			// Enter), discarding directions and other controller events.
-			if (key == '=') key = AGI_KEY_ENTER;
+			if (key == '=')
+				key = AGI_KEY_ENTER;
 			else if ((!_game.vars[253] && key >= '0' && key <= '9') ||
-				key > 0xff || key == 9 || key == 20 || key == 19 ||
-				key == 16 || key == 5 || key == 3 || key == 10) key = 0;
+					 key > 0xff || key == 9 || key == 20 || key == 19 ||
+					 key == 16 || key == 5 || key == 3 || key == 10)
+				key = 0;
 		}
 		if (key)
 			break;
@@ -881,7 +923,8 @@ int AgiEngine::getKeypress() {
 		wait(10);
 
 	keyDequeue(k);
-	if (isKQ2AtariST10() && (_st10ModalKeyRead || cycleInnerLoopIsActive())) updateST10ModalDirection(k);
+	if (isKQ2AtariST10() && (_st10ModalKeyRead || cycleInnerLoopIsActive()))
+		updateST10ModalDirection(k);
 
 	return k;
 }

@@ -1193,26 +1193,26 @@ bool SurfaceSdlGraphicsManager::hotswapGFXMode() {
 }
 
 void SurfaceSdlGraphicsManager::updateScreen() {
- GraphicsDiagnostics::backend("surface-sdl");
+	GraphicsDiagnostics::backend("surface-sdl");
 	assert(_transactionMode == kTransactionNone);
 
 	Common::StackLock lock(_graphicsMutex); // Lock the mutex until this function ends
- GraphicsDiagnostics::mark(GraphicsDiagnostics::kLock);
+	GraphicsDiagnostics::mark(GraphicsDiagnostics::kLock);
 #if SDL_VERSION_ATLEAST(2, 0, 0) && !SDL_VERSION_ATLEAST(3, 0, 0)
- auto &diagnostics = GraphicsDiagnostics::state();
- if (diagnostics.active && diagnostics.queryMetadata && _renderer) {
-  SDL_RendererInfo info = {};
-  if (SDL_GetRendererInfo(_renderer, &info) == 0) {
-   diagnostics.renderer = info.name ? info.name : "";
-   diagnostics.vsync = (info.flags & SDL_RENDERER_PRESENTVSYNC) ? 1 : 0;
-  }
-  SDL_GetRendererOutputSize(_renderer, &diagnostics.width, &diagnostics.height);
-  const char *driver = SDL_GetCurrentVideoDriver();
-  diagnostics.videoDriver = driver ? driver : "";
-  GraphicsDiagnostics::mark(GraphicsDiagnostics::kMetadata);
- }
+	auto &diagnostics = GraphicsDiagnostics::state();
+	if (diagnostics.active && diagnostics.queryMetadata && _renderer) {
+		SDL_RendererInfo info = {};
+		if (SDL_GetRendererInfo(_renderer, &info) == 0) {
+			diagnostics.renderer = info.name ? info.name : "";
+			diagnostics.vsync = (info.flags & SDL_RENDERER_PRESENTVSYNC) ? 1 : 0;
+		}
+		SDL_GetRendererOutputSize(_renderer, &diagnostics.width, &diagnostics.height);
+		const char *driver = SDL_GetCurrentVideoDriver();
+		diagnostics.videoDriver = driver ? driver : "";
+		GraphicsDiagnostics::mark(GraphicsDiagnostics::kMetadata);
+	}
 #endif
- internUpdateScreen();
+	internUpdateScreen();
 }
 
 void SurfaceSdlGraphicsManager::updateScreen(SDL_Rect *dirtyRectList, int actualDirtyRects) {
@@ -1225,7 +1225,7 @@ void SurfaceSdlGraphicsManager::internUpdateScreen() {
 	// Restrict this to the pristine pre-init state; retain real surface errors
 	// after a size was requested or a graphics mode was established.
 	if (!_videoMode.setup && !_videoMode.screenWidth && !_videoMode.screenHeight &&
-	    !_screen && !_tmpscreen && !_hwScreen) {
+		!_screen && !_tmpscreen && !_hwScreen) {
 		debug(1, "Surface SDL: deferring redraw before initial graphics size");
 		return;
 	}
@@ -3189,7 +3189,7 @@ SDL_Surface *SurfaceSdlGraphicsManager::SDL_SetVideoMode(int width, int height, 
 
 void SurfaceSdlGraphicsManager::SDL_UpdateRects(SDL_Surface *screen, int numrects, SDL_Rect *rects) {
 	SDL_UpdateTexture(_screenTexture, nullptr, screen->pixels, screen->pitch);
- GraphicsDiagnostics::mark(GraphicsDiagnostics::kUpload);
+	GraphicsDiagnostics::mark(GraphicsDiagnostics::kUpload);
 
 	SDL_Rect viewport;
 
@@ -3230,7 +3230,7 @@ void SurfaceSdlGraphicsManager::SDL_UpdateRects(SDL_Surface *screen, int numrect
 		SDL_RenderCopy(_renderer, _screenTexture, nullptr, &viewport);
 #endif
 	}
- GraphicsDiagnostics::mark(GraphicsDiagnostics::kRender);
+	GraphicsDiagnostics::mark(GraphicsDiagnostics::kRender);
 }
 
 int SurfaceSdlGraphicsManager::SDL_SetColors(SDL_Surface *surface, SDL_Color *colors, int firstcolor, int ncolors) {

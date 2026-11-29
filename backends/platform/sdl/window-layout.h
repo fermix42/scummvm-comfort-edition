@@ -26,7 +26,10 @@
 
 namespace WindowLayout {
 
-enum Mode { kNormal = 0, kLeftTwoThirds = 1, kCustom = 2, kRightTwoThirds = 3 };
+enum Mode { kNormal = 0,
+			kLeftTwoThirds = 1,
+			kCustom = 2,
+			kRightTwoThirds = 3 };
 
 // All values are in SDL desktop coordinates, not drawable pixels. Keep these
 // as ints: virtual desktops can extend beyond Common::Rect's int16 range.
@@ -54,7 +57,7 @@ inline Rect outerRect(const Rect &work, int mode, int width, int height, int x, 
 
 inline Rect clientRect(const Rect &outer, int top, int left, int bottom, int right) {
 	Rect result = {outer.x + left, outer.y + top,
-	              MAX(1, outer.w - left - right), MAX(1, outer.h - top - bottom)};
+				   MAX(1, outer.w - left - right), MAX(1, outer.h - top - bottom)};
 	return result;
 }
 

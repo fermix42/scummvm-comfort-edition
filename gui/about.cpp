@@ -112,7 +112,8 @@ void AboutDialog::buildLines() {
 		_lines.push_back(Common::U32String());
 
 	addLine(Common::String("C0" SCUMMVM_CE_NAME));
-	Common::String version("C1""ScummVM ");
+	Common::String version("C1"
+						   "ScummVM ");
 	version += gScummVMVersion;
 	addLine(version);
 

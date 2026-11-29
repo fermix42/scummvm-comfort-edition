@@ -15,7 +15,12 @@ public:
 		Audio::YM2149Emu chip;
 		int divider = 3;
 		void writeRegister(byte reg, byte value) override { chip.writeReg(reg, value); }
-		void update() { if (!--divider) { divider = 3; tick(true); } }
+		void update() {
+			if (!--divider) {
+				divider = 3;
+				tick(true);
+			}
+		}
 	};
 	void test_toneReachesMixerAsVaryingPCM() {
 		Player player;

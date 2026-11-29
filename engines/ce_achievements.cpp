@@ -52,10 +52,12 @@
 namespace Common {
 
 bool CEAchievementService::selectPlaythroughForTarget(const String &target, const String &session) {
-	if (!CETestCLI::active()) return false;
+	if (!CETestCLI::active())
+		return false;
 	StackLock lock(_stateMutex);
 	for (const auto &record : listPlaythroughsForTarget(target)) {
-		if (record.clientPlaythroughId != session || record.archived || record.status != "active") continue;
+		if (record.clientPlaythroughId != session || record.archived || record.status != "active")
+			continue;
 		resetPopupState();
 		return activatePlaythroughRecordForLoadedSave(record.clientPlaythroughId, record.playthroughId);
 	}
@@ -93,7 +95,8 @@ String CEAchievementService::getLauncherPlaythroughForTarget(const String &targe
 }
 
 JSONValue *CEAchievementService::testCLIState() const {
-	if (!CETestCLI::active()) return CETestCLI::unsupported();
+	if (!CETestCLI::active())
+		return CETestCLI::unsupported();
 	StackLock lock(_stateMutex);
 	JSONObject o;
 	o["ok"] = new JSONValue(true);
@@ -102,28 +105,37 @@ JSONValue *CEAchievementService::testCLIState() const {
 	if (AchMan.isReady()) {
 		for (uint i = 0; i < AchMan.getAchievementCount(); ++i) {
 			const auto *definition = AchMan.getAchievementDescription(i);
-			if (definition && AchMan.isAchieved(definition->id)) unlocked.push_back(new JSONValue(definition->id));
+			if (definition && AchMan.isAchieved(definition->id))
+				unlocked.push_back(new JSONValue(definition->id));
 		}
 	}
-	for (const auto &flag : getAssistanceFlags()) assistance.push_back(new JSONValue(flag));
+	for (const auto &flag : getAssistanceFlags())
+		assistance.push_back(new JSONValue(flag));
 	o["native_unlocked"] = new JSONValue(unlocked);
 	o["assistance"] = new JSONValue(assistance);
-	for (const auto &key : _popupSeenKeys) seen.push_back(new JSONValue(key));
+	for (const auto &key : _popupSeenKeys)
+		seen.push_back(new JSONValue(key));
 	o["seen"] = new JSONValue(seen);
 	JSONObject progress;
-	for (const auto &entry : _popupProgress) progress[entry._key] = new JSONValue((long long)entry._value);
+	for (const auto &entry : _popupProgress)
+		progress[entry._key] = new JSONValue((long long)entry._value);
 	o["progress"] = new JSONValue(progress);
 	for (const auto &e : loadQueue()) {
 		JSONObject q;
-		q["type"] = new JSONValue(e.requestType); q["achievement"] = new JSONValue(e.achievement);
-		q["session"] = new JSONValue(e.clientPlaythroughId); q["state"] = new JSONValue(e.state);
-		q["assisted"] = new JSONValue(e.assisted); queue.push_back(new JSONValue(q));
+		q["type"] = new JSONValue(e.requestType);
+		q["achievement"] = new JSONValue(e.achievement);
+		q["session"] = new JSONValue(e.clientPlaythroughId);
+		q["state"] = new JSONValue(e.state);
+		q["assisted"] = new JSONValue(e.assisted);
+		queue.push_back(new JSONValue(q));
 	}
 	o["queue"] = new JSONValue(queue);
 	for (const auto &r : listPlaythroughsForTarget(ConfMan.getActiveDomainName())) {
 		JSONObject s;
-		s["id"] = new JSONValue(r.clientPlaythroughId); s["title"] = new JSONValue(r.title);
-		s["status"] = new JSONValue(r.status); s["casual"] = new JSONValue(r.casual);
+		s["id"] = new JSONValue(r.clientPlaythroughId);
+		s["title"] = new JSONValue(r.title);
+		s["status"] = new JSONValue(r.status);
+		s["casual"] = new JSONValue(r.casual);
 		sessions.push_back(new JSONValue(s));
 	}
 	o["sessions"] = new JSONValue(sessions);
@@ -179,8 +191,7 @@ static const char *const kCEOperationStealthKeys[] = {
 	"order_of_the_banana",
 	"well_read_intruder",
 	"corporate_espionage",
-	nullptr
-};
+	nullptr};
 
 static String ceAchievementDisplayName(const String &achievement) {
 	String result;
@@ -287,7 +298,7 @@ static Graphics::Surface *ceLoadAchievementIcon(Common::Archive *pack, const CEA
 		return nullptr;
 
 	return decoder.getSurface()->convertTo(Graphics::PixelFormat::createFormatRGBA32(),
-		decoder.getPalette().data(), decoder.getPalette().size());
+										   decoder.getPalette().data(), decoder.getPalette().size());
 }
 
 static Common::Rect ceAchievementCardRect(int screenW, int screenH, int cardW, int cardH) {
@@ -366,9 +377,8 @@ static bool ceDisplayAchievementUnlockedOSD(const String &title, const CEAchieve
 	}
 
 	U32String msg = Common::U32String::format("%S\n%S",
-		_("Achievement unlocked!").c_str(),
-		Common::U32String(title).c_str()
-	);
+											  _("Achievement unlocked!").c_str(),
+											  Common::U32String(title).c_str());
 	g_system->displayMessageOnOSD(msg);
 	return true;
 }
@@ -398,7 +408,7 @@ static void cePlayAchievementUnlockedSound() {
 
 	Audio::SoundHandle handle;
 	g_system->getMixer()->playStream(Audio::Mixer::kSFXSoundType, &handle, audio, -1,
-		Audio::Mixer::kMaxChannelVolume, 0, DisposeAfterUse::YES);
+									 Audio::Mixer::kMaxChannelVolume, 0, DisposeAfterUse::YES);
 }
 
 static String ceEscapeJson(const String &input) {
@@ -458,7 +468,7 @@ static bool ceParsePackAchievement(const String &game, const JSONObject &obj, CE
 	definition.id = ceStringFromJson(obj, "key");
 	definition.title = ceStringFromJson(obj, "title");
 	definition.description = ceStringFromJson(obj, "public_description",
-		ceStringFromJson(obj, "locked_description", ceStringFromJson(obj, "description")));
+											  ceStringFromJson(obj, "locked_description", ceStringFromJson(obj, "description")));
 	definition.iconPath = ceStringFromJson(obj, "icon");
 	definition.challengeEligible = ceUIntFromJson(obj, "challenge_points", 0) > 0;
 	definition.hidden = ceBoolFromJson(obj, "spoiler", false);
@@ -487,8 +497,7 @@ static const uint32 kCESha256K[64] = {
 	0x27b70a85U, 0x2e1b2138U, 0x4d2c6dfcU, 0x53380d13U, 0x650a7354U, 0x766a0abbU, 0x81c2c92eU, 0x92722c85U,
 	0xa2bfe8a1U, 0xa81a664bU, 0xc24b8b70U, 0xc76c51a3U, 0xd192e819U, 0xd6990624U, 0xf40e3585U, 0x106aa070U,
 	0x19a4c116U, 0x1e376c08U, 0x2748774cU, 0x34b0bcb5U, 0x391c0cb3U, 0x4ed8aa4aU, 0x5b9cca4fU, 0x682e6ff3U,
-	0x748f82eeU, 0x78a5636fU, 0x84c87814U, 0x8cc70208U, 0x90befffaU, 0xa4506cebU, 0xbef9a3f7U, 0xc67178f2U
-};
+	0x748f82eeU, 0x78a5636fU, 0x84c87814U, 0x8cc70208U, 0x90befffaU, 0xa4506cebU, 0xbef9a3f7U, 0xc67178f2U};
 
 static uint32 ceRotR(uint32 value, uint bits) {
 	return (value >> bits) | (value << (32 - bits));
@@ -498,7 +507,7 @@ static void ceSha256Transform(uint32 state[8], const byte block[64]) {
 	uint32 w[64];
 	for (uint i = 0; i < 16; ++i) {
 		w[i] = ((uint32)block[i * 4] << 24) | ((uint32)block[i * 4 + 1] << 16) |
-		       ((uint32)block[i * 4 + 2] << 8) | (uint32)block[i * 4 + 3];
+			   ((uint32)block[i * 4 + 2] << 8) | (uint32)block[i * 4 + 3];
 	}
 	for (uint i = 16; i < 64; ++i) {
 		const uint32 s0 = ceRotR(w[i - 15], 7) ^ ceRotR(w[i - 15], 18) ^ (w[i - 15] >> 3);
@@ -525,8 +534,14 @@ static void ceSha256Transform(uint32 state[8], const byte block[64]) {
 		a = temp1 + temp2;
 	}
 
-	state[0] += a; state[1] += b; state[2] += c; state[3] += d;
-	state[4] += e; state[5] += f; state[6] += g; state[7] += h;
+	state[0] += a;
+	state[1] += b;
+	state[2] += c;
+	state[3] += d;
+	state[4] += e;
+	state[5] += f;
+	state[6] += g;
+	state[7] += h;
 }
 
 static void ceAppendStringBytes(Array<byte> &bytes, const String &value) {
@@ -545,8 +560,7 @@ static Array<byte> ceSha256(const Array<byte> &input) {
 
 	uint32 state[8] = {
 		0x6a09e667U, 0xbb67ae85U, 0x3c6ef372U, 0xa54ff53aU,
-		0x510e527fU, 0x9b05688cU, 0x1f83d9abU, 0x5be0cd19U
-	};
+		0x510e527fU, 0x9b05688cU, 0x1f83d9abU, 0x5be0cd19U};
 	for (uint i = 0; i < data.size(); i += 64)
 		ceSha256Transform(state, &data[i]);
 
@@ -600,6 +614,7 @@ class CEHttpRequest final : public Networking::HttpRequest {
 	const uint64 _requestSerial;
 	const Common::String _eventKey;
 	Common::MemoryWriteStreamDynamic _contentsStream;
+
 public:
 	CEHttpRequest(CEAchievementService *service, const Common::String &url, uint64 requestSerial, const Common::String &eventKey)
 		: Networking::HttpRequest(nullptr, nullptr, url), _service(service), _requestSerial(requestSerial), _eventKey(eventKey),
@@ -620,7 +635,7 @@ public:
 
 			if (_stream->hasError()) {
 				Networking::ErrorResponse error(this, false, true,
-					Common::String::format("Stream is in error: %s", _stream->getError()), -1);
+												Common::String::format("Stream is in error: %s", _stream->getError()), -1);
 				finishError(error);
 				return;
 			}
@@ -630,7 +645,7 @@ public:
 				char *contents = Common::JSON::zeroTerminateContents(_contentsStream);
 				Common::String response(contents);
 				Networking::ErrorResponse error(this, false, true,
-					response.empty() ? "HTTP response code is not successful" : response, code);
+												response.empty() ? "HTTP response code is not successful" : response, code);
 				finishError(error);
 				return;
 			}
@@ -657,8 +672,10 @@ public:
 		Common::String retryAfter, responseDate;
 		if (getNetworkReadStream()) {
 			const auto headers = getNetworkReadStream()->responseHeadersMap();
-			if (headers.contains("retry-after")) retryAfter = headers["retry-after"];
-			if (headers.contains("date")) responseDate = headers["date"];
+			if (headers.contains("retry-after"))
+				retryAfter = headers["retry-after"];
+			if (headers.contains("date"))
+				responseDate = headers["date"];
 		}
 		_service->requestFailed(error.response, error.httpResponseCode, _requestSerial, _eventKey, retryAfter, responseDate);
 		Networking::HttpRequest::finishError(error, state);
@@ -731,8 +748,9 @@ void CEAchievementService::loadPopupStateForSave(const String &saveName) {
 
 void CEAchievementService::savePopupStateForSave(const String &saveName) {
 	StackLock lock(_stateMutex);
-	const String sidecar=makePopupSidecarName(saveName);
-	if(savePopupSidecar(sidecar))_popupSidecarName=sidecar;
+	const String sidecar = makePopupSidecarName(saveName);
+	if (savePopupSidecar(sidecar))
+		_popupSidecarName = sidecar;
 }
 
 uint32 CEAchievementService::getPopupProgress(const String &key) const {
@@ -768,27 +786,26 @@ void CEAchievementService::addBuiltinCatalog() const {
 	};
 
 	static const BuiltinDefinition operationStealth[] = {
-		{ "passport_to_trouble", "Passport to Trouble", "Get the customs agent to accept the correct passport." },
-		{ "shave_and_a_briefing", "Shave and a Briefing", "Hear the razor recording." },
-		{ "say_it_with_flowers", "Say It with Flowers", "Meet the park contact and escape with his information." },
-		{ "safe_deposit_unsafe_withdrawal", "Safe Deposit, Unsafe Withdrawal", "Retrieve the bank device and reach the ambush." },
-		{ "escape_clause", "Escape Clause", "Escape the mine and flooded tunnels." },
-		{ "two_for_the_surface", "Two for the Surface", "Rescue Julia underwater and surface together." },
-		{ "palace_intrigue", "Palace Intrigue", "Reach the office through the palace mazes." },
-		{ "a_safe_bet", "A Safe Bet", "Open the palace safe and recover its envelope." },
-		{ "making_waves", "Making Waves", "Complete the entire jet-ski chase." },
-		{ "under_new_management", "Under New Management", "Enter the hidden underwater base." },
-		{ "pen_mightier_than_piranhas", "The Pen Is Mightier Than the Piranhas", "Escape the cage using the pen and watch." },
-		{ "rats_all_folks", "Rats All, Folks!", "Clear the rat mazes inside the hidden underwater base." },
-		{ "dressed_to_infiltrate", "Dressed to Infiltrate", "Acquire the soldier disguise." },
-		{ "fingerprint_fiction", "Fingerprint Fiction", "" },
-		{ "officially_unofficial", "Officially Unofficial", "" },
-		{ "virus_successfully_installed", "Virus Successfully Installed", "" },
-		{ "order_of_the_banana", "Order of the Banana", "" },
-		{ "well_read_intruder", "Well-Read Intruder", "Read all five humorous palace book titles." },
-		{ "corporate_espionage", "Corporate Espionage", "" },
-		{ nullptr, nullptr, nullptr }
-	};
+		{"passport_to_trouble", "Passport to Trouble", "Get the customs agent to accept the correct passport."},
+		{"shave_and_a_briefing", "Shave and a Briefing", "Hear the razor recording."},
+		{"say_it_with_flowers", "Say It with Flowers", "Meet the park contact and escape with his information."},
+		{"safe_deposit_unsafe_withdrawal", "Safe Deposit, Unsafe Withdrawal", "Retrieve the bank device and reach the ambush."},
+		{"escape_clause", "Escape Clause", "Escape the mine and flooded tunnels."},
+		{"two_for_the_surface", "Two for the Surface", "Rescue Julia underwater and surface together."},
+		{"palace_intrigue", "Palace Intrigue", "Reach the office through the palace mazes."},
+		{"a_safe_bet", "A Safe Bet", "Open the palace safe and recover its envelope."},
+		{"making_waves", "Making Waves", "Complete the entire jet-ski chase."},
+		{"under_new_management", "Under New Management", "Enter the hidden underwater base."},
+		{"pen_mightier_than_piranhas", "The Pen Is Mightier Than the Piranhas", "Escape the cage using the pen and watch."},
+		{"rats_all_folks", "Rats All, Folks!", "Clear the rat mazes inside the hidden underwater base."},
+		{"dressed_to_infiltrate", "Dressed to Infiltrate", "Acquire the soldier disguise."},
+		{"fingerprint_fiction", "Fingerprint Fiction", ""},
+		{"officially_unofficial", "Officially Unofficial", ""},
+		{"virus_successfully_installed", "Virus Successfully Installed", ""},
+		{"order_of_the_banana", "Order of the Banana", ""},
+		{"well_read_intruder", "Well-Read Intruder", "Read all five humorous palace book titles."},
+		{"corporate_espionage", "Corporate Espionage", ""},
+		{nullptr, nullptr, nullptr}};
 
 	for (const BuiltinDefinition *i = operationStealth; i->id; ++i) {
 		CEAchievementDefinition definition;
@@ -889,38 +906,37 @@ void CEAchievementService::addBuiltinRules() const {
 	};
 
 	static const BuiltinRuleDefinition dejaVuRules[] = {
-		{ "bathroom_stall_awakened", "rude_awakening" },
-		{ "outfit_recovered", "dressed_for_trouble" },
-		{ "body_found", "body_of_evidence" },
-		{ "chemical_memory_uncovered", "chemical_memory" },
-		{ "slot_machine_played", "house_money" },
-		{ "glove_compartment_searched", "mrs_sternwoods_shadow" },
-		{ "west_end_reached", "fare_to_west_end" },
-		{ "penthouse_lead", "penthouse_lead" },
-		{ "vickers_file_found", "vickers_file" },
-		{ "memory_blocking_drug_identified", "diagnosis_murder" },
-		{ "memory_recovered", "clear_headed" },
-		{ "siegel_safe_opened", "dead_mans_safe" },
-		{ "mercedes_trunk_opened", "trunk_discovery" },
-		{ "auburn_road_reached", "auburn_road" },
-		{ "notepad_shaded", "hard_copy" },
-		{ "planted_evidence_disposed", "clean_frame" },
-		{ "case_cleared", "citizen_of_the_week" },
-		{ "slot_jackpot_won", "one_armed_bandit" },
-		{ "alligator_survived", "sewer_survivor" },
-		{ "mugger_survived", "mugger_management" },
-		{ "both_cabs_ridden", "cab_hopper" },
-		{ "gun_palace_shopped", "gun_palace_regular" },
-		{ "office_files_read", "case_file_curious" },
-		{ "pharmacy_files_read", "pharmacology_major" },
-		{ "wrong_drug_used", "wrong_medicine" },
-		{ "reckless_shot_fired", "bad_shot" },
-		{ "bad_case_closed", "case_closed_badly" },
-		{ "memory_loss_game_over", "vegetable_status" },
-		{ "murder_weapon_conviction", "electric_goodbye" },
-		{ "whirlpool_item_lost", "down_the_whirlpool" },
-		{ nullptr, nullptr }
-	};
+		{"bathroom_stall_awakened", "rude_awakening"},
+		{"outfit_recovered", "dressed_for_trouble"},
+		{"body_found", "body_of_evidence"},
+		{"chemical_memory_uncovered", "chemical_memory"},
+		{"slot_machine_played", "house_money"},
+		{"glove_compartment_searched", "mrs_sternwoods_shadow"},
+		{"west_end_reached", "fare_to_west_end"},
+		{"penthouse_lead", "penthouse_lead"},
+		{"vickers_file_found", "vickers_file"},
+		{"memory_blocking_drug_identified", "diagnosis_murder"},
+		{"memory_recovered", "clear_headed"},
+		{"siegel_safe_opened", "dead_mans_safe"},
+		{"mercedes_trunk_opened", "trunk_discovery"},
+		{"auburn_road_reached", "auburn_road"},
+		{"notepad_shaded", "hard_copy"},
+		{"planted_evidence_disposed", "clean_frame"},
+		{"case_cleared", "citizen_of_the_week"},
+		{"slot_jackpot_won", "one_armed_bandit"},
+		{"alligator_survived", "sewer_survivor"},
+		{"mugger_survived", "mugger_management"},
+		{"both_cabs_ridden", "cab_hopper"},
+		{"gun_palace_shopped", "gun_palace_regular"},
+		{"office_files_read", "case_file_curious"},
+		{"pharmacy_files_read", "pharmacology_major"},
+		{"wrong_drug_used", "wrong_medicine"},
+		{"reckless_shot_fired", "bad_shot"},
+		{"bad_case_closed", "case_closed_badly"},
+		{"memory_loss_game_over", "vegetable_status"},
+		{"murder_weapon_conviction", "electric_goodbye"},
+		{"whirlpool_item_lost", "down_the_whirlpool"},
+		{nullptr, nullptr}};
 
 	rule.game = "deja-vu";
 	rule.variant = "macintosh-floppy";
@@ -1129,7 +1145,7 @@ bool CEAchievementService::areCheatsEnabled(const String &domain) const {
 
 	const String activeDomain = domain.empty() ? ConfMan.getActiveDomainName() : domain;
 	return !activeDomain.empty() && ConfMan.hasKey(kCECheatsEnabledKey, activeDomain) &&
-		ConfMan.getBool(kCECheatsEnabledKey, activeDomain);
+		   ConfMan.getBool(kCECheatsEnabledKey, activeDomain);
 }
 
 void CEAchievementService::setCheatsEnabled(bool enabled, const String &domain) {
@@ -1147,7 +1163,7 @@ void CEAchievementService::setCheatsEnabled(bool enabled, const String &domain) 
 bool CEAchievementService::shouldApplyCheat(const String &key, const String &domain) const {
 	const String activeDomain = domain.empty() ? ConfMan.getActiveDomainName() : domain;
 	return areCheatsEnabled(activeDomain) && ConfMan.hasKey(key, activeDomain) &&
-		ConfMan.getBool(key, activeDomain);
+		   ConfMan.getBool(key, activeDomain);
 }
 
 bool CEAchievementService::isRepeatPopupsEnabled() const {
@@ -1161,7 +1177,7 @@ void CEAchievementService::setRepeatPopupsEnabled(bool enabled) {
 
 bool CEAchievementService::arePopupsEnabled() const {
 	return !ConfMan.hasKey(kCEPopupsEnabledKey, ConfigManager::kApplicationDomain) ||
-		ConfMan.getBool(kCEPopupsEnabledKey, ConfigManager::kApplicationDomain);
+		   ConfMan.getBool(kCEPopupsEnabledKey, ConfigManager::kApplicationDomain);
 }
 
 void CEAchievementService::setPopupsEnabled(bool enabled) {
@@ -1182,7 +1198,7 @@ void CEAchievementService::setPopupLocation(CEAchievementPopupLocation location)
 
 bool CEAchievementService::isPopupSoundEnabled() const {
 	return !ConfMan.hasKey(kCEPopupSoundEnabledKey, ConfigManager::kApplicationDomain) ||
-		ConfMan.getBool(kCEPopupSoundEnabledKey, ConfigManager::kApplicationDomain);
+		   ConfMan.getBool(kCEPopupSoundEnabledKey, ConfigManager::kApplicationDomain);
 }
 
 void CEAchievementService::setPopupSoundEnabled(bool enabled) {
@@ -1207,10 +1223,10 @@ void CEAchievementService::noteDisqualifyingAssistance(const String &flag) {
 	// Keep legacy untracked-game history separate. A tracked session owns its
 	// reasons in the permanent registry; switching worlds must not copy them.
 	if (getActiveClientPlaythroughId().empty()) {
-		String stored = ConfMan.hasKey("ce_achievements_assistance_flags", ConfigManager::kApplicationDomain) ?
-			ConfMan.get("ce_achievements_assistance_flags", ConfigManager::kApplicationDomain) : String();
+		String stored = ConfMan.hasKey("ce_achievements_assistance_flags", ConfigManager::kApplicationDomain) ? ConfMan.get("ce_achievements_assistance_flags", ConfigManager::kApplicationDomain) : String();
 		if (!stored.contains(flag)) {
-			if (!stored.empty()) stored += ",";
+			if (!stored.empty())
+				stored += ",";
 			stored += flag;
 			ConfMan.set("ce_achievements_assistance_flags", stored, ConfigManager::kApplicationDomain);
 			ConfMan.flushToDisk();
@@ -1220,7 +1236,7 @@ void CEAchievementService::noteDisqualifyingAssistance(const String &flag) {
 	auditFlags.push_back(flag);
 	markActivePlaythroughCasual(auditFlags);
 	queuePlaythroughAuditEvent("cheat_enabled", true, "assisted", auditFlags,
-		String::format("{\"flag\":%s}", ceEscapeJson(flag).c_str()));
+							   String::format("{\"flag\":%s}", ceEscapeJson(flag).c_str()));
 }
 
 Array<String> CEAchievementService::getAssistanceFlags(const String &domain) const {
@@ -1234,12 +1250,15 @@ Array<String> CEAchievementService::getAssistanceFlags(const String &domain) con
 			return flags;
 		const Array<CEPlaythroughRecord> records = loadPlaythroughRegistry();
 		for (uint i = 0; i < records.size(); ++i) {
-			if (records[i].clientPlaythroughId != owner) continue;
+			if (records[i].clientPlaythroughId != owner)
+				continue;
 			for (uint j = 0; j < records[i].assistanceFlags.size(); ++j) {
 				const String &flag = records[i].assistanceFlags[j];
 				bool found = false;
-				for (uint k = 0; k < flags.size(); ++k) found = found || flags[k] == flag;
-				if (!found) flags.push_back(flag);
+				for (uint k = 0; k < flags.size(); ++k)
+					found = found || flags[k] == flag;
+				if (!found)
+					flags.push_back(flag);
 			}
 			return flags;
 		}
@@ -1248,21 +1267,21 @@ Array<String> CEAchievementService::getAssistanceFlags(const String &domain) con
 	}
 	// Legacy untracked operation only. Never import this ambiguous application
 	// history into a new tracked session or infer it from an older save.
-	String stored = ConfMan.hasKey("ce_achievements_assistance_flags", ConfigManager::kApplicationDomain) ?
-		ConfMan.get("ce_achievements_assistance_flags", ConfigManager::kApplicationDomain) : String();
+	String stored = ConfMan.hasKey("ce_achievements_assistance_flags", ConfigManager::kApplicationDomain) ? ConfMan.get("ce_achievements_assistance_flags", ConfigManager::kApplicationDomain) : String();
 	while (!stored.empty()) {
 		int comma = stored.find(',');
 		String flag = comma >= 0 ? stored.substr(0, comma) : stored;
-		if (!flag.empty()) flags.push_back(flag);
-		if (comma < 0) break;
+		if (!flag.empty())
+			flags.push_back(flag);
+		if (comma < 0)
+			break;
 		stored = stored.substr(comma + 1);
 	}
 	return flags;
 }
 
 String CEAchievementService::getLinkToken() const {
-	return ConfMan.hasKey(kCELinkTokenKey, ConfigManager::kApplicationDomain) ?
-		ConfMan.get(kCELinkTokenKey, ConfigManager::kApplicationDomain) : String();
+	return ConfMan.hasKey(kCELinkTokenKey, ConfigManager::kApplicationDomain) ? ConfMan.get(kCELinkTokenKey, ConfigManager::kApplicationDomain) : String();
 }
 
 void CEAchievementService::setLinkToken(const String &token) {
@@ -1277,7 +1296,7 @@ String CEAchievementService::currentTimeString() const {
 	TimeDate td;
 	g_system->getTimeAndDate(td, true);
 	return String::format("%04d-%02d-%02dT%02d:%02d:%02dZ",
-		td.tm_year + 1900, td.tm_mon + 1, td.tm_mday, td.tm_hour, td.tm_min, td.tm_sec);
+						  td.tm_year + 1900, td.tm_mon + 1, td.tm_mday, td.tm_hour, td.tm_min, td.tm_sec);
 }
 
 String CEAchievementService::getOrCreateInstallSecret() const {
@@ -1297,33 +1316,27 @@ String CEAchievementService::getApiBaseUrl() const {
 }
 
 String CEAchievementService::getActivePlaythroughId() const {
-	return ConfMan.hasKey(kCEActivePlaythroughIdKey, ConfigManager::kApplicationDomain) ?
-		ConfMan.get(kCEActivePlaythroughIdKey, ConfigManager::kApplicationDomain) : String();
+	return ConfMan.hasKey(kCEActivePlaythroughIdKey, ConfigManager::kApplicationDomain) ? ConfMan.get(kCEActivePlaythroughIdKey, ConfigManager::kApplicationDomain) : String();
 }
 
 String CEAchievementService::getActiveClientPlaythroughId() const {
-	return ConfMan.hasKey(kCEActiveClientPlaythroughIdKey, ConfigManager::kApplicationDomain) ?
-		ConfMan.get(kCEActiveClientPlaythroughIdKey, ConfigManager::kApplicationDomain) : String();
+	return ConfMan.hasKey(kCEActiveClientPlaythroughIdKey, ConfigManager::kApplicationDomain) ? ConfMan.get(kCEActiveClientPlaythroughIdKey, ConfigManager::kApplicationDomain) : String();
 }
 
 String CEAchievementService::getActivePlaythroughTarget() const {
-	return ConfMan.hasKey(kCEActivePlaythroughTargetKey, ConfigManager::kApplicationDomain) ?
-		ConfMan.get(kCEActivePlaythroughTargetKey, ConfigManager::kApplicationDomain) : String();
+	return ConfMan.hasKey(kCEActivePlaythroughTargetKey, ConfigManager::kApplicationDomain) ? ConfMan.get(kCEActivePlaythroughTargetKey, ConfigManager::kApplicationDomain) : String();
 }
 
 String CEAchievementService::getActivePlaythroughGame() const {
-	return ConfMan.hasKey(kCEActivePlaythroughGameKey, ConfigManager::kApplicationDomain) ?
-		ConfMan.get(kCEActivePlaythroughGameKey, ConfigManager::kApplicationDomain) : String();
+	return ConfMan.hasKey(kCEActivePlaythroughGameKey, ConfigManager::kApplicationDomain) ? ConfMan.get(kCEActivePlaythroughGameKey, ConfigManager::kApplicationDomain) : String();
 }
 
 String CEAchievementService::getActivePlaythroughVariant() const {
-	return ConfMan.hasKey(kCEActivePlaythroughVariantKey, ConfigManager::kApplicationDomain) ?
-		ConfMan.get(kCEActivePlaythroughVariantKey, ConfigManager::kApplicationDomain) : String();
+	return ConfMan.hasKey(kCEActivePlaythroughVariantKey, ConfigManager::kApplicationDomain) ? ConfMan.get(kCEActivePlaythroughVariantKey, ConfigManager::kApplicationDomain) : String();
 }
 
 String CEAchievementService::getActivePlaythroughStatus() const {
-	return ConfMan.hasKey(kCEActivePlaythroughStatusKey, ConfigManager::kApplicationDomain) ?
-		ConfMan.get(kCEActivePlaythroughStatusKey, ConfigManager::kApplicationDomain) : String();
+	return ConfMan.hasKey(kCEActivePlaythroughStatusKey, ConfigManager::kApplicationDomain) ? ConfMan.get(kCEActivePlaythroughStatusKey, ConfigManager::kApplicationDomain) : String();
 }
 
 bool CEAchievementService::isActivePlaythroughCasual() const {
@@ -1393,10 +1406,14 @@ Array<CEPlaythroughRecord> CEAchievementService::loadPlaythroughRegistry() const
 		if (item.contains("assistance_flags") && item["assistance_flags"]->isArray()) {
 			const JSONArray &flags = item["assistance_flags"]->asArray();
 			for (uint j = 0; j < flags.size(); ++j) {
-				if (!flags[j]->isString() || flags[j]->asString().empty()) continue;
-				const String flag = flags[j]->asString(); bool found = false;
-				for (uint k = 0; k < record.assistanceFlags.size(); ++k) found = found || record.assistanceFlags[k] == flag;
-				if (!found) record.assistanceFlags.push_back(flag);
+				if (!flags[j]->isString() || flags[j]->asString().empty())
+					continue;
+				const String flag = flags[j]->asString();
+				bool found = false;
+				for (uint k = 0; k < record.assistanceFlags.size(); ++k)
+					found = found || record.assistanceFlags[k] == flag;
+				if (!found)
+					record.assistanceFlags.push_back(flag);
 			}
 		} else if (record.casual) {
 			// Version1 kept only a Casual bit and globally mixed reasons. Retain
@@ -1431,14 +1448,21 @@ Array<CEPlaythroughRecord> CEAchievementService::loadPlaythroughRegistry() const
 			CEPlaythroughRecord &record = records[j];
 			if (record.clientPlaythroughId != event.clientPlaythroughId)
 				continue;
-			if (!record.casual) { record.casual = true; recoveredAssistance = true; }
+			if (!record.casual) {
+				record.casual = true;
+				recoveredAssistance = true;
+			}
 			for (uint k = 0; k < event.assistanceFlags.size(); ++k) {
 				const String &flag = event.assistanceFlags[k];
-				if (flag.empty()) continue;
+				if (flag.empty())
+					continue;
 				bool found = false;
 				for (uint n = 0; n < record.assistanceFlags.size(); ++n)
 					found = found || record.assistanceFlags[n] == flag;
-				if (!found) { record.assistanceFlags.push_back(flag); recoveredAssistance = true; }
+				if (!found) {
+					record.assistanceFlags.push_back(flag);
+					recoveredAssistance = true;
+				}
 			}
 		}
 	}
@@ -1449,22 +1473,51 @@ Array<CEPlaythroughRecord> CEAchievementService::loadPlaythroughRegistry() const
 
 // State files are small JSON documents. Verify completed writes and keep the
 // previous bytes available for rollback rather than treating finalize as success.
-static bool ceWriteStateFile(const String &name,const String &json) {
-	if(!g_system)return false;
-	auto &manager=*g_system->getSavefileManager();const bool existed=manager.exists(name);String previous;
-	Common::InSaveFile *old=manager.openForLoading(name);
-	if(old){const int64 size=old->size();previous=old->readString(0,size);const bool ok=size>=0&&previous.size()==uint64(size)&&!old->err();delete old;if(!ok)return false;}
-	else if(existed)return false;
-	Common::OutSaveFile *out=manager.openForSaving(name,false);if(!out)return false;
-	out->writeString(json);out->finalize();bool ok=!out->err();delete out;
-	Common::InSaveFile *check=manager.openForLoading(name);
-	if(check){const String actual=check->readString(0,check->size());ok=ok&&!check->err()&&actual==json;delete check;}else ok=false;
-	if(ok)return true;
-	if(existed){
-		out=manager.openForSaving(name,false);
-		if(out){out->writeString(previous);out->finalize();ok=!out->err();delete out;}else ok=false;
-		if(!ok)warning("Unable to restore previous CE state file after write failure: %s",name.c_str());
-	}else manager.removeSavefile(name);
+static bool ceWriteStateFile(const String &name, const String &json) {
+	if (!g_system)
+		return false;
+	auto &manager = *g_system->getSavefileManager();
+	const bool existed = manager.exists(name);
+	String previous;
+	Common::InSaveFile *old = manager.openForLoading(name);
+	if (old) {
+		const int64 size = old->size();
+		previous = old->readString(0, size);
+		const bool ok = size >= 0 && previous.size() == uint64(size) && !old->err();
+		delete old;
+		if (!ok)
+			return false;
+	} else if (existed)
+		return false;
+	Common::OutSaveFile *out = manager.openForSaving(name, false);
+	if (!out)
+		return false;
+	out->writeString(json);
+	out->finalize();
+	bool ok = !out->err();
+	delete out;
+	Common::InSaveFile *check = manager.openForLoading(name);
+	if (check) {
+		const String actual = check->readString(0, check->size());
+		ok = ok && !check->err() && actual == json;
+		delete check;
+	} else
+		ok = false;
+	if (ok)
+		return true;
+	if (existed) {
+		out = manager.openForSaving(name, false);
+		if (out) {
+			out->writeString(previous);
+			out->finalize();
+			ok = !out->err();
+			delete out;
+		} else
+			ok = false;
+		if (!ok)
+			warning("Unable to restore previous CE state file after write failure: %s", name.c_str());
+	} else
+		manager.removeSavefile(name);
 	return false;
 }
 
@@ -1479,19 +1532,18 @@ bool CEAchievementService::savePlaythroughRegistry(const Array<CEPlaythroughReco
 		const CEPlaythroughRecord &record = records[i];
 		const bool archived = record.status == "archived";
 		json += String::format("{\"target\":%s,\"game\":%s,\"variant\":%s,\"client_playthrough_id\":%s,\"playthrough\":%s,\"title\":%s,\"status\":%s,\"archived_from_status\":%s,\"started_at\":%s,\"ended_at\":%s,\"casual\":%s,\"archived\":%s,\"sync_eligible\":%s,\"assistance_flags\":%s}",
-			ceEscapeJson(record.target).c_str(), ceEscapeJson(record.game).c_str(),
-			ceEscapeJson(record.variant).c_str(), ceEscapeJson(record.clientPlaythroughId).c_str(),
-			ceEscapeJson(record.playthroughId).c_str(), ceEscapeJson(record.title).c_str(),
-			ceEscapeJson(record.status).c_str(), ceEscapeJson(record.archivedFromStatus).c_str(),
-			ceEscapeJson(record.startedAt).c_str(), ceEscapeJson(record.endedAt).c_str(),
-			record.casual ? "true" : "false", archived ? "true" : "false",
-			record.syncEligible ? "true" : "false", ceStringArrayJson(record.assistanceFlags).c_str());
+							   ceEscapeJson(record.target).c_str(), ceEscapeJson(record.game).c_str(),
+							   ceEscapeJson(record.variant).c_str(), ceEscapeJson(record.clientPlaythroughId).c_str(),
+							   ceEscapeJson(record.playthroughId).c_str(), ceEscapeJson(record.title).c_str(),
+							   ceEscapeJson(record.status).c_str(), ceEscapeJson(record.archivedFromStatus).c_str(),
+							   ceEscapeJson(record.startedAt).c_str(), ceEscapeJson(record.endedAt).c_str(),
+							   record.casual ? "true" : "false", archived ? "true" : "false",
+							   record.syncEligible ? "true" : "false", ceStringArrayJson(record.assistanceFlags).c_str());
 	}
 	json += "]}";
 
-	return ceWriteStateFile(kCEPlaythroughRegistryFile,json);
+	return ceWriteStateFile(kCEPlaythroughRegistryFile, json);
 }
-
 
 bool CEAchievementService::upsertPlaythroughRecord(const CEPlaythroughRecord &record) const {
 	StackLock lock(_stateMutex);
@@ -1548,18 +1600,23 @@ void CEAchievementService::clearActivePlaythrough() const {
 void CEAchievementService::markActivePlaythroughCasual(const Array<String> &flags) const {
 	StackLock lock(_stateMutex);
 	const String owner = getActiveClientPlaythroughId();
-	if (owner.empty()) return;
+	if (owner.empty())
+		return;
 	ConfMan.setBool(kCEActivePlaythroughCasualKey, true, ConfigManager::kApplicationDomain);
 	ConfMan.flushToDisk();
 	Array<CEPlaythroughRecord> records = loadPlaythroughRegistry();
 	for (uint i = 0; i < records.size(); ++i) {
-		if (records[i].clientPlaythroughId != owner) continue;
+		if (records[i].clientPlaythroughId != owner)
+			continue;
 		records[i].casual = true;
 		for (uint j = 0; j < flags.size(); ++j) {
-			if (flags[j].empty()) continue;
+			if (flags[j].empty())
+				continue;
 			bool found = false;
-			for (uint k = 0; k < records[i].assistanceFlags.size(); ++k) found = found || records[i].assistanceFlags[k] == flags[j];
-			if (!found) records[i].assistanceFlags.push_back(flags[j]);
+			for (uint k = 0; k < records[i].assistanceFlags.size(); ++k)
+				found = found || records[i].assistanceFlags[k] == flags[j];
+			if (!found)
+				records[i].assistanceFlags.push_back(flags[j]);
 		}
 		savePlaythroughRegistry(records);
 		return;
@@ -1582,8 +1639,8 @@ String CEAchievementService::canonicalizeEvent(const CEAchievementEvent &event) 
 	String flags = ceStringArrayJson(event.assistanceFlags);
 	if (event.requestType == "playthrough_start") {
 		String body = String::format("{\"client_playthrough_id\":%s,\"game\":%s,\"started_at\":%s",
-			ceEscapeJson(event.clientPlaythroughId).c_str(),
-			ceEscapeJson(event.game).c_str(), ceEscapeJson(event.occurredAt).c_str());
+									 ceEscapeJson(event.clientPlaythroughId).c_str(),
+									 ceEscapeJson(event.game).c_str(), ceEscapeJson(event.occurredAt).c_str());
 		if (!event.title.empty())
 			body += String::format(",\"title\":%s", ceEscapeJson(event.title).c_str());
 		body += String::format(",\"variant\":%s}", ceEscapeJson(event.variant).c_str());
@@ -1592,14 +1649,14 @@ String CEAchievementService::canonicalizeEvent(const CEAchievementEvent &event) 
 
 	if (event.requestType == "playthrough_end") {
 		return String::format("{\"ended_at\":%s,\"status\":%s}",
-			ceEscapeJson(event.occurredAt).c_str(), ceEscapeJson(event.status).c_str());
+							  ceEscapeJson(event.occurredAt).c_str(), ceEscapeJson(event.status).c_str());
 	}
 
 	if (event.requestType == "playthrough_save") {
 		String body = String::format("{\"assistance_flags\":%s,\"client_save_id\":%s,\"created_at_client\":%s,\"label\":%s,\"save_hash\":%s,\"slot\":%s,\"tainted\":%s",
-			flags.c_str(), ceEscapeJson(event.clientSaveId).c_str(), ceEscapeJson(event.occurredAt).c_str(),
-			ceEscapeJson(event.label).c_str(), ceEscapeJson(event.saveHash).c_str(),
-			ceEscapeJson(event.slot).c_str(), event.tainted ? "true" : "false");
+									 flags.c_str(), ceEscapeJson(event.clientSaveId).c_str(), ceEscapeJson(event.occurredAt).c_str(),
+									 ceEscapeJson(event.label).c_str(), ceEscapeJson(event.saveHash).c_str(),
+									 ceEscapeJson(event.slot).c_str(), event.tainted ? "true" : "false");
 		if (event.lastLoadedAt.empty())
 			body += ",\"last_loaded_at\":null}";
 		else
@@ -1609,15 +1666,15 @@ String CEAchievementService::canonicalizeEvent(const CEAchievementEvent &event) 
 
 	if (event.requestType == "playthrough_event") {
 		return String::format("{\"assistance_flags\":%s,\"assisted\":%s,\"event_id\":%s,\"history_status\":%s,\"metadata\":%s,\"occurred_at\":%s,\"type\":%s}",
-			flags.c_str(), event.assisted ? "true" : "false", ceEscapeJson(event.eventId).c_str(),
-			ceEscapeJson(event.historyStatus).c_str(), event.metadata.empty() ? "{}" : event.metadata.c_str(),
-			ceEscapeJson(event.occurredAt).c_str(), ceEscapeJson(event.achievement).c_str());
+							  flags.c_str(), event.assisted ? "true" : "false", ceEscapeJson(event.eventId).c_str(),
+							  ceEscapeJson(event.historyStatus).c_str(), event.metadata.empty() ? "{}" : event.metadata.c_str(),
+							  ceEscapeJson(event.occurredAt).c_str(), ceEscapeJson(event.achievement).c_str());
 	}
 
 	String body = String::format("{\"achievement\":%s,\"assistance_flags\":%s,\"assisted\":%s,\"event_id\":%s,\"game\":%s,\"history_status\":%s,\"occurred_at\":%s",
-		ceEscapeJson(event.achievement).c_str(), flags.c_str(), event.assisted ? "true" : "false",
-		ceEscapeJson(event.eventId).c_str(), ceEscapeJson(event.game).c_str(),
-		ceEscapeJson(event.historyStatus).c_str(), ceEscapeJson(event.occurredAt).c_str());
+								 ceEscapeJson(event.achievement).c_str(), flags.c_str(), event.assisted ? "true" : "false",
+								 ceEscapeJson(event.eventId).c_str(), ceEscapeJson(event.game).c_str(),
+								 ceEscapeJson(event.historyStatus).c_str(), ceEscapeJson(event.occurredAt).c_str());
 	if (!event.playthrough.empty())
 		body += String::format(",\"playthrough\":%s", ceEscapeJson(event.playthrough).c_str());
 	body += String::format(",\"variant\":%s}", ceEscapeJson(event.variant).c_str());
@@ -1703,8 +1760,8 @@ bool CEAchievementService::savePlaythroughSidecar(const String &sidecarName, boo
 		return false;
 
 	String json = String::format("{\"version\":1,\"save_hash\":%s,\"client_playthrough_id\":%s,\"playthrough\":%s,\"tainted\":%s,\"popup_seen\":[",
-		ceEscapeJson(sidecarName.hasPrefix("nox-ce-") ? hashSaveFile(sidecarName.substr(0, sidecarName.size()-String(".ce-achievements.json").size())) : String()).c_str(),
-		ceEscapeJson(clientPlaythroughId).c_str(), ceEscapeJson(playthroughId).c_str(), tainted ? "true" : "false");
+								 ceEscapeJson(sidecarName.hasPrefix("nox-ce-") ? hashSaveFile(sidecarName.substr(0, sidecarName.size() - String(".ce-achievements.json").size())) : String()).c_str(),
+								 ceEscapeJson(clientPlaythroughId).c_str(), ceEscapeJson(playthroughId).c_str(), tainted ? "true" : "false");
 	for (uint i = 0; i < _popupSeenKeys.size(); ++i) {
 		if (i)
 			json += ",";
@@ -1722,9 +1779,8 @@ bool CEAchievementService::savePlaythroughSidecar(const String &sidecarName, boo
 	}
 	json += "}}";
 
-	return ceWriteStateFile(sidecarName,json);
+	return ceWriteStateFile(sidecarName, json);
 }
-
 
 bool CEAchievementService::hasPopupBeenSeen(const String &key) const {
 	for (uint i = 0; i < _popupSeenKeys.size(); ++i) {
@@ -1798,9 +1854,9 @@ bool CEAchievementService::savePopupSidecar(const String &sidecarName) const {
 		return false;
 
 	String json = String::format("{\"version\":1,\"save_hash\":%s,\"client_playthrough_id\":%s,\"playthrough\":%s,\"tainted\":%s,\"popup_seen\":[",
-		ceEscapeJson(sidecarName.hasPrefix("nox-ce-") ? hashSaveFile(sidecarName.substr(0, sidecarName.size()-String(".ce-achievements.json").size())) : String()).c_str(),
-		ceEscapeJson(getActiveClientPlaythroughId()).c_str(), ceEscapeJson(getActivePlaythroughId()).c_str(),
-		isActivePlaythroughCasual() ? "true" : "false");
+								 ceEscapeJson(sidecarName.hasPrefix("nox-ce-") ? hashSaveFile(sidecarName.substr(0, sidecarName.size() - String(".ce-achievements.json").size())) : String()).c_str(),
+								 ceEscapeJson(getActiveClientPlaythroughId()).c_str(), ceEscapeJson(getActivePlaythroughId()).c_str(),
+								 isActivePlaythroughCasual() ? "true" : "false");
 	for (uint i = 0; i < _popupSeenKeys.size(); ++i) {
 		if (i)
 			json += ",";
@@ -1818,9 +1874,8 @@ bool CEAchievementService::savePopupSidecar(const String &sidecarName) const {
 	}
 	json += "}}";
 
-	return ceWriteStateFile(sidecarName,json);
+	return ceWriteStateFile(sidecarName, json);
 }
-
 
 Array<CEAchievementEvent> CEAchievementService::loadQueue() const {
 	Array<CEAchievementEvent> events;
@@ -1895,29 +1950,28 @@ bool CEAchievementService::saveQueue(const Array<CEAchievementEvent> &events) co
 			json += ",";
 		String flags = ceStringArrayJson(event.assistanceFlags);
 		json += String::format("{\"request_type\":%s,\"method\":%s,\"path\":%s,\"event_id\":%s,\"game\":%s,\"variant\":%s,\"achievement\":%s,\"playthrough\":%s,\"client_playthrough_id\":%s,\"title\":%s,\"status\":%s,\"client_save_id\":%s,\"slot\":%s,\"label\":%s,\"save_hash\":%s,\"metadata\":%s,\"assisted\":%s,\"tainted\":%s,\"history_status\":%s,\"assistance_flags\":%s,\"occurred_at\":%s,\"last_loaded_at\":%s,\"attempt_count\":%u,\"last_attempt_at\":%s,\"last_error\":%s,\"state\":%s,\"signature\":%s}",
-			ceEscapeJson(event.requestType).c_str(), ceEscapeJson(event.method).c_str(), ceEscapeJson(event.path).c_str(),
-			ceEscapeJson(event.eventId).c_str(), ceEscapeJson(event.game).c_str(),
-			ceEscapeJson(event.variant).c_str(), ceEscapeJson(event.achievement).c_str(),
-			ceEscapeJson(event.playthrough).c_str(), ceEscapeJson(event.clientPlaythroughId).c_str(),
-			ceEscapeJson(event.title).c_str(), ceEscapeJson(event.status).c_str(),
-			ceEscapeJson(event.clientSaveId).c_str(), ceEscapeJson(event.slot).c_str(),
-			ceEscapeJson(event.label).c_str(), ceEscapeJson(event.saveHash).c_str(),
-			event.metadata.empty() ? "null" : event.metadata.c_str(),
-			event.assisted ? "true" : "false", event.tainted ? "true" : "false",
-			ceEscapeJson(event.historyStatus).c_str(), flags.c_str(),
-			ceEscapeJson(event.occurredAt).c_str(), ceEscapeJson(event.lastLoadedAt).c_str(), event.attemptCount,
-			ceEscapeJson(event.lastAttemptAt).c_str(), ceEscapeJson(event.lastError).c_str(),
-			ceEscapeJson(event.state).c_str(), ceEscapeJson(event.signature).c_str());
+							   ceEscapeJson(event.requestType).c_str(), ceEscapeJson(event.method).c_str(), ceEscapeJson(event.path).c_str(),
+							   ceEscapeJson(event.eventId).c_str(), ceEscapeJson(event.game).c_str(),
+							   ceEscapeJson(event.variant).c_str(), ceEscapeJson(event.achievement).c_str(),
+							   ceEscapeJson(event.playthrough).c_str(), ceEscapeJson(event.clientPlaythroughId).c_str(),
+							   ceEscapeJson(event.title).c_str(), ceEscapeJson(event.status).c_str(),
+							   ceEscapeJson(event.clientSaveId).c_str(), ceEscapeJson(event.slot).c_str(),
+							   ceEscapeJson(event.label).c_str(), ceEscapeJson(event.saveHash).c_str(),
+							   event.metadata.empty() ? "null" : event.metadata.c_str(),
+							   event.assisted ? "true" : "false", event.tainted ? "true" : "false",
+							   ceEscapeJson(event.historyStatus).c_str(), flags.c_str(),
+							   ceEscapeJson(event.occurredAt).c_str(), ceEscapeJson(event.lastLoadedAt).c_str(), event.attemptCount,
+							   ceEscapeJson(event.lastAttemptAt).c_str(), ceEscapeJson(event.lastError).c_str(),
+							   ceEscapeJson(event.state).c_str(), ceEscapeJson(event.signature).c_str());
 	}
 	json += "]";
-	if (ceWriteStateFile(kCEQueueFile,json))
+	if (ceWriteStateFile(kCEQueueFile, json))
 		return true;
 	ConfMan.set(kCELastSyncStatusKey, "Play Session history could not be saved. Check the save folder and retry the operation.", ConfigManager::kApplicationDomain);
 	ConfMan.flushToDisk();
 	warning("CE Play Session history queue could not be saved");
 	return false;
 }
-
 
 bool CEAchievementService::queueAchievementEvent(const String &game, const String &variant, const String &achievement) {
 	if (!ConfMan.getBool(kCEActivePlaythroughSyncEligibleKey, ConfigManager::kApplicationDomain))
@@ -1989,9 +2043,12 @@ bool CEAchievementService::resolveQueuedAchievementPlaythroughs(Array<CEAchievem
 			if (records[j].playthroughId.empty())
 				break;
 			event.playthrough = records[j].playthroughId;
-			if (event.requestType == "playthrough_save") event.path = "/playthroughs/" + event.playthrough + "/saves";
-			else if (event.requestType == "playthrough_event") event.path = "/playthroughs/" + event.playthrough + "/events";
-			else if (event.requestType == "playthrough_end") event.path = "/playthroughs/" + event.playthrough;
+			if (event.requestType == "playthrough_save")
+				event.path = "/playthroughs/" + event.playthrough + "/saves";
+			else if (event.requestType == "playthrough_event")
+				event.path = "/playthroughs/" + event.playthrough + "/events";
+			else if (event.requestType == "playthrough_end")
+				event.path = "/playthroughs/" + event.playthrough;
 			event.signature = signEvent(event);
 			changed = true;
 			break;
@@ -2035,7 +2092,7 @@ bool CEAchievementService::startPlaythroughForTarget(const String &target, const
 	const String startedAt = currentTimeString();
 	// Eligibility describes supported local history; credentials gate transport only.
 	const bool syncEligible = !game.empty() && !variant.empty();
-	const Array<CEPlaythroughRecord> previousRecords=loadPlaythroughRegistry();
+	const Array<CEPlaythroughRecord> previousRecords = loadPlaythroughRegistry();
 
 	CEPlaythroughRecord record;
 	record.target = target;
@@ -2047,7 +2104,8 @@ bool CEAchievementService::startPlaythroughForTarget(const String &target, const
 	record.startedAt = startedAt;
 	record.casual = false;
 	record.syncEligible = syncEligible;
-	if(!upsertPlaythroughRecord(record))return false;
+	if (!upsertPlaythroughRecord(record))
+		return false;
 
 	if (!syncEligible) {
 		setActivePlaythrough(target, game, variant, clientPlaythroughId, String(), "active", false, syncEligible);
@@ -2067,8 +2125,9 @@ bool CEAchievementService::startPlaythroughForTarget(const String &target, const
 	event.attemptCount = 0;
 	event.state = "pending";
 	event.signature = signEvent(event);
-	if(!queueEvent(event)){
-		if(!savePlaythroughRegistry(previousRecords))warning("Could not roll back CE session registry after queue write failure");
+	if (!queueEvent(event)) {
+		if (!savePlaythroughRegistry(previousRecords))
+			warning("Could not roll back CE session registry after queue write failure");
 		return false;
 	}
 	setActivePlaythrough(target, game, variant, clientPlaythroughId, String(), "active", false, syncEligible);
@@ -2078,8 +2137,10 @@ bool CEAchievementService::startPlaythroughForTarget(const String &target, const
 
 bool CEAchievementService::startRecoveredPlaythroughForTarget(const String &target, const String &game, const String &variant, const String &title) {
 	StackLock lock(_stateMutex);
-	if (!startPlaythroughForTarget(target, game, variant, title)) return false;
-	Array<String> flags; flags.push_back("unknown_save_history");
+	if (!startPlaythroughForTarget(target, game, variant, title))
+		return false;
+	Array<String> flags;
+	flags.push_back("unknown_save_history");
 	markActivePlaythroughCasual(flags);
 	queuePlaythroughAuditEvent("save_history_unknown", true, "unknown", flags, "{}");
 	return true;
@@ -2095,15 +2156,15 @@ bool CEAchievementService::hasPlaythroughSupportForTarget(const String &target, 
 	// Nox's only supported detector entry is the registered base v119.
 	// Session support does not require authored achievement definitions.
 	if (domain && game == "nox-archaist" && variant == "apple2-v119" &&
-			domain->contains("engineid") && (*domain)["engineid"] == "nox" &&
-			domain->contains("gameid") && (*domain)["gameid"] == "nox" &&
-			domain->contains("platform") && (*domain)["platform"] == "apple2")
+		domain->contains("engineid") && (*domain)["engineid"] == "nox" &&
+		domain->contains("gameid") && (*domain)["gameid"] == "nox" &&
+		domain->contains("platform") && (*domain)["platform"] == "apple2")
 		return true;
 	if (!domain || !domain->contains("ce_playthrough_tracking") ||
-			!ConfMan.getBool("ce_playthrough_tracking", target) || game.empty() || variant.empty())
+		!ConfMan.getBool("ce_playthrough_tracking", target) || game.empty() || variant.empty())
 		return false;
 	return domain->contains("ce_achievements_game") && domain->contains("ce_achievements_variant") &&
-		(*domain)["ce_achievements_game"] == game && (*domain)["ce_achievements_variant"] == variant;
+		   (*domain)["ce_achievements_game"] == game && (*domain)["ce_achievements_variant"] == variant;
 }
 
 bool CEAchievementService::hasAchievementSupport(const String &game, const String &variant) const {
@@ -2150,16 +2211,21 @@ String CEAchievementService::getDefaultLoadPlaythroughForTarget(const String &ta
 
 bool CEAchievementService::hasCurrentSaveHistory(const String &saveName) const {
 	// Detect absent/stale local history; this checksum does not authenticate users.
-	if (saveName.empty() || !g_system) return false;
-	Common::InSaveFile *in=g_system->getSavefileManager()->openForLoading(makePopupSidecarName(saveName));
-	if (!in) return false;
-	String data=in->readString(0,in->size()); delete in;
-	JSONValue *root=JSON::parse(data); bool current=false;
+	if (saveName.empty() || !g_system)
+		return false;
+	Common::InSaveFile *in = g_system->getSavefileManager()->openForLoading(makePopupSidecarName(saveName));
+	if (!in)
+		return false;
+	String data = in->readString(0, in->size());
+	delete in;
+	JSONValue *root = JSON::parse(data);
+	bool current = false;
 	if (root && root->isObject()) {
-		const String hash=ceStringFromJson(root->asObject(),"save_hash");
-		current=!hash.empty() && hash==hashSaveFile(saveName);
+		const String hash = ceStringFromJson(root->asObject(), "save_hash");
+		current = !hash.empty() && hash == hashSaveFile(saveName);
 	}
-	delete root; return current;
+	delete root;
+	return current;
 }
 
 String CEAchievementService::getSavePlaythroughForFile(const String &saveName) const {
@@ -2187,9 +2253,10 @@ String CEAchievementService::getSavePlaythroughForTargetSlot(const String &targe
 		if (loadPlaythroughSidecar(makePopupSidecarName(saveNames[i]), tainted, clientPlaythroughId, playthroughId)) {
 			// Orphaned worlds belong under Untracked Saves; their sidecar is
 			// still useful to engines which use it as a commit boundary.
-			const Array<CEPlaythroughRecord> records=listPlaythroughsForTarget(target);
-			for (uint j=0;j<records.size();++j)
-				if (records[j].clientPlaythroughId==clientPlaythroughId) return clientPlaythroughId;
+			const Array<CEPlaythroughRecord> records = listPlaythroughsForTarget(target);
+			for (uint j = 0; j < records.size(); ++j)
+				if (records[j].clientPlaythroughId == clientPlaythroughId)
+					return clientPlaythroughId;
 			return String();
 		}
 	}
@@ -2202,7 +2269,7 @@ bool CEAchievementService::setPlaythroughStatusForTarget(const String &target, c
 		return false;
 
 	Array<CEPlaythroughRecord> records = loadPlaythroughRegistry();
-	const Array<CEPlaythroughRecord> previousRecords=records;
+	const Array<CEPlaythroughRecord> previousRecords = records;
 	CEPlaythroughRecord record;
 	bool found = false;
 	for (uint i = 0; i < records.size(); ++i) {
@@ -2234,7 +2301,8 @@ bool CEAchievementService::setPlaythroughStatusForTarget(const String &target, c
 	if (!found)
 		return false;
 
-	if(!savePlaythroughRegistry(records))return false;
+	if (!savePlaythroughRegistry(records))
+		return false;
 	if (!record.game.empty() && !record.variant.empty()) {
 		CEAchievementEvent event;
 		event.requestType = "playthrough_end";
@@ -2248,14 +2316,15 @@ bool CEAchievementService::setPlaythroughStatusForTarget(const String &target, c
 		event.attemptCount = 0;
 		event.state = "pending";
 		event.signature = signEvent(event);
-		if(!queueEvent(event)){
-			if(!savePlaythroughRegistry(previousRecords))warning("Could not restore CE session status after queue write failure");
+		if (!queueEvent(event)) {
+			if (!savePlaythroughRegistry(previousRecords))
+				warning("Could not restore CE session status after queue write failure");
 			return false;
 		}
 	}
 	if (getActivePlaythroughTarget() == target && getActiveClientPlaythroughId() == clientPlaythroughId)
 		setActivePlaythrough(record.target, record.game, record.variant, record.clientPlaythroughId,
-			record.playthroughId, record.status, record.casual, false);
+							 record.playthroughId, record.status, record.casual, false);
 	retryQueuedEvents();
 	return true;
 }
@@ -2299,17 +2368,24 @@ bool CEAchievementService::deletePlaythroughForTarget(const String &target, cons
 	if (!removed)
 		return false;
 
-	if (!savePlaythroughRegistry(records)) return false;
+	if (!savePlaythroughRegistry(records))
+		return false;
 	if (neverLinked) {
-		Array<CEAchievementEvent> events=loadQueue(); bool changed=false;
-		for (auto &event:events) if (event.clientPlaythroughId==clientPlaythroughId && event.state!="synced" && event.state!="permanent_failure") {
-			event.state="permanent_failure";event.lastError="Local Play Session deleted before synchronization.";changed=true;
-		}
-		if (changed) saveQueue(events);
+		Array<CEAchievementEvent> events = loadQueue();
+		bool changed = false;
+		for (auto &event : events)
+			if (event.clientPlaythroughId == clientPlaythroughId && event.state != "synced" && event.state != "permanent_failure") {
+				event.state = "permanent_failure";
+				event.lastError = "Local Play Session deleted before synchronization.";
+				changed = true;
+			}
+		if (changed)
+			saveQueue(events);
 	}
-	bool tainted=false; String loadedClient, loadedServer;
-	if ((!_popupSidecarName.empty() && loadPlaythroughSidecar(_popupSidecarName, tainted, loadedClient, loadedServer) && loadedClient==clientPlaythroughId) ||
-	    (getActivePlaythroughTarget()==target && getActiveClientPlaythroughId()==clientPlaythroughId))
+	bool tainted = false;
+	String loadedClient, loadedServer;
+	if ((!_popupSidecarName.empty() && loadPlaythroughSidecar(_popupSidecarName, tainted, loadedClient, loadedServer) && loadedClient == clientPlaythroughId) ||
+		(getActivePlaythroughTarget() == target && getActiveClientPlaythroughId() == clientPlaythroughId))
 		resetPopupState(); // Never recreate a deleted owner's sidecar on shutdown.
 	if (getActivePlaythroughTarget() == target && getActiveClientPlaythroughId() == clientPlaythroughId)
 		clearActivePlaythrough();
@@ -2335,12 +2411,13 @@ bool CEAchievementService::clearSavePlaythroughForTargetSlot(const String &targe
 		String sidecarClientPlaythroughId;
 		String playthroughId;
 		const String sidecarName = makePopupSidecarName(saveNames[i]);
-		if (_popupSidecarName==sidecarName && !g_system->getSavefileManager()->exists(saveNames[i]))
+		if (_popupSidecarName == sidecarName && !g_system->getSavefileManager()->exists(saveNames[i]))
 			resetPopupState();
 		if (loadPlaythroughSidecar(sidecarName, tainted, sidecarClientPlaythroughId, playthroughId) &&
-				sidecarClientPlaythroughId == clientPlaythroughId) {
+			sidecarClientPlaythroughId == clientPlaythroughId) {
 			if (g_system->getSavefileManager()->removeSavefile(sidecarName)) {
-				if (_popupSidecarName==sidecarName) resetPopupState();
+				if (_popupSidecarName == sidecarName)
+					resetPopupState();
 				removed = true;
 			}
 		}
@@ -2350,8 +2427,9 @@ bool CEAchievementService::clearSavePlaythroughForTargetSlot(const String &targe
 
 bool CEAchievementService::endActivePlaythrough(const String &status) {
 	StackLock lock(_stateMutex);
-	if(getActiveClientPlaythroughId().empty()||getActivePlaythroughStatus()=="completed")return false;
-	return setPlaythroughStatusForTarget(getActivePlaythroughTarget(),getActiveClientPlaythroughId(),status.empty()?String("completed"):status);
+	if (getActiveClientPlaythroughId().empty() || getActivePlaythroughStatus() == "completed")
+		return false;
+	return setPlaythroughStatusForTarget(getActivePlaythroughTarget(), getActiveClientPlaythroughId(), status.empty() ? String("completed") : status);
 }
 
 bool CEAchievementService::hasActivePlaythroughInProgress() const {
@@ -2384,10 +2462,10 @@ bool CEAchievementService::activatePlaythroughRecordForLoadedSave(const String &
 			continue;
 
 		const bool syncEligible = records[i].syncEligible && records[i].status == "active" && !records[i].playthroughId.empty() &&
-			!records[i].game.empty() && !records[i].variant.empty();
+								  !records[i].game.empty() && !records[i].variant.empty();
 		setActivePlaythrough(records[i].target, records[i].game, records[i].variant,
-			records[i].clientPlaythroughId, records[i].playthroughId.empty() ? playthroughId : records[i].playthroughId,
-			records[i].status, records[i].casual, syncEligible);
+							 records[i].clientPlaythroughId, records[i].playthroughId.empty() ? playthroughId : records[i].playthroughId,
+							 records[i].status, records[i].casual, syncEligible);
 		return true;
 	}
 
@@ -2435,14 +2513,15 @@ void CEAchievementService::recordSaveLoaded(const String &saveName, int slot, co
 	String clientPlaythroughId;
 	String playthroughId;
 	if (!loadPlaythroughSidecar(makePopupSidecarName(saveName), tainted, clientPlaythroughId, playthroughId) ||
-			clientPlaythroughId.empty()) {
+		clientPlaythroughId.empty()) {
 		clearActivePlaythrough();
 		return;
 	}
 
 	activatePlaythroughRecordForLoadedSave(clientPlaythroughId, playthroughId);
 	if (!historyTrusted) {
-		Array<String> flags; flags.push_back("unknown_save_history");
+		Array<String> flags;
+		flags.push_back("unknown_save_history");
 		markActivePlaythroughCasual(flags);
 		queuePlaythroughAuditEvent("save_history_unknown", true, "unknown", flags, "{}");
 		resetPopupState();
@@ -2494,8 +2573,7 @@ uint32 CEAchievementService::getPendingEventCount() const {
 }
 
 String CEAchievementService::getLastSyncStatus() const {
-	return ConfMan.hasKey(kCELastSyncStatusKey, ConfigManager::kApplicationDomain) ?
-		ConfMan.get(kCELastSyncStatusKey, ConfigManager::kApplicationDomain) : String("Not synced yet");
+	return ConfMan.hasKey(kCELastSyncStatusKey, ConfigManager::kApplicationDomain) ? ConfMan.get(kCELastSyncStatusKey, ConfigManager::kApplicationDomain) : String("Not synced yet");
 }
 
 void CEAchievementService::finishRequest(const String &status) {
@@ -2509,44 +2587,66 @@ void CEAchievementService::finishRequest(const String &status) {
 // HTTP dates are compared with the response's Date header, keeping the server's
 // UTC clock separate from the platform's local calendar used for persistence.
 static bool ceParseHttpDate(const String &text, int64 &seconds) {
-	char weekday[4], month[4], zone[4]; int day,year,hour,minute,second;
-	if (sscanf(text.c_str(),"%3s, %d %3s %d %d:%d:%d %3s",weekday,&day,month,&year,&hour,&minute,&second,zone)!=8 || String(zone)!="GMT") return false;
-	const char *months[]={"Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"};
-	int mon=-1;for(int i=0;i<12;++i)if(String(month)==months[i])mon=i;
-	if(mon<0||year<1970||year>9999||hour<0||hour>23||minute<0||minute>59||second<0||second>59)return false;
-	const int days[]={31,28,31,30,31,30,31,31,30,31,30,31};const bool leap=year%4==0&&(year%100!=0||year%400==0);
-	if(day<1||day>days[mon]+(mon==1&&leap?1:0))return false;
-	TimeDate date={};date.tm_year=year-1900;date.tm_mon=mon;date.tm_mday=day;date.tm_hour=hour;date.tm_min=minute;date.tm_sec=second;
-	seconds=DateTime::dateTimeToInt64(date);return true;
+	char weekday[4], month[4], zone[4];
+	int day, year, hour, minute, second;
+	if (sscanf(text.c_str(), "%3s, %d %3s %d %d:%d:%d %3s", weekday, &day, month, &year, &hour, &minute, &second, zone) != 8 || String(zone) != "GMT")
+		return false;
+	const char *months[] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+	int mon = -1;
+	for (int i = 0; i < 12; ++i)
+		if (String(month) == months[i])
+			mon = i;
+	if (mon < 0 || year < 1970 || year > 9999 || hour < 0 || hour > 23 || minute < 0 || minute > 59 || second < 0 || second > 59)
+		return false;
+	const int days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+	const bool leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+	if (day < 1 || day > days[mon] + (mon == 1 && leap ? 1 : 0))
+		return false;
+	TimeDate date = {};
+	date.tm_year = year - 1900;
+	date.tm_mon = mon;
+	date.tm_mday = day;
+	date.tm_hour = hour;
+	date.tm_min = minute;
+	date.tm_sec = second;
+	seconds = DateTime::dateTimeToInt64(date);
+	return true;
 }
 
 uint32 CEAchievementService::retryDelayRemaining() const {
-	if(!g_system||!ConfMan.hasKey(kCERetryEndpointKey,ConfigManager::kApplicationDomain)||ConfMan.get(kCERetryEndpointKey,ConfigManager::kApplicationDomain)!=getApiBaseUrl()||!ConfMan.hasKey(kCERetryNotBeforeKey,ConfigManager::kApplicationDomain))return 0;
-	const uint64 until=ConfMan.get(kCERetryNotBeforeKey,ConfigManager::kApplicationDomain).asUint64();
-	const uint64 now=DateTime::getTime();
-	return until>now?uint32(MIN<uint64>(until-now,0xffffffffU)):0;
+	if (!g_system || !ConfMan.hasKey(kCERetryEndpointKey, ConfigManager::kApplicationDomain) || ConfMan.get(kCERetryEndpointKey, ConfigManager::kApplicationDomain) != getApiBaseUrl() || !ConfMan.hasKey(kCERetryNotBeforeKey, ConfigManager::kApplicationDomain))
+		return 0;
+	const uint64 until = ConfMan.get(kCERetryNotBeforeKey, ConfigManager::kApplicationDomain).asUint64();
+	const uint64 now = DateTime::getTime();
+	return until > now ? uint32(MIN<uint64>(until - now, 0xffffffffU)) : 0;
 }
 
 void CEAchievementService::deferRateLimitedRequests(const String &retryAfter, const String &responseDate) {
-	uint64 delay=60; // The API's normal rate-limit window; also safe for absent/invalid headers.
-	bool numeric=!retryAfter.empty();for(uint i=0;i<retryAfter.size();++i)if(retryAfter[i]<'0'||retryAfter[i]>'9')numeric=false;
-	if(numeric)delay=retryAfter.size()>10?0xffffffffU:MIN<uint64>(retryAfter.asUint64(),0xffffffffU);
+	uint64 delay = 60; // The API's normal rate-limit window; also safe for absent/invalid headers.
+	bool numeric = !retryAfter.empty();
+	for (uint i = 0; i < retryAfter.size(); ++i)
+		if (retryAfter[i] < '0' || retryAfter[i] > '9')
+			numeric = false;
+	if (numeric)
+		delay = retryAfter.size() > 10 ? 0xffffffffU : MIN<uint64>(retryAfter.asUint64(), 0xffffffffU);
 	else {
-		int64 retryDate,serverDate;
-		if(ceParseHttpDate(retryAfter,retryDate)&&ceParseHttpDate(responseDate,serverDate))delay=retryDate>serverDate?uint64(retryDate-serverDate):1;
+		int64 retryDate, serverDate;
+		if (ceParseHttpDate(retryAfter, retryDate) && ceParseHttpDate(responseDate, serverDate))
+			delay = retryDate > serverDate ? uint64(retryDate - serverDate) : 1;
 	}
 	// Add a second because the persisted calendar clock has second resolution:
 	// flooring must never resume a numeric Retry-After early.
-	delay=MAX<uint64>(1,MIN<uint64>(delay,0xffffffffU));
-	const uint64 now=DateTime::getTime();
-	const uint64 until=now+MAX<uint64>(delay+1,retryDelayRemaining());
-	ConfMan.set(kCERetryEndpointKey,getApiBaseUrl(),ConfigManager::kApplicationDomain);
-	ConfMan.set(kCERetryNotBeforeKey,String::format("%llu",(unsigned long long)until),ConfigManager::kApplicationDomain);
+	delay = MAX<uint64>(1, MIN<uint64>(delay, 0xffffffffU));
+	const uint64 now = DateTime::getTime();
+	const uint64 until = now + MAX<uint64>(delay + 1, retryDelayRemaining());
+	ConfMan.set(kCERetryEndpointKey, getApiBaseUrl(), ConfigManager::kApplicationDomain);
+	ConfMan.set(kCERetryNotBeforeKey, String::format("%llu", (unsigned long long)until), ConfigManager::kApplicationDomain);
 	ConfMan.flushToDisk();
 }
 
 void CEAchievementService::startRequest(CEAchievementSyncAction action, const String &url, const String &body, int queueIndex) {
-	if (CETestCLI::active()) return; // Test mode has no achievement transport, regardless of persisted settings.
+	if (CETestCLI::active())
+		return; // Test mode has no achievement transport, regardless of persisted settings.
 	StackLock lock(_stateMutex);
 #ifdef USE_HTTP
 	String token = getLinkToken();
@@ -2557,7 +2657,7 @@ void CEAchievementService::startRequest(CEAchievementSyncAction action, const St
 	if (_syncAction != kCEAchievementSyncIdle)
 		return;
 	if (retryDelayRemaining()) {
-		finishRequest(String::format("CE sync is waiting after a rate limit (%u seconds).",retryDelayRemaining()));
+		finishRequest(String::format("CE sync is waiting after a rate limit (%u seconds).", retryDelayRemaining()));
 		return;
 	}
 
@@ -2605,18 +2705,33 @@ void CEAchievementService::submitNextQueuedEvent() {
 	Array<CEAchievementEvent> events = loadQueue();
 	// Older local-only registries predate durable starts. Preserve their IDs and
 	// original start time; do not invent missing historical save/audit events.
-	bool addedStart=false;
-	for (const auto &record:loadPlaythroughRegistry()) {
-		if (record.game.empty() || record.variant.empty() || !record.playthroughId.empty()) continue;
-		bool found=false;
-		for (const auto &event:events) if (event.requestType=="playthrough_start" && event.clientPlaythroughId==record.clientPlaythroughId) found=true;
-		if (found) continue;
-		CEAchievementEvent event; event.requestType="playthrough_start";event.method="POST";event.path="/playthroughs";
-		event.eventId=record.clientPlaythroughId;event.clientPlaythroughId=record.clientPlaythroughId;
-		event.game=record.game;event.variant=record.variant;event.title=record.title;event.occurredAt=record.startedAt;
-		event.state="pending";event.signature=signEvent(event);events.push_back(event);addedStart=true;
+	bool addedStart = false;
+	for (const auto &record : loadPlaythroughRegistry()) {
+		if (record.game.empty() || record.variant.empty() || !record.playthroughId.empty())
+			continue;
+		bool found = false;
+		for (const auto &event : events)
+			if (event.requestType == "playthrough_start" && event.clientPlaythroughId == record.clientPlaythroughId)
+				found = true;
+		if (found)
+			continue;
+		CEAchievementEvent event;
+		event.requestType = "playthrough_start";
+		event.method = "POST";
+		event.path = "/playthroughs";
+		event.eventId = record.clientPlaythroughId;
+		event.clientPlaythroughId = record.clientPlaythroughId;
+		event.game = record.game;
+		event.variant = record.variant;
+		event.title = record.title;
+		event.occurredAt = record.startedAt;
+		event.state = "pending";
+		event.signature = signEvent(event);
+		events.push_back(event);
+		addedStart = true;
 	}
-	if (addedStart) saveQueue(events);
+	if (addedStart)
+		saveQueue(events);
 	if (resolveQueuedAchievementPlaythroughs(events))
 		saveQueue(events);
 	bool waitingForPlaythrough = false;
@@ -2676,7 +2791,10 @@ void CEAchievementService::requestSucceeded(const String &response, long httpCod
 	Array<CEAchievementEvent> events = loadQueue();
 	_syncQueueIndex = -1;
 	for (uint i = 0; i < events.size(); ++i)
-		if (events[i].requestType + "\n" + events[i].eventId == eventKey) { _syncQueueIndex = i; break; }
+		if (events[i].requestType + "\n" + events[i].eventId == eventKey) {
+			_syncQueueIndex = i;
+			break;
+		}
 	if (_syncQueueIndex >= 0 && _syncQueueIndex < (int)events.size()) {
 		if (httpCode == 200 || httpCode == 201) {
 			if (events[_syncQueueIndex].requestType == "playthrough_start") {
@@ -2699,10 +2817,10 @@ void CEAchievementService::requestSucceeded(const String &response, long httpCod
 						if (!playthroughId.empty()) {
 							events[_syncQueueIndex].playthrough = playthroughId;
 							const bool stillActive = events[_syncQueueIndex].clientPlaythroughId == getActiveClientPlaythroughId() &&
-								getActivePlaythroughStatus() == "active";
+													 getActivePlaythroughStatus() == "active";
 							if (stillActive) {
 								setActivePlaythrough(getActivePlaythroughTarget(), events[_syncQueueIndex].game, events[_syncQueueIndex].variant,
-									events[_syncQueueIndex].clientPlaythroughId, playthroughId, "active", modeStatus == "casual", true);
+													 events[_syncQueueIndex].clientPlaythroughId, playthroughId, "active", modeStatus == "casual", true);
 							}
 							updatePlaythroughRecord(events[_syncQueueIndex].clientPlaythroughId, playthroughId, stillActive ? "active" : String(), modeStatus == "casual", true);
 						}
@@ -2731,18 +2849,22 @@ void CEAchievementService::requestFailed(const String &response, long httpCode, 
 	StackLock lock(_stateMutex);
 	if (requestSerial != _syncRequestSerial || _syncAction == kCEAchievementSyncIdle)
 		return;
-	if (httpCode == 429) deferRateLimitedRequests(retryAfter,responseDate);
+	if (httpCode == 429)
+		deferRateLimitedRequests(retryAfter, responseDate);
 	if (_syncAction == kCEAchievementSyncTestToken) {
 		if (httpCode < 0 && !response.empty())
 			finishRequest(String::format("CE Link token test failed: %s", response.c_str()));
 		else
-		finishRequest(String::format("CE Link token test failed (HTTP %ld).", httpCode));
+			finishRequest(String::format("CE Link token test failed (HTTP %ld).", httpCode));
 		return;
 	}
 	Array<CEAchievementEvent> events = loadQueue();
 	_syncQueueIndex = -1;
 	for (uint i = 0; i < events.size(); ++i)
-		if (events[i].requestType + "\n" + events[i].eventId == eventKey) { _syncQueueIndex = i; break; }
+		if (events[i].requestType + "\n" + events[i].eventId == eventKey) {
+			_syncQueueIndex = i;
+			break;
+		}
 	if (_syncQueueIndex >= 0 && _syncQueueIndex < (int)events.size()) {
 		events[_syncQueueIndex].lastError = response.empty() ? String::format("HTTP %ld", httpCode) : response;
 		if (httpCode == 401 || httpCode == 409 || httpCode == 422)
@@ -2750,7 +2872,7 @@ void CEAchievementService::requestFailed(const String &response, long httpCode, 
 		saveQueue(events);
 	}
 	if (httpCode == 429)
-		finishRequest(String::format("CE sync rate limited; retry in %u seconds.",retryDelayRemaining()));
+		finishRequest(String::format("CE sync rate limited; retry in %u seconds.", retryDelayRemaining()));
 	else if (httpCode < 0 && !response.empty())
 		finishRequest(String::format("Achievement sync failed: %s", response.c_str()));
 	else

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Generated from the reviewed portrait settings. Mouth layers only.
 struct RecordedMouthProfile { int view, loop, room, timing, closed, count; float sensitivity; };
 static const RecordedMouthProfile kRecordedMouthProfiles[] = {

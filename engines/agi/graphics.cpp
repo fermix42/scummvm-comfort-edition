@@ -511,14 +511,16 @@ byte GfxMgr::getColor(int16 x, int16 y) const {
  * Returns a priority from the priority screen
  */
 byte *GfxMgr::testCLISwapPriorityScreen(byte *replacement) {
-	if (!CETestCLI::active()) return nullptr;
+	if (!CETestCLI::active())
+		return nullptr;
 	byte *previous = _priorityScreen;
 	_priorityScreen = replacement;
 	return previous;
 }
 
 byte *GfxMgr::testCLISwapVisualScreen(byte *replacement) {
-	if (!CETestCLI::active()) return nullptr;
+	if (!CETestCLI::active())
+		return nullptr;
 	byte *previous = _gameScreen;
 	_gameScreen = replacement;
 	return previous;
@@ -565,7 +567,7 @@ byte GfxMgr::getCGAMixtureColor(byte color) const {
 
 bool GfxMgr::usesCGARGB() const {
 	return _vm->_renderMode == Common::kRenderCGA &&
-		(_vm->getGameType() == GType_V2 || _vm->getGameType() == GType_V3);
+		   (_vm->getGameType() == GType_V2 || _vm->getGameType() == GType_V3);
 }
 
 byte GfxMgr::getCGAPictureColor(byte color, int16 y) const {

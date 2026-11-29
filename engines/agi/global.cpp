@@ -36,28 +36,45 @@ namespace Agi {
 // Unqualified legacy mappings for other V1 releases remain unchanged.
 static int v1Variable(AgiVariable var, bool st10) {
 	switch (var) {
-	case VM_VAR_CURRENT_ROOM: return 1;
-	case VM_VAR_PREVIOUS_ROOM: return 2;
-	case VM_VAR_BORDER_TOUCH_EGO: return 3;
-	case VM_VAR_SCORE: return 6;
-	case VM_VAR_BORDER_TOUCH_OBJECT: return st10 ? 8 : 7;
-	case VM_VAR_BORDER_CODE: return st10 ? 7 : 8;
-	case VM_VAR_EGO_DIRECTION: return 12;
-	case VM_VAR_MAX_SCORE: return 14;
-	case VM_VAR_KEY: return 15; // Legacy fallback; exact ST1.0 uses a host latch.
-	default: return -1;
+	case VM_VAR_CURRENT_ROOM:
+		return 1;
+	case VM_VAR_PREVIOUS_ROOM:
+		return 2;
+	case VM_VAR_BORDER_TOUCH_EGO:
+		return 3;
+	case VM_VAR_SCORE:
+		return 6;
+	case VM_VAR_BORDER_TOUCH_OBJECT:
+		return st10 ? 8 : 7;
+	case VM_VAR_BORDER_CODE:
+		return st10 ? 7 : 8;
+	case VM_VAR_EGO_DIRECTION:
+		return 12;
+	case VM_VAR_MAX_SCORE:
+		return 14;
+	case VM_VAR_KEY:
+		return 15; // Legacy fallback; exact ST1.0 uses a host latch.
+	default:
+		return -1;
 	}
 }
 
 static int v1FlagVariable(AgiFlag flag, bool st10) {
 	switch (flag) {
-	case VM_FLAG_EGO_WATER: return 4;
-	case VM_FLAG_EGO_INVISIBLE: return 5;
-	case VM_FLAG_EGO_TOUCHED_P2: return 10;
-	case VM_FLAG_SAID_ACCEPTED_INPUT: return 11;
-	case VM_FLAG_NEW_ROOM_EXEC: return 13;
-	case VM_FLAG_RESTART_GAME: return st10 ? 15 : -1;
-	default: return -1;
+	case VM_FLAG_EGO_WATER:
+		return 4;
+	case VM_FLAG_EGO_INVISIBLE:
+		return 5;
+	case VM_FLAG_EGO_TOUCHED_P2:
+		return 10;
+	case VM_FLAG_SAID_ACCEPTED_INPUT:
+		return 11;
+	case VM_FLAG_NEW_ROOM_EXEC:
+		return 13;
+	case VM_FLAG_RESTART_GAME:
+		return st10 ? 15 : -1;
+	default:
+		return -1;
 	}
 }
 
@@ -139,9 +156,12 @@ void AgiEngine::setVar(int16 varNr, byte newValue) {
 	if (isKQ2AtariST10()) {
 		// Original variables extend into the interpreter globals: $857f,
 		// $8581 and $8583 are raw v250/v252/v254, not independent storage.
-		if (varNr == 250) _game.playerControl = newValue;
-		if (varNr == 252) _st10Direction = newValue;
-		if (varNr == 254) _game.block.active = newValue;
+		if (varNr == 250)
+			_game.playerControl = newValue;
+		if (varNr == 252)
+			_st10Direction = newValue;
+		if (varNr == 254)
+			_game.block.active = newValue;
 	}
 	if (getVersion() < 0x2000)
 		return;
@@ -172,9 +192,12 @@ void AgiEngine::setFlagOrVar(int16 flagNr, bool newState) {
 
 byte AgiEngine::getVar(int16 varNr) {
 	if (isKQ2AtariST10()) {
-		if (varNr == 250) return _game.playerControl;
-		if (varNr == 252) return _st10Direction;
-		if (varNr == 254) return _game.block.active;
+		if (varNr == 250)
+			return _game.playerControl;
+		if (varNr == 252)
+			return _st10Direction;
+		if (varNr == 254)
+			return _game.block.active;
 	}
 	if (getVersion() < 0x2000)
 		return _game.vars[varNr];

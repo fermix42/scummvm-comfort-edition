@@ -43,15 +43,17 @@ int main(int argc, char **argv) {
 		for (uint i = 0; i < 385; ++i) {
 			uint16 expected = before[i].value;
 			if (full && i >= 235) {
-				if (expected & 7) expected |= 0x10;
-				if (expected & 0x700) expected |= 0x1000;
+				if (expected & 7)
+					expected |= 0x10;
+				if (expected & 0x700)
+					expected |= 0x1000;
 			}
 			assert(locals[i].value == expected);
 		}
 
 		ceApplySQ5BattleHook(kCESQ5BattleFinishProbe, locals, acc, infinite, free, full);
 		assert(acc.value == (free ? 0 : 1)); // Original bnt selects handsOn or turn cue.
-		locals[32].value = 150; // Opponent's turn must never be affected.
+		locals[32].value = 150;              // Opponent's turn must never be affected.
 		memcpy(before, locals, sizeof(locals));
 		acc.value = 1;
 		ceApplySQ5BattleHook(kCESQ5BattleConsumeProbe, locals, acc, true, true, true);

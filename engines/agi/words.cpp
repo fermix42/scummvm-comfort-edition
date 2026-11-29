@@ -422,8 +422,8 @@ void Words::parseKQ2AtariST10(const char *rawUserInput) {
 		for (const WordEntry &entry : entries) {
 			const uint size = entry.word.size();
 			if (size <= input.size() - position && size > length &&
-			    memcmp(lower.c_str() + position, entry.word.c_str(), size) == 0 &&
-			    (position + size == input.size() || lower[position + size] == ' ')) {
+				memcmp(lower.c_str() + position, entry.word.c_str(), size) == 0 &&
+				(position + size == input.size() || lower[position + size] == ' ')) {
 				id = entry.id;
 				length = size;
 			}

@@ -307,7 +307,6 @@ bool ModularGraphicsBackend::saveDiagnosticScreenshot(const Common::Path &filena
 	return _graphicsManager->saveDiagnosticScreenshot(filename);
 }
 
-
 ModularMixerBackend::ModularMixerBackend()
 	:
 	_mixerManager(nullptr) {

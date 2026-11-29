@@ -16,7 +16,8 @@ class CEAcceptanceTestSuite : public CxxTest::TestSuite {
 	Common::String _directory;
 	Common::String read(const char *name) {
 		Common::InSaveFile *in = g_system->getSavefileManager()->openForLoading(name);
-		if (!in) return Common::String();
+		if (!in)
+			return Common::String();
 		Common::String value = in->readString(0, in->size());
 		delete in;
 		return value;
@@ -24,32 +25,49 @@ class CEAcceptanceTestSuite : public CxxTest::TestSuite {
 	void write(const char *name, const Common::String &value) {
 		Common::OutSaveFile *out = g_system->getSavefileManager()->openForSaving(name, false);
 		TS_ASSERT(out);
-		if (!out) return;
-		out->write(value.c_str(), value.size()); out->finalize();
-		TS_ASSERT(!out->err()); delete out;
+		if (!out)
+			return;
+		out->write(value.c_str(), value.size());
+		out->finalize();
+		TS_ASSERT(!out->err());
+		delete out;
 	}
 	uint achievements() {
 		Common::JSONValue *root = Common::JSON::parse(read("ce-achievements-queue.json"));
-		if (!root || !root->isArray()) { delete root; return 0; }
+		if (!root || !root->isArray()) {
+			delete root;
+			return 0;
+		}
 		uint count = 0;
 		for (const auto *row : root->asArray())
-			if (row->asObject().getVal("request_type")->asString() == "achievement") ++count;
-		delete root; return count;
+			if (row->asObject().getVal("request_type")->asString() == "achievement")
+				++count;
+		delete root;
+		return count;
 	}
+
 public:
 	void setUp() {
 		Common::install_null_g_system_with_saves();
-		Common::FSNode parent("test/ce-acceptance"); parent.createDirectory();
+		Common::FSNode parent("test/ce-acceptance");
+		parent.createDirectory();
 		uint run = 0;
-		do { _directory = Common::String::format("test/ce-acceptance/run-%u", run++); }
-		while (Common::FSNode(Common::Path(_directory)).exists());
+		do {
+			_directory = Common::String::format("test/ce-acceptance/run-%u", run++);
+		} while (Common::FSNode(Common::Path(_directory)).exists());
 		TS_ASSERT(Common::FSNode(Common::Path(_directory)).createDirectory());
 		Common::WriteStream *cfg = Common::FSNode(Common::Path(_directory + "/isolated.ini")).createWriteStream();
 		TS_ASSERT(cfg);
-		if (cfg) { const char initial[] = "[scummvm]\n"; cfg->write(initial, sizeof(initial) - 1); cfg->finalize(); delete cfg; }
+		if (cfg) {
+			const char initial[] = "[scummvm]\n";
+			cfg->write(initial, sizeof(initial) - 1);
+			cfg->finalize();
+			delete cfg;
+		}
 		ConfMan.loadConfigFile(Common::Path(_directory + "/isolated.ini"), Common::Path());
 		ConfMan.setPath("savepath", Common::Path(_directory), Common::ConfigManager::kApplicationDomain);
-		ConfMan.addGameDomain("ce-acceptance"); ConfMan.setActiveDomain("ce-acceptance");
+		ConfMan.addGameDomain("ce-acceptance");
+		ConfMan.setActiveDomain("ce-acceptance");
 		ConfMan.set("ce_link_token", "", Common::ConfigManager::kApplicationDomain);
 		ConfMan.set("ce_achievements_api_base_url", "http://127.0.0.1:1/api/v1", Common::ConfigManager::kApplicationDomain);
 		ConfMan.setBool("ce_achievements_challenge_mode", true, Common::ConfigManager::kApplicationDomain);
@@ -61,10 +79,14 @@ public:
 
 	void testSessionCreationDateDisplay() {
 		TimeDate local = {};
-		local.tm_year = 126; local.tm_mon = 10; local.tm_mday = 19;
-		local.tm_hour = 10; local.tm_min = 30;
+		local.tm_year = 126;
+		local.tm_mon = 10;
+		local.tm_mday = 19;
+		local.tm_hour = 10;
+		local.tm_min = 30;
 		TS_ASSERT_EQUALS(GUI::formatSessionCreationDate(local), "Created Nov 19, 2026 - 10:30 AM");
-		local.tm_hour = 0; local.tm_min = 5;
+		local.tm_hour = 0;
+		local.tm_min = 5;
 		TS_ASSERT_EQUALS(GUI::formatSessionCreationDate(local), "Created Nov 19, 2026 - 12:05 AM");
 		local.tm_hour = 12;
 		TS_ASSERT_EQUALS(GUI::formatSessionCreationDate(local), "Created Nov 19, 2026 - 12:05 PM");
@@ -119,7 +141,8 @@ public:
 	}
 
 	void testRepeatUnlockInIndependentSessionAndTerminalStates() {
-		Common::CEAchievementService service; Common::AchievementsManager manager;
+		Common::CEAchievementService service;
+		Common::AchievementsManager manager;
 		TS_ASSERT(service.startPlaythroughForTarget("ce-acceptance", "operation-stealth", "dos-vga", "A"));
 		Common::String a = service.getCurrentPlaythroughForTarget("ce-acceptance");
 		service.unlock(manager, "operation-stealth", "dos-vga", "passport_to_trouble");
@@ -135,8 +158,10 @@ public:
 		TS_ASSERT_EQUALS(achievements(), 2U);
 		TS_ASSERT(service.endActivePlaythrough("abandoned"));
 		Common::String queue = read("ce-achievements-queue.json");
-		TS_ASSERT(queue.contains(a)); TS_ASSERT(queue.contains(b));
-		TS_ASSERT(queue.contains("completed")); TS_ASSERT(queue.contains("abandoned"));
+		TS_ASSERT(queue.contains(a));
+		TS_ASSERT(queue.contains(b));
+		TS_ASSERT(queue.contains("completed"));
+		TS_ASSERT(queue.contains("abandoned"));
 	}
 
 	void testProgressSidecarAndServiceRecreation() {
@@ -156,7 +181,8 @@ public:
 	}
 
 	void testCheatGateAndPermanentSessionAssistance() {
-		Common::CEAchievementService service; Common::AchievementsManager manager;
+		Common::CEAchievementService service;
+		Common::AchievementsManager manager;
 		TS_ASSERT(service.startPlaythroughForTarget("ce-acceptance", "operation-stealth", "dos-vga", "Challenge"));
 		ConfMan.setBool("ce_test_cheat", true, "ce-acceptance");
 		TS_ASSERT(!service.shouldApplyCheat("ce_test_cheat"));
@@ -198,31 +224,43 @@ public:
 class CEColdProcessTestSuite : public CxxTest::TestSuite {
 	Common::String readFile(const Common::Path &path) {
 		Common::SeekableReadStream *in = Common::FSNode(path).createReadStream();
-		if (!in) return Common::String();
-		Common::String value = in->readString(0, in->size()); delete in; return value;
+		if (!in)
+			return Common::String();
+		Common::String value = in->readString(0, in->size());
+		delete in;
+		return value;
 	}
 	void writeFile(const Common::Path &path, const Common::String &value) {
 		Common::WriteStream *out = Common::FSNode(path).createWriteStream();
-		TS_ASSERT(out); if (!out) return;
-		out->write(value.c_str(), value.size()); out->finalize(); delete out;
+		TS_ASSERT(out);
+		if (!out)
+			return;
+		out->write(value.c_str(), value.size());
+		out->finalize();
+		delete out;
 	}
+
 public:
 	void setUp() { Common::install_null_g_system_with_saves(); }
 	void tearDown() { Common::uninstall_null_g_system(); }
 	void testWriteOfflineAchievementFixture() {
 		Common::FSNode("test/ce-cold").createDirectory();
-		uint run = 0; Common::String directory;
-		do { directory = Common::String::format("test/ce-cold/run-%u", run++); }
-		while (Common::FSNode(Common::Path(directory)).exists());
+		uint run = 0;
+		Common::String directory;
+		do {
+			directory = Common::String::format("test/ce-cold/run-%u", run++);
+		} while (Common::FSNode(Common::Path(directory)).exists());
 		TS_ASSERT(Common::FSNode(Common::Path(directory)).createDirectory());
 		Common::Path config(directory + "/isolated.ini");
 		writeFile(config, "[scummvm]\n");
 		ConfMan.loadConfigFile(config, Common::Path());
 		ConfMan.setPath("savepath", Common::Path(directory), Common::ConfigManager::kApplicationDomain);
-		ConfMan.addGameDomain("ce-cold"); ConfMan.setActiveDomain("ce-cold");
+		ConfMan.addGameDomain("ce-cold");
+		ConfMan.setActiveDomain("ce-cold");
 		ConfMan.setBool("ce_achievements_challenge_mode", true, Common::ConfigManager::kApplicationDomain);
 		ConfMan.setBool("ce_achievements_popups_enabled", false, Common::ConfigManager::kApplicationDomain);
-		Common::CEAchievementService service; Common::AchievementsManager manager;
+		Common::CEAchievementService service;
+		Common::AchievementsManager manager;
 		TS_ASSERT(service.startPlaythroughForTarget("ce-cold", "operation-stealth", "dos-vga", "Offline restart"));
 		TS_ASSERT(service.noteGameEvent(manager, "operation-stealth", "dos-vga", "customs_passport_accepted"));
 		service.setPopupProgress("case_file_curious", 7);
@@ -233,10 +271,13 @@ public:
 	}
 	void testReadOfflineAchievementFixture() {
 		const Common::String path = readFile(Common::Path("test/ce-cold/current-config.txt"));
-		TS_ASSERT(!path.empty()); if (path.empty()) return;
+		TS_ASSERT(!path.empty());
+		if (path.empty())
+			return;
 		TS_ASSERT(ConfMan.loadConfigFile(Common::Path(path), Common::Path()));
 		ConfMan.setActiveDomain("ce-cold");
-		Common::CEAchievementService service; Common::AchievementsManager manager;
+		Common::CEAchievementService service;
+		Common::AchievementsManager manager;
 		TS_ASSERT(service.getLinkToken().empty());
 		TS_ASSERT_EQUALS(service.getPendingEventCount(), 2U);
 		service.loadPopupStateForSave("cold.sav");

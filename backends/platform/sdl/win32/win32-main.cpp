@@ -43,20 +43,25 @@
 static HANDLE cliInput = INVALID_HANDLE_VALUE, cliOutput = INVALID_HANDLE_VALUE;
 static int readCLI(char *buffer, unsigned size) {
 	DWORD available = 0, read = 0;
-	if (!PeekNamedPipe(cliInput, nullptr, 0, nullptr, &available, nullptr)) return -1;
-	if (!available) return 0;
-	if (!ReadFile(cliInput, buffer, available < size ? available : size, &read, nullptr)) return -1;
+	if (!PeekNamedPipe(cliInput, nullptr, 0, nullptr, &available, nullptr))
+		return -1;
+	if (!available)
+		return 0;
+	if (!ReadFile(cliInput, buffer, available < size ? available : size, &read, nullptr))
+		return -1;
 	return (int)read;
 }
 static void writeCLI(const char *buffer, unsigned size) {
 	DWORD written = 0;
 	while (size && WriteFile(cliOutput, buffer, size, &written, nullptr) && written) {
-		buffer += written; size -= written;
+		buffer += written;
+		size -= written;
 	}
 }
 static int cliUsageError(const char *code) {
 	Common::JSONValue *error = CETestCLI::error(code);
-	Common::String line = error->stringify() + "\n"; delete error;
+	Common::String line = error->stringify() + "\n";
+	delete error;
 	DWORD written;
 	WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), line.c_str(), line.size(), &written, nullptr);
 	return 64;
@@ -83,13 +88,16 @@ int __stdcall WinMain(HINSTANCE /*hInst*/, HINSTANCE /*hPrevInst*/,  LPSTR /*lpC
 // Relative INI storage values remain executable-relative; explicit CLI paths keep
 // their established caller-working-directory semantics.
 static Common::String absoluteCLIPath(const Common::String &path) {
-	if (path.empty()) return path;
+	if (path.empty())
+		return path;
 	wchar_t *wide = Win32::ansiToUnicode(path.c_str());
 	Common::Array<wchar_t> buffer;
 	buffer.resize(GetFullPathNameW(wide, 0, nullptr, nullptr));
 	Common::String result(path);
 	if (buffer.size() && GetFullPathNameW(wide, buffer.size(), buffer.data(), nullptr)) {
-		char *utf8 = Win32::unicodeToAnsi(buffer.data()); result = utf8; free(utf8);
+		char *utf8 = Win32::unicodeToAnsi(buffer.data());
+		result = utf8;
+		free(utf8);
 	}
 	free(wide);
 	return result;
@@ -97,19 +105,23 @@ static Common::String absoluteCLIPath(const Common::String &path) {
 
 static void normalizeCLIPaths(Common::StringArray &args) {
 	const char *options[] = {"--config", "--savepath", "--logfile", "--screenshotpath", "--path",
-	                        "--extrapath", "--themepath", "--iconspath", "--dlcspath", "--soundfont",
-	                        "--record-file", "--playback-file", "-c", "-p"};
+							 "--extrapath", "--themepath", "--iconspath", "--dlcspath", "--soundfont",
+							 "--record-file", "--playback-file", "-c", "-p"};
 	for (uint i = 1; i < args.size(); ++i) {
 		for (const char *option : options) {
 			Common::String name(option);
 			if (args[i] == name && i + 1 < args.size()) {
-				args[i + 1] = absoluteCLIPath(args[i + 1]); ++i; break;
+				args[i + 1] = absoluteCLIPath(args[i + 1]);
+				++i;
+				break;
 			}
 			if (args[i].hasPrefix(name + "=")) {
-				args[i] = name + "=" + absoluteCLIPath(args[i].substr(name.size() + 1)); break;
+				args[i] = name + "=" + absoluteCLIPath(args[i].substr(name.size() + 1));
+				break;
 			}
 			if (name.size() == 2 && args[i].hasPrefix(name) && args[i].size() > 2) {
-				args[i] = name + absoluteCLIPath(args[i].substr(2)); break;
+				args[i] = name + absoluteCLIPath(args[i].substr(2));
+				break;
 			}
 		}
 	}
@@ -122,7 +134,9 @@ int main(int argc, char *argv[]) {
 #endif
 	bool testCLI = false, offscreen = false;
 	Common::String root;
-	for (int i = 1; i < argc; ++i) if (!strcmp(argv[i], "--test-cli")) testCLI = true;
+	for (int i = 1; i < argc; ++i)
+		if (!strcmp(argv[i], "--test-cli"))
+			testCLI = true;
 	Common::StringArray cliArgs;
 	if (testCLI) {
 #if !SDL_VERSION_ATLEAST(2, 0, 0) || SDL_VERSION_ATLEAST(3, 0, 0)
@@ -137,11 +151,15 @@ int main(int argc, char *argv[]) {
 			else if (arg.hasPrefix("--extrapath=")) cliArgs.push_back(arg);
 			else return cliUsageError("unknown_test_option");
 		}
-		if (root.size() < 4 || root[1] != ':' || (root[2] != '\\' && root[2] != '/')) return cliUsageError("absolute_test_root_required");
+		if (root.size() < 4 || root[1] != ':' || (root[2] != '\\' && root[2] != '/'))
+			return cliUsageError("absolute_test_root_required");
 		cliInput = GetStdHandle(STD_INPUT_HANDLE);
-		if (GetFileType(cliInput) != FILE_TYPE_PIPE || GetFileType(GetStdHandle(STD_OUTPUT_HANDLE)) != FILE_TYPE_PIPE) return cliUsageError("stdin_stdout_pipes_required");
-		if (!DuplicateHandle(GetCurrentProcess(), GetStdHandle(STD_OUTPUT_HANDLE), GetCurrentProcess(), &cliOutput, 0, FALSE, DUPLICATE_SAME_ACCESS)) return 64;
-		if (_dup2(_fileno(stderr), _fileno(stdout)) != 0) return 64;
+		if (GetFileType(cliInput) != FILE_TYPE_PIPE || GetFileType(GetStdHandle(STD_OUTPUT_HANDLE)) != FILE_TYPE_PIPE)
+			return cliUsageError("stdin_stdout_pipes_required");
+		if (!DuplicateHandle(GetCurrentProcess(), GetStdHandle(STD_OUTPUT_HANDLE), GetCurrentProcess(), &cliOutput, 0, FALSE, DUPLICATE_SAME_ACCESS))
+			return 64;
+		if (_dup2(_fileno(stderr), _fileno(stdout)) != 0)
+			return 64;
 		CETestCLI::activate(readCLI, writeCLI, root, offscreen);
 		SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX);
 		SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
@@ -152,14 +170,17 @@ int main(int argc, char *argv[]) {
 #endif
 	}
 
-	if (testCLI) normalizeCLIPaths(cliArgs);
+	if (testCLI)
+		normalizeCLIPaths(cliArgs);
 
 	Common::StringArray normalArguments;
 	Common::Array<char *> normalPointers;
 	if (!testCLI) {
-		for (int i = 0; i < argc; ++i) normalArguments.push_back(argv[i]);
+		for (int i = 0; i < argc; ++i)
+			normalArguments.push_back(argv[i]);
 		normalizeCLIPaths(normalArguments);
-		for (const auto &arg : normalArguments) normalPointers.push_back(const_cast<char *>(arg.c_str()));
+		for (const auto &arg : normalArguments)
+			normalPointers.push_back(const_cast<char *>(arg.c_str()));
 		normalPointers.push_back(nullptr);
 		argv = normalPointers.data();
 		Win32::initializePortableStorage();
@@ -167,14 +188,18 @@ int main(int argc, char *argv[]) {
 		// Reject it before reading another installation's settings. Other
 		// managed CLI destinations must also be inside this installation.
 		const char *storageOptions[] = {"--config", "-c", "--savepath", "--logfile",
-		                                "--screenshotpath", "--iconspath", "--dlcspath", "--record-file"};
+										"--screenshotpath", "--iconspath", "--dlcspath", "--record-file"};
 		for (uint i = 1; i < normalArguments.size(); ++i) {
 			for (const char *option : storageOptions) {
 				Common::String name(option), value;
-				if (normalArguments[i] == name && i + 1 < normalArguments.size()) value = normalArguments[i + 1];
-				else if (normalArguments[i].hasPrefix(name + "=")) value = normalArguments[i].substr(name.size() + 1);
-				else if (name == "-c" && normalArguments[i].hasPrefix(name)) value = normalArguments[i].substr(2);
-				if (!value.empty()) Win32::requirePortableStoragePath(Common::Path(value, Common::Path::kNativeSeparator));
+				if (normalArguments[i] == name && i + 1 < normalArguments.size())
+					value = normalArguments[i + 1];
+				else if (normalArguments[i].hasPrefix(name + "="))
+					value = normalArguments[i].substr(name.size() + 1);
+				else if (name == "-c" && normalArguments[i].hasPrefix(name))
+					value = normalArguments[i].substr(2);
+				if (!value.empty())
+					Win32::requirePortableStoragePath(Common::Path(value, Common::Path::kNativeSeparator));
 			}
 		}
 	}
@@ -186,7 +211,8 @@ int main(int argc, char *argv[]) {
 	// Pre initialize the backend
 	g_system->init();
 #if SDL_VERSION_ATLEAST(2, 0, 0)
-	if (testCLI) CETestCLI::setVideoDriver(SDL_GetCurrentVideoDriver());
+	if (testCLI)
+		CETestCLI::setVideoDriver(SDL_GetCurrentVideoDriver());
 #endif
 
 #ifdef DYNAMIC_MODULES
@@ -199,16 +225,19 @@ int main(int argc, char *argv[]) {
 		Common::FSNode testRoot(Common::Path(root, Common::Path::kNativeSeparator));
 		Common::FSList entries;
 		if (testRoot.isDirectory() && testRoot.getChildren(entries, Common::FSNode::kListAll) &&
-		    (entries.empty() || testRoot.getChild("ce-test-cli.marker").exists()))
+			(entries.empty() || testRoot.getChild("ce-test-cli.marker").exists()))
 			Win32::selectPortableTestRoot(root);
 		if (CETestCLI::prepare(cliArgs)) {
 			Win32::initializePortableStorage(root);
 			Common::Array<const char *> args;
-			for (const auto &arg : cliArgs) args.push_back(arg.c_str());
+			for (const auto &arg : cliArgs)
+				args.push_back(arg.c_str());
 			res = scummvm_main(args.size(), args.data());
-		} else res = 64;
+		} else
+			res = 64;
 		res = CETestCLI::finish(res);
-	} else res = scummvm_main(argc, argv);
+	} else
+		res = scummvm_main(argc, argv);
 
 	// Free OSystem
 	g_system->destroy();

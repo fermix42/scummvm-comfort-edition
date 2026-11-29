@@ -187,7 +187,8 @@ void OSystem_SDL::init() {
 	SDL_HideCursor();
 #else
 	// Disable OS cursor
-	if (!CETestCLI::active()) SDL_ShowCursor(SDL_DISABLE);
+	if (!CETestCLI::active())
+		SDL_ShowCursor(SDL_DISABLE);
 #endif
 #endif
 
@@ -844,7 +845,10 @@ bool OSystem_SDL::setTextInClipboard(const Common::U32String &text) {
 }
 
 void OSystem_SDL::messageBox(LogMessageType::Type type, const char *message) {
-	if (CETestCLI::active()) { CETestCLI::fatal(message); return; }
+	if (CETestCLI::active()) {
+		CETestCLI::fatal(message);
+		return;
+	}
 	Uint32 flags = 0;
 
 	switch (type) {

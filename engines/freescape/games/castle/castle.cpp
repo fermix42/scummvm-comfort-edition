@@ -61,7 +61,6 @@ CastleEngine::CastleEngine(OSystem *syst, const ADGameDescription *gd) : Freesca
 		_disableFalling = AchMan.shouldApplyCECheat("disable_falling");
 	}
 
-
 	_soundIndexStart = 11;
 	_soundIndexAreaChange = 24;
 	_soundIndexCollide = 4;
@@ -1142,8 +1141,8 @@ void CastleEngine::releaseModernModifiers() {
 bool CastleEngine::handleInput(const Common::Event &event) {
 	refreshCastleCheats();
 	if (_modernControls && event.type == Common::EVENT_CUSTOM_ENGINE_ACTION_START &&
-	    (event.customType == kActionSave || event.customType == kActionLoad || event.customType == kActionEscape ||
-	     event.customType == kActionInfoMenu || event.customType == kActionControlsReference)) {
+		(event.customType == kActionSave || event.customType == kActionLoad || event.customType == kActionEscape ||
+		 event.customType == kActionInfoMenu || event.customType == kActionControlsReference)) {
 		releaseModernModifiers();
 		stopMovement();
 	}
@@ -1203,18 +1202,18 @@ void CastleEngine::showControlsReference() {
 	Common::Array<Common::String> pages[2];
 	pages[0].push_back(_modernControls ? "MODERN CONTROLS 1/2" : "ORIGINAL CONTROLS 1/2");
 	pages[0].push_back("FORWARD " + controlBinding("freescape", "UP", _modernControls ? "w" : "UP") +
-	                   " BACK " + controlBinding("freescape", "DOWN", _modernControls ? "s" : "DOWN"));
+					   " BACK " + controlBinding("freescape", "DOWN", _modernControls ? "s" : "DOWN"));
 	pages[0].push_back("STRAFE " + controlBinding("freescape", "LEFT", _modernControls ? "a" : "LEFT") +
-	                   "/" + controlBinding("freescape", "RIGHT", _modernControls ? "d" : "RIGHT"));
+					   "/" + controlBinding("freescape", "RIGHT", _modernControls ? "d" : "RIGHT"));
 	pages[0].push_back("MOUSE: LOOK / AIM");
 	if (_modernControls) {
 		pages[0].push_back("HOLD RUN: " + controlBinding("freescape", "RUNMOD", "LSHIFT"));
 		pages[0].push_back("HOLD CRAWL: " + controlBinding("freescape", "CRAWLMOD", "LCTRL"));
 	} else {
 		pages[0].push_back("RUN/WALK/CRAWL: " + controlBinding("freescape", "RUNMODE") + "/" +
-		                   controlBinding("freescape", "WALK") + "/" + controlBinding("freescape", "CRAWL"));
+						   controlBinding("freescape", "WALK") + "/" + controlBinding("freescape", "CRAWL"));
 		pages[0].push_back("TURN " + controlBinding("freescape", "ROTL") + "/" + controlBinding("freescape", "ROTR") +
-		                   " BACK " + controlBinding("freescape", "TURNB"));
+						   " BACK " + controlBinding("freescape", "TURNB"));
 	}
 	pages[0].push_back("POINTER: " + controlBinding("freescape", "SWITCH"));
 	pages[0].push_back("LOOK UP/DOWN: " + controlBinding("freescape", "ROTUP") + "/" + controlBinding("freescape", "ROTDN"));
@@ -1224,7 +1223,7 @@ void CastleEngine::showControlsReference() {
 	pages[1].push_back("THROW " + controlBinding("freescape", "SHOOT", "0") + " / LEFT CLICK");
 	pages[1].push_back("INFO: " + controlBinding("freescape", "MENU", _modernControls ? "TAB" : "i"));
 	pages[1].push_back("SAVE " + controlBinding("infoscreen-keymap", "SAVE", "F5") +
-	                   " LOAD " + controlBinding("infoscreen-keymap", "LOAD", "F7"));
+					   " LOAD " + controlBinding("infoscreen-keymap", "LOAD", "F7"));
 	pages[1].push_back("LEVEL VIEW: " + controlBinding("freescape", "FACEFRWARD"));
 	pages[1].push_back(_invertY ? "MOUSE Y: NORMAL" : "MOUSE Y: INVERTED");
 	pages[1].push_back("CE MENU: " + controlBinding("freescape", "ESCAPE"));
@@ -1249,14 +1248,14 @@ void CastleEngine::showControlsReference() {
 					_controlsReferencePage = event.customType == kActionMoveRight ? 1 : 0;
 					dirty = true;
 				} else if (event.customType == kActionSkip || event.customType == kActionEscape ||
-				           event.customType == kActionControlsReference)
+						   event.customType == kActionControlsReference)
 					done = true;
 			} else if (event.type == Common::EVENT_KEYDOWN) {
 				if (event.kbd.keycode == Common::KEYCODE_RIGHT || event.kbd.keycode == Common::KEYCODE_LEFT) {
 					_controlsReferencePage = event.kbd.keycode == Common::KEYCODE_RIGHT ? 1 : 0;
 					dirty = true;
 				} else if (event.kbd.keycode == Common::KEYCODE_ESCAPE || event.kbd.keycode == Common::KEYCODE_SPACE ||
-				           event.kbd.keycode == Common::KEYCODE_RETURN || event.kbd.keycode == Common::KEYCODE_F1)
+						   event.kbd.keycode == Common::KEYCODE_RETURN || event.kbd.keycode == Common::KEYCODE_F1)
 					done = true;
 			} else if (event.type == Common::EVENT_SCREEN_CHANGED) {
 				_gfx->computeScreenViewport();

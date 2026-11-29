@@ -276,7 +276,7 @@ extern int showScummVMDialog(const Common::U32String &message, const Common::U32
 
 bool SciEngine::isSQ5TrashTalkin() const {
 	return _gameId == GID_SQ5 && _gameDescription->extra &&
-		!strcmp(_gameDescription->extra, "Trash Talkin' Edition v0.2.12");
+		   !strcmp(_gameDescription->extra, "Trash Talkin' Edition v0.2.12");
 }
 
 Common::Error SciEngine::run() {
@@ -1018,7 +1018,8 @@ void SciEngine::setLauncherLanguage() {
 }
 
 void SciEngine::pauseEngineIntern(bool pause) {
-	if (_sq5ChartKeepsAudio) return;
+	if (_sq5ChartKeepsAudio)
+		return;
 	_mixer->pauseAll(pause);
 	if (_soundCmd)
 		_soundCmd->pauseAll(pause);

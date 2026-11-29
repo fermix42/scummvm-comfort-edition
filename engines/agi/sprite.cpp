@@ -65,7 +65,7 @@ void SpritesMgr::buildRegularSpriteList() {
 
 	// Now sort this list
 	sortSpriteList(_spriteRegularList);
-//	warning("buildRegular: %d", _spriteRegularList.size());
+	//	warning("buildRegular: %d", _spriteRegularList.size());
 }
 
 void SpritesMgr::buildStaticSpriteList() {
@@ -106,7 +106,7 @@ void SpritesMgr::buildSpriteListAdd(uint16 givenOrderNr, ScreenObjEntry *screenO
 		const int x = screenObj->xPos, y = screenObj->yPos;
 		const int width = screenObj->xSize, height = screenObj->ySize;
 		if (width <= 0 || height <= 0 || x < 0 || x + width > SCRIPT_WIDTH ||
-		    y >= SCRIPT_HEIGHT || y - height + 1 < 0)
+			y >= SCRIPT_HEIGHT || y - height + 1 < 0)
 			return;
 	}
 
@@ -230,7 +230,8 @@ void SpritesMgr::drawSprites(SpriteList &spriteList) {
 			// Original aliases share the last backup owned by the object. Keep
 			// independent host allocations, but preserve that visible behavior.
 			for (auto &alias : spriteList) {
-				if (&alias == &sprite) break;
+				if (&alias == &sprite)
+					break;
 				if (alias.screenObjPtr == sprite.screenObjPtr && alias.xSize == sprite.xSize && alias.ySize == sprite.ySize)
 					memcpy(alias.backgroundBuffer, sprite.backgroundBuffer, sprite.xSize * sprite.ySize * 2);
 			}
@@ -289,7 +290,7 @@ void SpritesMgr::drawCel(ScreenObjEntry *screenObj) {
 			const int pixelX = int(baseX) + loopX;
 			const int pixelY = int(screenObj->yPos) - remainingCelHeight + 1;
 			const bool onScreen = !_vm->isKQ2AtariST10() ||
-				(pixelX >= 0 && pixelX < SCRIPT_WIDTH && pixelY >= 0 && pixelY < SCRIPT_HEIGHT);
+								  (pixelX >= 0 && pixelX < SCRIPT_WIDTH && pixelY >= 0 && pixelY < SCRIPT_HEIGHT);
 			if (curColor != celClearKey && onScreen) {
 				screenPriority = _gfx->getPriority(curX, curY);
 				if (screenPriority <= 2) {
@@ -305,7 +306,6 @@ void SpritesMgr::drawCel(ScreenObjEntry *screenObj) {
 					_gfx->putPixel(curX, curY, GFX_SCREEN_MASK_ALL, curColor, viewPriority);
 					isViewHidden = false;
 				}
-
 			}
 			curX++;
 		}
@@ -443,9 +443,11 @@ void SpritesMgr::showAllSpriteLists() {
  * @param n  Number of the object to show
  */
 bool SpritesMgr::beginST10ObjectPreview(int16 viewNr, ST10ObjectPreview &preview) {
-	if (!_vm->isKQ2AtariST10()) return false;
+	if (!_vm->isKQ2AtariST10())
+		return false;
 	preview.hadView = (_vm->_game.dirView[viewNr].flags & RES_LOADED) != 0;
-	if (_vm->loadResource(RESOURCETYPE_VIEW, viewNr) != errOK) return false;
+	if (_vm->loadResource(RESOURCETYPE_VIEW, viewNr) != errOK)
+		return false;
 	preview.viewNr = viewNr;
 	// Preserve all native planes, including safe clipping of non-authored
 	// oversized previews. Original authored previews fit the30x50 panel.
@@ -455,32 +457,40 @@ bool SpritesMgr::beginST10ObjectPreview(int16 viewNr, ST10ObjectPreview &preview
 	object.objectNr = -1;
 	object.flags = fFixedPriority;
 	object.priority = 15;
-	object.xPos = 64; object.yPos = 167;
+	object.xPos = 64;
+	object.yPos = 167;
 	_vm->setView(&object, viewNr);
 
 	// Original $6460 builds an opaque black cel with transparent key1.
 	// Use the qualified blitter for its control-priority behavior as well.
 	byte black[30 * 50] = {};
 	AgiViewCel panelCel = {};
-	panelCel.width = 30; panelCel.height = 50; panelCel.clearKey = 1;
+	panelCel.width = 30;
+	panelCel.height = 50;
+	panelCel.clearKey = 1;
 	panelCel.rawBitmap = black;
 	ScreenObjEntry panel = object;
 	panel.celData = &panelCel;
-	panel.xSize = 30; panel.ySize = 50;
+	panel.xSize = 30;
+	panel.ySize = 50;
 	drawCel(&panel);
 	object.xPos = 64 + (30 - object.xSize) / 2;
 	object.yPos = 167 - (50 - object.ySize) / 2;
-	preview.x = object.xPos; preview.y = object.yPos;
-	preview.width = object.xSize; preview.height = object.ySize;
+	preview.x = object.xPos;
+	preview.y = object.yPos;
+	preview.width = object.xSize;
+	preview.height = object.ySize;
 	drawCel(&object);
 	_gfx->render_Block(0, 0, SCRIPT_WIDTH, SCRIPT_HEIGHT);
 	return true;
 }
 
 void SpritesMgr::endST10ObjectPreview(ST10ObjectPreview &preview) {
-	if (preview.viewNr < 0) return;
+	if (preview.viewNr < 0)
+		return;
 	// Original $6628..$663c clears only a view brought in for this preview.
-	if (!preview.hadView) _vm->unloadResource(RESOURCETYPE_VIEW, preview.viewNr);
+	if (!preview.hadView)
+		_vm->unloadResource(RESOURCETYPE_VIEW, preview.viewNr);
 	// Native unloading rebuilds actor sprites. Restore the captured planes
 	// afterwards so that resource cleanup cannot repaint the saved scene.
 	_gfx->block_restore(0, 0, SCRIPT_WIDTH, SCRIPT_HEIGHT, preview.background.data());
@@ -491,7 +501,8 @@ void SpritesMgr::endST10ObjectPreview(ST10ObjectPreview &preview) {
 void SpritesMgr::showObject(int16 viewNr) {
 	if (_vm->isKQ2AtariST10()) {
 		ST10ObjectPreview preview;
-		if (!beginST10ObjectPreview(viewNr, preview)) return;
+		if (!beginST10ObjectPreview(viewNr, preview))
+			return;
 		const bool noSaveLoad = _vm->_noSaveLoadAllowed;
 		_vm->_noSaveLoadAllowed = true;
 		const char *description = (const char *)_vm->_game.views[viewNr].description;

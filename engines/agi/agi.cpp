@@ -83,8 +83,7 @@ Common::JSONValue *AgiEngine::testCLICommand(Common::JSONValue &request) {
 			return CETestCLI::error("invalid_save_slot");
 		if (command == "save" ? !canSaveGameStateCurrently() : !canLoadGameStateCurrently())
 			return CETestCLI::error("save_load_not_allowed");
-		const Common::Error result = command == "save" ?
-			saveGameState(slot, CETestCLI::stringField(request, "description"), false) : loadGameState(slot);
+		const Common::Error result = command == "save" ? saveGameState(slot, CETestCLI::stringField(request, "description"), false) : loadGameState(slot);
 		if (result.getCode() != Common::kNoError)
 			return CETestCLI::error("save_load_failed");
 		Common::JSONObject response;
@@ -142,17 +141,20 @@ Common::JSONValue *AgiEngine::testCLIState() {
 		state["st_input_direction"] = new JSONValue((long long)_st10Direction);
 		state["st_key_direction"] = new JSONValue((long long)_st10KeyDirection);
 		JSONArray block;
-		for (int value : {int(_game.block.active), int(_game.block.x1), int(_game.block.y1), int(_game.block.x2), int(_game.block.y2)}) block.push_back(new JSONValue((long long)value));
+		for (int value : {int(_game.block.active), int(_game.block.x1), int(_game.block.y1), int(_game.block.x2), int(_game.block.y2)})
+			block.push_back(new JSONValue((long long)value));
 		state["st_block"] = new JSONValue(block);
 		state["st_rng_draws"] = new JSONValue((long long)_stRandom.draws());
 		state["st_registration_legacy"] = new JSONValue(_st10Objects.isLegacy());
 		state["st_registration_count"] = new JSONValue((long long)_st10Objects.count());
 		JSONArray slots;
-		for (uint i = 0; i < _st10Objects.count(true); ++i) slots.push_back(new JSONValue((long long)_st10Objects.at(i)));
+		for (uint i = 0; i < _st10Objects.count(true); ++i)
+			slots.push_back(new JSONValue((long long)_st10Objects.at(i)));
 		state["st_registration_slots"] = new JSONValue(slots);
 		JSONArray loadedViews;
 		for (int i = 0; i < 256; ++i)
-			if (_game.dirView[i].flags & RES_LOADED) loadedViews.push_back(new JSONValue((long long)i));
+			if (_game.dirView[i].flags & RES_LOADED)
+				loadedViews.push_back(new JSONValue((long long)i));
 		state["st_loaded_views"] = new JSONValue(loadedViews);
 	}
 	if (getVersion() < 0x2000) {

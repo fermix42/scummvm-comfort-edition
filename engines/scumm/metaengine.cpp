@@ -786,14 +786,13 @@ static const ExtraGuiOption semiSmoothScrolling = {
 	0
 };
 
-static const ExtraGuiOption enableEnhancements {
+static const ExtraGuiOption enableEnhancements{
 	"",
 	"",
 	"enhancements",
 	true,
 	0,
-	0
-};
+	0};
 
 static const ExtraGuiOption indy3InvincibleIndy = {
 	_s("Invincible Indy"),
@@ -802,8 +801,7 @@ static const ExtraGuiOption indy3InvincibleIndy = {
 	false,
 	0,
 	0,
-	kExtraGuiOptionFlagCheat
-};
+	kExtraGuiOptionFlagCheat};
 
 static const ExtraGuiOption indy3StrongPunches = {
 	_s("Indy Punches Strong"),
@@ -812,8 +810,7 @@ static const ExtraGuiOption indy3StrongPunches = {
 	false,
 	0,
 	0,
-	kExtraGuiOptionFlagCheat
-};
+	kExtraGuiOptionFlagCheat};
 
 static const ExtraGuiOption audioOverride {
 	_s("Load modded audio"),

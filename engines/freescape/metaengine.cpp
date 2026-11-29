@@ -39,176 +39,118 @@
 #include "freescape/games/3dck/8bit.h"
 #include "freescape/detection.h"
 
-
 const ADExtraGuiOptionsMap optionsList[] = {
-	{
-		GAMEOPTION_PRERECORDED_SOUNDS,
-		{
-			_s("Prerecorded sounds"),
-			_s("Use high-quality pre-recorded sounds instead of pc speaker emulation"),
-			"prerecorded_sounds",
-			true,
-			0,
-			0
-		}
-	},
-	{
-		GAMEOPTION_EXTENDED_TIMER,
-		{
-			_s("Extended timer"),
-			_s("Start the game timer at 99:59:59"),
-			"extended_timer",
-			false,
-			0,
-			0
-		}
-	},
-	{
-		GAMEOPTION_AUTOMATIC_DRILLING,
-		{
-			_s("Automatic drilling"),
-			_s("Allow to successfully drill in any part of the area in Driller"),
-			"automatic_drilling",
-			false,
-			0,
-			0
-		}
-	},
-	{
-		GAMEOPTION_DISABLE_DEMO_MODE,
-		{
-			_s("Disable demo mode"),
-			_s("Never activate demo mode"),
-			"disable_demo_mode",
-			false,
-			0,
-			0
-		}
-	},
-	{
-		GAMEOPTION_DISABLE_SENSORS,
-		{
-			_s("Disable sensors"),
-			_s("Sensors will not shoot the player"),
-			"disable_sensors",
-			false,
-			0,
-			0
-		}
-	},
-	{
-		GAMEOPTION_DISABLE_SENSORS,
-		{
-			_s("Disable falling"),
-			_s("Player cannot fall over edges"),
-			"disable_falling",
-			false,
-			0,
-			0
-		}
-	},
-	{
-		GAMEOPTION_INVERT_Y,
-		{
-			_s("Invert Y-axis on mouse"),
-			_s("Use alternative camera controls"),
-			"invert_y",
-			false,
-			0,
-			0
-		}
-	},
-	{
-		GAMEOPTION_AUTHENTIC_GRAPHICS,
-		{
-			_s("Authentic graphics"),
-			_s("Keep graphics as close as possible to the original"),
-			"authentic_graphics",
-			false,
-			0,
-			0
-		}
-	},
-	{
-		GAMEOPTION_TRAVEL_ROCK,
-		{
-			_s("Enable rock travel"),
-			_s("Enable traveling using a rock shoot at start"),
-			"rock_travel",
-			false,
-			0,
-			0
-		}
-	},
-	{
-		GAMEOPTION_MODERN_MOVEMENT,
-		{
-			_s("Smoother movement"),
-			_s("Use smoother movements instead of discrete steps"),
-			"smooth_movement",
-			true,
-			0,
-			0
-		}
-	},
-	{
-		GAMEOPTION_WASD_CONTROLS,
-		{
-			// I18N: Use modern FPS-style controls: WASD for movement, Shift to run
-			_s("WASD controls"),
-			_s("Use WASD keys for movement and Shift to run"),
-			"wasd_controls",
-			false,
-			0,
-			0
-		}
-	},
-	{
-		GAMEOPTION_WASD_CONTROLS,
-		{ _s("Modern Controls"), _s("WASD movement, E to interact, hold Shift to run and Ctrl to crawl"),
-		  "modern_controls", false, 0, 0 }
-	},
-	{
-		GAMEOPTION_INVERT_Y,
-		{ _s("Inverted Mouse Y"), _s("Mouse up looks down. Disable for mouse up to look up."),
-		  "castle_inverted_mouse_y", true, 0, 0 }
-	},
-	{
-		GAMEOPTION_OPL_MUSIC,
-		{
-			// I18N: Enable background music using AdLib/OPL2 FM synthesis
-			_s("Backported music from C64 releases (AdLib)"),
-			_s("Enable background music ported from the C64 version using AdLib FM synthesis"),
-			"opl_music",
-			false,
-			0,
-			0
-		}
-	},
-	{
-		GAMEOPTION_AY_MUSIC,
-		{
-			// I18N: Enable background music using AY chip emulation
-			_s("Backported music from C64 releases"),
-			_s("Enable background music ported from the C64 version"),
-			"ay_music",
-			false,
-			0,
-			0
-		}
-	},
+	{GAMEOPTION_PRERECORDED_SOUNDS,
+	 {_s("Prerecorded sounds"),
+	  _s("Use high-quality pre-recorded sounds instead of pc speaker emulation"),
+	  "prerecorded_sounds",
+	  true,
+	  0,
+	  0}},
+	{GAMEOPTION_EXTENDED_TIMER,
+	 {_s("Extended timer"),
+	  _s("Start the game timer at 99:59:59"),
+	  "extended_timer",
+	  false,
+	  0,
+	  0}},
+	{GAMEOPTION_AUTOMATIC_DRILLING,
+	 {_s("Automatic drilling"),
+	  _s("Allow to successfully drill in any part of the area in Driller"),
+	  "automatic_drilling",
+	  false,
+	  0,
+	  0}},
+	{GAMEOPTION_DISABLE_DEMO_MODE,
+	 {_s("Disable demo mode"),
+	  _s("Never activate demo mode"),
+	  "disable_demo_mode",
+	  false,
+	  0,
+	  0}},
+	{GAMEOPTION_DISABLE_SENSORS,
+	 {_s("Disable sensors"),
+	  _s("Sensors will not shoot the player"),
+	  "disable_sensors",
+	  false,
+	  0,
+	  0}},
+	{GAMEOPTION_DISABLE_SENSORS,
+	 {_s("Disable falling"),
+	  _s("Player cannot fall over edges"),
+	  "disable_falling",
+	  false,
+	  0,
+	  0}},
+	{GAMEOPTION_INVERT_Y,
+	 {_s("Invert Y-axis on mouse"),
+	  _s("Use alternative camera controls"),
+	  "invert_y",
+	  false,
+	  0,
+	  0}},
+	{GAMEOPTION_AUTHENTIC_GRAPHICS,
+	 {_s("Authentic graphics"),
+	  _s("Keep graphics as close as possible to the original"),
+	  "authentic_graphics",
+	  false,
+	  0,
+	  0}},
+	{GAMEOPTION_TRAVEL_ROCK,
+	 {_s("Enable rock travel"),
+	  _s("Enable traveling using a rock shoot at start"),
+	  "rock_travel",
+	  false,
+	  0,
+	  0}},
+	{GAMEOPTION_MODERN_MOVEMENT,
+	 {_s("Smoother movement"),
+	  _s("Use smoother movements instead of discrete steps"),
+	  "smooth_movement",
+	  true,
+	  0,
+	  0}},
+	{GAMEOPTION_WASD_CONTROLS,
+	 {// I18N: Use modern FPS-style controls: WASD for movement, Shift to run
+	  _s("WASD controls"),
+	  _s("Use WASD keys for movement and Shift to run"),
+	  "wasd_controls",
+	  false,
+	  0,
+	  0}},
+	{GAMEOPTION_WASD_CONTROLS,
+	 {_s("Modern Controls"), _s("WASD movement, E to interact, hold Shift to run and Ctrl to crawl"),
+	  "modern_controls", false, 0, 0}},
+	{GAMEOPTION_INVERT_Y,
+	 {_s("Inverted Mouse Y"), _s("Mouse up looks down. Disable for mouse up to look up."),
+	  "castle_inverted_mouse_y", true, 0, 0}},
+	{GAMEOPTION_OPL_MUSIC,
+	 {// I18N: Enable background music using AdLib/OPL2 FM synthesis
+	  _s("Backported music from C64 releases (AdLib)"),
+	  _s("Enable background music ported from the C64 version using AdLib FM synthesis"),
+	  "opl_music",
+	  false,
+	  0,
+	  0}},
+	{GAMEOPTION_AY_MUSIC,
+	 {// I18N: Enable background music using AY chip emulation
+	  _s("Backported music from C64 releases"),
+	  _s("Enable background music ported from the C64 version"),
+	  "ay_music",
+	  false,
+	  0,
+	  0}},
 	// Castle Master uses CE's gated Cheats tab; other Freescape titles retain their options.
-	{ GAMEOPTION_DISABLE_SENSORS,
-	  { _s("Disable sensors"), _s("Spirits will not attack the player"),
-	    "disable_sensors", false, 0, 0, kExtraGuiOptionFlagCheat } },
-	{ GAMEOPTION_DISABLE_FALLING,
-	  { _s("Disable falling"), _s("Prevent damage from falling over edges"),
-	    "disable_falling", false, 0, 0, kExtraGuiOptionFlagCheat } },
-	{ GAMEOPTION_TRAVEL_ROCK,
-	  { _s("Enable rock travel"), _s("Enable traveling using a rock thrown at the start"),
-	    "rock_travel", false, 0, 0, kExtraGuiOptionFlagCheat } },
-	AD_EXTRA_GUI_OPTIONS_TERMINATOR
-};
+	{GAMEOPTION_DISABLE_SENSORS,
+	 {_s("Disable sensors"), _s("Spirits will not attack the player"),
+	  "disable_sensors", false, 0, 0, kExtraGuiOptionFlagCheat}},
+	{GAMEOPTION_DISABLE_FALLING,
+	 {_s("Disable falling"), _s("Prevent damage from falling over edges"),
+	  "disable_falling", false, 0, 0, kExtraGuiOptionFlagCheat}},
+	{GAMEOPTION_TRAVEL_ROCK,
+	 {_s("Enable rock travel"), _s("Enable traveling using a rock thrown at the start"),
+	  "rock_travel", false, 0, 0, kExtraGuiOptionFlagCheat}},
+	AD_EXTRA_GUI_OPTIONS_TERMINATOR};
 
 class FreescapeMetaEngine : public AdvancedMetaEngine<ADGameDescription> {
 public:
@@ -257,7 +199,7 @@ static bool usesCastleSessions(const char *target) {
 bool FreescapeMetaEngine::isAdvancedExtraGuiOptionAllowedForTarget(const Common::String &target, const ADExtraGuiOptionsMap &entry) const {
 	const Common::Platform platform = Common::parsePlatform(ConfMan.get("platform", target));
 	const bool castle = ConfMan.get("gameid", target) == "castlemaster" &&
-		(platform == Common::kPlatformDOS || platform == Common::kPlatformZX);
+						(platform == Common::kPlatformDOS || platform == Common::kPlatformZX);
 	const Common::String key = entry.option.configOption;
 	const bool castleMaster = ConfMan.get("gameid", target) == "castlemaster";
 	if (castleMaster && (key == "extended_timer" || key == "disable_demo_mode"))
@@ -328,7 +270,7 @@ Common::String FreescapeMetaEngine::getSavegameFile(int slot, const char *target
 	// belongs to the current session (including the legacy untracked case).
 	const Common::String legacy = AdvancedMetaEngine::getSavegameFile(slot, target);
 	if (g_system->getSavefileManager()->exists(legacy) &&
-	    Common::CEAchievements().getSavePlaythroughForFile(legacy) == session)
+		Common::CEAchievements().getSavePlaythroughForFile(legacy) == session)
 		return legacy;
 	return session.empty() && !g_system->getSavefileManager()->exists(legacy) ? legacy : bank;
 }

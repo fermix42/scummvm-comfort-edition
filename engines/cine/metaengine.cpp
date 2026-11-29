@@ -44,178 +44,123 @@
 namespace Cine {
 
 static bool isOperationStealthOption(const ADExtraGuiOptionsMap &entry) {
-	return
-		!strcmp(entry.guioFlag, GAMEOPTION_DISABLE_GUARD_DETECTION) ||
-		!strcmp(entry.guioFlag, GAMEOPTION_ACCEPT_ANY_COLOR_CODE) ||
-		!strcmp(entry.guioFlag, GAMEOPTION_FREEZE_JETSKI_ENERGY) ||
-		!strcmp(entry.guioFlag, GAMEOPTION_DISABLE_SHARK_COLLISION) ||
-		!strcmp(entry.guioFlag, GAMEOPTION_DISABLE_RAT_MAZE_DARKNESS) ||
-		!strcmp(entry.guioFlag, GAMEOPTION_CLEANUP_OS_AMIGA_TEXT) ||
-		!strcmp(entry.guioFlag, GAMEOPTION_FREEZE_FINAL_COUNTDOWN) ||
-		!strcmp(entry.guioFlag, GAMEOPTION_PATCH_OS_EU_VGA_JETSKI) ||
-		!strcmp(entry.guioFlag, GAMEOPTION_PATCH_OS_ATARI_ST_FINAL_ROOM);
+	return !strcmp(entry.guioFlag, GAMEOPTION_DISABLE_GUARD_DETECTION) ||
+		   !strcmp(entry.guioFlag, GAMEOPTION_ACCEPT_ANY_COLOR_CODE) ||
+		   !strcmp(entry.guioFlag, GAMEOPTION_FREEZE_JETSKI_ENERGY) ||
+		   !strcmp(entry.guioFlag, GAMEOPTION_DISABLE_SHARK_COLLISION) ||
+		   !strcmp(entry.guioFlag, GAMEOPTION_DISABLE_RAT_MAZE_DARKNESS) ||
+		   !strcmp(entry.guioFlag, GAMEOPTION_CLEANUP_OS_AMIGA_TEXT) ||
+		   !strcmp(entry.guioFlag, GAMEOPTION_FREEZE_FINAL_COUNTDOWN) ||
+		   !strcmp(entry.guioFlag, GAMEOPTION_PATCH_OS_EU_VGA_JETSKI) ||
+		   !strcmp(entry.guioFlag, GAMEOPTION_PATCH_OS_ATARI_ST_FINAL_ROOM);
 }
 
 static bool isAmigaOperationStealthOption(const ADExtraGuiOptionsMap &entry) {
-	return
-		!strcmp(entry.guioFlag, GAMEOPTION_CLEANUP_OS_AMIGA_TEXT) ||
-		!strcmp(entry.guioFlag, GAMEOPTION_FREEZE_FINAL_COUNTDOWN);
+	return !strcmp(entry.guioFlag, GAMEOPTION_CLEANUP_OS_AMIGA_TEXT) ||
+		   !strcmp(entry.guioFlag, GAMEOPTION_FREEZE_FINAL_COUNTDOWN);
 }
 
 static const ADExtraGuiOptionsMap optionsList[] = {
-	{
-		GAMEOPTION_ORIGINAL_SAVELOAD,
-		{
-			_s("Use original save/load screens"),
-			_s("Use the original save/load screens instead of the ScummVM ones"),
-			"originalsaveload",
-			false,
-			0,
-			0
-		}
-	},
-	{
-		GAMEOPTION_TRANSPARENT_DIALOG_BOXES,
-		{
-			_s("Use transparent dialog boxes in 16 color scenes"),
-			_s("Use transparent dialog boxes in 16 color scenes even if the original game version did not support them"),
-			"transparentdialogboxes",
-			false,
-			0,
-			0
-		}
-	},
+	{GAMEOPTION_ORIGINAL_SAVELOAD,
+	 {_s("Use original save/load screens"),
+	  _s("Use the original save/load screens instead of the ScummVM ones"),
+	  "originalsaveload",
+	  false,
+	  0,
+	  0}},
+	{GAMEOPTION_TRANSPARENT_DIALOG_BOXES,
+	 {_s("Use transparent dialog boxes in 16 color scenes"),
+	  _s("Use transparent dialog boxes in 16 color scenes even if the original game version did not support them"),
+	  "transparentdialogboxes",
+	  false,
+	  0,
+	  0}},
 #ifdef USE_TTS
-	{
-		GAMEOPTION_TTS,
-		{
-			_s("Enable Text to Speech"),
-			_s("Use TTS to read text in the game (if TTS is available)"),
-			"tts_enabled",
-			false,
-			0,
-			0
-		}
-	},
+	{GAMEOPTION_TTS,
+	 {_s("Enable Text to Speech"),
+	  _s("Use TTS to read text in the game (if TTS is available)"),
+	  "tts_enabled",
+	  false,
+	  0,
+	  0}},
 #endif
-	{
-		GAMEOPTION_DISABLE_GUARD_DETECTION,
-		{
-			_s("Disable guard detection"),
-			_s("Prevent guards from triggering failure in Operation Stealth's labyrinth sequences"),
-			"disable_guard_detection",
-			false,
-			0,
-			0,
-			kExtraGuiOptionFlagCheat
-		}
-	},
-	{
-		GAMEOPTION_ACCEPT_ANY_COLOR_CODE,
-		{
-			_s("Accept any color code"),
-			_s("Allow any color choice to pass Operation Stealth's copy protection screen"),
-			"accept_any_color_code",
-			false,
-			0,
-			0,
-			kExtraGuiOptionFlagCheat
-		}
-	},
-	{
-		GAMEOPTION_FREEZE_JETSKI_ENERGY,
-		{
-			_s("Freeze jetski energy"),
-			_s("Prevent Operation Stealth's jetski energy meter from depleting"),
-			"freeze_jetski_energy",
-			false,
-			0,
-			0,
-			kExtraGuiOptionFlagCheat
-		}
-	},
-	{
-		GAMEOPTION_DISABLE_SHARK_COLLISION,
-		{
-			_s("Disable shark collision"),
-			_s("Prevent sharks from catching the player in Operation Stealth's underwater sequence"),
-			"disable_shark_collision",
-			false,
-			0,
-			0,
-			kExtraGuiOptionFlagCheat
-		}
-	},
-	{
-		GAMEOPTION_DISABLE_RAT_MAZE_DARKNESS,
-		{
-			_s("Disable rat maze darkness"),
-			_s("Remove the darkness overlay from Operation Stealth's rat maze"),
-			"disable_rat_maze_darkness",
-			false,
-			0,
-			0,
-			kExtraGuiOptionFlagCheat
-		}
-	},
-	{
-		GAMEOPTION_PATCH_OS_EU_VGA_JETSKI,
-		{
-			_s("Patch: EU 256-color/VGA jetski sequence"),
-			_s("Fixes duplicate dock actors and stale dock-script movement before Operation Stealth's jetski minigame. Applies only to the European DOS 256-color/VGA version."),
-			"patch_os_eu_vga_jetski",
-			true,
-			0,
-			0
-		}
-	},
-	{
-		GAMEOPTION_CLEANUP_OS_AMIGA_TEXT,
-		{
-			_s("Patch: Amiga text cleanup"),
-			_s("Hide Amiga Operation Stealth inline text layout codes and fix a mixed French/English bracelet message"),
-			"cleanup_os_amiga_text",
-			true,
-			0,
-			0
-		}
-	},
-	{
-		GAMEOPTION_FREEZE_FINAL_COUNTDOWN,
-		{
-			_s("Freeze final countdown"),
-			_s("Prevent Operation Stealth's final timed escape sequence from expiring"),
-			"freeze_final_countdown",
-			false,
-			0,
-			0,
-			kExtraGuiOptionFlagCheat
-		}
-	},
-	{
-		GAMEOPTION_PATCH_OS_ATARI_ST_FINAL_ROOM,
-		{
-			_s("Patch: Atari ST final room"),
-			_s("Fixes the Atari ST Operation Stealth final room so the razor distraction can interrupt Dr. Why"),
-			"patch_os_atari_st_final_room",
-			true,
-			0,
-			0
-		}
-	},
-	{
-		GAMEOPTION_PATCH_CINE_CROP_BORDERS,
-		{
-			_s("Patch: Crop Cine display borders"),
-			_s("Trim Cine's top presentation padding while preserving the bottom status area"),
-			"patch_cine_crop_borders",
-			false,
-			0,
-			0
-		}
-	},
-	AD_EXTRA_GUI_OPTIONS_TERMINATOR
-};
+	{GAMEOPTION_DISABLE_GUARD_DETECTION,
+	 {_s("Disable guard detection"),
+	  _s("Prevent guards from triggering failure in Operation Stealth's labyrinth sequences"),
+	  "disable_guard_detection",
+	  false,
+	  0,
+	  0,
+	  kExtraGuiOptionFlagCheat}},
+	{GAMEOPTION_ACCEPT_ANY_COLOR_CODE,
+	 {_s("Accept any color code"),
+	  _s("Allow any color choice to pass Operation Stealth's copy protection screen"),
+	  "accept_any_color_code",
+	  false,
+	  0,
+	  0,
+	  kExtraGuiOptionFlagCheat}},
+	{GAMEOPTION_FREEZE_JETSKI_ENERGY,
+	 {_s("Freeze jetski energy"),
+	  _s("Prevent Operation Stealth's jetski energy meter from depleting"),
+	  "freeze_jetski_energy",
+	  false,
+	  0,
+	  0,
+	  kExtraGuiOptionFlagCheat}},
+	{GAMEOPTION_DISABLE_SHARK_COLLISION,
+	 {_s("Disable shark collision"),
+	  _s("Prevent sharks from catching the player in Operation Stealth's underwater sequence"),
+	  "disable_shark_collision",
+	  false,
+	  0,
+	  0,
+	  kExtraGuiOptionFlagCheat}},
+	{GAMEOPTION_DISABLE_RAT_MAZE_DARKNESS,
+	 {_s("Disable rat maze darkness"),
+	  _s("Remove the darkness overlay from Operation Stealth's rat maze"),
+	  "disable_rat_maze_darkness",
+	  false,
+	  0,
+	  0,
+	  kExtraGuiOptionFlagCheat}},
+	{GAMEOPTION_PATCH_OS_EU_VGA_JETSKI,
+	 {_s("Patch: EU 256-color/VGA jetski sequence"),
+	  _s("Fixes duplicate dock actors and stale dock-script movement before Operation Stealth's jetski minigame. Applies only to the European DOS 256-color/VGA version."),
+	  "patch_os_eu_vga_jetski",
+	  true,
+	  0,
+	  0}},
+	{GAMEOPTION_CLEANUP_OS_AMIGA_TEXT,
+	 {_s("Patch: Amiga text cleanup"),
+	  _s("Hide Amiga Operation Stealth inline text layout codes and fix a mixed French/English bracelet message"),
+	  "cleanup_os_amiga_text",
+	  true,
+	  0,
+	  0}},
+	{GAMEOPTION_FREEZE_FINAL_COUNTDOWN,
+	 {_s("Freeze final countdown"),
+	  _s("Prevent Operation Stealth's final timed escape sequence from expiring"),
+	  "freeze_final_countdown",
+	  false,
+	  0,
+	  0,
+	  kExtraGuiOptionFlagCheat}},
+	{GAMEOPTION_PATCH_OS_ATARI_ST_FINAL_ROOM,
+	 {_s("Patch: Atari ST final room"),
+	  _s("Fixes the Atari ST Operation Stealth final room so the razor distraction can interrupt Dr. Why"),
+	  "patch_os_atari_st_final_room",
+	  true,
+	  0,
+	  0}},
+	{GAMEOPTION_PATCH_CINE_CROP_BORDERS,
+	 {_s("Patch: Crop Cine display borders"),
+	  _s("Trim Cine's top presentation padding while preserving the bottom status area"),
+	  "patch_cine_crop_borders",
+	  false,
+	  0,
+	  0}},
+	AD_EXTRA_GUI_OPTIONS_TERMINATOR};
 
 #define MAX_SAVEGAMES (ARRAYSIZE(Cine::currentSaveName))
 #define SAVEGAME_NAME_LEN (sizeof(Cine::currentSaveName[0]))
@@ -293,8 +238,7 @@ bool CineMetaEngine::isAdvancedExtraGuiOptionAllowedForTarget(const Common::Stri
 	if (ConfMan.hasKey("gameid", target) && ConfMan.get("gameid", target) != "os")
 		return false;
 
-	const Common::Platform platform = ConfMan.hasKey("platform", target) ?
-		Common::parsePlatform(ConfMan.get("platform", target)) : Common::kPlatformUnknown;
+	const Common::Platform platform = ConfMan.hasKey("platform", target) ? Common::parsePlatform(ConfMan.get("platform", target)) : Common::kPlatformUnknown;
 
 	if (Cine::isAmigaOperationStealthOption(entry))
 		return platform == Common::kPlatformAmiga;
@@ -303,8 +247,7 @@ bool CineMetaEngine::isAdvancedExtraGuiOptionAllowedForTarget(const Common::Stri
 		return platform == Common::kPlatformAtariST;
 
 	if (!strcmp(entry.guioFlag, GAMEOPTION_PATCH_OS_EU_VGA_JETSKI)) {
-		const Common::Language language = ConfMan.hasKey("language", target) ?
-			Common::parseLanguage(ConfMan.get("language", target)) : Common::UNK_LANG;
+		const Common::Language language = ConfMan.hasKey("language", target) ? Common::parseLanguage(ConfMan.get("language", target)) : Common::UNK_LANG;
 		const Common::String extra = ConfMan.hasKey("extra", target) ? ConfMan.get("extra", target) : Common::String();
 		return platform == Common::kPlatformDOS && language == Common::EN_GRB && extra == "256 colors";
 	}

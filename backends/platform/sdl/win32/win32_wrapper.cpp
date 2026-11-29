@@ -28,7 +28,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <sdkddkver.h>
 #if !defined(_WIN32_IE) || (_WIN32_IE < 0x500)
- // required for SHGetSpecialFolderPath and SHGFP_TYPE_CURRENT in shlobj.h
+// required for SHGetSpecialFolderPath and SHGFP_TYPE_CURRENT in shlobj.h
 #undef _WIN32_IE
 #define _WIN32_IE 0x500
 #endif
@@ -105,18 +105,26 @@ HRESULT SHGetFolderPathFunc(HWND hwnd, int csidl, HANDLE hToken, DWORD dwFlags, 
 
 namespace Win32 {
 ProcessMetrics processMetrics() {
- ProcessMetrics result;
- typedef BOOL (WINAPI *MemoryInfo)(HANDLE,PPROCESS_MEMORY_COUNTERS,DWORD);
- static MemoryInfo memoryInfo=reinterpret_cast<MemoryInfo>(GetProcAddress(GetModuleHandleW(L"kernel32.dll"),"K32GetProcessMemoryInfo"));
- PROCESS_MEMORY_COUNTERS_EX memory={};memory.cb=sizeof(memory);DWORD handles=0;
- if(memoryInfo&&memoryInfo(GetCurrentProcess(),reinterpret_cast<PPROCESS_MEMORY_COUNTERS>(&memory),sizeof(memory))&&GetProcessHandleCount(GetCurrentProcess(),&handles)){
-  result.known=true;result.workingSet=memory.WorkingSetSize;result.privateBytes=memory.PrivateUsage;result.handles=handles;
- }
- FILETIME creation,exit,kernel,user;
- if(GetProcessTimes(GetCurrentProcess(),&creation,&exit,&kernel,&user))result.cpu100ns=(uint64(kernel.dwHighDateTime)<<32)+kernel.dwLowDateTime+(uint64(user.dwHighDateTime)<<32)+user.dwLowDateTime;
- MEMORYSTATUSEX systemMemory={};systemMemory.dwLength=sizeof(systemMemory);
- if(GlobalMemoryStatusEx(&systemMemory))result.availablePhysical=systemMemory.ullAvailPhys;
- return result;
+	ProcessMetrics result;
+	typedef BOOL(WINAPI * MemoryInfo)(HANDLE, PPROCESS_MEMORY_COUNTERS, DWORD);
+	static MemoryInfo memoryInfo = reinterpret_cast<MemoryInfo>(GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "K32GetProcessMemoryInfo"));
+	PROCESS_MEMORY_COUNTERS_EX memory = {};
+	memory.cb = sizeof(memory);
+	DWORD handles = 0;
+	if (memoryInfo && memoryInfo(GetCurrentProcess(), reinterpret_cast<PPROCESS_MEMORY_COUNTERS>(&memory), sizeof(memory)) && GetProcessHandleCount(GetCurrentProcess(), &handles)) {
+		result.known = true;
+		result.workingSet = memory.WorkingSetSize;
+		result.privateBytes = memory.PrivateUsage;
+		result.handles = handles;
+	}
+	FILETIME creation, exit, kernel, user;
+	if (GetProcessTimes(GetCurrentProcess(), &creation, &exit, &kernel, &user))
+		result.cpu100ns = (uint64(kernel.dwHighDateTime) << 32) + kernel.dwLowDateTime + (uint64(user.dwHighDateTime) << 32) + user.dwLowDateTime;
+	MEMORYSTATUSEX systemMemory = {};
+	systemMemory.dwLength = sizeof(systemMemory);
+	if (GlobalMemoryStatusEx(&systemMemory))
+		result.availablePhysical = systemMemory.ullAvailPhys;
+	return result;
 }
 
 static Common::String s_storageRoot;
@@ -126,15 +134,19 @@ static Common::String executableDirectory() {
 	for (uint size = 256; size <= 32768; size *= 2) {
 		buffer.resize(size);
 		DWORD length = GetModuleFileNameW(nullptr, buffer.data(), size);
-		if (!length) error("ScummVM CE: cannot determine executable directory (Windows error %lu)", GetLastError());
+		if (!length)
+			error("ScummVM CE: cannot determine executable directory (Windows error %lu)", GetLastError());
 		if (length < size) {
 			wchar_t *slash = wcsrchr(buffer.data(), L'\\');
-			if (!slash) error("ScummVM CE: executable has no absolute directory");
+			if (!slash)
+				error("ScummVM CE: executable has no absolute directory");
 			// Preserve the separator for an executable at a drive root.
-			if (slash == buffer.data() + 2) ++slash;
+			if (slash == buffer.data() + 2)
+				++slash;
 			*slash = 0;
 			char *utf8 = unicodeToAnsi(buffer.data());
-			Common::String result(utf8); free(utf8);
+			Common::String result(utf8);
+			free(utf8);
 			return result;
 		}
 	}
@@ -142,14 +154,16 @@ static Common::String executableDirectory() {
 }
 
 Common::Path portablePath(const char *relative) {
-	if (s_storageRoot.empty()) s_storageRoot = executableDirectory();
+	if (s_storageRoot.empty())
+		s_storageRoot = executableDirectory();
 	return Common::Path(s_storageRoot, Common::Path::kNativeSeparator).join(relative);
 }
 
 Common::Path resolvePortablePath(const Common::Path &path) {
 	Common::String text = path.toString(Common::Path::kNativeSeparator);
 	// Absolute drive, UNC and device paths are explicit overrides.
-	if (text.empty() || text[0] == '\\' || text[0] == '/' || (text.size() > 1 && text[1] == ':')) return path;
+	if (text.empty() || text[0] == '\\' || text[0] == '/' || (text.size() > 1 && text[1] == ':'))
+		return path;
 	return portablePath().join(path).normalize();
 }
 
@@ -164,38 +178,50 @@ static Common::String absoluteStoragePath(const Common::Path &path) {
 	buffer.resize(size);
 	DWORD length = size ? GetFullPathNameW(wide, size, buffer.data(), nullptr) : 0;
 	free(wide);
-	if (!length || length >= size) return Common::String();
+	if (!length || length >= size)
+		return Common::String();
 	char *utf8 = unicodeToAnsi(buffer.data());
-	Common::String result(utf8); free(utf8);
-	while (result.size() > 3 && result.lastChar() == '\\') result.deleteLastChar();
+	Common::String result(utf8);
+	free(utf8);
+	while (result.size() > 3 && result.lastChar() == '\\')
+		result.deleteLastChar();
 	return result;
 }
 
 bool isPortableStoragePath(const Common::Path &path) {
 	Common::String root = absoluteStoragePath(portablePath());
 	Common::String candidate = absoluteStoragePath(resolvePortablePath(path));
-	if (root.empty() || candidate.empty()) return false;
-	if (candidate.equalsIgnoreCase(root)) return true;
-	if (!root.hasSuffix("\\")) root += '\\';
-	if (candidate.size() <= root.size() || !candidate.substr(0, root.size()).equalsIgnoreCase(root)) return false;
+	if (root.empty() || candidate.empty())
+		return false;
+	if (candidate.equalsIgnoreCase(root))
+		return true;
+	if (!root.hasSuffix("\\"))
+		root += '\\';
+	if (candidate.size() <= root.size() || !candidate.substr(0, root.size()).equalsIgnoreCase(root))
+		return false;
 	// Reject alternate data streams and Win32 names whose normalization can
 	// differ between the filesystem and the lexical containment check.
 	Common::String component;
 	for (uint i = root.size(); i <= candidate.size(); ++i) {
 		if (i < candidate.size() && candidate[i] != '\\') {
-			if (candidate[i] == ':') return false;
+			if (candidate[i] == ':')
+				return false;
 			component += candidate[i];
 			continue;
 		}
-		if (component.empty() || component.lastChar() == '.' || component.lastChar() == ' ') return false;
+		if (component.empty() || component.lastChar() == '.' || component.lastChar() == ' ')
+			return false;
 		Common::String stem = component.substr(0, component.find('.'));
 		stem.toUppercase();
 		if (stem == "CON" || stem == "PRN" || stem == "AUX" || stem == "NUL" ||
-		    (stem.size() == 4 && (stem.hasPrefix("COM") || stem.hasPrefix("LPT")) && stem[3] >= '1' && stem[3] <= '9')) return false;
+			(stem.size() == 4 && (stem.hasPrefix("COM") || stem.hasPrefix("LPT")) && stem[3] >= '1' && stem[3] <= '9'))
+			return false;
 		component.clear();
 		wchar_t *wide = ansiToUnicode(candidate.substr(0, i).c_str());
-		DWORD attrs = GetFileAttributesW(wide); free(wide);
-		if (attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_REPARSE_POINT)) return false;
+		DWORD attrs = GetFileAttributesW(wide);
+		free(wide);
+		if (attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_REPARSE_POINT))
+			return false;
 	}
 	return true;
 }
@@ -208,8 +234,10 @@ void requirePortableStoragePath(const Common::Path &path) {
 Common::Path relativePortablePath(const Common::Path &path) {
 	Common::String text = Common::Path(absoluteStoragePath(path), Common::Path::kNativeSeparator).toString('/');
 	Common::String root = Common::Path(absoluteStoragePath(portablePath()), Common::Path::kNativeSeparator).toString('/');
-	if (text.equalsIgnoreCase(root)) return Common::Path(".");
-	if (!root.hasSuffix("/")) root += '/';
+	if (text.equalsIgnoreCase(root))
+		return Common::Path(".");
+	if (!root.hasSuffix("/"))
+		root += '/';
 	if (text.size() >= root.size() && text.substr(0, root.size()).equalsIgnoreCase(root))
 		return Common::Path(text.substr(root.size()));
 	return path;
@@ -217,9 +245,10 @@ Common::Path relativePortablePath(const Common::Path &path) {
 
 void portableStorageError(const Common::Path &path) {
 	Common::String message = Common::String::format(
-	    "ScummVM CE cannot write '%s'. No Windows profile fallback is used. "
-	    "Choose a writable destination or move the complete installation to a writable folder such as D:\\Games\\ScummVM CE. "
-	    "Existing files have not been migrated.", path.toString(Common::Path::kNativeSeparator).c_str());
+		"ScummVM CE cannot write '%s'. No Windows profile fallback is used. "
+		"Choose a writable destination or move the complete installation to a writable folder such as D:\\Games\\ScummVM CE. "
+		"Existing files have not been migrated.",
+		path.toString(Common::Path::kNativeSeparator).c_str());
 	// Before OSystem exists, error() has no log/message-box destination. Show
 	// the error to GUI launches, or the inherited stderr pipe to CLI callers.
 	if (!g_system) {
@@ -241,19 +270,22 @@ void ensurePortableDirectory(const Common::Path &path) {
 	DWORD attrs = GetFileAttributesW(wide);
 	if (attrs != INVALID_FILE_ATTRIBUTES) {
 		free(wide);
-		if (!(attrs & FILE_ATTRIBUTE_DIRECTORY)) portableStorageError(path);
+		if (!(attrs & FILE_ATTRIBUTE_DIRECTORY))
+			portableStorageError(path);
 		return;
 	}
 	// Recursion is bounded by path components; tolerate concurrent creators.
 	Common::Path parent = path.getParent();
-	if (!parent.empty() && parent != path && isPortableStoragePath(parent)) ensurePortableDirectory(parent);
+	if (!parent.empty() && parent != path && isPortableStoragePath(parent))
+		ensurePortableDirectory(parent);
 	bool created = CreateDirectoryW(wide, nullptr) != 0;
 	if (!created && GetLastError() == ERROR_ALREADY_EXISTS) {
 		DWORD racedAttributes = GetFileAttributesW(wide);
 		created = racedAttributes != INVALID_FILE_ATTRIBUTES && (racedAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
 	}
 	free(wide);
-	if (!created) portableStorageError(path);
+	if (!created)
+		portableStorageError(path);
 }
 
 void initializePortableStorage(const Common::String &isolatedRoot) {
@@ -262,8 +294,10 @@ void initializePortableStorage(const Common::String &isolatedRoot) {
 	// Legacy engine diagnostics use relative C stdio names. Anchor those too;
 	// all primary persistent destinations above are independently absolute.
 	wchar_t *root = ansiToUnicode(s_storageRoot.c_str());
-	bool changed = SetCurrentDirectoryW(root) != 0; free(root);
-	if (!changed) portableStorageError(portablePath());
+	bool changed = SetCurrentDirectoryW(root) != 0;
+	free(root);
+	if (!changed)
+		portableStorageError(portablePath());
 	// Process-local temporary-file APIs must not inherit the Windows TEMP path.
 	// This directory is needed before initializing third-party runtime libraries.
 	configurePortableTemp(portablePath("temp"));
@@ -281,7 +315,8 @@ void configurePortableTemp(const Common::Path &path) {
 	wchar_t *wide = ansiToUnicode(path.toString(Common::Path::kNativeSeparator).c_str());
 	bool configured = SetEnvironmentVariableW(L"TEMP", wide) && SetEnvironmentVariableW(L"TMP", wide);
 	free(wide);
-	if (!configured) portableStorageError(path);
+	if (!configured)
+		portableStorageError(path);
 	// Existing directory attributes do not establish ACL writability. Probe
 	// with CREATE_NEW and delete-on-close; never touch an existing file.
 	HANDLE probe = INVALID_HANDLE_VALUE;
@@ -289,11 +324,14 @@ void configurePortableTemp(const Common::Path &path) {
 		Common::String name = Common::String::format("ce-write-probe-%lu-%lu-%u.tmp", GetCurrentProcessId(), GetTickCount(), attempt);
 		wchar_t *filename = ansiToUnicode(path.join(name).toString(Common::Path::kNativeSeparator).c_str());
 		probe = CreateFileW(filename, GENERIC_WRITE, 0, nullptr, CREATE_NEW,
-		                    FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE, nullptr);
-		DWORD code = GetLastError(); free(filename);
-		if (probe != INVALID_HANDLE_VALUE || code != ERROR_FILE_EXISTS) break;
+							FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE, nullptr);
+		DWORD code = GetLastError();
+		free(filename);
+		if (probe != INVALID_HANDLE_VALUE || code != ERROR_FILE_EXISTS)
+			break;
 	}
-	if (probe == INVALID_HANDLE_VALUE) portableStorageError(path);
+	if (probe == INVALID_HANDLE_VALUE)
+		portableStorageError(path);
 	CloseHandle(probe);
 }
 
@@ -302,24 +340,31 @@ void tracePortableWrite(const Common::String &path, bool success) {
 	// observer, outside CE, may collect these files after the process exits.
 	wchar_t destination[32768];
 	DWORD size = GetEnvironmentVariableW(L"SCUMMVM_CE_WRITE_TRACE", destination, ARRAYSIZE(destination));
-	if (!size || size >= ARRAYSIZE(destination)) return;
+	if (!size || size >= ARRAYSIZE(destination))
+		return;
 	Common::Path trace = portablePath("ce-write-trace.tsv");
-	if (!isPortableStoragePath(trace)) return;
+	if (!isPortableStoragePath(trace))
+		return;
 	wchar_t *traceName = ansiToUnicode(trace.toString(Common::Path::kNativeSeparator).c_str());
 	HANDLE file = CreateFileW(traceName, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE,
-	                          nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+							  nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
 	free(traceName);
-	if (file == INVALID_HANDLE_VALUE) return;
+	if (file == INVALID_HANDLE_VALUE)
+		return;
 	wchar_t *wide = ansiToUnicode(path.c_str());
 	Common::Array<wchar_t> absolute;
 	absolute.resize(GetFullPathNameW(wide, 0, nullptr, nullptr));
 	Common::String resolved(path);
 	if (absolute.size() && GetFullPathNameW(wide, absolute.size(), absolute.data(), nullptr)) {
-		char *utf8 = unicodeToAnsi(absolute.data()); resolved = utf8; free(utf8);
+		char *utf8 = unicodeToAnsi(absolute.data());
+		resolved = utf8;
+		free(utf8);
 	}
 	free(wide);
 	Common::String line = Common::String(success ? "WRITE\t" : "FAILED\t") + resolved + "\n";
-	DWORD written = 0; WriteFile(file, line.c_str(), line.size(), &written, nullptr); CloseHandle(file);
+	DWORD written = 0;
+	WriteFile(file, line.c_str(), line.size(), &written, nullptr);
+	CloseHandle(file);
 }
 
 void getProcessDirectory(TCHAR *processDirectory, DWORD size) {

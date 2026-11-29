@@ -135,7 +135,7 @@ void OSystem_Win32::initBackend() {
 
 #if defined(USE_SPARKLE)
 	// Initialize updates manager
-	_updateManager = new Win32UpdateManager((SdlWindow_Win32*)_window);
+	_updateManager = new Win32UpdateManager((SdlWindow_Win32 *)_window);
 #endif
 
 	// Initialize text to speech
@@ -154,7 +154,8 @@ OSystem_SDL::GraphicsManagerType OSystem_Win32::getDefaultGraphicsManager() cons
 #endif
 
 bool OSystem_Win32::hasFeature(Feature f) {
-	if (CETestCLI::active() && (f == kFeatureDisplayLogFile || f == kFeatureOpenUrl || f == kFeatureSystemBrowserDialog)) return false;
+	if (CETestCLI::active() && (f == kFeatureDisplayLogFile || f == kFeatureOpenUrl || f == kFeatureSystemBrowserDialog))
+		return false;
 	if (f == kFeatureDisplayLogFile || f == kFeatureOpenUrl)
 		return true;
 
@@ -167,7 +168,8 @@ bool OSystem_Win32::hasFeature(Feature f) {
 }
 
 bool OSystem_Win32::displayLogFile() {
-	if (CETestCLI::active()) return false;
+	if (CETestCLI::active())
+		return false;
 	if (_logFilePath.empty())
 		return false;
 
@@ -217,7 +219,8 @@ bool OSystem_Win32::displayLogFile() {
 }
 
 bool OSystem_Win32::openUrl(const Common::String &url) {
-	if (CETestCLI::active()) return false;
+	if (CETestCLI::active())
+		return false;
 	TCHAR *tUrl = Win32::stringToTchar(url);
 	SHELLEXECUTEINFO sei;
 
@@ -280,24 +283,28 @@ Common::Path OSystem_Win32::getDefaultDLCsPath() {
 
 static bool isStorageKey(const Common::String &key) {
 	return key == "savepath" || key == "screenshotpath" || key == "logfile" ||
-	       key == "iconspath" || key == "dlcspath" || key == "cachepath" || key == "temppath";
+		   key == "iconspath" || key == "dlcspath" || key == "cachepath" || key == "temppath";
 }
 
 Common::Path OSystem_Win32::resolveStoragePath(const Common::String &key, const Common::Path &path) const {
 	if (CETestCLI::active()) {
 		// An owned test profile cannot redirect auxiliary writes outside its
 		// root. Save/config/log overrides are already enforced by prepare().
-		if (key == "screenshotpath") return Win32::portablePath("screenshots");
-		if (key == "cachepath") return Win32::portablePath("cache");
-		if (key == "temppath") return Win32::portablePath("temp");
-		if (key == "iconspath") return Win32::portablePath("data/icons");
-		if (key == "dlcspath") return Win32::portablePath("data/dlcs");
+		if (key == "screenshotpath")
+			return Win32::portablePath("screenshots");
+		if (key == "cachepath")
+			return Win32::portablePath("cache");
+		if (key == "temppath")
+			return Win32::portablePath("temp");
+		if (key == "iconspath")
+			return Win32::portablePath("data/icons");
+		if (key == "dlcspath")
+			return Win32::portablePath("data/dlcs");
 	}
 	if (key == "engineprefs" && !path.empty()) {
 		Common::String source = path.toString('/');
 		Common::MemoryReadStream input((const byte *)source.c_str(), source.size());
-		return Win32::portablePath("data/engine-preferences").join(ConfMan.getActiveDomainName()).join(
-		    Common::computeStreamMD5AsString(input) + "-" + path.baseName());
+		return Win32::portablePath("data/engine-preferences").join(ConfMan.getActiveDomainName()).join(Common::computeStreamMD5AsString(input) + "-" + path.baseName());
 	}
 	if (key == "enginelog" && !path.empty()) {
 		Common::Path log = ConfMan.getPath("logfile");
@@ -317,29 +324,40 @@ Common::Path OSystem_Win32::resolveStoragePath(const Common::String &key, const 
 			cache = Win32::portablePath("data/hpl1"); // Persistent engine preferences, not disposable cache.
 		} else {
 			cache = ConfMan.getPath("cachepath");
-			if (cache.empty()) cache = Win32::portablePath("cache");
+			if (cache.empty())
+				cache = Win32::portablePath("cache");
 			cache = cache.join("hpl1");
 		}
 		return cache.join(ConfMan.getActiveDomainName()).join(name);
 	}
 	if (key == "savepath") {
-		if (path.empty()) return Win32::portablePath("saves");
-		if (path == "None") return path; // Let the upstream legacy-value repair run.
+		if (path.empty())
+			return Win32::portablePath("saves");
+		if (path == "None")
+			return path; // Let the upstream legacy-value repair run.
 	}
 	if (isStorageKey(key) && !path.empty()) {
 		Common::Path resolved = Win32::resolvePortablePath(path);
-		if (Win32::isPortableStoragePath(resolved)) return resolved;
+		if (Win32::isPortableStoragePath(resolved))
+			return resolved;
 		// Do not read, migrate or overwrite legacy external storage. Keep game
 		// asset keys separate. The normalized value is serialized on next flush.
 		warning("ScummVM CE: external %s '%s' replaced by its portable default; existing data was not migrated",
-		        key.c_str(), path.toString(Common::Path::kNativeSeparator).c_str());
-		if (key == "savepath") return Win32::portablePath("saves");
-		if (key == "screenshotpath") return Win32::portablePath("screenshots");
-		if (key == "logfile") return Win32::portablePath("logs/scummvm.log");
-		if (key == "iconspath") return Win32::portablePath("data/icons");
-		if (key == "dlcspath") return Win32::portablePath("data/dlcs");
-		if (key == "cachepath") return Win32::portablePath("cache");
-		if (key == "temppath") return Win32::portablePath("temp");
+				key.c_str(), path.toString(Common::Path::kNativeSeparator).c_str());
+		if (key == "savepath")
+			return Win32::portablePath("saves");
+		if (key == "screenshotpath")
+			return Win32::portablePath("screenshots");
+		if (key == "logfile")
+			return Win32::portablePath("logs/scummvm.log");
+		if (key == "iconspath")
+			return Win32::portablePath("data/icons");
+		if (key == "dlcspath")
+			return Win32::portablePath("data/dlcs");
+		if (key == "cachepath")
+			return Win32::portablePath("cache");
+		if (key == "temppath")
+			return Win32::portablePath("temp");
 	}
 	return path;
 }
@@ -350,7 +368,8 @@ Common::Path OSystem_Win32::storagePathForConfig(const Common::String &key, cons
 
 Common::Path OSystem_Win32::getScreenshotsPath() {
 	Common::Path path = ConfMan.getPath("screenshotpath");
-	if (path.empty()) path = Win32::portablePath("screenshots");
+	if (path.empty())
+		path = Win32::portablePath("screenshots");
 	Win32::ensurePortableDirectory(path);
 	return path;
 }
@@ -360,7 +379,8 @@ Common::Path OSystem_Win32::getExecutablePath() const {
 	for (uint size = 256; size <= 32768; size *= 2) {
 		buffer.resize(size);
 		DWORD length = GetModuleFileNameW(nullptr, buffer.data(), size);
-		if (!length) return Common::Path();
+		if (!length)
+			return Common::Path();
 		if (length < size) {
 			char *utf8 = Win32::unicodeToAnsi(buffer.data());
 			Common::Path path(utf8, Common::Path::kNativeSeparator);
@@ -377,7 +397,8 @@ Common::Path OSystem_Win32::getDefaultConfigFileName() {
 
 Common::WriteStream *OSystem_Win32::createConfigWriteStream() {
 	Common::WriteStream *stream = OSystem::createConfigWriteStream();
-	if (!stream) Win32::portableStorageError(getDefaultConfigFileName());
+	if (!stream)
+		Win32::portableStorageError(getDefaultConfigFileName());
 	return stream;
 }
 

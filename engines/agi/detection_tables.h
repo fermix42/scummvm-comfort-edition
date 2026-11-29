@@ -229,7 +229,7 @@ static const AGIGameDescription gameDescriptions[] = {
 	GAME("bc", "2.00 1987-06-14", "7f598d4712319b09d7bd5b3be10a2e4a", 0x2440, GID_BC),
 
 	// Black Cauldron (Russian)
-	GAME_LPS("bc", "",  "b7de782dfdf8ea7dde8064f09804bcf5", 357, Common::RU_RUS, 0x2440, GID_BC, Common::kPlatformDOS),
+	GAME_LPS("bc", "", "b7de782dfdf8ea7dde8064f09804bcf5", 357, Common::RU_RUS, 0x2440, GID_BC, Common::kPlatformDOS),
 
 	// Black Cauldron (PC 5.25") 2.10 11/10/88 [AGI 3.002.098]
 	GAME3("bc", "2.10 1988-11-10 5.25\"", "bcdir", "0c5a9acbcc7e51127c34818e75806df6", 0x3149, GID_BC),
@@ -248,15 +248,15 @@ static const AGIGameDescription gameDescriptions[] = {
 
 	// Black Cauldron (CoCo3 OS-9 standalone and collection resource variants)
 	GAME_LVFPN2_FLAGS("bc", "CoCo 3 / OS-9 standalone (experimental)",
-		"logdir", "1a16f8ce6888c13675c635f6e5a20f77", 357,
-		"object", "8bda909f31057a87ecb6fbff44237e4c", 312,
-		Common::EN_ANY, 0x2440, 0, GID_BC, Common::kPlatformCoCo3,
-		GType_V2, GAMEOPTIONS_DEFAULT, ADGF_UNSTABLE),
+					  "logdir", "1a16f8ce6888c13675c635f6e5a20f77", 357,
+					  "object", "8bda909f31057a87ecb6fbff44237e4c", 312,
+					  Common::EN_ANY, 0x2440, 0, GID_BC, Common::kPlatformCoCo3,
+					  GType_V2, GAMEOPTIONS_DEFAULT, ADGF_UNSTABLE),
 	GAME_LVFPN2_FLAGS("bc", "CoCo 3 / OS-9 collection (experimental)",
-		"logdir", "38c8f5c78371c15e95014960ea1d6397", 357,
-		"object", "8bda909f31057a87ecb6fbff44237e4c", 312,
-		Common::EN_ANY, 0x2440, 0, GID_BC, Common::kPlatformCoCo3,
-		GType_V2, GAMEOPTIONS_DEFAULT, ADGF_UNSTABLE),
+					  "logdir", "38c8f5c78371c15e95014960ea1d6397", 357,
+					  "object", "8bda909f31057a87ecb6fbff44237e4c", 312,
+					  Common::EN_ANY, 0x2440, 0, GID_BC, Common::kPlatformCoCo3,
+					  GType_V2, GAMEOPTIONS_DEFAULT, ADGF_UNSTABLE),
 
 	// Donald Duck's Playground (PC 5.25" Booter) 1.0Q 06/09/1986
 	BOOTER("ddp", "1.0Q 1986-06-09 5.25\" Booter", "f0f35d60e3e3303480a6bd109d54248d", 0x2001, GID_DDP),
@@ -284,8 +284,7 @@ static const AGIGameDescription gameDescriptions[] = {
 			Common::EN_ANY,
 			Common::kPlatformCoCo,
 			ADGF_UNSUPPORTED,
-			GAMEOPTIONS_DEFAULT
-		},
+			GAMEOPTIONS_DEFAULT},
 		GID_DDP,
 		GType_V1,
 		0,
@@ -320,23 +319,20 @@ static const AGIGameDescription gameDescriptions[] = {
 	// Gold Rush! (PC 3.5", bought from The Software Farm) 3.0 1998-12-22 [AGI 3.002.149]
 	GAME3_CP("goldrush", "3.0 1998-12-22 3.5\"", "grdir", "6882b6090473209da4cd78bb59f78dbe", 0x3149, GID_GOLDRUSH),
 
-	{
-		// Gold Rush! (Mac) 2.01 12/22/88 [AGI 3.002.149]
-		{
-			"goldrush",
-			"2.01 1988-12-22",
-			AD_ENTRY2s("grdir", "db733d199238d4009a9e95f11ece34e9", 2399,
-					   "vol.0", "4b6423d143674d3757ab1b875d25951d", 25070),
-			Common::EN_ANY,
-			Common::kPlatformMacintosh,
-			ADGF_NO_FLAGS,
-			GAMEOPTIONS_DEFAULT_CP
-		},
-		GID_GOLDRUSH,
-		GType_V3,
-		0,
-		0x3149
-	},
+	{// Gold Rush! (Mac) 2.01 12/22/88 [AGI 3.002.149]
+	 {
+		 "goldrush",
+		 "2.01 1988-12-22",
+		 AD_ENTRY2s("grdir", "db733d199238d4009a9e95f11ece34e9", 2399,
+					"vol.0", "4b6423d143674d3757ab1b875d25951d", 25070),
+		 Common::EN_ANY,
+		 Common::kPlatformMacintosh,
+		 ADGF_NO_FLAGS,
+		 GAMEOPTIONS_DEFAULT_CP},
+	 GID_GOLDRUSH,
+	 GType_V3,
+	 0,
+	 0x3149},
 
 	// Gold Rush! (CoCo3 720k) [AGI 2.023]
 	// Unofficial port by Guillaume Major
@@ -348,15 +344,15 @@ static const AGIGameDescription gameDescriptions[] = {
 
 	// Gold Rush! (CoCo3 OS-9 standalone and collection resource variants)
 	GAME_LVFPN2_FLAGS("goldrush", "CoCo 3 / OS-9 standalone (experimental)",
-		"logdir", "189f1ebfc0c558a6f7a8779a49b8910f", 744,
-		"object", "43d46ba23274200b85fff05b4b125afc", 1814,
-		Common::EN_ANY, 0x2440, 0, GID_GOLDRUSH, Common::kPlatformCoCo3,
-		GType_V2, GAMEOPTIONS_DEFAULT_CP, ADGF_UNSTABLE),
+					  "logdir", "189f1ebfc0c558a6f7a8779a49b8910f", 744,
+					  "object", "43d46ba23274200b85fff05b4b125afc", 1814,
+					  Common::EN_ANY, 0x2440, 0, GID_GOLDRUSH, Common::kPlatformCoCo3,
+					  GType_V2, GAMEOPTIONS_DEFAULT_CP, ADGF_UNSTABLE),
 	GAME_LVFPN2_FLAGS("goldrush", "CoCo 3 / OS-9 collection (experimental)",
-		"logdir", "7f9a5ff75d62720400bc14dca55d2c87", 744,
-		"object", "43d46ba23274200b85fff05b4b125afc", 1814,
-		Common::EN_ANY, 0x2440, 0, GID_GOLDRUSH, Common::kPlatformCoCo3,
-		GType_V2, GAMEOPTIONS_DEFAULT_CP, ADGF_UNSTABLE),
+					  "logdir", "7f9a5ff75d62720400bc14dca55d2c87", 744,
+					  "object", "43d46ba23274200b85fff05b4b125afc", 1814,
+					  Common::EN_ANY, 0x2440, 0, GID_GOLDRUSH, Common::kPlatformCoCo3,
+					  GType_V2, GAMEOPTIONS_DEFAULT_CP, ADGF_UNSTABLE),
 
 	// King's Quest 1 (DOS) 1.0U [AGI 2.272]
 	GAME("kq1", "1.0U 1986", "f3464778c9ae1a9e1fbed566f917b3d7", 0x2272, GID_KQ1),
@@ -429,17 +425,17 @@ static const AGIGameDescription gameDescriptions[] = {
 	// Match both fixed-name disks, including Atari executable bytes on disk 1;
 	// do not identify this release as a DOS booter from a resource hash alone.
 	GAME_LVFPN2_FLAGS("kq2", "1.0 (extracted disks)",
-		"kq2st1.img", "d93bec0cd91b456e0a58135dfb6b34f9", 368640,
-		"kq2st2.img", "2eafc0970d00304c5971bd2bf2f41afe", 368640,
-		Common::EN_ANY, 0x1120, GF_KQ2_ST_10, GID_KQ2, Common::kPlatformAtariST,
-		GType_V1, GAMEOPTIONS_DEFAULT, ADGF_NO_FLAGS),
+					  "kq2st1.img", "d93bec0cd91b456e0a58135dfb6b34f9", 368640,
+					  "kq2st2.img", "2eafc0970d00304c5971bd2bf2f41afe", 368640,
+					  Common::EN_ANY, 0x1120, GF_KQ2_ST_10, GID_KQ2, Common::kPlatformAtariST,
+					  GType_V1, GAMEOPTIONS_DEFAULT, ADGF_NO_FLAGS),
 
 	// Original sector-only Pasti v3 STX pair; fingerprint both containers.
 	GAME_LVFPN2_FLAGS("kq2", "1.0 (STX disks)",
-		"King's_Quest_II_-_Romancing_the_Throne_(A).stx", "2cb6134b14fb4cfcea9db0635c78a5c6", 365328,
-		"King's_Quest_II_-_Romancing_the_Throne_(B).stx", "b2815ed4654ebf0f04f5adfe747fb7e3", 365328,
-		Common::EN_ANY, 0x1120, GF_KQ2_ST_10, GID_KQ2, Common::kPlatformAtariST,
-		GType_V1, GAMEOPTIONS_DEFAULT, ADGF_NO_FLAGS),
+					  "King's_Quest_II_-_Romancing_the_Throne_(A).stx", "2cb6134b14fb4cfcea9db0635c78a5c6", 365328,
+					  "King's_Quest_II_-_Romancing_the_Throne_(B).stx", "b2815ed4654ebf0f04f5adfe747fb7e3", 365328,
+					  Common::EN_ANY, 0x1120, GF_KQ2_ST_10, GID_KQ2, Common::kPlatformAtariST,
+					  GType_V1, GAMEOPTIONS_DEFAULT, ADGF_NO_FLAGS),
 
 	// King's Quest 2 (Mac) 2.0R 3/23/88
 	GAME_P("kq2", "2.0R 1988-03-23", "cbdb0083317c8e7cfb7ac35da4bc7fdc", 0x2440, GID_KQ2, Common::kPlatformMacintosh),
@@ -485,15 +481,15 @@ static const AGIGameDescription gameDescriptions[] = {
 
 	// King's Quest 2 (CoCo3 OS-9 standalone and collection resource variants)
 	GAME_LVFPN2_FLAGS("kq2", "CoCo 3 / OS-9 standalone (experimental)",
-		"logdir", "8ab4692eda461e4fbf4c3ddc1dda3af7", 543,
-		"object", "ef32575e784ad173671eb780595338b5", 601,
-		Common::EN_ANY, 0x2440, 0, GID_KQ2, Common::kPlatformCoCo3,
-		GType_V2, GAMEOPTIONS_DEFAULT, ADGF_UNSTABLE),
+					  "logdir", "8ab4692eda461e4fbf4c3ddc1dda3af7", 543,
+					  "object", "ef32575e784ad173671eb780595338b5", 601,
+					  Common::EN_ANY, 0x2440, 0, GID_KQ2, Common::kPlatformCoCo3,
+					  GType_V2, GAMEOPTIONS_DEFAULT, ADGF_UNSTABLE),
 	GAME_LVFPN2_FLAGS("kq2", "CoCo 3 / OS-9 collection (experimental)",
-		"logdir", "2a9bbaa708e0be4ef634413f19dd3da2", 543,
-		"object", "ef32575e784ad173671eb780595338b5", 601,
-		Common::EN_ANY, 0x2440, 0, GID_KQ2, Common::kPlatformCoCo3,
-		GType_V2, GAMEOPTIONS_DEFAULT, ADGF_UNSTABLE),
+					  "logdir", "2a9bbaa708e0be4ef634413f19dd3da2", 543,
+					  "object", "ef32575e784ad173671eb780595338b5", 601,
+					  Common::EN_ANY, 0x2440, 0, GID_KQ2, Common::kPlatformCoCo3,
+					  GType_V2, GAMEOPTIONS_DEFAULT, ADGF_UNSTABLE),
 
 	// King's Quest 2 (Hebrew) [2.1 1987-04-10/DOS]
 	// Fan made translation by SegMash, based on the English GoG version
@@ -546,10 +542,10 @@ static const AGIGameDescription gameDescriptions[] = {
 
 	// King's Quest 3 (CoCo3 OS-9 disk image) - experimental resource variant
 	GAME_LVFPN2_FLAGS("kq3", "CoCo 3 / OS-9 standalone (experimental)",
-		"logdir", "b60d64bb368a5516345255651f444ea3", 429,
-		"object", "049f8c985da913cb122d7c773d8b5ffb", 793,
-		Common::EN_ANY, 0x2440, 0, GID_KQ3, Common::kPlatformCoCo3,
-		GType_V2, GAMEOPTIONS_DEFAULT, ADGF_UNSTABLE),
+					  "logdir", "b60d64bb368a5516345255651f444ea3", 429,
+					  "object", "049f8c985da913cb122d7c773d8b5ffb", 793,
+					  Common::EN_ANY, 0x2440, 0, GID_KQ3, Common::kPlatformCoCo3,
+					  GType_V2, GAMEOPTIONS_DEFAULT, ADGF_UNSTABLE),
 
 	// King's Quest 3 (Hebrew) [2.14 1988-03-15 3.5"/DOS]
 	// Fan made translation by SegMash, based on the English GoG version
@@ -663,33 +659,30 @@ static const AGIGameDescription gameDescriptions[] = {
 
 	// Manhunter NY (CoCo3 OS-9 standalone and collection resource variants)
 	GAME_LVFPN2_FLAGS("mh1", "CoCo 3 / OS-9 standalone (experimental)",
-		"logdir", "c90842b26656d84ce5228dd6b2ae998b", 495,
-		"object", "a729c0a711e3893e3586ebd76fcb04c7", 387,
-		Common::EN_ANY, 0x2440, 0, GID_MH1, Common::kPlatformCoCo3,
-		GType_V2, GAMEOPTIONS_DEFAULT, ADGF_UNSTABLE),
+					  "logdir", "c90842b26656d84ce5228dd6b2ae998b", 495,
+					  "object", "a729c0a711e3893e3586ebd76fcb04c7", 387,
+					  Common::EN_ANY, 0x2440, 0, GID_MH1, Common::kPlatformCoCo3,
+					  GType_V2, GAMEOPTIONS_DEFAULT, ADGF_UNSTABLE),
 	GAME_LVFPN2_FLAGS("mh1", "CoCo 3 / OS-9 collection (experimental)",
-		"logdir", "889c8619934c10d5657218cea2b99f64", 495,
-		"object", "a729c0a711e3893e3586ebd76fcb04c7", 387,
-		Common::EN_ANY, 0x2440, 0, GID_MH1, Common::kPlatformCoCo3,
-		GType_V2, GAMEOPTIONS_DEFAULT, ADGF_UNSTABLE),
+					  "logdir", "889c8619934c10d5657218cea2b99f64", 495,
+					  "object", "a729c0a711e3893e3586ebd76fcb04c7", 387,
+					  Common::EN_ANY, 0x2440, 0, GID_MH1, Common::kPlatformCoCo3,
+					  GType_V2, GAMEOPTIONS_DEFAULT, ADGF_UNSTABLE),
 
-	{
-		// Manhunter NY (Mac) 1.22 8/31/88
-		{
-			"mh1",
-			"1.22 1988-08-31",
-			AD_ENTRY2s("mhdir",	"0c7b86f05fe02c2e26cff1b07450b82a", 2123,
-					   "vol.0", "338d7053d8cf08b517edebad2807975d", 115078),
-			Common::EN_ANY,
-			Common::kPlatformMacintosh,
-			ADGF_NO_FLAGS,
-			GAMEOPTIONS_DEFAULT
-		},
-		GID_MH1,
-		GType_V3,
-		0,
-		0x3149
-	},
+	{// Manhunter NY (Mac) 1.22 8/31/88
+	 {
+		 "mh1",
+		 "1.22 1988-08-31",
+		 AD_ENTRY2s("mhdir", "0c7b86f05fe02c2e26cff1b07450b82a", 2123,
+					"vol.0", "338d7053d8cf08b517edebad2807975d", 115078),
+		 Common::EN_ANY,
+		 Common::kPlatformMacintosh,
+		 ADGF_NO_FLAGS,
+		 GAMEOPTIONS_DEFAULT},
+	 GID_MH1,
+	 GType_V3,
+	 0,
+	 0x3149},
 
 	// Manhunter SF (ST) 1.0 7/29/89
 	GAME3_P("mh2", "1.0 1989-07-29", "mh2dir", "5e3581495708b952fea24438a6c7e040", 0x3149, 0, GID_MH2, Common::kPlatformAtariST),
@@ -706,23 +699,20 @@ static const AGIGameDescription gameDescriptions[] = {
 	// Manhunter SF (PC 5.25") 3.03 8/17/89 [AGI 3.002.149]
 	GAME3("mh2", "3.03 1989-08-17 5.25\"", "mh2dir", "b90e4795413c43de469a715fb3c1fa93", 0x3149, GID_MH2),
 
-	{
-		// Manhunter SF (Mac) 3.03 10/23/89
-		{
-			"mh2",
-			"3.03 1989-10-23",
-			AD_ENTRY2s("mh2dir", "b90e4795413c43de469a715fb3c1fa93", 2588,
-					   "vol.0", "b174bcf485bc348eae77782f9da4143e", 115338),
-			Common::EN_ANY,
-			Common::kPlatformMacintosh,
-			ADGF_NO_FLAGS,
-			GAMEOPTIONS_DEFAULT
-		},
-		GID_MH1,
-		GType_V3,
-		0,
-		0x3149
-	},
+	{// Manhunter SF (Mac) 3.03 10/23/89
+	 {
+		 "mh2",
+		 "3.03 1989-10-23",
+		 AD_ENTRY2s("mh2dir", "b90e4795413c43de469a715fb3c1fa93", 2588,
+					"vol.0", "b174bcf485bc348eae77782f9da4143e", 115338),
+		 Common::EN_ANY,
+		 Common::kPlatformMacintosh,
+		 ADGF_NO_FLAGS,
+		 GAMEOPTIONS_DEFAULT},
+	 GID_MH1,
+	 GType_V3,
+	 0,
+	 0x3149},
 
 	// Manhunter SF (CoCo3 720k) [AGI 2.023]
 	// Unofficial port by Guillaume Major
@@ -734,15 +724,15 @@ static const AGIGameDescription gameDescriptions[] = {
 
 	// Manhunter SF (CoCo3 OS-9): standalone and collection game data are identical.
 	GAME_LVFPN2_FLAGS("mh2", "CoCo 3 / OS-9 (experimental)",
-		"logdir", "9f9a5e4e882df507e62bd1a6c2ce6676", 591,
-		"object", "80ddd44ec62062ef517eef278e09cacc", 399,
-		Common::EN_ANY, 0x2440, 0, GID_MH2, Common::kPlatformCoCo3,
-		GType_V2, GAMEOPTIONS_DEFAULT, ADGF_UNSTABLE),
+					  "logdir", "9f9a5e4e882df507e62bd1a6c2ce6676", 591,
+					  "object", "80ddd44ec62062ef517eef278e09cacc", 399,
+					  Common::EN_ANY, 0x2440, 0, GID_MH2, Common::kPlatformCoCo3,
+					  GType_V2, GAMEOPTIONS_DEFAULT, ADGF_UNSTABLE),
 
 	// Mickey's Space Adventure
 	// Preagi game
 	GAMEpre_P("mickey", "", "1.pic", "b6ec04c91a05df374792872c4d4ce66d", 2489,
-							"OBJ/FLASHLIT.OOO", "d60a7b6ff96720037f7e88863f48c5d4", 97, 0x0000, GID_MICKEY, Common::kPlatformDOS),
+			  "OBJ/FLASHLIT.OOO", "d60a7b6ff96720037f7e88863f48c5d4", 97, 0x0000, GID_MICKEY, Common::kPlatformDOS),
 
 	// Mixed-Up Mother Goose (Amiga) 1.1 # 2.328
 	// Files are timestamped 1986-12-10, but this is a 1989 AGI 3 interpreter.
@@ -766,15 +756,15 @@ static const AGIGameDescription gameDescriptions[] = {
 
 	// Mixed-Up Mother Goose (CoCo3 OS-9 standalone and collection resource variants)
 	GAME_LVFPN2_FLAGS("mixedup", "CoCo 3 / OS-9 standalone (experimental)",
-		"logdir", "4864a6b7925755191214fb8fd6b8ca0a", 606,
-		"object", "79f88f36a3c37f8241ca31b4bccb3ccc", 8,
-		Common::EN_ANY, 0x2440, 0, GID_MIXEDUP, Common::kPlatformCoCo3,
-		GType_V2, GAMEOPTIONS_DEFAULT, ADGF_UNSTABLE),
+					  "logdir", "4864a6b7925755191214fb8fd6b8ca0a", 606,
+					  "object", "79f88f36a3c37f8241ca31b4bccb3ccc", 8,
+					  Common::EN_ANY, 0x2440, 0, GID_MIXEDUP, Common::kPlatformCoCo3,
+					  GType_V2, GAMEOPTIONS_DEFAULT, ADGF_UNSTABLE),
 	GAME_LVFPN2_FLAGS("mixedup", "CoCo 3 / OS-9 collection (experimental)",
-		"logdir", "dd0777cd05c9286ebd82a409de0132e4", 606,
-		"object", "79f88f36a3c37f8241ca31b4bccb3ccc", 8,
-		Common::EN_ANY, 0x2440, 0, GID_MIXEDUP, Common::kPlatformCoCo3,
-		GType_V2, GAMEOPTIONS_DEFAULT, ADGF_UNSTABLE),
+					  "logdir", "dd0777cd05c9286ebd82a409de0132e4", 606,
+					  "object", "79f88f36a3c37f8241ca31b4bccb3ccc", 8,
+					  Common::EN_ANY, 0x2440, 0, GID_MIXEDUP, Common::kPlatformCoCo3,
+					  GType_V2, GAMEOPTIONS_DEFAULT, ADGF_UNSTABLE),
 
 	// Police Quest 1 (Mac) 2.0G 12/3/87
 	GAME_P("pq1", "2.0G 1987-12-03", "805750b66c1c5b88a214e67bfdca17a1", 0x2440, GID_PQ1, Common::kPlatformMacintosh),
@@ -826,10 +816,10 @@ static const AGIGameDescription gameDescriptions[] = {
 
 	// Police Quest 1 (CoCo3 OS-9 disk image) - experimental resource variant
 	GAME_LVFPN2_FLAGS("pq1", "CoCo 3 / OS-9 standalone (experimental)",
-		"logdir", "5edbf894d3220e13054a317885ffb958", 768,
-		"object", "f16e94ef915fda64a2ceb76141fe82eb", 369,
-		Common::EN_ANY, 0x2440, 0, GID_PQ1, Common::kPlatformCoCo3,
-		GType_V2, GAMEOPTIONS_DEFAULT, ADGF_UNSTABLE),
+					  "logdir", "5edbf894d3220e13054a317885ffb958", 768,
+					  "object", "f16e94ef915fda64a2ceb76141fe82eb", 369,
+					  Common::EN_ANY, 0x2440, 0, GID_PQ1, Common::kPlatformCoCo3,
+					  GType_V2, GAMEOPTIONS_DEFAULT, ADGF_UNSTABLE),
 
 	// Space Quest 1 (ST) 1.1A
 	GAME_P("sq1", "1.1A 1986-02-06", "6421fb64b0e6604c9dd065975d9279e9", 0x2440, GID_SQ1, Common::kPlatformAtariST),
@@ -887,10 +877,10 @@ static const AGIGameDescription gameDescriptions[] = {
 
 	// Space Quest 1 (CoCo3 OS-9 disk image) - experimental resource variant
 	GAME_LVFPN2_FLAGS("sq1", "CoCo 3 / OS-9 standalone (experimental)",
-		"logdir", "58480833561dcdab885cd959f382cf82", 387,
-		"object", "e44a158a20f0ac781bf9726b3bba8651", 327,
-		Common::EN_ANY, 0x2440, 0, GID_SQ1, Common::kPlatformCoCo3,
-		GType_V2, GAMEOPTIONS_DEFAULT, ADGF_UNSTABLE),
+					  "logdir", "58480833561dcdab885cd959f382cf82", 387,
+					  "object", "e44a158a20f0ac781bf9726b3bba8651", 327,
+					  Common::EN_ANY, 0x2440, 0, GID_SQ1, Common::kPlatformCoCo3,
+					  GType_V2, GAMEOPTIONS_DEFAULT, ADGF_UNSTABLE),
 
 	// Space Quest 2 (Apple II) 2.0A (A2 Int. 0.089)
 	A2("sq2", "2.0A", "5b15026eee7a3a9e36e645feb026d931", 0x2917, GID_SQ2),
@@ -901,23 +891,20 @@ static const AGIGameDescription gameDescriptions[] = {
 	// Space Quest 2 (IIgs) 2.0A 7/25/88 (CE)
 	GAME_PO("sq2", "2.0A 1988-07-25 (CE)", "5dfdac98dd3c01fcfb166529f917e911", 0x2936, GID_SQ2, Common::kPlatformApple2GS, GAMEOPTIONS_APPLE2GS),
 
-	{
-		// Space Quest 2 (Amiga) 2.0F
-		{
-			"sq2",
-			"2.0F 1986-12-09 [VOL.2->PICTURE.16 broken]",
-			AD_ENTRY2s("logdir", "28add5125484302d213911df60d2aded", 426,
-					   "object", "5dc52be721257719f4b311a84ce22b16", 372),
-			Common::EN_ANY,
-			Common::kPlatformAmiga,
-			ADGF_NO_FLAGS,
-			GAMEOPTIONS_AMIGA
-		},
-		GID_SQ2,
-		GType_V2,
-		0,
-		0x2936
-	},
+	{// Space Quest 2 (Amiga) 2.0F
+	 {
+		 "sq2",
+		 "2.0F 1986-12-09 [VOL.2->PICTURE.16 broken]",
+		 AD_ENTRY2s("logdir", "28add5125484302d213911df60d2aded", 426,
+					"object", "5dc52be721257719f4b311a84ce22b16", 372),
+		 Common::EN_ANY,
+		 Common::kPlatformAmiga,
+		 ADGF_NO_FLAGS,
+		 GAMEOPTIONS_AMIGA},
+	 GID_SQ2,
+	 GType_V2,
+	 0,
+	 0x2936},
 
 	// Space Quest 2 (Mac) 2.0D
 	GAME_P("sq2", "2.0D 1988-04-04", "bfbebe0b59d83f931f2e1c62ce9484a7", 0x2936, GID_SQ2, Common::kPlatformMacintosh),
@@ -973,10 +960,10 @@ static const AGIGameDescription gameDescriptions[] = {
 
 	// Space Quest 2 (CoCo3 OS-9 disk image) - experimental resource variant
 	GAME_LVFPN2_FLAGS("sq2", "CoCo 3 / OS-9 standalone (experimental)",
-		"logdir", "d90f081252618336fda784a8e9e78b99", 423,
-		"object", "5024d50d42801aaea7170a756218a7e6", 331,
-		Common::EN_ANY, 0x2440, 0, GID_SQ2, Common::kPlatformCoCo3,
-		GType_V2, GAMEOPTIONS_DEFAULT, ADGF_UNSTABLE),
+					  "logdir", "d90f081252618336fda784a8e9e78b99", 423,
+					  "object", "5024d50d42801aaea7170a756218a7e6", 331,
+					  Common::EN_ANY, 0x2440, 0, GID_SQ2, Common::kPlatformCoCo3,
+					  GType_V2, GAMEOPTIONS_DEFAULT, ADGF_UNSTABLE),
 
 	// Space Quest 2 (Hebrew) 2.0F
 	// Based on English version from GOG
@@ -990,32 +977,32 @@ static const AGIGameDescription gameDescriptions[] = {
 
 	// Troll's Tale (DOS)
 	GAMEpre_PSU("troll", "MS-DOS versions of Troll's Tale are not currently supported.",
-		"game.dat", "62903f264b3d849be4214b3a5c42a2fa", 184320, 0x0000, GID_TROLL, Common::kPlatformDOS),
+				"game.dat", "62903f264b3d849be4214b3a5c42a2fa", 184320, 0x0000, GID_TROLL, Common::kPlatformDOS),
 
 	// Troll's Tale (DOS)
 	GAMEpre_PSU("troll", "MS-DOS versions of Troll's Tale are not currently supported.",
-		"troll.exe", "9cd0dda6e2e7bc78a053f881f3a3176b", 59120, 0x0000, GID_TROLL, Common::kPlatformDOS),
+				"troll.exe", "9cd0dda6e2e7bc78a053f881f3a3176b", 59120, 0x0000, GID_TROLL, Common::kPlatformDOS),
 
 	// Winnie the Pooh in the Hundred Acre Wood
 	GAMEpre_P("winnie", "", "title.pic", "2e7900c1ccaa7671d65405f6d1efed30", 1334,
-							"obj.40",    "188636a4a340fcfd8e7fab1e8e0ac53b", 657, 0x0000, GID_WINNIE, Common::kPlatformDOS),
+			  "obj.40", "188636a4a340fcfd8e7fab1e8e0ac53b", 657, 0x0000, GID_WINNIE, Common::kPlatformDOS),
 
 	// Winnie the Pooh in the Hundred Acre Wood (Amiga)
-	GAMEpre_PO("winnie", "", "misc/title",    "2e7900c1ccaa7671d65405f6d1efed30", 1334,
-							 "rooms/room.62", "d56297aa9a1714dc654034f8db9f05c9", 1319, 0x0000, GID_WINNIE, Common::kPlatformAmiga, GAMEOPTIONS_AMIGA),
+	GAMEpre_PO("winnie", "", "misc/title", "2e7900c1ccaa7671d65405f6d1efed30", 1334,
+			   "rooms/room.62", "d56297aa9a1714dc654034f8db9f05c9", 1319, 0x0000, GID_WINNIE, Common::kPlatformAmiga, GAMEOPTIONS_AMIGA),
 
 	// Winnie the Pooh in the Hundred Acre Wood (C64)
 	GAMEpre_P("winnie", "", "title.pic", "d4eb97cffc866110f71e1ec9f84fe643", 4097,
-							"room62",    "f0e1c2de0ac257dfaa905eaa6de0ca8b", 1378, 0x0000, GID_WINNIE, Common::kPlatformC64),
+			  "room62", "f0e1c2de0ac257dfaa905eaa6de0ca8b", 1378, 0x0000, GID_WINNIE, Common::kPlatformC64),
 
 	// Winnie the Pooh in the Hundred Acre Wood (Apple ][)
-	GAMEpre_P("winnie", "", "title.pic",  "45e06010a3c61d78f4661103c901ae11", 8190,
-							"room62.obj", "d0711928e7a3ccfa4850fade052c6761", 1313, 0x0000, GID_WINNIE, Common::kPlatformApple2),
+	GAMEpre_P("winnie", "", "title.pic", "45e06010a3c61d78f4661103c901ae11", 8190,
+			  "room62.obj", "d0711928e7a3ccfa4850fade052c6761", 1313, 0x0000, GID_WINNIE, Common::kPlatformApple2),
 
 	// Winnie the Pooh in the Hundred Acre Wood (CoCo)
 	GAMEpre_PU("winnie", "Early AGI games for Tandy Color Computer are not yet supported.",
-		"wintitle.pic", "cc8d2ae52e18700843f466a23d62c773", 6144,
-		"room62",		"813de04fd57063a402272c603be1188a", 1338, 0x0000, GID_WINNIE, Common::kPlatformCoCo),
+			   "wintitle.pic", "cc8d2ae52e18700843f466a23d62c773", 6144,
+			   "room62", "813de04fd57063a402272c603be1188a", 1338, 0x0000, GID_WINNIE, Common::kPlatformCoCo),
 
 	// Xmas Card 1986 (PC) [AGI 2.230]
 	// Includes a scene of Tandy presents being unwrapped.
@@ -1040,7 +1027,7 @@ static const AGIGameDescription gameDescriptions[] = {
 	FANMADE_O("AGI Mouse Demo 0.60 demo 2", "cc49d8b88ed6faf4f53ce92c84e0fe1b", GAMEOPTIONS_FANMADE_MOUSE),
 	FANMADE_O("AGI Mouse Demo 0.70", "3497c291e4afb6f758e61740678a2aec", GAMEOPTIONS_FANMADE_MOUSE),
 	FANMADE_FO("AGI Mouse Demo 1.00", "20397f0bf0ef936f416bb321fb768fc7", GF_AGIMOUSE, GAMEOPTIONS_FANMADE_MOUSE),
-	FANMADE_FO("AGI Mouse Demo 1.10", "f4ad396b496d6167635ad0b410312ab8", GF_AGIMOUSE, GAMEOPTIONS_FANMADE_MOUSE),	// AGIPAL
+	FANMADE_FO("AGI Mouse Demo 1.10", "f4ad396b496d6167635ad0b410312ab8", GF_AGIMOUSE, GAMEOPTIONS_FANMADE_MOUSE), // AGIPAL
 	FANMADE("AGI Piano (v1.0)", "8778b3d89eb93c1d50a70ef06ef10310"),
 	FANMADE("AGI Quest (v1.46-TJ0)", "1cf1a5307c1a0a405f5039354f679814"),
 	GAME("tetris", "", "7a874e2db2162e7a4ce31c9130248d8a", 0x2917, GID_FANMADE),
@@ -1048,7 +1035,7 @@ static const AGIGameDescription gameDescriptions[] = {
 	FANMADE_V("AGI Trek (Demo)", "c02882b8a8245b629c91caf7eb78eafe", 0x2440),
 	FANMADE_FO("AGI256 Demo", "79261ac143b2e2773b2753674733b0d5", GF_AGI256, GAMEOPTIONS_VGA),
 	FANMADE_FO("AGI256-2 Demo", "3cad9b3aff1467cebf0c5c5b110985c5", GF_AGI256, GAMEOPTIONS_VGA),
-	FANMADE_F("Abrah: L'orphelin de l'espace (v1.2)", "b7b6d1539e14d5a26fa3088288e1badc", Common::FR_FRA),	// AGIPAL
+	FANMADE_F("Abrah: L'orphelin de l'espace (v1.2)", "b7b6d1539e14d5a26fa3088288e1badc", Common::FR_FRA), // AGIPAL
 	FANMADE("Acidopolis", "7017db1a4b726d0d59e65e9020f7d9f7"),
 	FANMADE("Agent 0055 (v1.0)", "c2b34a0c77acb05482781dda32895f24"),
 	FANMADE("Agent 06 vs. The Super Nazi", "136f89ca9f117c617e88a85119777529"),
@@ -1080,12 +1067,12 @@ static const AGIGameDescription gameDescriptions[] = {
 	FANMADE("Coco Coq (English) - Coco Coq In Grostesteing's Base (v.1.0.3)", "97631f8e710544a58bd6da9e780f9320"),
 	FANMADE_L("Coco Coq (French) - Coco Coq Dans la Base de Grostesteing (v1.0.2)", "ef579ebccfe5e356f9a557eb3b2d8649", Common::FR_FRA),
 	FANMADE("Corby's Murder Mystery (v1.0)", "4ebe62ac24c5a8c7b7898c8eb070efe5"),
-	FANMADE_FO("DG: The AGIMouse Adventure (English v1.1)", "efe453b92bc1487ea69fbebede4d5f26", GF_AGIMOUSE, GAMEOPTIONS_FANMADE_MOUSE),	// AGIPAL
-	FANMADE_LFO("DG: The AGIMouse Adventure (French v1.1)", "eb3d17ca466d672cbb95947e8d6e846a", Common::FR_FRA, GF_AGIMOUSE, GAMEOPTIONS_FANMADE_MOUSE),	// AGIPAL
+	FANMADE_FO("DG: The AGIMouse Adventure (English v1.1)", "efe453b92bc1487ea69fbebede4d5f26", GF_AGIMOUSE, GAMEOPTIONS_FANMADE_MOUSE),                 // AGIPAL
+	FANMADE_LFO("DG: The AGIMouse Adventure (French v1.1)", "eb3d17ca466d672cbb95947e8d6e846a", Common::FR_FRA, GF_AGIMOUSE, GAMEOPTIONS_FANMADE_MOUSE), // AGIPAL
 	FANMADE("DG: The Adventure Game (v1.1)", "0d6376d493fa7a21ec4da1a063e12b25"),
 	FANMADE_L("DG: The Adventure Game (v1.1)", "258bdb3bb8e61c92b71f2f456cc69e23", Common::FR_FRA),
 	FANMADE("Dashiki (16 Colors)", "9b2c7b9b0283ab9f12bedc0cb6770a07"),
-	FANMADE_FO("Dashiki (256 Colors)", "c68052bb209e23b39b55ff3d759958e6", GF_AGIMOUSE|GF_AGI256, GAMEOPTIONS_FANMADE_MOUSE_VGA),
+	FANMADE_FO("Dashiki (256 Colors)", "c68052bb209e23b39b55ff3d759958e6", GF_AGIMOUSE | GF_AGI256, GAMEOPTIONS_FANMADE_MOUSE_VGA),
 	FANMADE("Date Quest 1 (v1.0)", "ba3dcb2600645be53a13170aa1a12e69"),
 	FANMADE("Date Quest 2 (v1.0 Demo)", "1602d6a2874856e928d9a8c8d2d166e9"),
 	FANMADE("Date Quest 2 (v1.0)", "f13f6fc85aa3e6e02b0c20408fb63b47"),
@@ -1113,7 +1100,7 @@ static const AGIGameDescription gameDescriptions[] = {
 	FANMADE("Gennadi Tahab Autot - Mission Pack 1 - Kuressaare", "bfa5fe71978e6ccf3d4eedd430124015"),
 
 	GAME_LVFPNF("agi-fanmade", "Get Outta Space Quest", "logdir", "aaea5b4a348acb669d13b0e6f22d4dc9", AD_NO_SIZE,
-	            Common::EN_ANY, 0x2440, GF_FANMADE, GID_GETOUTTASQ, Common::kPlatformDOS, GType_V2, GAMEOPTIONS_DEFAULT),
+				Common::EN_ANY, 0x2440, GF_FANMADE, GID_GETOUTTASQ, Common::kPlatformDOS, GType_V2, GAMEOPTIONS_DEFAULT),
 
 	FANMADE("Go West, Young Hippie", "ff31484ea465441cb5f3a0f8e956b716"),
 	FANMADE("Good Man (demo v3.41)", "3facd8a8f856b7b6e0f6c3200274d88c"),
@@ -1121,7 +1108,7 @@ static const AGIGameDescription gameDescriptions[] = {
 	FANMADE("Good Man (demo v4.0T)", "8184f70a5a33d4f407dfc8e9ddab99e9"),
 
 	GAME_LVFPNF("agi-fanmade", "Groza [AGDS sample]", "logdir", "421da3a18004122a966d64ab6bd86d2e", AD_NO_SIZE,
-	            Common::RU_RUS, 0x2440, GF_AGDS, GID_FANMADE, Common::kPlatformDOS, GType_V2, GAMEOPTIONS_DEFAULT), // Гроза
+				Common::RU_RUS, 0x2440, GF_AGDS, GID_FANMADE, Common::kPlatformDOS, GType_V2, GAMEOPTIONS_DEFAULT), // Гроза
 
 	FANMADE_FO("Half-Death - Terror At White-Mesa", "b62c05d0ace878261392073f57ae788c", GF_AGIMOUSE, GAMEOPTIONS_FANMADE_MOUSE),
 	FANMADE("Hank's Quest (v1.0 English) - Victim of Society", "64c15b3d0483d17888129100dc5af213"),
@@ -1140,8 +1127,8 @@ static const AGIGameDescription gameDescriptions[] = {
 	FANMADE("Jiggy Jiggy Uh! Uh!", "bc331588a71e7a1c8840f6cc9b9487e4"),
 	FANMADE("Jimmy In: The Alien Attack (v0.1)", "a4e9db0564a494728de7873684a4307c"),
 	FANMADE("Joe McMuffin In \"What's Cooking, Doc\" (v1.0)", "8a3de7e61a99cb605fa6d233dd91c8e1"),
-	FANMADE_LVFO("Jolimie, le Village Maudit (v0.5)", "21818501636b3cb8ad5de5c1a66de5c2", Common::FR_FRA, 0x2936, GF_AGIMOUSE, GAMEOPTIONS_FANMADE_MOUSE),	// AGIPAL
-	FANMADE_LVFO("Jolimie, le Village Maudit (v1.1)", "68d7aef1161bb5972fe03efdf29ccb7f", Common::FR_FRA, 0x2936, GF_AGIMOUSE, GAMEOPTIONS_FANMADE_MOUSE),	// AGIPAL
+	FANMADE_LVFO("Jolimie, le Village Maudit (v0.5)", "21818501636b3cb8ad5de5c1a66de5c2", Common::FR_FRA, 0x2936, GF_AGIMOUSE, GAMEOPTIONS_FANMADE_MOUSE), // AGIPAL
+	FANMADE_LVFO("Jolimie, le Village Maudit (v1.1)", "68d7aef1161bb5972fe03efdf29ccb7f", Common::FR_FRA, 0x2936, GF_AGIMOUSE, GAMEOPTIONS_FANMADE_MOUSE), // AGIPAL
 	FANMADE("Journey Of Chef", "aa0a0b5a6364801ae65fdb96d6741df5"),
 	FANMADE("Jukebox (v1.0)", "c4b9c5528cc67f6ba777033830de7751"),
 	FANMADE("Justin Quest (v1.0 in development)", "103050989da7e0ffdc1c5e1793a4e1ec"),
@@ -1162,15 +1149,15 @@ static const AGIGameDescription gameDescriptions[] = {
 	FANMADE("Naturette 1 (English v1.2)", "0a75884e7f010974a230bdf269651117"),
 	FANMADE("Naturette 1 (English v1.3)", "f15bbf999ac55ebd404aa1eb84f7c1d9"),
 	FANMADE_L("Naturette 1 (French v1.2)", "d3665622cc41aeb9c7ecf4fa43f20e53", Common::FR_FRA),
-	FANMADE_FO("Naturette 2: Daughter of the Moon (v1.0)", "bdf76a45621c7f56d1c9d40292c6137a", GF_AGIMOUSE, GAMEOPTIONS_FANMADE_MOUSE),	// AGIPAL
-	FANMADE_FO("Naturette 3: Adventure in Treeworld (v1.0a)", "6dbb0e7fc75fec442e6d9e5a06f1530e", GF_AGIMOUSE, GAMEOPTIONS_FANMADE_MOUSE),	// AGIPAL
-	FANMADE_FO("Naturette 3: Adventure in Treeworld (v1.0c)", "f6d4950e22fac1951b221df15d3b1e9a", GF_AGIMOUSE, GAMEOPTIONS_FANMADE_MOUSE),	// AGIPAL
+	FANMADE_FO("Naturette 2: Daughter of the Moon (v1.0)", "bdf76a45621c7f56d1c9d40292c6137a", GF_AGIMOUSE, GAMEOPTIONS_FANMADE_MOUSE),    // AGIPAL
+	FANMADE_FO("Naturette 3: Adventure in Treeworld (v1.0a)", "6dbb0e7fc75fec442e6d9e5a06f1530e", GF_AGIMOUSE, GAMEOPTIONS_FANMADE_MOUSE), // AGIPAL
+	FANMADE_FO("Naturette 3: Adventure in Treeworld (v1.0c)", "f6d4950e22fac1951b221df15d3b1e9a", GF_AGIMOUSE, GAMEOPTIONS_FANMADE_MOUSE), // AGIPAL
 	FANMADE_FO("Naturette 4: From a Planet to Another Planet (Not Finished)", "13be8cd9cf35aeff0a39b8757057fbc8", GF_AGIMOUSE, GAMEOPTIONS_FANMADE_MOUSE),
 	// FIXME: Actually Naturette 4 has both English and French language support built into it. How to add that information?
-	FANMADE_FO("Naturette 4: From a Planet to Another Planet (2007-10-05)", "8253706b6ef5423a79413b216760297c", GF_AGIMOUSE, GAMEOPTIONS_FANMADE_MOUSE),	// AGIPAL
+	FANMADE_FO("Naturette 4: From a Planet to Another Planet (2007-10-05)", "8253706b6ef5423a79413b216760297c", GF_AGIMOUSE, GAMEOPTIONS_FANMADE_MOUSE), // AGIPAL
 	FANMADE("New AGI Hangman Test", "d69c0e9050ccc29fd662b74d9fc73a15"),
 	FANMADE("Nick's Quest - In Pursuit of QuakeMovie (v2.1 Gold)", "e29cbf9222551aee40397fabc83eeca0"),
-	FANMADE_FO("Open Mic Night (v0.1)", "70000a2f67aac27d1133d019df70246d", GF_AGIMOUSE, GAMEOPTIONS_FANMADE_MOUSE),	// AGIPAL
+	FANMADE_FO("Open Mic Night (v0.1)", "70000a2f67aac27d1133d019df70246d", GF_AGIMOUSE, GAMEOPTIONS_FANMADE_MOUSE), // AGIPAL
 	FANMADE("Operation: Recon", "0679ce8405411866ccffc8a6743370d0"),
 	FANMADE_SVP("Operation: Recon (Demo)", "c52cc1ab8450a153e9d1474ce7636a13", 642, 0x2440, Common::kPlatformCoCo3),
 	FANMADE("Patrick's Quest (Demo v1.0)", "f254f5b894b98fec5f92acc07fb62841"),
@@ -1197,7 +1184,7 @@ static const AGIGameDescription gameDescriptions[] = {
 	FANMADE("Residence 44 Quest (v0.99)", "fe507851fddc863d540f2bec67cc67fd"),
 	FANMADE("Residence 44 Quest (v1.0a)", "f99e3f69dc8c77a45399da9472ef5801"),
 	FANMADE("SQ2Eye (v0.3)", "2be2519401d38ad9ce8f43b948d093a3"),
-	//FANMADE("SQ2Eye (v0.4)", "2be2519401d38ad9ce8f43b948d093a3"),
+	// FANMADE("SQ2Eye (v0.4)", "2be2519401d38ad9ce8f43b948d093a3"),
 	FANMADE("SQ2Eye (v0.41)", "f0e82c55f10eb3542d7cd96c107ae113"),
 	FANMADE("SQ2Eye (v0.42)", "d7beae55f6328ef8b2da47b1aafea40c"),
 	FANMADE("SQ2Eye (v0.43)", "2a895f06e45de153bb4b77c982009e06"),
@@ -1217,11 +1204,11 @@ static const AGIGameDescription gameDescriptions[] = {
 	FANMADE("Save Santa (v1.3)", "f8afdb6efc5af5e7c0228b44633066af"),
 	FANMADE("Schiller (preview 1)", "ade39dea968c959cfebe1cf935d653e9"),
 	FANMADE("Schiller (preview 2)", "62cd1f8fc758bf6b4aa334e553624cef"),
-	GAME_FO("serguei1", "v1.0", "b86725f067e456e10cdbdf5f58e01dec", 0x2917, GF_FANMADE|GF_AGIMOUSE, GID_FANMADE, GAMEOPTIONS_FANMADE_MOUSE),	// AGIPAL
-	GAME_FSO("serguei1", "v1.1 2002 Sep 5", "vol.0", "c518cc64fb731de406cb96f95534a388", 209980, 0x2917, GF_FANMADE|GF_AGIMOUSE, GID_FANMADE, GAMEOPTIONS_FANMADE_MOUSE),	// AGIPAL
-	GAME_FSO("serguei1", "v1.1 2003 Apr 10", "vol.0", "c518cc64fb731de406cb96f95534a388", 211301, 0x2917, GF_FANMADE|GF_AGIMOUSE, GID_FANMADE, GAMEOPTIONS_FANMADE_MOUSE),	// AGIPAL
-	GAME_FO("serguei2", "v0.1.1 Demo", "906ccbc2ddedb29b63141acc6d10cd28", 0x2917, GF_FANMADE|GF_AGIMOUSE, GID_FANMADE, GAMEOPTIONS_FANMADE_MOUSE),
-	GAME_FO("serguei2", "v1.3.1 Demo (March 22nd 2008)", "ad1308fcb8f48723cd388e012ebf5e20", 0x2917, GF_FANMADE|GF_AGIMOUSE, GID_FANMADE, GAMEOPTIONS_FANMADE_MOUSE),	// AGIPAL
+	GAME_FO("serguei1", "v1.0", "b86725f067e456e10cdbdf5f58e01dec", 0x2917, GF_FANMADE | GF_AGIMOUSE, GID_FANMADE, GAMEOPTIONS_FANMADE_MOUSE),                               // AGIPAL
+	GAME_FSO("serguei1", "v1.1 2002 Sep 5", "vol.0", "c518cc64fb731de406cb96f95534a388", 209980, 0x2917, GF_FANMADE | GF_AGIMOUSE, GID_FANMADE, GAMEOPTIONS_FANMADE_MOUSE),  // AGIPAL
+	GAME_FSO("serguei1", "v1.1 2003 Apr 10", "vol.0", "c518cc64fb731de406cb96f95534a388", 211301, 0x2917, GF_FANMADE | GF_AGIMOUSE, GID_FANMADE, GAMEOPTIONS_FANMADE_MOUSE), // AGIPAL
+	GAME_FO("serguei2", "v0.1.1 Demo", "906ccbc2ddedb29b63141acc6d10cd28", 0x2917, GF_FANMADE | GF_AGIMOUSE, GID_FANMADE, GAMEOPTIONS_FANMADE_MOUSE),
+	GAME_FO("serguei2", "v1.3.1 Demo (March 22nd 2008)", "ad1308fcb8f48723cd388e012ebf5e20", 0x2917, GF_FANMADE | GF_AGIMOUSE, GID_FANMADE, GAMEOPTIONS_FANMADE_MOUSE), // AGIPAL
 	FANMADE("Shifty (v1.0)", "2a07984d27b938364bf6bd243ac75080"),
 	FANMADE_FO("Sliding Tile Game (v1.00)", "949bfff5d8a81c3139152eed4d84ca75", GF_AGIMOUSE, GAMEOPTIONS_FANMADE_MOUSE),
 	FANMADE("Snowboarding Demo (v1.0)", "24bb8f29f1eddb5c0a099705267c86e4"),
@@ -1233,15 +1220,15 @@ static const AGIGameDescription gameDescriptions[] = {
 	GAME_FO("sqx", "v10.0 Feb 05", "c992ae2f8ab18360404efdf16fa9edd1", 0x2917, GF_FANMADE, GID_FANMADE, GAMEOPTIONS_DEFAULT),
 	GAME_FO("sqx", "v10.0 Jul 18", "812edec45cefad559d190ffde2f9c910", 0x2917, GF_FANMADE, GID_FANMADE, GAMEOPTIONS_DEFAULT),
 	GAME_PS("sqx", "v10.0", "f0a59044475a5fa37c055d8c3eb4d1a7", 768, 0x2440, GID_FANMADE, Common::kPlatformCoCo3),
-	GAME_FO("sqx", "v1.0 March 12, 2001", "ee0f10a44f94ab091455e643cd547e03", 0x2917, GF_FANMADE|GF_AGIMOUSE, GID_FANMADE, GAMEOPTIONS_DEFAULT), // AGIPAL
-	FANMADE_FO("Space Quest 3.5", "c077bc28d7b36213dd99dc9ecb0147fc", GF_AGIMOUSE, GAMEOPTIONS_FANMADE_MOUSE),	// AGIPAL
+	GAME_FO("sqx", "v1.0 March 12, 2001", "ee0f10a44f94ab091455e643cd547e03", 0x2917, GF_FANMADE | GF_AGIMOUSE, GID_FANMADE, GAMEOPTIONS_DEFAULT), // AGIPAL
+	FANMADE_FO("Space Quest 3.5", "c077bc28d7b36213dd99dc9ecb0147fc", GF_AGIMOUSE, GAMEOPTIONS_FANMADE_MOUSE),                                     // AGIPAL
 	FANMADE("Space Trek (v1.0)", "807a1aeadb2ace6968831d36ab5ea37a"),
 	FANMADE("Special Delivery", "88764dfe61126b8e73612c851b510a33"),
 	FANMADE("Speeder Bike Challenge (v1.0)", "2deb25bab379285ca955df398d96c1e7"),
 	FANMADE("Star Commander 1 - The Escape (v1.0)", "a7806f01e6fa14ebc029faa58f263750"),
 	FANMADE_SVP("Star Commander 1 - The Escape (v1.0)", "a7806f01e6fa14ebc029faa58f263750", 768, 0x2440, Common::kPlatformCoCo3),
 	FANMADE("Star Pilot: Bigger Fish", "8cb26f8e1c045b75c6576c839d4a0172"),
-	FANMADE("Street Quest (Demo)", "cf2aa94a7eb78dce6892c37f03e310d6"),	// AGIPAL
+	FANMADE("Street Quest (Demo)", "cf2aa94a7eb78dce6892c37f03e310d6"), // AGIPAL
 	FANMADE("Tales of the Tiki", "8103c9c87e3964690a14a3d0d83f7ddc"),
 	FANMADE("Tex McPhilip 1 - Quest For The Papacy", "3c74b9a24b51aa8020ac82bee3132266"),
 	FANMADE("Tex McPhilip 2 - Road To Divinity (v1.5)", "7387e8df854440bc26620ca0ea43af9a"),
@@ -1274,22 +1261,19 @@ static const AGIGameDescription gameDescriptions[] = {
 	FANMADE("Ultimate AGI Fangame (Demo)", "2d14d6fa2a2136d681e46e06821905bf"),
 	FANMADE("URI Quest (v0.173 Feb 27)", "3986eefcf546dafc45f920ae91a697c3"),
 	FANMADE("URI Quest (v0.173 Jan 29)", "494150940d34130605a4f2e67ee40b12"),
-	{
-		// V - The Graphical Adventure
-		{
-			"agi-fanmade",
-			"V - The Graphical Adventure (Demo 2)",
-			AD_ENTRY1s("vdir", "c71f5c1e008d352ae9040b77fcf79327", 3080),
-			Common::EN_ANY,
-			Common::kPlatformDOS,
-			ADGF_USEEXTRAASTITLE | ADGF_AUTOGENTARGET,
-			GAMEOPTIONS_DEFAULT
-		},
-		GID_FANMADE,
-		GType_V3,
-		GF_FANMADE,
-		0x3149
-	},
+	{// V - The Graphical Adventure
+	 {
+		 "agi-fanmade",
+		 "V - The Graphical Adventure (Demo 2)",
+		 AD_ENTRY1s("vdir", "c71f5c1e008d352ae9040b77fcf79327", 3080),
+		 Common::EN_ANY,
+		 Common::kPlatformDOS,
+		 ADGF_USEEXTRAASTITLE | ADGF_AUTOGENTARGET,
+		 GAMEOPTIONS_DEFAULT},
+	 GID_FANMADE,
+	 GType_V3,
+	 GF_FANMADE,
+	 0x3149},
 	FANMADE_SVP("V - The Graphical Adventure", "1646eaade74f137a9041eb427a389969", 768, 0x2440, Common::kPlatformCoCo3),
 
 	FANMADE("Voodoo Girl - Queen of the Darned (v1.2 2002 Jan 1)", "ae95f0c77d9a97b61420fd192348b937"),
@@ -1297,8 +1281,7 @@ static const AGIGameDescription gameDescriptions[] = {
 	FANMADE("Voodoo Girl - Queen of the Darned (v1.2.2 2002 Dec 1)", "cf539f553d92600b24059b4b70b920c3"),
 	FANMADE("Wizaro (v0.1)", "abeec1eda6eaf8dbc52443ea97ff140c"),
 
-	{ AD_TABLE_END_MARKER, 0, 0, 0, 0 }
-};
+	{AD_TABLE_END_MARKER, 0, 0, 0, 0}};
 
 /**
  * The fallback game descriptor used by the AGI engine's fallbackDetector.

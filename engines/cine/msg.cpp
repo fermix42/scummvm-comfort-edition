@@ -33,8 +33,8 @@ namespace Cine {
 
 static bool shouldCleanupAmigaText() {
 	return g_cine->getGameType() == Cine::GType_OS &&
-		g_cine->getPlatform() == Common::kPlatformAmiga &&
-		(!ConfMan.hasKey("cleanup_os_amiga_text") || ConfMan.getBool("cleanup_os_amiga_text"));
+		   g_cine->getPlatform() == Common::kPlatformAmiga &&
+		   (!ConfMan.hasKey("cleanup_os_amiga_text") || ConfMan.getBool("cleanup_os_amiga_text"));
 }
 
 static Common::String stripAmigaMessageControls(const char *message) {
@@ -68,12 +68,12 @@ static Common::String normalizeMessage(const char *message, const char *msgName,
 	Common::String result = stripAmigaMessageControls(message);
 
 	if (g_cine->getLanguage() == Common::EN_GRB && scumm_stricmp(msgName, "BATEAU.MSG") == 0 &&
-			index == 4 && result.hasPrefix("A very light Un tr")) {
+		index == 4 && result.hasPrefix("A very light Un tr")) {
 		result = "A very light whistle tells you the bracelet is inflating.";
 	}
 
 	if (g_cine->getLanguage() == Common::EN_GRB && scumm_stricmp(msgName, "VILLE.MSG") == 0 &&
-			index == 3 && result.hasSuffix("vous le prenez.")) {
+		index == 3 && result.hasSuffix("vous le prenez.")) {
 		result = "OK. You take it.";
 	}
 

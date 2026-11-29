@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Generated defaults; Voice Studio publishes editable overrides beside the WAV files.
 #include "common/formats/json.h"
 #include "common/file.h"

@@ -256,8 +256,8 @@ bool SdlGraphicsManager::lockMouse(bool lock) {
 
 bool SdlGraphicsManager::isMouseOutsideActiveArea(const Common::Point &windowPoint) const {
 	return Graphics::mouseOutsideActiveArea(windowPoint.x, windowPoint.y,
-		_window->getSdlDpiScalingFactor(), _activeArea.drawRect.left,
-		_activeArea.drawRect.top, _activeArea.drawRect.right, _activeArea.drawRect.bottom);
+											_window->getSdlDpiScalingFactor(), _activeArea.drawRect.left,
+											_activeArea.drawRect.top, _activeArea.drawRect.right, _activeArea.drawRect.bottom);
 }
 
 bool SdlGraphicsManager::notifyMousePosition(Common::Point &mouse) {
@@ -316,7 +316,8 @@ bool SdlGraphicsManager::notifyMousePosition(Common::Point &mouse) {
 }
 
 void SdlGraphicsManager::showSystemMouseCursor(bool visible) {
-	if (CETestCLI::active()) return;
+	if (CETestCLI::active())
+		return;
 #if SDL_VERSION_ATLEAST(3, 0, 0)
 	if (visible) {
 		SDL_ShowCursor();
@@ -379,8 +380,8 @@ bool SdlGraphicsManager::createOrUpdateWindow(int width, int height, const Uint3
 			// surface size. Read only explicit CLI values so saved OpenGL
 			// dimensions do not change SurfaceSDL's default sizing behavior.
 			if (!(flags & SDL_WINDOW_OPENGL) && !_window->getSDLWindow() &&
-			    ConfMan.hasKey("last_window_width", Common::ConfigManager::kTransientDomain) &&
-			    ConfMan.hasKey("last_window_height", Common::ConfigManager::kTransientDomain)) {
+				ConfMan.hasKey("last_window_width", Common::ConfigManager::kTransientDomain) &&
+				ConfMan.hasKey("last_window_height", Common::ConfigManager::kTransientDomain)) {
 				const int requestedWidth = ConfMan.getInt("last_window_width", Common::ConfigManager::kTransientDomain);
 				const int requestedHeight = ConfMan.getInt("last_window_height", Common::ConfigManager::kTransientDomain);
 				if (requestedWidth > 0 && requestedHeight > 0) {

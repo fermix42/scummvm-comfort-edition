@@ -656,12 +656,12 @@ void run_vm(EngineState *s) {
 		const uint16 instructionOffset = s->xs->addr.pc.getOffset();
 		if (g_sci->getGameId() == GID_SQ5 && scr->getScriptNumber() == 850 && local_script == scr) {
 			const CESQ5BattleHook hook = ceSQ5BattleHook(scr->getBuf(), scr->getScriptSize(),
-				instructionOffset, s->variablesMax[VAR_LOCAL]);
+														 instructionOffset, s->variablesMax[VAR_LOCAL]);
 			if (hook != kCESQ5BattleNone) {
 				ceApplySQ5BattleHook(hook, s->variables[VAR_LOCAL], s->r_acc,
-					AchMan.shouldApplyCECheat("sq5_infinite_probes"),
-					AchMan.shouldApplyCECheat("sq5_free_probes"),
-					AchMan.shouldApplyCECheat("sq5_full_board_probes"));
+									 AchMan.shouldApplyCECheat("sq5_infinite_probes"),
+									 AchMan.shouldApplyCECheat("sq5_free_probes"),
+									 AchMan.shouldApplyCECheat("sq5_full_board_probes"));
 			}
 		}
 		byte extOpcode;
@@ -815,8 +815,7 @@ void run_vm(EngineState *s) {
 			// object, cycler, eyes, or the enclosing dialogue completion logic.
 			// Guard the exact original branches and the active owned mouth.
 			// Script 22 is used by the Klorox encounter and retains priority clipping.
-			if (g_sci->isSQ5TrashTalkin() && ((scr->getScriptNumber() == 928 && instructionOffset == 0x0a1c) ||
-				 (scr->getScriptNumber() == 22 && instructionOffset == 0x01b5)) && opparams[0] == 244 &&
+			if (g_sci->isSQ5TrashTalkin() && ((scr->getScriptNumber() == 928 && instructionOffset == 0x0a1c) || (scr->getScriptNumber() == 22 && instructionOffset == 0x01b5)) && opparams[0] == 244 &&
 				s->xs->argc >= 1 && g_sci->_tts->recordedMouthCycle(s->xs->variables_argp[1])) {
 				s->xs->addr.pc.setOffset(scr->getScriptNumber() == 22 ? 0x01e4 : 0x0a4b);
 				break;

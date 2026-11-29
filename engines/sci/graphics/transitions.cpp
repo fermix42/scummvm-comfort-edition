@@ -214,7 +214,8 @@ void GfxTransitions::doTransition(int16 number, bool blackoutFlag) {
 			const uint16 state = readSelectorValue(segMan, obj, SELECTOR(state));
 			if (state == 12) {
 				// Skip the separate blackout pass as well as the reveal effect.
-				if (blackoutFlag) return;
+				if (blackoutFlag)
+					return;
 				number = SCI_TRANSITIONS_NONE;
 				break;
 			}

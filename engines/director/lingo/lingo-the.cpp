@@ -1530,7 +1530,8 @@ void Lingo::setTheEntity(int entity, Datum &id, int field, Datum &d) {
 			Common::Path logPath = g_system->resolveStoragePath("enginelog", Common::Path(d.asString()));
 			const Common::String selected = d.asString();
 			bool absolute = selected[0] == '/' || selected[0] == '\\' || (selected.size() > 1 && selected[1] == ':');
-			if (logPath == Common::Path(selected) && !absolute) logPath = original;
+			if (logPath == Common::Path(selected) && !absolute)
+				logPath = original;
 			Common::FSNode out(logPath);
 			if (!out.exists())
 				delete out.createWriteStream(false);

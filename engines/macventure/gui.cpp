@@ -311,7 +311,6 @@ void Gui::initGUI() {
 #ifdef MACVENTURE_TRACE_BUILD
 	_engine->traceRuntime("gui.init.end", "");
 #endif
-
 }
 
 void Gui::reloadInternals() {
@@ -399,7 +398,7 @@ bool Gui::decodeTitleScreen() {
 
 			_screen.fillRect(Common::Rect(_engine->getDesktopWidth(), _engine->getDesktopHeight()), kColorBlack);
 			title->blitInto(&_screen, (_engine->getDesktopWidth() - title->getWidth()) / 2,
-				(_engine->getDesktopHeight() - title->getHeight()) / 2, kBlitDirect);
+							(_engine->getDesktopHeight() - title->getHeight()) / 2, kBlitDirect);
 
 			delete title;
 		} else {
@@ -611,8 +610,8 @@ void Gui::showAbout() {
 		return;
 	}
 
-	static const int16 pictIDs[] = { 128, 129, 130, 131, 132, 133 };
-	static const uint32 frameDelays[] = { 900, 450, 450, 450, 450, 0 };
+	static const int16 pictIDs[] = {128, 129, 130, 131, 132, 133};
+	static const uint32 frameDelays[] = {900, 450, 450, 450, 450, 0};
 	static const Common::Point aboutLampPos(271, 235);
 	static const Common::Point aboutSmokePos(60, 66);
 	const int aboutStageLeft = (_engine->getDesktopWidth() - kScreenWidth) / 2;
@@ -658,7 +657,7 @@ void Gui::showAbout() {
 				}
 			} else {
 				blitPictToScreen(surface, aboutStageLeft + (kScreenWidth - surface->w) / 2,
-					aboutStageTop + (kScreenHeight - surface->h) / 2);
+								 aboutStageTop + (kScreenHeight - surface->h) / 2);
 			}
 		} else {
 			warning("MacVenture About: Could not decode PICT %d", pictIDs[i]);
@@ -777,12 +776,12 @@ void Gui::applyExpandedDesktopLayout() {
 
 #ifdef MACVENTURE_TRACE_BUILD
 	_engine->traceRuntime("gui.expanded_desktop.layout",
-		"commands=(%d,%d,%d,%d) main=(%d,%d,%d,%d) console=(%d,%d,%d,%d) self=(%d,%d,%d,%d) exits=(%d,%d,%d,%d)",
-		commands.bounds.left, commands.bounds.top, commands.bounds.right, commands.bounds.bottom,
-		mainGame.bounds.left, mainGame.bounds.top, mainGame.bounds.right, mainGame.bounds.bottom,
-		console.bounds.left, console.bounds.top, console.bounds.right, console.bounds.bottom,
-		self.bounds.left, self.bounds.top, self.bounds.right, self.bounds.bottom,
-		exits.bounds.left, exits.bounds.top, exits.bounds.right, exits.bounds.bottom);
+						  "commands=(%d,%d,%d,%d) main=(%d,%d,%d,%d) console=(%d,%d,%d,%d) self=(%d,%d,%d,%d) exits=(%d,%d,%d,%d)",
+						  commands.bounds.left, commands.bounds.top, commands.bounds.right, commands.bounds.bottom,
+						  mainGame.bounds.left, mainGame.bounds.top, mainGame.bounds.right, mainGame.bounds.bottom,
+						  console.bounds.left, console.bounds.top, console.bounds.right, console.bounds.bottom,
+						  self.bounds.left, self.bounds.top, self.bounds.right, self.bounds.bottom,
+						  exits.bounds.left, exits.bounds.top, exits.bounds.right, exits.bounds.bottom);
 #endif
 }
 
@@ -2160,9 +2159,9 @@ bool Gui::processEvent(Common::Event &event) {
 
 	if (_dialog) {
 		if (_dialog->processEvent(event) ||
-				Common::isMouseEvent(event) ||
-				event.type == Common::EVENT_KEYDOWN ||
-				event.type == Common::EVENT_KEYUP) {
+			Common::isMouseEvent(event) ||
+			event.type == Common::EVENT_KEYDOWN ||
+			event.type == Common::EVENT_KEYUP) {
 			return true;
 		}
 	}
@@ -2172,7 +2171,7 @@ bool Gui::processEvent(Common::Event &event) {
 	}
 
 	if (event.type == Common::EVENT_KEYDOWN &&
-			!(event.kbd.flags & (Common::KBD_CTRL | Common::KBD_ALT | Common::KBD_SHIFT | Common::KBD_META))) {
+		!(event.kbd.flags & (Common::KBD_CTRL | Common::KBD_ALT | Common::KBD_SHIFT | Common::KBD_META))) {
 		if (event.kbd.keycode == Common::KEYCODE_F5) {
 			saveGame();
 			return true;

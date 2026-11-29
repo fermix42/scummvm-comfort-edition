@@ -80,7 +80,7 @@ bool ScriptEngine::runControl(ControlAction action, ObjID source, ObjID destinat
 		_frames.size() - 1, frame.action, frame.src, frame.dest, frame.x, frame.y);
 #ifdef MACVENTURE_TRACE_BUILD
 	_engine->traceRuntime("control.begin", "action=%d src=%u dest=%u delta=(%d,%d) frames=%u",
-		frame.action, frame.src, frame.dest, frame.x, frame.y, (uint)_frames.size());
+						  frame.action, frame.src, frame.dest, frame.x, frame.y, (uint)_frames.size());
 #endif
 
 	return resume(true);
@@ -188,7 +188,7 @@ bool ScriptEngine::loadScript(EngineFrame *frame, uint32 scriptID) {
 	if (_diagnosticCalls.size() == 128)
 		_diagnosticCalls.remove_at(0);
 	_diagnosticCalls.push_back(Common::String::format("script=%u action=%d source=%u target=%u bytes=%u",
-		scriptID, frame->action, frame->src, frame->dest, _scripts->getItemByteSize(scriptID)));
+													  scriptID, frame->action, frame->src, frame->dest, _scripts->getItemByteSize(scriptID)));
 	if (_scripts->getItemByteSize(scriptID) > 0) {
 		debugC(2, kMVDebugScript, "Loading function %d", scriptID);
 		_engine->checkDejaVuAchievementScript(scriptID, frame->action, frame->src, frame->dest);
@@ -196,7 +196,7 @@ bool ScriptEngine::loadScript(EngineFrame *frame, uint32 scriptID) {
 		frame->scripts.push_front(ScriptAsset(scriptID, _scripts));
 #ifdef MACVENTURE_TRACE_BUILD
 		_engine->traceRuntime("script.load", "script=%u size=%u action=%d src=%u dest=%u delta=(%d,%d) depth=%u",
-			scriptID, _scripts->getItemByteSize(scriptID), frame->action, frame->src, frame->dest, frame->x, frame->y, (uint)frame->scripts.size());
+							  scriptID, _scripts->getItemByteSize(scriptID), frame->action, frame->src, frame->dest, frame->x, frame->y, (uint)frame->scripts.size());
 #endif
 		return runFunc(frame);
 	}
@@ -220,8 +220,8 @@ bool ScriptEngine::resumeFunc(EngineFrame *frame) {
 void ScriptEngine::recordDiagnosticText(EngineFrame *frame, int16 text) {
 	if (_diagnosticTexts.size() == 64)
 		_diagnosticTexts.remove_at(0);
-	DiagnosticText entry = { frame->scripts.front().getId(), frame->scripts.front().getIP() - 1,
-		_world->getObjAttr(1, kAttrParentObject), (int)frame->action, (int)frame->src, (int)frame->dest, text };
+	DiagnosticText entry = {frame->scripts.front().getId(), frame->scripts.front().getIP() - 1,
+							_world->getObjAttr(1, kAttrParentObject), (int)frame->action, (int)frame->src, (int)frame->dest, text};
 	for (auto &script : frame->scripts)
 		entry.callers.push_back(script.getId());
 	_diagnosticTexts.push_back(entry);
@@ -660,13 +660,13 @@ void ScriptEngine::traceScriptEvent(const char *event, EngineFrame *frame, Engin
 	va_end(va);
 
 	_engine->traceRuntime(event, "script=%u offset=%u opcode=0x%02x action=%d src=%u dest=%u delta=(%d,%d) depth=%u %s",
-		_traceScriptID, _traceOffset, _traceOpcode, frame->action, frame->src, frame->dest, frame->x, frame->y,
-		(uint)frame->scripts.size(), detail.c_str());
+						  _traceScriptID, _traceOffset, _traceOpcode, frame->action, frame->src, frame->dest, frame->x, frame->y,
+						  (uint)frame->scripts.size(), detail.c_str());
 }
 
 void ScriptEngine::traceBranch(const char *event, EngineFrame *frame, EngineState *state, int16 amount, bool taken, uint32 newIP) {
 	traceScriptEvent(event, frame, state, "amount=%d taken=%d newOffset=%u stack=%s",
-		amount, taken ? 1 : 0, newIP, state->formatStack().c_str());
+					 amount, taken ? 1 : 0, newIP, state->formatStack().c_str());
 }
 #endif
 
@@ -1134,7 +1134,7 @@ bool ScriptEngine::opbbFORK(EngineState *state, EngineFrame *frame) {
 	newframe.haltedInSaves = false;
 #ifdef MACVENTURE_TRACE_BUILD
 	traceScriptEvent("script.fork", frame, state, "newAction=%d newSrc=%u newDest=%u newDelta=(%d,%d) stack=%s",
-		newframe.action, newframe.src, newframe.dest, newframe.x, newframe.y, state->formatStack().c_str());
+					 newframe.action, newframe.src, newframe.dest, newframe.x, newframe.y, state->formatStack().c_str());
 #endif
 	_frames.push_front(newframe);
 	if (execFrame(true)) {

@@ -82,7 +82,6 @@ public:
 	int getDisplaySaveSlot() const { return _displaySlot >= 0 ? _displaySlot : _slot; }
 	void setDisplaySaveSlot(int slot) { _displaySlot = slot; }
 
-
 	/**
 	 * @param desc A human readable description of the save state.
 	 */

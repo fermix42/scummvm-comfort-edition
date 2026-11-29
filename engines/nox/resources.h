@@ -67,11 +67,12 @@ public:
 	// Allocation-capacity reads preserve the original parser's explicit padding
 	// API. Ordinary reads enforce logical EOF. Failure never modifies output.
 	bool readRange(const Common::String &name, uint32 offset, uint32 count,
-	               Common::Array<byte> &output, bool allocated = false) {
+				   Common::Array<byte> &output, bool allocated = false) {
 		const Entry *e = entry(name);
 		if (!e || e->storage < 1 || e->storage > 3)
 			return fail("Missing file resource: " + name);
-		const uint32 capacity = e->storage == 1 ? 512 : e->storage == 2 ? 131072 : 33554432;
+		const uint32 capacity = e->storage == 1 ? 512 : e->storage == 2 ? 131072
+																		: 33554432;
 		const uint32 limit = allocated ? capacity : e->size;
 		if (e->size > capacity || offset > limit || count > limit - offset)
 			return fail("Resource range exceeds extent");
@@ -109,11 +110,14 @@ public:
 		return "v119:2954f5fbb2576a3d5b4da631f3ae9841:a6ff35713915439a4b8b646d39e8a469:b4349c4c1a78554015d4abb4c9360c60";
 	}
 	bool isBaseV119() {
-		static const struct { const char *name; uint32 size; const char *md5; } signatures[] = {
+		static const struct {
+			const char *name;
+			uint32 size;
+			const char *md5;
+		} signatures[] = {
 			{"NA/LOADER.P", 10514, "2954f5fbb2576a3d5b4da631f3ae9841"},
 			{"NA/GAME", 13824, "a6ff35713915439a4b8b646d39e8a469"},
-			{"NA/BS.ROUTINES.BK2", 12286, "b4349c4c1a78554015d4abb4c9360c60"}
-		};
+			{"NA/BS.ROUTINES.BK2", 12286, "b4349c4c1a78554015d4abb4c9360c60"}};
 		for (uint i = 0; i < ARRAYSIZE(signatures); ++i) {
 			Common::Array<byte> data;
 			if (!read(signatures[i].name, data) || data.size() != signatures[i].size)
@@ -132,8 +136,17 @@ private:
 	Entries _entries;
 	uint32 _blocks = 0;
 	Common::String _error;
-	void clear() { _image.clear(); _directories.clear(); _entries.clear(); _blocks = 0; _error.clear(); }
-	bool fail(const Common::String &message) { _error = message; return false; }
+	void clear() {
+		_image.clear();
+		_directories.clear();
+		_entries.clear();
+		_blocks = 0;
+		_error.clear();
+	}
+	bool fail(const Common::String &message) {
+		_error = message;
+		return false;
+	}
 	const byte *block(uint16 id) {
 		if (id >= _blocks) {
 			fail("HDV block pointer outside volume");

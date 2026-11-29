@@ -46,9 +46,8 @@ FWRenderer *renderer = nullptr;
 static bool shouldDisableRatMazeDarkness() {
 	if (g_cine->getGameType() != GType_OS || !AchMan.shouldApplyCECheat("disable_rat_maze_darkness"))
 		return false;
-	return
-		(scumm_stricmp(currentPrcName, "EGOU.PRC") == 0 ||
-		 scumm_stricmp(currentPrcName, "LABY.PRC") == 0);
+	return (scumm_stricmp(currentPrcName, "EGOU.PRC") == 0 ||
+			scumm_stricmp(currentPrcName, "LABY.PRC") == 0);
 }
 
 #define DEFAULT_MESSAGE_BG 1
@@ -2046,8 +2045,8 @@ void OSRenderer::incrustSprite(const BGIncrust &incrust) {
 		(scumm_stricmp(currentPrcName, "EGOU.PRC") == 0 ||
 		 scumm_stricmp(currentPrcName, "LABY.PRC") == 0)) {
 		traceCineRuntime("incrustSprite", "obj=%d bgIdx=%d bgName=%s x=%d y=%d frame=%d part=%d trans=%d size=%dx%d bgPresent=%d",
-			incrust.objIdx, incrust.bgIdx, getBgName(incrust.bgIdx), x, y, incrust.frame,
-			incrust.part, transColor, width, height, _bgTable[incrust.bgIdx].bg ? 1 : 0);
+						 incrust.objIdx, incrust.bgIdx, getBgName(incrust.bgIdx), x, y, incrust.frame,
+						 incrust.part, transColor, width, height, _bgTable[incrust.bgIdx].bg ? 1 : 0);
 	}
 #endif
 
@@ -2200,14 +2199,14 @@ void OSRenderer::drawBackground() {
 		static unsigned int lastScroll = 999;
 		static unsigned int lastShift = 999;
 		if (scumm_stricmp(lastPrc, currentPrcName) != 0 || lastBg != _currentBg ||
-				lastScroll != _scrollBg || lastShift != _bgShift) {
+			lastScroll != _scrollBg || lastShift != _bgShift) {
 			Common::strlcpy(lastPrc, currentPrcName, sizeof(lastPrc));
 			lastBg = _currentBg;
 			lastScroll = _scrollBg;
 			lastShift = _bgShift;
 			traceCineRuntime("drawBackground.state", "currentBg=%u currentName=%s scrollBg=%u scrollName=%s shift=%u bgIncrusts=%u overlays=%u",
-				_currentBg, getBgName(_currentBg), _scrollBg, getBgName(_scrollBg), _bgShift,
-				(uint)g_cine->_bgIncrustList.size(), (uint)g_cine->_overlayList.size());
+							 _currentBg, getBgName(_currentBg), _scrollBg, getBgName(_scrollBg), _bgShift,
+							 (uint)g_cine->_bgIncrustList.size(), (uint)g_cine->_overlayList.size());
 		}
 	}
 #endif
@@ -2262,8 +2261,8 @@ void OSRenderer::renderOverlay(const Common::List<overlay>::iterator &it) {
 			(scumm_stricmp(currentPrcName, "EGOU.PRC") == 0 ||
 			 scumm_stricmp(currentPrcName, "LABY.PRC") == 0)) {
 			traceCineRuntime("renderOverlay.type0", "obj=%d x=%d y=%d mask=%u frame=%d part=%u trans=%u bpp=%u size=%dx%d",
-				it->objIdx, obj->x, obj->y, obj->mask, obj->frame, obj->part,
-				transparentColor, sprite->_bpp, sprite->_realWidth, sprite->_height);
+							 it->objIdx, obj->x, obj->y, obj->mask, obj->frame, obj->part,
+							 transparentColor, sprite->_bpp, sprite->_realWidth, sprite->_height);
 		}
 #endif
 
@@ -2345,7 +2344,7 @@ void OSRenderer::renderOverlay(const Common::List<overlay>::iterator &it) {
 		if (shouldDisableRatMazeDarkness() && it->objIdx == 191) {
 #ifdef CINE_TRACE_BUILD
 			traceCineRuntime("ratMazeDarkness.skipType20Overlay", "obj=%d srcBg=%d x=%d y=%d frame=%d",
-				it->objIdx, it->x, obj->x, obj->y, obj->frame);
+							 it->objIdx, it->x, obj->x, obj->y, obj->frame);
 #endif
 			break;
 		}
@@ -2354,9 +2353,9 @@ void OSRenderer::renderOverlay(const Common::List<overlay>::iterator &it) {
 			(scumm_stricmp(currentPrcName, "EGOU.PRC") == 0 ||
 			 scumm_stricmp(currentPrcName, "LABY.PRC") == 0)) {
 			traceCineRuntime("renderOverlay.type20", "obj=%d srcBg=%d srcName=%s x=%d y=%d mask=%u frame=%d bpp=%u size=%dx%d",
-				it->objIdx, it->x, (it->x >= 0 && it->x <= 8) ? getBgName(it->x) : "<bad>",
-				obj->x, obj->y, obj->mask, obj->frame, sprite->_bpp,
-				sprite->_realWidth, sprite->_height);
+							 it->objIdx, it->x, (it->x >= 0 && it->x <= 8) ? getBgName(it->x) : "<bad>",
+							 obj->x, obj->y, obj->mask, obj->frame, sprite->_bpp,
+							 sprite->_realWidth, sprite->_height);
 		}
 #endif
 

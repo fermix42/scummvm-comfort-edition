@@ -201,8 +201,8 @@ private:
 	void op88PUIB(EngineState *state, EngineFrame *frame, ScriptAsset *script);//push immediate.b
 	void op89PUI(EngineState *state, EngineFrame *frame, ScriptAsset *script);//push immediate
 	void op8aGGLO(EngineState *state, EngineFrame *frame);	//get global
-	void op8bSGLO(EngineState *state, EngineFrame *frame, ScriptAsset *script);	//set global
-	void op8cRAND(EngineState *state, EngineFrame *frame, ScriptAsset *script);	//random
+	void op8bSGLO(EngineState *state, EngineFrame *frame, ScriptAsset *script); // set global
+	void op8cRAND(EngineState *state, EngineFrame *frame, ScriptAsset *script); // random
 	void op8dCOPY(EngineState *state, EngineFrame *frame);	//copy
 	void op8eCOPYN(EngineState *state, EngineFrame *frame);	//copyn
 	void op8fSWAP(EngineState *state, EngineFrame *frame);	//swap

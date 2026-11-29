@@ -118,6 +118,7 @@ struct CEPlaythroughRecord {
 
 class CEAchievementService {
 	friend class CEHttpRequest;
+
 public:
 	CEAchievementService();
 	JSONValue *testCLIState() const;

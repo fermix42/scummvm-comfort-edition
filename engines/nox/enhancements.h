@@ -46,6 +46,7 @@ public:
 	// consumed, allowing the runtime caller to enforce its own exact EOF.
 	bool read(Common::SeekableReadStream &stream);
 	enum { kMaxBytes = 16 * 1024 * 1024 };
+
 private:
 	uint64 _sequence = 0;
 	Common::Array<JournalCharacter> _characters;
