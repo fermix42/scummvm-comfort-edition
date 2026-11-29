@@ -3,7 +3,7 @@
  * CE build, including detection-only builds that do not enable this engine. */
 #ifdef _MSC_VER
 #pragma warning(push)
-#pragma warning(disable: 4456)
+#pragma warning(disable : 4456)
 #endif
 #include "libchdr/src/libchdr_huffman.c"
 #ifdef _MSC_VER

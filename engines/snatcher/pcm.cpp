@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Independently reconstructed Snatcher catalog/sample parsing. */
 #include "pcm.h"
 
@@ -9,15 +10,20 @@ uint32_t be32(const uint8_t *p) {
 }
 bool all(const uint8_t *p, size_t size, uint8_t value) {
 	for (size_t i = 0; i < size; ++i)
-		if (p[i] != value) return false;
+		if (p[i] != value)
+			return false;
 	return true;
 }
-bool fail(std::string &error, const char *message) { error = message; return false; }
+bool fail(std::string &error, const char *message) {
+	error = message;
+	return false;
 }
+} // namespace
 
 bool parsePcmCatalog(const uint8_t *index, size_t size, size_t bankSize,
-	std::vector<PcmCatalogEntry> &entries, std::string &error) {
-	entries.clear(); error.clear();
+					 std::vector<PcmCatalogEntry> &entries, std::string &error) {
+	entries.clear();
+	error.clear();
 	if (!index || size < 0x4010 || !bankSize || bankSize % 2048)
 		return fail(error, "Invalid or truncated PCM catalog/bank extent");
 	const size_t eventBytes = size - 0x4000;
@@ -28,11 +34,16 @@ bool parsePcmCatalog(const uint8_t *index, size_t size, size_t bankSize,
 	uint32_t nextSector = 0;
 	while (cursor + 8 <= 0x4000) {
 		const uint8_t *p = index + cursor;
-		if (all(p, 8, 0)) break;
+		if (all(p, 8, 0))
+			break;
 		PcmCatalogEntry entry;
 		entry.id = uint16_t(cursor / 8);
-		entry.priority = p[0]; entry.mode = p[1]; entry.level = p[2]; entry.pan = p[3];
-		entry.startSector = be16(p + 4); entry.sectorCount = be16(p + 6);
+		entry.priority = p[0];
+		entry.mode = p[1];
+		entry.level = p[2];
+		entry.pan = p[3];
+		entry.startSector = be16(p + 4);
+		entry.sectorCount = be16(p + 6);
 		if ((entry.mode != 1 && entry.mode != 2 && entry.mode != 0x82) || !entry.sectorCount)
 			return fail(error, "Unsupported PCM catalog mode or empty extent");
 		if (entry.mode == 1 && entry.sectorCount >= 0x35)
@@ -55,15 +66,19 @@ bool parsePcmCatalog(const uint8_t *index, size_t size, size_t bankSize,
 }
 
 const PcmCatalogEntry *findPcmEntry(const std::vector<PcmCatalogEntry> &entries, uint16_t id) {
-	if (!id || size_t(id) > entries.size()) return 0;
+	if (!id || size_t(id) > entries.size())
+		return 0;
 	const PcmCatalogEntry &entry = entries[id - 1];
 	return entry.id == id ? &entry : 0;
 }
 
 bool parsePcmSamples(const uint8_t *data, size_t size, bool bankPadding,
-	std::vector<PcmSample> &samples, size_t &tailOffset, std::string &error) {
-	samples.clear(); tailOffset = 0; error.clear();
-	if (!data || !size) return fail(error, "Missing PCM sample bytes");
+					 std::vector<PcmSample> &samples, size_t &tailOffset, std::string &error) {
+	samples.clear();
+	tailOffset = 0;
+	error.clear();
+	if (!data || !size)
+		return fail(error, "Missing PCM sample bytes");
 	std::vector<PcmSample> parsed;
 	size_t cursor = 0;
 	while (size - cursor >= 16) {
@@ -71,25 +86,32 @@ bool parsePcmSamples(const uint8_t *data, size_t size, bool bankPadding,
 		const uint32_t count = be32(header), loop = be32(header + 4);
 		const uint16_t nominal = be16(header + 8);
 		if (loop != 0xffffffffU || nominal < 1000 || count < 4) {
-			if (bankPadding && !parsed.empty() && size - cursor < 2048) break;
+			if (bankPadding && !parsed.empty() && size - cursor < 2048)
+				break;
 			return fail(error, "Unsupported PCM sample header");
 		}
 		if (size_t(count) > size - cursor - 16)
 			return fail(error, "PCM sample payload is truncated");
 		const size_t payload = cursor + 16;
 		size_t endOfSamples = 0;
-		while (endOfSamples < count && data[payload + endOfSamples] != 0xff) ++endOfSamples;
+		while (endOfSamples < count && data[payload + endOfSamples] != 0xff)
+			++endOfSamples;
 		const size_t markers = size_t(count) - endOfSamples;
 		if ((markers != 4 && markers != 5) || !all(data + payload + endOfSamples, markers, 0xff))
 			return fail(error, "PCM sample marker is invalid or internal");
 		PcmSample sample;
-		sample.headerOffset = cursor; sample.payloadOffset = payload;
-		sample.sampleCount = endOfSamples; sample.encodedLength = count; sample.markerLength = markers;
-		sample.nominalRate = nominal; sample.loopField = loop;
+		sample.headerOffset = cursor;
+		sample.payloadOffset = payload;
+		sample.sampleCount = endOfSamples;
+		sample.encodedLength = count;
+		sample.markerLength = markers;
+		sample.nominalRate = nominal;
+		sample.loopField = loop;
 		parsed.push_back(sample);
 		cursor = payload + count;
 	}
-	if (parsed.empty()) return fail(error, "No supported PCM sample blocks");
+	if (parsed.empty())
+		return fail(error, "No supported PCM sample blocks");
 	if (bankPadding) {
 		const size_t tail = size - cursor;
 		if (tail < 4 || tail >= 2048 || !all(data + cursor, 4, 0xff) || !all(data + cursor + 4, tail - 4, 0x80))
@@ -103,32 +125,43 @@ bool parsePcmSamples(const uint8_t *data, size_t size, bool bankPadding,
 }
 
 bool parsePcmStream(const uint8_t *data, size_t size, PcmSample &sample,
-	size_t &paddingBytes, std::string &error) {
-	sample = PcmSample(); paddingBytes = 0; error.clear();
-	if (!data || !size) return fail(error, "Missing PCM stream extent");
+					size_t &paddingBytes, std::string &error) {
+	sample = PcmSample();
+	paddingBytes = 0;
+	error.clear();
+	if (!data || !size)
+		return fail(error, "Missing PCM stream extent");
 	size_t end = 0;
-	while (end < size && data[end] != 0xff) ++end;
-	if (end == size) return fail(error, "PCM stream has no terminal marker");
+	while (end < size && data[end] != 0xff)
+		++end;
+	if (end == size)
+		return fail(error, "PCM stream has no terminal marker");
 	size_t cursor = end;
-	while (cursor < size && data[cursor] == 0xff) ++cursor;
+	while (cursor < size && data[cursor] == 0xff)
+		++cursor;
 	const size_t markerLength = cursor - end;
 	if ((markerLength != 4 && markerLength != 5) || size - cursor > 2048 || !all(data + cursor, size - cursor, 0x80))
 		return fail(error, "Unsupported PCM stream marker/allocation padding");
-	sample.payloadOffset = 0; sample.sampleCount = end; sample.encodedLength = cursor;
+	sample.payloadOffset = 0;
+	sample.sampleCount = end;
+	sample.encodedLength = cursor;
 	sample.markerLength = markerLength;
 	paddingBytes = size - cursor;
 	return true;
 }
 
 bool decodePcmCandidate(const uint8_t *data, size_t size,
-	std::vector<int16_t> &samples, std::string &error) {
-	samples.clear(); error.clear();
-	if (!data && size) return fail(error, "Missing PCM sample data");
+						std::vector<int16_t> &samples, std::string &error) {
+	samples.clear();
+	error.clear();
+	if (!data && size)
+		return fail(error, "Missing PCM sample data");
 	std::vector<int16_t> decoded;
 	decoded.reserve(size);
 	for (size_t i = 0; i < size; ++i) {
 		const uint8_t code = data[i];
-		if (code == 0xff) return fail(error, "PCM end marker supplied as sample");
+		if (code == 0xff)
+			return fail(error, "PCM end marker supplied as sample");
 		const int magnitude = int(code & 0x7f) * 256;
 		decoded.push_back(int16_t((code & 0x80) ? magnitude : -magnitude));
 	}
