@@ -118,7 +118,7 @@ struct ShootingEncounterData {
 	uint8_t cellDistribution[32], typeDistribution[9], gridTypes[9];
 	int16_t healthDestinations[6];
 	bool loaded;
-	ShootingEncounterData() : loaded(false) {}
+	ShootingEncounterData() : cellDistribution{}, typeDistribution{}, gridTypes{}, healthDestinations{}, loaded(false) {}
 };
 bool readShootingEncounterData(const uint8_t *subcode, size_t size, ShootingEncounterData &data, std::string &error);
 // Marker bytes are data at the start of each original target sequence, supplied

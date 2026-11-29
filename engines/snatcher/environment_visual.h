@@ -16,7 +16,7 @@ struct EnvironmentVisualTables {
 	std::array<uint8_t, 8> crossingOffsets;
 	std::array<uint16_t, 4> crossingTiles;
 	uint64_t sourceStamp;
-	EnvironmentVisualTables() : known(false), sourceStamp(0) {}
+	EnvironmentVisualTables() : known(false), counts{}, minX{}, maxX{}, maxY{}, drift{}, initialX{}, smallTiles{}, crossingSteps{}, crossingOffsets{}, crossingTiles{}, sourceStamp(0) {}
 };
 bool readEnvironmentVisualTables(const uint8_t *sub, size_t size, EnvironmentVisualTables &out, std::string &error);
 struct EnvironmentVisualSlot {
