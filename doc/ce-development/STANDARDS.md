@@ -29,6 +29,10 @@ also contains longer subjects; CE adopts the documented 50-character target.
 
 ## Code and review
 
+The naming and formatting rules below target C/C++. Scripts follow their
+language's maintained repository conventions (including Python snake_case and
+four-space indentation); licensing, review and commit requirements still apply.
+
 - Use tabs with width four; attached braces, unindented namespace contents and
   case labels, spaces around operators and after commas. Write `if (condition)`
   and `Type *pointer`, `Type &reference`. Expand compressed control flow and

@@ -11,11 +11,11 @@ excluded. Run `devtools/ce/audit_standards.py --help` to reproduce the inventory
 
 | Area | Files scanned | Files with automated findings | Status |
 | --- | ---: | ---: | --- |
-| Snatcher | 245 | 198 | Timing codec formatting corrected; broader review open |
-| Nox | 383 | 383 | Save policy formatting corrected; broader review open |
-| Common/backend/GUI infrastructure | 73 | 36 | Mouse bounds formatting corrected; broader review open |
-| SCI | 66 | 44 | Macintosh and Atari ST manual review open |
-| Remaining deltas | 338 | 252 | Manual attribution and cleanup open |
+| Snatcher | 245 | 198 | All 199 non-vendored files formatted; architecture exceptions below |
+| Nox | 383 | 383 | All 383 files formatted; legacy interfaces retained |
+| Common/backend/GUI infrastructure | 73 | 36 | 30 files cleaned in changed ranges, plus mouse bounds |
+| SCI | 66 | 44 | 38 changed-range cleanups; generated data exceptions below |
+| Remaining deltas | 338 | 252 | 93 changed-range cleanups; imports, vendor and concurrent work excluded |
 
 Counts precede cleanup. Formatter differences are candidates for review, not
 proof of functional defects. Whole upstream AGI, SCI and AGOS sample headers
@@ -29,16 +29,23 @@ so only changed ranges are gated. No inherited source was globally reformatted.
   repository formatter without changing executable tokens, except include order
   and namespace comments. Save identifiers, payload layout and slot values stay
   unchanged.
-- Snatcher and Nox use extensive STL and fixed-width `_t` types in standalone
-  engine cores. Replacing these across module boundaries requires dependency,
+- Snatcher uses extensive STL and fixed-width `_t` types in its standalone
+  engine core. Replacing these across module boundaries requires dependency,
   serialization and focused-test review; it is not a mechanical formatting edit.
   Existing use is recorded technical debt, not permission for new parallel
   infrastructure. Audit ownership and Common integration before conversion.
+- Nox already uses Common containers and streams; the scan found no
+  `std::vector`, `std::string`, `std::map`, `std::unordered_map` or `std::deque`
+  uses there. Audio buffers explicitly transfer malloc ownership to the mixer
+  with DisposeAfterUse::YES. Legacy reference rendering still has three
+  `uint32_t` locals and legacy field names; keep the historical interfaces stable
+  until their reference-host boundary is reviewed.
 - Shared mouse bounds: compact control flow obscures finite/range guards. Expand
   formatting while preserving float rounding and all comparisons.
-- Macintosh SCI save policy sample already uses ScummVM types and namespace
-  conventions. Other SCI findings need changed-line/manual examination; a single
-  compliant header does not qualify the SCI work packages.
+- Macintosh SCI save policy uses ScummVM types and namespace conventions.
+  Formatting covers CE changed ranges in 38 SCI files without changing code
+  tokens. This does not requalify interpreter behavior or replace its own
+  gameplay acceptance work packages.
 - Review class-member names, ownership, error handling and comments manually in
   every remaining file. Automated formatting and portability patterns cannot
   certify architecture or detect all compatibility-sensitive names.
@@ -47,6 +54,52 @@ so only changed ranges are gated. No inherited source was globally reformatted.
 - No compilation database was available for a defensible clang-tidy run. Existing
   analyzer/portability configuration is retained. Real translation-unit static
   analysis and cross-platform qualification remain open.
+
+## Cleanup verification and exceptions
+
+Both engine sweeps preserve executable tokens, include order, identifiers and
+payload constants (comments and macro continuation formatting may change).
+Twelve CE-authored Snatcher files lacked license notices; they now have SPDX
+GPL-3.0-or-later notices without fabricated authorship. The first small timing
+header batch also sorted includes; the larger sweep retains existing order.
+Automatic include sorting was disabled after a real build exposed dependency
+and forbidden-symbol ordering requirements. Source include ordering still needs
+review; do not suppress dependency failures by adding forbidden-symbol bypasses.
+
+The expanded engine build passed with 65 warnings and no errors. The warnings
+included a class/struct forward-declaration mismatch, shadowed archive parameters,
+signedness, disabled STL exception support and vendor shifts. The declaration
+and shadowing issues were corrected separately, along with explicit unsigned
+comparisons that retain the existing integral-conversion behavior. Do not hide the remaining
+warnings with global warning suppression or change serialized layouts to fix them.
+
+The engine sweep passed 475 upstream unit tests, four CE contracts and all
+62 Snatcher contracts. A fresh isolated native Nox smoke test passed title,
+music initialization and menu input. Storage inventory changes were reviewed:
+all 21 affected files retain identical API occurrence sequences and code tokens;
+only their recorded formatting changed. All five storage contract checks passed.
+
+Builds use the active authoritative working tree, which includes pre-existing
+uncommitted Mohawk changes. Those changes were preserved and excluded from the
+cleanup commits. These are working-tree verification results, not qualification
+of an isolated release candidate; accepted installations were not refreshed.
+
+Explicit remaining review boundaries:
+
+- Gooka's 150 delta files are a synchronized import; preserve its source manifest
+  and import verification rather than silently creating an untracked local fork.
+- Preserve concurrent uncommitted Mohawk work. It was excluded from cleanup and
+  must pass the standards checks when its owning task commits it.
+- Preserve vendor Lua, Squirrel, TinyXML, ImGui, libchdr, GENS and Nuked OPN2
+  licenses and conventions. Local adaptation boundaries require normal review.
+- Seven formatting candidates were left untouched for license/provenance review:
+  `devtools/cine_unpack_probe.cpp`, SCI `recorded_mouth_profiles.h` and
+  `galaxy_data.h`, tests `audio/agi_atari_sound.h`, `audio/rate.h`,
+  `common/macresman.h` and `system/null_osystem.cpp`. Do not assign a license to
+  generated/reference material without establishing its provenance.
+- A naming/ownership/architecture audit is not proven by token-equivalent
+  formatting. Snatcher's standalone-core migration, remaining warning analysis,
+  generated-source provenance and real cross-platform static analysis stay open.
 
 ## Tracking and completion
 

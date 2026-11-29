@@ -38,7 +38,7 @@ def main():
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         records = [row for row in pool.map(inspect, names) if row]
-    result = {'baseline': git('rev-parse', args.baseline).strip(),
+    result = {'baseline': git('rev-parse', args.baseline + '^{commit}').strip(),
               'head': git('rev-parse', 'HEAD').strip(), 'files': records}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')

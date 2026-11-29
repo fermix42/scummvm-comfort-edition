@@ -17,5 +17,5 @@ Please make sure to read our guidelines for contributions on our
 * [Commit message style](https://wiki.scummvm.org/index.php/Commit_Guidelines)
 * License: GPLv3+
 
-If you have any questions about code, style, procedure, or anything else, feel
-free to contact us on our mailing list at scummvm-devel@lists.scummvm.org.
+For CE questions, use this fork's issues. For upstream submission procedures,
+consult [ScummVM's contribution instructions](https://github.com/scummvm/scummvm/blob/master/CONTRIBUTING.md).
