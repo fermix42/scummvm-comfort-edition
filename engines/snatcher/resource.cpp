@@ -4,22 +4,29 @@
 #include "snatcher/decensor.h"
 #include <map>
 #include <algorithm>
+#include "common/array.h"
 #include "common/fs.h"
 #include "common/stream.h"
 #include "common/memstream.h"
 #include "common/md5.h"
+#include "common/noncopyable.h"
 #include <limits>
+#include "common/ptr.h"
 
 namespace Snatcher {
 namespace {
-class FileSource : public ByteSource {
+class FileSource : public ByteSource, private Common::NonCopyable {
 public:
 	explicit FileSource(Common::SeekableReadStream *stream) {
 		if (stream)
 			_streams.push_back(stream);
 		cacheSizes();
 	}
-	explicit FileSource(const std::vector<Common::SeekableReadStream *> &streams) : _streams(streams) { cacheSizes(); }
+	explicit FileSource(const std::vector<Common::SeekableReadStream *> &streams) {
+		for (auto *stream : streams)
+			_streams.push_back(stream);
+		cacheSizes();
+	}
 	~FileSource() override {
 		for (auto *stream : _streams)
 			delete stream;
@@ -54,8 +61,8 @@ public:
 	}
 
 private:
-	std::vector<Common::SeekableReadStream *> _streams;
-	std::vector<uint64_t> _lengths;
+	Common::Array<Common::SeekableReadStream *> _streams;
+	Common::Array<uint64> _lengths;
 	uint64_t _size = 0;
 	bool _valid = true;
 	void cacheSizes() {
@@ -254,12 +261,12 @@ bool GameResource::open(const Common::FSNode &root, std::string &error) {
 		error = "game path is not a readable directory";
 		return false;
 	}
-	Impl *matched = 0;
+	Common::ScopedPtr<Impl> matched;
 	for (Common::FSList::const_iterator it = children.begin(); it != children.end(); ++it) {
 		const bool compressed = it->getName().hasSuffixIgnoreCase(".chd");
 		if (!compressed && !cueName(it->getName()))
 			continue;
-		Impl *candidate = nullptr;
+		Common::ScopedPtr<Impl> candidate;
 		std::string detail;
 		if (compressed) {
 			Common::SeekableReadStream *stream = it->createReadStream();
@@ -270,23 +277,21 @@ bool GameResource::open(const Common::FSNode &root, std::string &error) {
 				delete stream;
 				continue;
 			}
-			candidate = new Impl(stream, 0, true);
+			candidate.reset(new Impl(stream, 0, true));
 			if (!candidate->chd.open(detail)) {
-				delete candidate;
 				continue;
 			}
 		} else {
-			Common::SeekableReadStream *cue = it->createReadStream();
+			Common::ScopedPtr<Common::SeekableReadStream> cue(it->createReadStream());
 			if (!cue)
 				continue;
 			const int64 length = cue->size();
 			if (length <= 0 || length > 1024 * 1024) {
-				delete cue;
 				continue;
 			}
 			std::string text(size_t(length), '\0');
 			const bool read = cue->read(&text[0], uint32(length)) == uint32(length) && !cue->err();
-			delete cue;
+			cue.reset();
 			CueInfo info;
 			if (!read || !parseCue(text, info, detail))
 				continue;
@@ -313,7 +318,7 @@ bool GameResource::open(const Common::FSNode &root, std::string &error) {
 					delete binary;
 				continue;
 			}
-			candidate = new Impl(binaries, info);
+			candidate.reset(new Impl(binaries, info));
 		}
 		std::vector<uint8_t> boot, subcode;
 		const bool valid = candidate->disc.open(detail) && candidate->disc.readBoot(boot, detail) &&
@@ -321,7 +326,6 @@ bool GameResource::open(const Common::FSNode &root, std::string &error) {
 						   candidate->disc.readFile("SUBCODE.BIN", subcode, detail) &&
 						   digestMatches(subcode, "52b4dd7c99c511bc4f62249708ef2ea3");
 		if (!valid) {
-			delete candidate;
 			continue;
 		}
 		// Recover resource identities from immutable original data, not a bundled
@@ -350,22 +354,19 @@ bool GameResource::open(const Common::FSNode &root, std::string &error) {
 			candidate->catalog.push_back(name);
 		}
 		if (!catalogValid) {
-			delete candidate;
 			continue;
 		}
 		if (matched) {
-			delete candidate;
-			delete matched;
 			error = "multiple matching Snatcher disc sources; use a directory containing one disc";
 			return false;
 		}
-		matched = candidate;
+		matched.reset(candidate.release());
 	}
 	if (!matched) {
 		error = "no supported Snatcher USA CHD or single-BIN CUE disc found";
 		return false;
 	}
-	_impl = matched;
+	_impl = matched.release();
 	return true;
 }
 bool openGame(const Common::FSNode &root, GameResource &resource, std::string &error) {
