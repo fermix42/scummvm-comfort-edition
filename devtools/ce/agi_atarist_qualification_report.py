@@ -27,7 +27,7 @@ def main():
     assert len({r['id'] for r in dispatch['rows']})==102
     assert all(r.get('evidence') and not any(s in r['disposition'] for s in ('Unsupported','Blocked','Contradicted')) for r in dispatch['rows'])
     matrices=[]
-    for n in range(1,9):
+    for n in range(1,10):
         path=root/f'AGI-ATARIST-WP{n}-ACCEPTANCE.json';m=json.loads(path.read_text());assert m['status']=='Qualified'
         accepted={'Qualified','Qualified within documented target contract',
                   'Qualified with intentional CE difference','Qualified intentional CE integration',
@@ -54,7 +54,7 @@ def main():
     assert not agi_diff,'Compiled AGI source must be committed before final receipt binding'
     report=dict(schema='ce-agi-atarist-final-evidence/1',result='PASS',original_interpreter_sha256=IDENTITY,executable_sha256=exe,source_commit=head,agi_source_committed=True,workspace_has_other_changes=bool(status.strip()),work_packages=matrices,dispatch_rows=102,receipts=receipts,unit_log_sha256=digest(a.unit_log),unit_results=['475debug','475release','4CE','62Snatcher'],limitations=['Evidence identity/acceptance audit,not new gameplay execution','Executable built from the shared working tree;unrelated local changes preserved;source commit identifies committed AGI implementation,not a pristine whole-tree build','Finite original/compiled qualification,not every historical state or complete game playthrough','Detection remains experimental;owner acceptance/install/release separate'])
     (a.artifacts/'summary.json').write_text(json.dumps(report,indent=2)+'\n')
-    print('PASS',len(receipts),'current-executable receipts,102 dispatch rows,WP1-WP8 matrices')
+    print('PASS',len(receipts),'current-executable receipts,102 dispatch rows,WP1-WP9 matrices')
 
 
 if __name__=='__main__':main()

@@ -1,0 +1,121 @@
+# Atari ST AGI VERSION 1.0 — final technical qualification
+
+The reconstruction is technically qualified within the finite functional
+contracts recorded by WP1–WP9. Every original command and condition has a current
+behavioral contract and evidence disposition. This is not an exhaustive claim
+about every script path, historical machine state or complete game playthrough.
+Parent issue #34 remains open for final owner acceptance. Detection remains
+experimental; no owner installation, release, merge or push is part of this work.
+
+## Exact target and candidate
+
+| Item | Identity |
+|---|---|
+| Original | King's Quest II Atari ST VERSION 1.0, audited KQ.PRG |
+| Original SHA-256 | `7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e` |
+| Committed AGI implementation and final fixture source | `ea51526c43d` |
+| Infrastructure/reproduction acceptance | `65d57753f09` |
+| Tested Windows x64 executable SHA-256 | `a37dc7a378e979dafec21b677c3668627a8c75bc0e600d371300bb0b1409568a` |
+| Private executable | `validation/atarist-reconstruction-20261127/runtime/vm-final.exe` beneath workspace root |
+| Private final identity audit | `validation/atarist-reconstruction-20261127/integrated-final-evidence-bound/summary.json` |
+
+The required clean environment script built the candidate with zero warnings
+and errors. Committed AGI source matches the tested implementation. The shared
+working tree contains unrelated owner changes, which were preserved: this is not
+a claim that the entire executable came from a pristine Git tree. Exact binary
+hashes identify the tested artifacts. Older receipts retain their own candidate
+identities; no historical result is relabeled as a fresh run of this executable.
+
+## Accepted functional scope
+
+| Package | Acceptance artifact | Coverage |
+|---|---|---|
+| WP1 #296 | [Infrastructure](AGI-ATARIST-WP1-ACCEPTANCE.json) | 14 requirements; original CPU/static/full-system adapters, compiled fixtures, provenance and reproducibility |
+| WP2 #297 | [Movement](AGI-ATARIST-WP2-ACCEPTANCE.json) | 21 requirements; complete frames, collision, scheduling, room and restore continuation |
+| WP3 #298 | [Parser](AGI-ATARIST-WP3-ACCEPTANCE.json) | 10 requirements; dictionary, original editor capacity, parser and said semantics |
+| WP4 #299 | [VM](AGI-ATARIST-WP4-ACCEPTANCE.json) | 16 requirements and [102 dispatch dispositions](AGI-ATARIST-DISPATCH-ACCEPTANCE.json) |
+| WP5 #300 | [Graphics](AGI-ATARIST-WP5-ACCEPTANCE.json) | 14 requirements; every readable picture/view/cel, priority and sprite composition |
+| WP6 #301 | [Input/text/UI](AGI-ATARIST-WP6-ACCEPTANCE.json) | 18 requirements; keyboard, joystick, controllers, font/text, modal UI and cursor behavior |
+| WP7 #302 | [Clock/audio/RNG](AGI-ATARIST-WP7-ACCEPTANCE.json) | 16 requirements; original-derived timing, sound driver/manager, RNG and lifecycle |
+| WP8 #303 | [Resources/persistence](AGI-ATARIST-WP8-ACCEPTANCE.json) | 16 requirements; disk/resource bodies, logic decode/cache, native saves and lifecycle |
+| WP9 #304 | [Integrated qualification](AGI-ATARIST-WP9-ACCEPTANCE.json) | Final reconciliation, current binary runs, broader regressions and owner handoff |
+
+The ledger preserves original verification separately from actual compiled CE
+equivalence. Static dispatch presence and authored call-site counts do not imply
+every call site was dynamically visited. Per-finding helper boundaries, exact
+hashes, baseline failures and rejected/incomplete attempts remain recorded.
+
+Principal original/compiled corpora include all 101 pictures/202 planes,
+186 views/946 cels, 437 valid raw resource bodies and 123 decoded logics;
+196,608 finite RNG comparisons; all 27 sounds/108 cold scenarios/8,172 register
+writes and 18 warm sequences; 7,372 scalar, 14,520 condition-flow and 13,520
+marker-scan comparisons; 1,694 complete programs; actual VM/movement/terrain,
+notification and scheduler-reentry frames; and the finite parser, text, UI,
+geometry, alias and persistence matrices. Consult each matrix for exact scope,
+candidate identity and intentional differences rather than summing overlapping
+checks into a misleading total.
+
+## Fresh final executable results
+
+All seven final receipts identify the executable above, directly or through
+their native process transcript. The evidence-binding audit verifies their
+identities and PASS dispositions.
+
+- Full unskipped title/intro/hat animation and original-derived complete sound0
+  YM register trace; settled original beach target and object identities.
+- Native F2 recall, F5 save, F7 restore, F9 restart dialogs, real periodic
+  autosave, manual slot0 rejection, manual saves and cold restores.
+- Modern chooser protection for empty and occupied slot0; writable slot1.
+- Chapel route, complete `open door` echo, held page, ignored Space and Enter
+  acknowledgement, with prompt restoration.
+- Monastery bell route, authored animation/sound and save/load continuation;
+  measured half-swing **2.93300297 seconds**.
+- DOS AGI v2 KQ2 movement and save/load; native format11 preserved.
+- Fifteen actual position/flag commands, **1,350 state comparisons**, no differences.
+
+The final broader run passes **475 CxxTest cases in debug and release**, plus
+**4 CE and 62 Snatcher tests**. The immediately preceding fixture candidate also
+passes 1,024 object readbacks, five resource load/discard sequences and actual
+authored quit with clean exit0; its exact hash remains in F72/F73. WP7's prior
+candidate retains its exact audio/RNG/cadence/pause receipts. Final builds add
+bounded fixtures only after that production correction.
+
+The periodic-save regression now closes its legitimate periodic writer before
+testing immutable bytes around a rejected manual save. This removes a competing
+writer from the assertion, without changing storage or weakening slot policy.
+An initial hash-race attempt, a missing-Pillow import, original cache setup
+assumptions, a fixture byte-guard rejection and a launcher-return assumption are
+retained as excluded harness attempts. They are not hidden engine passes or
+demonstrated engine defects.
+
+## Explicit boundaries for owner acceptance
+
+1. This scope is the pinned original ST1.0 executable and supplied readable
+   resources. Later ST interpreters and other TOS/country/video configurations
+   are not inferred. No complete playthrough or every-path coverage is claimed.
+2. Native monotonic timing, audio buffering, entropy and normalized host input
+   replace hardware behavior. Cadence has explicit scheduler/phase tolerance;
+   physical joystick/audio-device configuration and mixer-unavailable behavior
+   have no universal manual acceptance claim.
+3. Original sound register programming, completion and useful original PCM
+   sanity are qualified. Native analog waveform equality is not claimed.
+   Playback phase is not serialized; native pending completion remains coherent
+   so scripts can restart sounds. Authored bell/save continuation passes.
+4. Supply the audited original English font sidecar for the measured glyph/raster
+   equivalence. The readable fallback font and existing CE UI arrow are explicit
+   differences; no universal font/TOS equivalence is claimed.
+5. Native keyed caches, safe resource errors and platform shutdown replace
+   original arena pointers, free-memory estimates, floppy/protection and TOS
+   vector handling. Original disk-save import/formatting is outside the native
+   save contract. Resource data remains unchanged.
+6. Unsafe historical memory access is not reproduced. Numeric Escape safely
+   cancels; impossible relocation terminates deterministically; invalid geometry
+   clips within host memory; unsafe signed object-index aliases are excluded.
+   These follow the owner's safe-native-equivalent assignment.
+7. CE portable storage, native formats/legacy upgrades, protected autosave slot0,
+   modern choosers, scaling and F2/F5/F7/F9 shortcuts are preserved intentional
+   enhancements. Owner profiles, saves and both stable installations are intact.
+
+No known unresolved functional contract remains within these recorded technical
+acceptance matrices. Final experiential acceptance and any detection promotion
+remain owner decisions under parent #34. No promotion or release is implied.

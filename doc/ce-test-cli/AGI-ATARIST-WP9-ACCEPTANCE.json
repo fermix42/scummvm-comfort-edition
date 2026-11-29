@@ -1,0 +1,29 @@
+{
+  "schema": "ce-agi-atarist-wp9-acceptance/1",
+  "issue": 304,
+  "parent": 34,
+  "status": "Qualified",
+  "scope": "Finite functional technical qualification of pinned Atari ST1.0; parent owner acceptance remains open",
+  "source_commit": "ea51526c43d",
+  "infrastructure_commit": "65d57753f09",
+  "executable_sha256": "a37dc7a378e979dafec21b677c3668627a8c75bc0e600d371300bb0b1409568a",
+  "contracts": [
+    {"id":"WP9-01","requirement":"WP1-WP8 acceptance","status":"Qualified","evidence":"All eight matrices satisfied; historical checkpoints retain finite boundaries and exact identities"},
+    {"id":"WP9-02","requirement":"Every dispatch disposition","status":"Qualified","evidence":"87 commands/15 conditions,original addresses,behavioral contracts and evidence dependencies in102-row companion artifact"},
+    {"id":"WP9-03","requirement":"Every functional subsystem","status":"Qualified","evidence":"17 current subsystem dispositions reconciled with completed matrices; original and compiled verification separate"},
+    {"id":"WP9-04","requirement":"Meaningful original/native gameplay","status":"Qualified","evidence":"Independent original intro/room-route/restart/restore/UI/clock references plus native authored intro,beach/forest/chapel/monastery,inventory/debug/viewer and quit;not complete playthrough"},
+    {"id":"WP9-05","requirement":"Current executable integration","status":"Qualified","evidence":"Seven final same-executable receipts:fullintro/YM,DOS11,keys/saves,modernslots,console,bell/save2.93300297s,1350commandstates"},
+    {"id":"WP9-06","requirement":"Persistence and owner enhancements","status":"Qualified","evidence":"Native formats12-15 legacy guards,aliases/latches/registration,moving/stopped cold continuation,slots/choosers/autosave and shortcuts;WP8 and final native receipt"},
+    {"id":"WP9-07","requirement":"Build and broader regression","status":"Qualified","evidence":"Required clean release zero warnings/errors;475 CxxTest debug/release+4CE+62Snatcher pass"},
+    {"id":"WP9-08","requirement":"Exact provenance","status":"Qualified","evidence":"Original PRG hash,committed AGI source,candidate SHA,private bound receipt hashes and prior-candidate identities retained;shared unrelated changes disclosed"},
+    {"id":"WP9-09","requirement":"Intentional differences and limits","status":"Qualified","evidence":"Final report explicitly submits finite/no-full-playthrough,hardware/font/audio/native-cache/save/safe-memory boundaries for parent owner acceptance"},
+    {"id":"WP9-10","requirement":"Reproduction and diagnostics","status":"Qualified","evidence":"AGI.md,versioned bounded tools,guarded original caches,first divergences,private invalid/incomplete attempts and final identity-audit tool"},
+    {"id":"WP9-11","requirement":"Privacy and owner installations","status":"Qualified","evidence":"Original assets/raw traces/screens/audio local;unrelated work preserved;no owner Test/release refresh,push,merge or detection promotion"},
+    {"id":"WP9-12","requirement":"Tracking and handoff","status":"Qualified","evidence":"Final report and all child technical acceptances reconcile to parent34;parent remains open for experiential acceptance/detection decision"}
+  ],
+  "limitations": [
+    "Technical finite acceptance is complete; owner final experiential acceptance and detection promotion are separate and remain open on parent34",
+    "No complete game playthrough,every script path,cycle-perfect hardware or analog waveform equality claim",
+    "Exact executable identity is primary;shared working tree contains unrelated owner changes,not a pristine whole-tree build"
+  ]
+}

@@ -69,8 +69,8 @@
     {
       "id": 9,
       "issue": 304,
-      "status": "Open",
-      "remaining": "All issue scope not explicitly qualified remains outstanding"
+      "status": "Qualified technical scope; parent owner acceptance pending",
+      "remaining": "No known unresolved functional technical contract within finite WP9 matrix. Final experiential acceptance and detection promotion remain owner decisions on parent34;see AGI-ATARIST-FINAL-QUALIFICATION.md."
     }
   ],
   "findings": [

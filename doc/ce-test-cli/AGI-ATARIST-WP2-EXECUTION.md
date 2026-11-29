@@ -1,17 +1,17 @@
 # Atari ST continuous execution checkpoint
 
-## Current state: WP6 accepted; remaining packages continue
+## Current state: technical qualification complete; parent owner acceptance pending
 
-WP2/WP3/WP5/WP6/WP8 Qualified. WP1/WP4/WP7/WP9 remain open.
-F69 tested candidate SHA256
-8a9015fdf9ff35e97d4d63ac4d325e68adb63d3def0d70e599e70e59f7e60ad0.
-Eighteen-row WP6 acceptance and F69 records are appended below. All native/build/
-unit sessions are terminal. F69 source commit10447d5947b;GitHub301comment7249043383/body/closed-completed
-metadata and34body/checklist exactreadback. Continue VM/timing/infrastructure/
-final integration automatically.
-No owner install/release/push. Detection experimental; parent34 remains open.
-Historical checkpoint sections below preserve prior stages and superseded gaps.
-
+WP1-WP8 Qualified; WP9 finite technical acceptance satisfied. Final report:
+`AGI-ATARIST-FINAL-QUALIFICATION.md`; all102 dispatch rows reconciled.
+Committed AGI implementation/fixtures ea51526c43d;infrastructure65d57753f09.
+Final candidate SHA256 a37dc7a378e979dafec21b677c3668627a8c75bc0e600d371300bb0b1409568a.
+Seven current-executable receipts and475debug/release+4CE+62Snatcher PASS;
+bell/save half-swing2.93300297s. All build/native/unit sessions terminal.
+Parent34 remains open for owner acceptance;detection experimental.
+No owner installation,release,push or merge. Historical sections below retain
+prior identities,invalid/incomplete attempts and superseded gaps.
+Final WP9/GitHub readback reconciliation follows the final report commit.
 
 ## Latest F63 inventory/status verified; commit and tracking next
 
