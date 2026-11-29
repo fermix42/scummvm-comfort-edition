@@ -7,6 +7,7 @@ param(
     [Parameter(Mandatory)][string]$ZipSha256,
     [Parameter(Mandatory)][string]$ExeSha256,
     [Parameter(Mandatory)][string]$Notes,
+    [string]$DescriptionNotes,
     [string]$Repository = 'fermix42/scummvm-comfort-edition',
     [switch]$Publish
 )
@@ -51,6 +52,11 @@ $body = [IO.File]::ReadAllText($Notes)
 foreach ($required in @($Tag,$SourceCommit,$ZipSha256,$ExeSha256)) {
     if (-not $body.Contains($required)) { throw "Notes omit identity: $required" }
 }
+if ($DescriptionNotes) {
+    $DescriptionNotes = (Resolve-Path -LiteralPath $DescriptionNotes).Path
+    $body = [IO.File]::ReadAllText($DescriptionNotes)
+    if (-not $body.Contains($Tag)) { throw 'Release description omits version' }
+}
 Write-Output 'Local candidate identity verified; archive unchanged.'
 if (-not $Publish) { Write-Output 'Check only: no network mutations.'; return }
 
@@ -69,7 +75,8 @@ $releases = Invoke-CeGitHubCli api --paginate "repos/$Repository/releases?per_pa
 $matching = @($releases | ForEach-Object { $_ | ConvertFrom-Json } | Where-Object tag_name -eq $Tag)
 if ($matching.Count -gt 1) { throw 'Duplicate release identity' }
 if ($matching.Count -eq 0) {
-    Invoke-CeGitHubCli release create $Tag --repo $Repository --draft --verify-tag --title "ScummVM Comfort Edition $Tag" --notes-file $Notes | Out-Null
+    $descriptionFile = if ($DescriptionNotes) { $DescriptionNotes } else { $Notes }
+    Invoke-CeGitHubCli release create $Tag --repo $Repository --draft --verify-tag --title "ScummVM Comfort Edition $Tag" --notes-file $descriptionFile | Out-Null
 }
 # Drafts must be queried by ID/view, not the public tag endpoint.
 $release = Invoke-CeGitHubCli release view $Tag --repo $Repository --json 'id,tagName,isDraft,body,assets' | ConvertFrom-Json
