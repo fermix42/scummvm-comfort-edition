@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Register/tick contracts captured from Sierra KQ2 ST 1.0 on a 68000 CPU.
 // Synthetic input only; no Sierra code or game music is included.
 #include <cxxtest/TestSuite.h>
