@@ -43,6 +43,14 @@ class StandardsTests(unittest.TestCase):
         self.assertIn('Changed ranges differ from .clang-format',
                       source_errors(Path('engines/nox/test.cpp'), '', code, formatter))
 
+    def test_upstream_test_conventions(self):
+        code = '// SPDX-License-Identifier: GPL-3.0-or-later\n'
+        suite = '#include <cxxtest/TestSuite.h>\nclass Fixture : public CxxTest::TestSuite {};\n'
+        self.assertEqual(source_errors(Path('test/common/fixture.h'), '', code + suite, None), [])
+        self.assertTrue(source_errors(Path('engines/nox/fixture.h'), '', code + suite, None))
+        self.assertEqual(source_errors(Path('test/system/null_osystem.cpp'), 'void f();', 'void f() {}', None), [])
+        self.assertTrue(source_errors(Path('test/system/null_osystem.cpp'), code, 'void f() {}', None))
+
 
 if __name__ == '__main__':
     unittest.main()

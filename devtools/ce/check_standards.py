@@ -14,6 +14,16 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
 CPP = {'.cpp', '.h', '.cc', '.c', '.hpp'}
+# These upstream files inherit the repository GPL without a per-file notice.
+# Keep the exception exact; an existing explicit notice may never be removed.
+INHERITED_LICENSE = {'test/audio/rate.h', 'test/system/null_osystem.cpp',
+                     'test/system/null_osystem.h'}
+
+
+def has_license(text):
+    header = text[:3000]
+    return ('SPDX-License-Identifier: GPL-3.0-or-later' in header or
+            ('GNU General Public License' in header and 'any later version' in header))
 
 
 def git(*args):
@@ -59,12 +69,15 @@ def source_errors(path, before, after, formatter):
     if path.suffix not in CPP or not ranges:
         return errors
     header = after[:3000]
-    if not ('SPDX-License-Identifier: GPL-3.0-or-later' in header or
-            ('GNU General Public License' in header and 'any later version' in header)):
+    inherited_license = (path.as_posix() in INHERITED_LICENSE and before and
+                         not has_license(before))
+    if not has_license(after) and not inherited_license:
         errors.append('Review missing GPLv3+ license header')
     if path.suffix in {'.h', '.hpp'} and not before:
         guard = re.search(r'^#ifndef ([A-Z][A-Z0-9_]*_H)\s*\n#define \1\b', after, re.M)
-        if not guard:
+        test_suite = (path.parts[0] == 'test' and '#include <cxxtest/TestSuite.h>' in header and
+                      re.search(r':\s*public\s+CxxTest::TestSuite\b', after))
+        if not guard and not test_suite:
             errors.append('New header needs a unique uppercase subsystem/file guard')
     # A small, unambiguous subset; architectural portability still needs review.
     hazard = re.compile(r'\b(?:windows\.h|fopen|CreateFileA|CreateFileW|strdup)\b')
