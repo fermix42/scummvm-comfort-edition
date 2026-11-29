@@ -2644,6 +2644,52 @@
         "Initial fire probe wrong cycle-start assertion incomplete;valid stable-cycle baseline replaces it",
         "Initial service assertion assumed impossible15 lookup immutable;rejected using actual cached CPU packet output"
       ]
+    },
+{
+      "id": "F68",
+      "contract": "Text foreground selector uses original low four bits for all byte operands",
+      "work_package": 6,
+      "original_status": "Verified dynamic",
+      "ce_status": "Verified equivalent in all256 native color/glyph cases",
+      "original_addresses": [
+        "599a foregroundselector",
+        "59d0 foregroundgetter"
+      ],
+      "original_capture": {
+        "cases": 512,
+        "coverage": "All256 bytes in both display configurations;actual selector/getter",
+        "limitations": [
+          "Only3e96 BIOS foreground-color send boundary;not physical font raster"
+        ]
+      },
+      "compiled_before": {
+        "executable_sha256": "7cc16c3196e3d52882ce1e9c54ec15d7fa724482e7af575aa5eae70190e7504e",
+        "cases": 256,
+        "mismatches": 240,
+        "effect": "Operand16 originalcolor0,nativeattribute16 and actual glyph ink16;all high-nibble operands diverge",
+        "receipt": "Complete native request/response transcript recovered after aggregate-report variable-shadow KeyError;256matching IDs/terminalexit0 verified,no native rerun"
+      },
+      "compiled_after": {
+        "executable_sha256": "18be35079d71a67a8e601ec80638327ffa165b3c5792c6f8c3d5e32e73e7d398",
+        "cases": 256,
+        "mismatches": 0,
+        "coverage": "Actual mapped text.screen byteoperand,production selector/getter and actual native glyphA display pixels"
+      },
+      "correction": "Mask foreground with0x0f only for exact originalST1.0 before recording/rendering attributes;other editions unchanged",
+      "evidence": [
+        "Private text-color-original/original.json",
+        "Private text-color-compiled-before/summary.json",
+        "Private text-color-compiled-after/summary.json"
+      ],
+      "regressions": [
+        "All20title display calls/1280000pixels",
+        "Native empty/ownedinventory score/max/Tab-only UI",
+        "DOS gameplay/native format11 save/load"
+      ],
+      "limitations": [
+        "Raw palette indices compared;physical TOS font/country/BIOS timing separate",
+        "Previous475+4+62/fullintro regressions retain ec19 identity;not relabeled as18be"
+      ]
     }
   ],
   "contracts": [

@@ -1140,3 +1140,26 @@ F68 next:original599a ORsf0 and599d0 returnslow4bits;inheritednativeattribute
 storesrawforegroundbyte. Original/compilercolor boundaryneedsmeasuredbefore/after;
 text_modefixture nowacceptsboundedbyteoperand andreportsactualglyphink. Baseline
 buildactive(build-text-color-baseline.log);no productioncolor change yet.
+
+
+## F68 color-operand boundary qualified; page-key correction next
+
+Actualoriginal599a/59d0 all512cases(256bytes/bothdisplay configurations) establishes
+low4bit selection. Native7cc16c3196e3d52882ce1e9c54ec15d7fa724482e7af575aa5eae70190e7504e
+fails240/256:operand16 rendersglyphink16 instead oforiginal0. All256native
+request/responses andterminalexit0 existed;aggregate-report variable-shadow
+KeyError repairedbyrecoveringverifiedtranscript ratherthanrerunningnativecases.
+Correctedcandidate18be35079d71a67a8e601ec80638327ffa165b3c5792c6f8c3d5e32e73e7d398
+passes256/256actualselector/getter/glyphA tests. Exacttargetforegroundmaskonly;
+all20title/1280000pixels,nativeinventory/score/Tab,andDOS11regressions PASS.
+Previous475+4+62/fullintro receiptskeepec19identity;doNOTrelabelthem18be.
+
+NextF69 original20page/footer tests PASS actual5816/2798/275e/276c/26ea/25dc/
+3660,onlyBIOSrawinput/textsink. No sound91f6=0;pagecounter4. Enter/Escape and
+controller11-asEnter accepted;Space,letter,arrow,F1,Tab,CtrlS,CtrlPignored.
+Viewerflushesinput via25b6,pagewaitdoesnot. Nativeec19actualauthoredswordviewer
+closesonletterA contrarytooriginal;panelpixels/cachecleanupstillcorrect.
+Receipttext-page-native-before/summary.json explicitlyhasretained_modalfalse.
+ExistingnativechapelSpaceack receiptsarepre-correctionbehavior,notoriginalpaging
+qualification. Need separate exactpage/footer wait;F60pauseordinary-key semantics
+mustremainunchanged. F69productioncorrectionnotyetbuilt. WP6acceptancepending.

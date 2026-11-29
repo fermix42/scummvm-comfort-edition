@@ -160,6 +160,8 @@ static byte charAttrib_CGA_Conversion[] = {
 };
 
 void TextMgr::charAttrib_Set(byte foreground, byte background) {
+	// Original $599a/$59d0 keeps only the low four selector bits.
+	if (_vm->isKQ2AtariST10()) foreground &= 0x0f;
 	_textAttrib.foreground = foreground;
 	_textAttrib.background = calculateTextBackground(background);
 

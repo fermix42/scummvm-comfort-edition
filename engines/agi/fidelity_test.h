@@ -426,7 +426,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			} owner(*this, localText);
 			localText.configureScreen(0); localText.promptDisable(); localText.charPos_Set(6, 7);
 			_gfx->clear(3, 4); _gfx->clearDisplay(5);
-			byte color[] = {14};
+			byte color[] = {byte(CETestCLI::intField(entry, "value", 14))};
 			_opCodes[mode == 0 ? 0x53 : mode == 1 ? 0x54 : 0x55].functionPtr(&_game, this, color);
 			Array<byte> pixels; _gfx->saveDisplay(pixels);
 			JSONArray rows;
@@ -444,6 +444,11 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			result["color"] = new JSONValue((long long)localText.charAttrib_GetForeground());
 			result["visual"] = new JSONValue(fixturePlaneRLE(*_gfx, false));
 			result["priority"] = new JSONValue(fixturePlaneRLE(*_gfx, true));
+			if (mode == 0) {
+				localText.displayText("A"); _gfx->saveDisplay(pixels);
+				byte ink = 0; for (byte pixel : pixels) ink = MAX<byte>(ink, pixel);
+				result["glyph_ink_color"] = new JSONValue((long long)ink);
+			}
 			results.push_back(new JSONValue(result)); continue;
 		}
 		if (kind == "object_preview") {
