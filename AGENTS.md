@@ -1,5 +1,16 @@
 # Codex Notes
 
+## Permanent CE engineering standards
+
+Every session, agent and delegated task must read and follow
+[CE development standards](doc/ce-development/STANDARDS.md). Use upstream coding,
+formatting, naming, portability and subsystem commit conventions. Run the documented
+changed-line check before committing; review rules that tools cannot prove.
+Keep cleanup coherent and preserve compatibility. CE permits AI-assisted and
+autonomous work with truthful provenance. Follow the workspace publication policy;
+keep private research and paths out of public updates. All existing instructions
+below remain in force.
+
 ## Building ScummVM
 
 This local checkout is intentionally not built from the ambient shell `PATH`.
