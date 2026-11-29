@@ -15,7 +15,7 @@ The application interface uses the shared Macintosh window/menu facilities,
 resource-backed fonts and normal script command dispatch. It supports window
 movement, modal decorations and text editing without replacing game logic.
 
-The three targets keep framework autosave disabled. SQ3 uses manual slots 0–99
+The three targets keep framework autosave disabled. SQ3 uses manual slots 0â€“99
 and the shared CE chooser. Hoyle setup/preference operations remain separate
 from gameplay snapshots. See the [save-slot policy](ce-test-cli/SAVE-SLOT-POLICY.md).
 Other SCI platforms retain their existing interfaces and behavior.
