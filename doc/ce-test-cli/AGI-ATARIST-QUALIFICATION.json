@@ -45,14 +45,14 @@
     {
       "id": 5,
       "issue": 300,
-      "status": "Open",
-      "remaining": "All issue scope not explicitly qualified remains outstanding"
+      "status": "Qualified",
+      "remaining": "No known unresolved functional WP5 contract;finite evidence and host boundaries in AGI-ATARIST-WP5-ACCEPTANCE.json. Parent/final owner acceptance remains open."
     },
     {
       "id": 6,
       "issue": 301,
-      "status": "Open",
-      "remaining": "All issue scope not explicitly qualified remains outstanding"
+      "status": "Qualified",
+      "remaining": "No known unresolved functional WP6 contract;finite evidence and host boundaries in AGI-ATARIST-WP6-ACCEPTANCE.json. Parent/final owner acceptance remains open."
     },
     {
       "id": 7,
@@ -2690,6 +2690,62 @@
         "Raw palette indices compared;physical TOS font/country/BIOS timing separate",
         "Previous475+4+62/fullintro regressions retain ec19 identity;not relabeled as18be"
       ]
+    },
+{
+      "id": "F69",
+      "contract": "Console page/footer acknowledgement classes and retained modal keyboard history",
+      "work_package": 6,
+      "original_status": "Verified dynamic",
+      "ce_status": "Verified bounded original/native UI equivalence",
+      "original_addresses": [
+        "5816 consolepage",
+        "2798 viewerfooter",
+        "275e/276c Return-Escape filter",
+        "26ea/25dc/3660 translated input",
+        "25b6 footer inputflush"
+      ],
+      "original_capture": {
+        "cases": 20,
+        "coverage": "Two actualwait callers xEnter/Escape/equals/Space/letter/arrow/F1/Tab/CtrlS/CtrlP;Up updates8708=1 whileinput8581=0",
+        "limitations": [
+          "Only3e96 BIOS rawkeys/textsink;pageinitialized4lines,sound91f6=0;physicalraster/timer/audio boundaries separate",
+          "Footer keys arrive after actual25b6 flush;pagequeuepreserved"
+        ]
+      },
+      "compiled_before": {
+        "executable_sha256": "ec19e8910faa36b64c8ca174edb80b5b82a5c0f63b4a4b8f449a15775b260b85",
+        "effect": "Actual authored sword viewer closesforletterA;existingconsole Spaceack was pre-correctionbehavior"
+      },
+      "intermediate": {
+        "executable_sha256": "06b10d89dbb47f09ec5623ba00fbedd1411072e097dad77aea72877d85508ec4",
+        "effect": "All10ignoredkeys retainviewer,butignoredUp leaveskeyboardhistory0 vsoriginal1;input0 preserved"
+      },
+      "compiled_after": {
+        "executable_sha256": "8a9015fdf9ff35e97d4d63ac4d325e68adb63d3def0d70e599e70e59f7e60ad0",
+        "viewer_phases": 2,
+        "coverage": "Tenignoredkeycontexts eachwithEnter/Escape return,panelpixels/cachecleanup;Up history1/input0,postmodalUp history0/input0. ChapelSpaceignored/Enterack/completeecho. Original/nativefixedraster13240sampleszero differences"
+      },
+      "correction": "Separate exact page/footer Return-Escape wait preservespagequeue and flushesfooterinput;ordinarypausekeepsany-text-key behavior. Modal getKeypress retainsqualified direction-togglehistory without publishing movement or changingmouseflags/rawalias. Logical digit input in native text/number dialogs remains an explicit host adapter.",
+      "evidence": [
+        "Private text-page-original-history/original.json",
+        "Private text-page-native-before/summary.json",
+        "Private text-page-native-filter-only/summary.json",
+        "Private text-page-native-after-enter/summary.json",
+        "Private text-page-native-after-escape/summary.json",
+        "Private text-page-fullsystem-raster/summary.json"
+      ],
+      "regressions": [
+        "384HAVE.KEY and384disabled-service predicates usingcached exact-schema originalcaptures",
+        "192inputdrain;10pause;activecenteredjoystick/heldfire",
+        "Native chapelSpaceignored/Enterack,parser,CEkeys/autosave/slot0/coldrestore,modernchooser",
+        "Fullunskippedintro/YM;bell/save2.929154636s;DOS11",
+        "475CxxTest debug/release+4CE+62Snatcher"
+      ],
+      "limitations": [
+        "Representative modal history/lifecycle usesindependentlyqualified F39 keyboard toggle;not every physicalarrival cadence",
+        "FirstHAVE.KEY cache guard rejected an older missing-value2 schema before nativeexecution;exact-schema cached capture passes384,guard retained",
+        "Non-EnglishTOSfonts,unsafeoriginal memory andobsoletehardware differences remain explicitnative boundaries"
+      ]
     }
   ],
   "contracts": [
@@ -5287,9 +5343,9 @@
     },
     {
       "name": "picture visual plane",
-      "original_status": "Inferred",
-      "ce_status": "Unsupported",
-      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
+      "original_status": "Verified static and dynamic within supported target",
+      "ce_status": "Verified equivalent within qualified WP5 contracts",
+      "disposition": "Current functional acceptance is qualified by WP5 matrix;explicit finite/native host boundaries retained.",
       "limitations": [
         "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
@@ -5297,15 +5353,14 @@
       "established_bounded_evidence": [
         "101 clear-and-draw resources, full visual/priority planes /5429760 total pixels; 01e2ec42349"
       ],
-      "remaining_qualification": [
-        "Overlay, scene reconstruction and display publication"
-      ]
+      "remaining_qualification": [],
+      "current_acceptance": "F06/F12/F13/F15/F29-F32/F41-F42/F55-F56 and14-row WP5 acceptance"
     },
     {
       "name": "picture priority plane",
-      "original_status": "Inferred",
-      "ce_status": "Unsupported",
-      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
+      "original_status": "Verified static and dynamic within supported target",
+      "ce_status": "Verified equivalent within qualified WP5 contracts",
+      "disposition": "Current functional acceptance is qualified by WP5 matrix;explicit finite/native host boundaries retained.",
       "limitations": [
         "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
@@ -5314,15 +5369,14 @@
         "101 clear-and-draw resources, full visual/priority planes /5429760 total pixels; 01e2ec42349",
         "F12 control-priority blitter writes /10240 cases"
       ],
-      "remaining_qualification": [
-        "Picture overlay, full actor collision/control interactions"
-      ]
+      "remaining_qualification": [],
+      "current_acceptance": "F12/F36/F41/F55-F56 andfullpicture/control/terrain matrices"
     },
     {
       "name": "view decode/mirror",
-      "original_status": "Inferred",
-      "ce_status": "Unsupported",
-      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
+      "original_status": "Verified static and dynamic within supported target",
+      "ce_status": "Verified equivalent within qualified WP5 contracts",
+      "disposition": "Current functional acceptance is qualified by WP5 matrix;explicit finite/native host boundaries retained.",
       "limitations": [
         "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
@@ -5332,15 +5386,14 @@
         "F09 clipping /1512 cases; f30c1483eba",
         "F13 all cel-header flags /1024 cases; ba1436368a4"
       ],
-      "remaining_qualification": [
-        "Full animated integration, resource ownership/lifetime, outside tested clipping contexts"
-      ]
+      "remaining_qualification": [],
+      "current_acceptance": "All186views/946cels,1024mirrorflags,allactualshapes andWP5 acceptance"
     },
     {
       "name": "sprite composition/restoration",
-      "original_status": "Inferred",
-      "ce_status": "Unsupported",
-      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
+      "original_status": "Verified static and dynamic within supported target",
+      "ce_status": "Verified equivalent within qualified WP5 contracts",
+      "disposition": "Current functional acceptance is qualified by WP5 matrix;explicit finite/native host boundaries retained.",
       "limitations": [
         "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
@@ -5349,10 +5402,8 @@
         "F12 individual priority/transparency/hidden behavior /10240 cases; 12b6c984034",
         "Two-cel overlap and whole-plane reverse restoration /4032 cases; cfc15933ba7"
       ],
-      "remaining_qualification": [
-        "F15 signed sorting correction under verification",
-        "Live list filtering, static/update interaction, larger animated overlaps and publication"
-      ]
+      "remaining_qualification": [],
+      "current_acceptance": "Complete frames/sorting/overlap/control/aliasbackups/staticredraw;WP5 acceptance"
     },
     {
       "name": "motion/collision",
@@ -5398,9 +5449,9 @@
     },
     {
       "name": "keyboard/controllers/joystick",
-      "original_status": "Inferred",
-      "ce_status": "Unsupported",
-      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
+      "original_status": "Verified static and dynamic within supported target",
+      "ce_status": "Verified equivalent within qualified WP6 contracts",
+      "disposition": "Current functional acceptance is qualified by WP6 matrix;explicit finite/native host boundaries retained.",
       "limitations": [
         "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
@@ -5411,15 +5462,14 @@
         "Controller slots0..19 boolean states; isolated handlers only",
         "F21/F22:768 queued-event/NOT/disabled-service predicates; original relocated and text-relative; native skip/full intro and CE key/save regressions pass"
       ],
-      "remaining_qualification": [
-        "Original event types, buffering, consumption, controllers, joystick and have-key semantics"
-      ]
+      "remaining_qualification": [],
+      "current_acceptance": "F20-F22/F39/F46/F50/F58-F62/F67/F69 and18-row WP6 acceptance"
     },
     {
       "name": "text/font/UI",
-      "original_status": "Inferred",
-      "ce_status": "Unsupported",
-      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
+      "original_status": "Verified static and dynamic within supported target",
+      "ce_status": "Verified equivalent within qualified WP6 contracts",
+      "disposition": "Current functional acceptance is qualified by WP6 matrix;explicit finite/native host boundaries retained.",
       "limitations": [
         "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
@@ -5431,9 +5481,8 @@
         "F18 full1077-entry character streams3231 plus dictionary substitution16218 cases",
         "Native chapel page hold and complete open-door command echo PASS"
       ],
-      "remaining_qualification": [
-        "Character rasterization/control codes, full pagination, alternate command window, input editor boundaries and pathological formatter cases"
-      ]
+      "remaining_qualification": [],
+      "current_acceptance": "F16-F18/F46/F59-F66/F68-F69;actual original/native UIraster,alltitle/views and18-row acceptance"
     },
     {
       "name": "timers/cadence",

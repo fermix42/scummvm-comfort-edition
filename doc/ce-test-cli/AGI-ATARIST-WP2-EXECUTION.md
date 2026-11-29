@@ -1,5 +1,17 @@
 # Atari ST continuous execution checkpoint
 
+## Current state: WP6 accepted; remaining packages continue
+
+WP2/WP3/WP5/WP6/WP8 Qualified. WP1/WP4/WP7/WP9 remain open.
+F69 tested candidate SHA256
+8a9015fdf9ff35e97d4d63ac4d325e68adb63d3def0d70e599e70e59f7e60ad0.
+Eighteen-row WP6 acceptance and F69 records are appended below. All native/build/
+unit sessions are terminal. Commit owned F69 files, close301/update34 with exact
+readbacks, then continue VM/timing/infrastructure/final integration automatically.
+No owner install/release/push. Detection experimental; parent34 remains open.
+Historical checkpoint sections below preserve prior stages and superseded gaps.
+
+
 ## Latest F63 inventory/status verified; commit and tracking next
 
 HEAD46776c9a72a F61/F62, GitHub301comment7247826910 +301/34 bodies exactreadback.
@@ -1163,3 +1175,35 @@ Receipttext-page-native-before/summary.json explicitlyhasretained_modalfalse.
 ExistingnativechapelSpaceack receiptsarepre-correctionbehavior,notoriginalpaging
 qualification. Need separate exactpage/footer wait;F60pauseordinary-key semantics
 mustremainunchanged. F69productioncorrectionnotyetbuilt. WP6acceptancepending.
+
+
+## WP6 acceptance qualified after F69 page/modal input correction
+
+F69 finalcandidate8a9015fdf9ff35e97d4d63ac4d325e68adb63d3def0d70e599e70e59f7e60ad0
+passesactualEnter/Escapeviewerphases,each10ignoredkeys,panelpixels/cachecleanup,
+ignoredUp history1/input0 andpostmodalUp history0/input0. Original20actual5816/
+2798/275e/276c/26ea/25dc/3660cases,only3e96BIOSsink/rawkeys. Originalpagequeue
+preserved;footerflushes25b6;Enter/Escape/fire-asEnteraccepted,ordinarykeysignored.
+Baselineec19letterA wronglyclosedviewer. Intermediate06b10filterspassbutmodalUp
+history0contradictsoriginal1;finaldequeue/modalreader update retainsonly8708,
+not8581movement,mouseflags orraw252alias. Nativelogicaldigitdialogs stayadapted.
+F60pauseany-textkeysemanticsremainseparateand10cases PASS. Nativechapel nowchecks
+Spaceignored thenEnterack;priorSpaceackreceiptsarehistoricalpre-correctiondata.
+Cachedoriginal vsfreshnativepanel+console13240samples PASS samefinal8a90hash.
+Allsame8a90:384HAVEKEY+384disabledpredicates,192inputdrain,10pause,activecentered
+joystick/heldfire,parser,chapel/fullcommand-echo,CEkeys/autosave/slot0/coldrestore,
+modernchooser,DOS11,fullintro/YM,bell/save2.929154636s,475CxxTestdebug/release+4CE+
+62Snatcher PASS. Strictcacheguardrejectsfirstoldermissingvalue2capture before
+nativeexecution;exactschemacachedfinal-stablecapture384PASS;guardretained.
+
+Eighteen-row AGI-ATARIST-WP6-ACCEPTANCE.json isQualified. Fontscopeisqualified
+optionalEnglishbitmap plusdocumentedCEarrow;fallbacknotclaimedglyphidentical.
+Physicalkeyboard/gamepadarrival/countryfont/TOSvectors/analogdeadzone areexplicit
+nativehostboundaries. NumericEscape safelykeepsdestinationunderownerexplicit
+safe-nativeinstruction;nooriginalstalevalueclaim. WP5workpackage/4graphics
+subsystem classifications were staleOpen/Unsupported despitecompletedmatrix and
+closedissue;reconciled withprioractualevidence. WP6input/textsubsystems nowpointto
+acceptancematrix. WP2/WP3/WP5/WP6/WP8qualified;remainingWP1/WP4/WP7/WP9 continue.
+Parent34openforowneracceptance,detectionexperimental,rawresources/screensprivate,
+ownerpathsunchanged,no push/release. CommitF69 ownedsource/tools/docs,thenclose301
+andupdate34withreadback;continueVM/timing/infrastructure/finalintegration.

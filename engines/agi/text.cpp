@@ -429,7 +429,7 @@ void TextMgr::printV1WrappedText(const char *line) {
 	while (*line && !_vm->shouldQuit()) {
 		if (pageLines == 4) {
 			drawV1Text(false);
-			_vm->waitAnyKey();
+			_vm->waitST10TextPage(false);
 			clearV1Text();
 			pageLines = 0;
 		}
@@ -444,7 +444,7 @@ void TextMgr::printV1WrappedText(const char *line) {
 	// its last row. Otherwise drawing the prompt silently loses line 1.
 	if (_promptEnabled && pageLines == 4 && !_vm->shouldQuit()) {
 		drawV1Text(false);
-		_vm->waitAnyKey();
+		_vm->waitST10TextPage(false);
 	}
 	drawV1Text(_promptEnabled);
 }
@@ -461,7 +461,7 @@ void TextMgr::showObjectDescriptionST10(const char *description) {
 	// Keep the footer in the same paginated stream: it must not silently
 	// push an unread description line out of the four-row console.
 	printV1WrappedText(wrapped.c_str());
-	_vm->waitAnyKey();
+	_vm->waitST10TextPage(true);
 #ifdef USE_TTS
 	_vm->stopTextToSpeech();
 #endif

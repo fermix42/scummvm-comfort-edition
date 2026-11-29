@@ -1,0 +1,136 @@
+{
+  "schema": "ce-agi-atarist-wp6-acceptance/1",
+  "issue": 301,
+  "parent": 34,
+  "scope": "Audited originalST1.0 functional input/controllers/text/UI within native CE host boundaries",
+  "status": "Qualified",
+  "contracts": [
+    {
+      "id": "WP6-01",
+      "requirement": "Identity and provenance",
+      "status": "Qualified",
+      "evidence": "Original7b3921...;exact executable hashes,immutable private receipts and current issue readbacks",
+      "limitations": "Only auditedST1.0;no extrapolation to laterST revisions"
+    },
+    {
+      "id": "WP6-02",
+      "requirement": "Keyboard translation and direction history",
+      "status": "Qualified",
+      "evidence": "F39 576mapped direction comparisons;F62 keyboard modes16cases;independent normal input latch and keyboard8708",
+      "limitations": "Normalized host layout;physical IKBD cadence/country mapping not replicated"
+    },
+    {
+      "id": "WP6-03",
+      "requirement": "Event queue,repeat and service order",
+      "status": "Qualified",
+      "evidence": "F21/F22 384each;F50 192enabled/disabled/multiple/repeated events;F47 actualVM reentry",
+      "limitations": "Finite already-polled host queue;host repeat arrival timing adapter"
+    },
+    {
+      "id": "WP6-04",
+      "requirement": "Eight-way movement and joystick",
+      "status": "Qualified",
+      "evidence": "F67 32packet/64service/192boundaries,26nativecontexts,heldfire andsafeopposites",
+      "limitations": "Standard host leftstick/Dpad/A,8192deadzone,focusstop;no manual physicaldevice configuration acceptance"
+    },
+    {
+      "id": "WP6-05",
+      "requirement": "Built-in controllers and owner shortcuts",
+      "status": "Qualified",
+      "evidence": "F20restart;F58sound;F59cancel/recall;F60pause;F61prompt;F62mode;fulloriginalUI tour",
+      "limitations": "F2/F5/F7/F9 owner shortcuts;automatic hostjoystick replaces CtrlJ hardware installation"
+    },
+    {
+      "id": "WP6-06",
+      "requirement": "Normal prompt/editor capacity",
+      "status": "Qualified",
+      "evidence": "F46 original79character limit,9nativephases;F59 recall/cancel;full original physical prompt tour",
+      "limitations": "Logical host text adapter,not every BIOS repeat interval"
+    },
+    {
+      "id": "WP6-07",
+      "requirement": "Custom prompt and keyboard-mode lifecycle",
+      "status": "Qualified",
+      "evidence": "F61sixoriginal/compiledcases,prefixcapacity29,Esc/backspace;F62raw253mode16cases andwarm/coldnative save lifecycle",
+      "limitations": "Prefixoutsidepayload surviveswarm session,colddefaults>;modeinsidepayload restores"
+    },
+    {
+      "id": "WP6-08",
+      "requirement": "Original font and rendering",
+      "status": "Qualified",
+      "evidence": "Original selectedEnglish8x8 bitmap identified;255compiledglyphs;F66 actual20titlecalls/1280000pixels;original/nativeviewer13240samples",
+      "limitations": "Optional supplied font required for measuredbitmap;fallbacknotclaimedglyphidentical;CEarrow0x1a exception;no universalTOS/country claim"
+    },
+    {
+      "id": "WP6-09",
+      "requirement": "Text attributes and palette",
+      "status": "Qualified",
+      "evidence": "F06all16palette entries;F65textmode/graphics/clear;F68all256operands/nativerenderedglyphink",
+      "limitations": "Pixel/index normalization,not hardwareRGB"
+    },
+    {
+      "id": "WP6-10",
+      "requirement": "Message substitutions and wrapping",
+      "status": "Qualified",
+      "evidence": "F16/F17/F18 complete1077message/3231streams plus16218dictionarysubstitutionstreams",
+      "limitations": "Originalsource-aware ordinaryprint;unsafe terminalpercent/nonadvancingrewinds andinvalidmessagepointers bounded safely"
+    },
+    {
+      "id": "WP6-11",
+      "requirement": "Positioned text display",
+      "status": "Qualified",
+      "evidence": "F66 all20actualdisplay sites,fullnativepixels,cursor/colorpreservation;originalf4c usesprintf4c52",
+      "limitations": "Allactualstringsfitcolumns;arbitrary unsafeprintf arguments excluded"
+    },
+    {
+      "id": "WP6-12",
+      "requirement": "Text screen,graphics and console clearing",
+      "status": "Qualified",
+      "evidence": "F65 sixoriginaldisplaymode transitions,threenativecommandcomparisons;fullplanes,rowcolors,cursors",
+      "limitations": "Detached prompt/status fixture;actualUI restoration separately toured"
+    },
+    {
+      "id": "WP6-13",
+      "requirement": "Page/footer acknowledgement and modal history",
+      "status": "Qualified",
+      "evidence": "F69original20page/footercases;nativeEnter/Escape x10ignoredkeys/history/postmodalrepeat PASS;chapelSpaceignored/Enterack PASS",
+      "limitations": "Enter/Escape/fire-asEnter;pauseordinarykeys separate;queuedpageinput vs flushedviewerfooter"
+    },
+    {
+      "id": "WP6-14",
+      "requirement": "Status and inventory",
+      "status": "Qualified",
+      "evidence": "F54all85actualobjectnames/locations;F63 12originalUIcases,actualnativeempty/Sword/Trident/score17;settledoriginalSTXempty/owned/Tab tour",
+      "limitations": "Display-only,not later itemselection;overfull synthetic rows safelyclipped"
+    },
+    {
+      "id": "WP6-15",
+      "requirement": "Object preview and resource ownership",
+      "status": "Qualified",
+      "evidence": "F64all36views/72freshcachedrendering phases;F69actualnativeEnter/Escape/keyhistory/panel/cache tests;13240original/native raster samples match",
+      "limitations": "OriginalcachedCPUresourceI/O separate;nativefreshcachecleanup tested;deterministictemporaryflags"
+    },
+    {
+      "id": "WP6-16",
+      "requirement": "Numeric and informational dialogs",
+      "status": "Qualified",
+      "evidence": "F04 15acceptednumericcases,authorednativeget/set/showflag;actualoriginalIKBDgetobject50 andnativeSword route",
+      "limitations": "Native logicaldigitdialog adapter;Esc preservesdestination instead of stale originalcaller-stack consumption"
+    },
+    {
+      "id": "WP6-17",
+      "requirement": "Persistence and CE user interface",
+      "status": "Qualified",
+      "evidence": "WP8sixteen-rowacceptance,F39/F62history/mode saves,CEkeys/slot0/autosave/coldrestore andmodernchooser tests",
+      "limitations": "Native portable saveformats;originalSTsave interoperability excluded;ownerpaths untouched"
+    },
+    {
+      "id": "WP6-18",
+      "requirement": "Final regressions and tracking",
+      "status": "Qualified",
+      "evidence": "Final8a90 nativeviewer/console/pause/192queue/384+384HAVEKEY/joystick/parser/save/modernchooser/DOS11/fullintro/YM/bell2.92915s/475debug-release+4CE+62Snatcher PASS;tracking updated aftercommit",
+      "limitations": "Parent34staysopen,experimental detection;no install/release/push"
+    }
+  ],
+  "qualification_executable_sha256": "8a9015fdf9ff35e97d4d63ac4d325e68adb63d3def0d70e599e70e59f7e60ad0"
+}

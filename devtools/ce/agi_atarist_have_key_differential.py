@@ -117,19 +117,26 @@ def main():
     ap.add_argument('--exe',type=Path)
     ap.add_argument('--original-only',action='store_true')
     ap.add_argument('--disabled-service',action='store_true')
+    ap.add_argument('--reuse-original',type=Path)
     args=ap.parse_args()
     args.artifacts.mkdir(parents=True,exist_ok=False)
     prg=args.interpreter.read_bytes()
     assert hashlib.sha256(prg).hexdigest()==IDENTITY
     cases=[dict(kind='have_key',resource=n,value=v, value2=int(args.disabled_service)) for n in range(8) for v in (0,1,128,255)]
-    expected=capture(prg,cases)
-    # Actual load base independently observed in the full-system original run.
-    relocated=capture(prg,cases,0x1b018)
-    assert relocated == expected, 'HAVE.KEY changed at observed original load base'
-    (args.artifacts/'original.json').write_text(json.dumps(dict(cases=cases,flows=expected,
-        original_interpreter_sha256=IDENTITY,
-        relocated_base=0x1b018, relocation_equivalent=True,
-        stubbed_helpers=['joystick hardware fetch3510','keyboard hardware fetch3660']),indent=2)+'\n',encoding='utf-8')
+    if args.reuse_original:
+        original=json.loads(args.reuse_original.read_text())
+        assert original['original_interpreter_sha256']==IDENTITY and original['cases']==cases
+        assert original['relocated_base']==0x1b018 and original['relocation_equivalent']
+        expected=original['flows']
+    else:
+        expected=capture(prg,cases)
+        # Actual load base independently observed in the full-system original run.
+        relocated=capture(prg,cases,0x1b018)
+        assert relocated == expected, 'HAVE.KEY changed at observed original load base'
+        original=dict(cases=cases,flows=expected,original_interpreter_sha256=IDENTITY,
+            relocated_base=0x1b018,relocation_equivalent=True,
+            stubbed_helpers=['joystick hardware fetch3510','keyboard hardware fetch3660'])
+    (args.artifacts/'original.json').write_text(json.dumps(original,indent=2)+'\n',encoding='utf-8')
     if args.original_only:
         print(json.dumps(dict(original_predicates=sum(map(len,expected)),samples=expected[:5])))
         return

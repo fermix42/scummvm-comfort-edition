@@ -751,6 +751,8 @@ private:
 	bool _st10JoystickActive = false;
 	bool _st10JoystickFire = false;
 	void queueST10JoystickDirection();
+	bool _st10ModalKeyRead = false;
+	void updateST10ModalDirection(uint16 key);
 	bool _st10SoundToggleReady = true; // Original $9007 controller17 repeat latch.
 	bool _st10PromptCancelReady = true; // Original $9004 controller14.
 	bool _st10PromptRecallReady = true; // Original $9005 controller15.
@@ -994,6 +996,7 @@ public:
 
 	int waitKey();
 	int waitAnyKey();
+	int waitST10TextPage(bool clearInput);
 	void waitAnyKeyOrFinishedSound();
 
 	void nonBlockingText_IsShown();

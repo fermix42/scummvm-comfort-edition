@@ -12,7 +12,7 @@ engine/audio are paused;
 the live dictionary is copied. It requires an initialized silent engine. No
 arbitrary opcode/program, object/variable index, path or persistent state write
 is accepted. Unknown fixture kinds, out-of-byte numeric values and parser input
-over 38 bytes are rejected. These are isolated contract tests, not live-state
+over the edition limit (79 bytes for this ST revision, 38 for other V1 editions) are rejected. These are isolated contract tests, not live-state
 editing or full subsystem integration qualification.
 
 `room_entry` exercises the production coordinate helper, not the whole room
@@ -56,8 +56,9 @@ display, indirect assignment and inventory acquisition with normal key events.
 `agi_atarist_numeric_oracle.py`; no CE source formula supplies the expectations.
 Numeric input capacity is three characters (the original capacity four includes
 the terminator), with ASCII-space skipping and decimal-prefix byte conversion.
-Escape's stale-stack behavior is explicitly unqualified; CE leaves the variable
-unchanged and this difference remains pending owner acceptance.
+Escape's original stale-stack result is not reproduced; CE leaves the variable
+unchanged under the owner's explicit safe-native handling instruction. This is
+a documented intentional difference, not a claim about an original safe value.
 
 `devtools/ce/agi_atarist_differential.py` executes original M68000 cases and
 compares them with that compiled endpoint. It records executable identities,
@@ -1196,3 +1197,35 @@ Receipttext-page-native-before/summary.json explicitlyhasretained_modalfalse.
 ExistingnativechapelSpaceack receiptsarepre-correctionbehavior,notoriginalpaging
 qualification. Need separate exactpage/footer wait;F60pauseordinary-key semantics
 mustremainunchanged. F69productioncorrectionnotyetbuilt. WP6acceptancepending.
+
+
+## WP6 acceptance qualified after F69 page/modal input correction
+
+F69 finalcandidate8a9015fdf9ff35e97d4d63ac4d325e68adb63d3def0d70e599e70e59f7e60ad0
+passesactualEnter/Escapeviewerphases,each10ignoredkeys,panelpixels/cachecleanup,
+ignoredUp history1/input0 andpostmodalUp history0/input0. Original20actual5816/
+2798/275e/276c/26ea/25dc/3660cases,only3e96BIOSsink/rawkeys. Originalpagequeue
+preserved;footerflushes25b6;Enter/Escape/fire-asEnteraccepted,ordinarykeysignored.
+Baselineec19letterA wronglyclosedviewer. Intermediate06b10filterspassbutmodalUp
+history0contradictsoriginal1;finaldequeue/modalreader update retainsonly8708,
+not8581movement,mouseflags orraw252alias. Nativelogicaldigitdialogs stayadapted.
+F60pauseany-textkeysemanticsremainseparateand10cases PASS. Nativechapel nowchecks
+Spaceignored thenEnterack;priorSpaceackreceiptsarehistoricalpre-correctiondata.
+Cachedoriginal vsfreshnativepanel+console13240samples PASS samefinal8a90hash.
+Allsame8a90:384HAVEKEY+384disabledpredicates,192inputdrain,10pause,activecentered
+joystick/heldfire,parser,chapel/fullcommand-echo,CEkeys/autosave/slot0/coldrestore,
+modernchooser,DOS11,fullintro/YM,bell/save2.929154636s,475CxxTestdebug/release+4CE+
+62Snatcher PASS. Strictcacheguardrejectsfirstoldermissingvalue2capture before
+nativeexecution;exactschemacachedfinal-stablecapture384PASS;guardretained.
+
+Eighteen-row AGI-ATARIST-WP6-ACCEPTANCE.json isQualified. Fontscopeisqualified
+optionalEnglishbitmap plusdocumentedCEarrow;fallbacknotclaimedglyphidentical.
+Physicalkeyboard/gamepadarrival/countryfont/TOSvectors/analogdeadzone areexplicit
+nativehostboundaries. NumericEscape safelykeepsdestinationunderownerexplicit
+safe-nativeinstruction;nooriginalstalevalueclaim. WP5workpackage/4graphics
+subsystem classifications were staleOpen/Unsupported despitecompletedmatrix and
+closedissue;reconciled withprioractualevidence. WP6input/textsubsystems nowpointto
+acceptancematrix. WP2/WP3/WP5/WP6/WP8qualified;remainingWP1/WP4/WP7/WP9 continue.
+Parent34openforowneracceptance,detectionexperimental,rawresources/screensprivate,
+ownerpathsunchanged,no push/release. CommitF69 ownedsource/tools/docs,thenclose301
+andupdate34withreadback;continueVM/timing/infrastructure/finalintegration.

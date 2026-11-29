@@ -63,6 +63,9 @@ def main():
         assert page.crop((0, 168, 320, 200)).tobytes() == held.crop((0, 168, 320, 200)).tobytes()
         assert state(c)['cycles_completed'] == first['cycles_completed'], 'Page advanced without acknowledgement'
         key(c, 32, 32)
+        time.sleep(.2)
+        assert state(c)['cycles_completed'] == first['cycles_completed'], 'Original text pages ignore Space'
+        key(c, 13, 13)
         wait_for(c, lambda s: s['cycles_completed'] > first['cycles_completed'])
         shots['acknowledged'], final = capture(c, run / 'screenshots')
         assert page.crop((0, 168, 320, 200)).tobytes() != final.crop((0, 168, 320, 200)).tobytes()
