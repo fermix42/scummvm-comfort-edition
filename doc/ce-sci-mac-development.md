@@ -1,0 +1,73 @@
+# Early Macintosh SCI development status
+
+This is a local development candidate for Macintosh Hoyle I, Hoyle II and
+Space Quest III. Compatibility flags remain unchanged. The issue tracker is
+[#305](https://github.com/fermix42/scummvm-comfort-edition/issues/305).
+
+## Implementation
+
+Hoyle I now selects a coherent SCI0-late interpreter profile in the old-resource
+detection path. Existing kernel-family, graphics-feature and audio-generation
+selection follow that profile. Legitimate SCI01 selection is preserved.
+
+The 480x300 graphics path keeps script coordinates at 320x200. Pixel queries,
+port bounds, transition clears and saved visual/priority/control rectangles use
+the corresponding coordinate spaces. Views distinguish script-sized images
+from images already supplied at physical resolution. Vector lines clip their
+script endpoints before scaling and keep their complete footprint inside the
+physical maps.
+
+Color mode continues to report sixteen colors. The `macintoshbw` render mode
+adds a dedicated two-color 480x300 path for the three targets. It reads required
+patterns from the installed game's resources, handles monochrome picture/view
+color mappings and reports two colors to scripts. It requires the game's
+interpreter resource fork; unsupported or ambiguous pattern resources produce
+an explicit error. No game pattern assets are included in CE source.
+
+Automatic early Macintosh audio selection prefers the Mac0 software
+synthesizer. Explicit user choices are preserved. The opt-in native test
+controller can record mixer output inside its owned profile and inspect bounded
+audio, graphics, text and gameplay observations.
+
+## Bounded verification
+
+The required Release build passes with zero warnings and errors. Compiled
+component checks cover coordinate queries, blackout rectangles, saved maps,
+both view-resolution paths, monochrome resource handling and guarded line
+bounds. Tests use synthetic fixtures and actual CE method bodies; these are
+distinct from full-engine gameplay tests.
+
+Native checks cover:
+
+- Complete selected kernel-name tables for both Macintosh Hoyle games.
+- Sixteen-color and two-color display dimensions and color-count agreement.
+- Hoyle I Klondike, Crazy Eights and Hearts deals; Hoyle II Klondike and Golf,
+  including stock draws and a Golf score change.
+- Native menus, dialogs, keyboard text entry and mouse selection.
+- Hoyle I Save Setup and Hoyle II deck, table-background and difficulty settings
+  across cold launches, using their existing preference formats.
+- SQ3 movement, LOOK text, a real manual save, matching stationary actor state
+  after cold restore, restart and unchanged existing save files.
+- Mac0 selection, recorded synthesized output, sound switching and pause/resume.
+- Strict storage contracts and isolated launch/Unicode/relocation boundaries.
+- DOS, Amiga and Atari ST SCI0 controls, a legitimate DOS SCI01 control and a
+  later Macintosh SCI control, with version inspection, rendering and clean quit.
+
+The native adapter's map checks compare script reads with independently mapped
+physical reads without modifying game state. Its actor and text histories do
+not prove that an animation or dialog is currently active.
+
+## Acceptance limits
+
+These are representative automated scenarios, not complete playthroughs or a
+claim that every Graph operation, audio controller or Macintosh variant has
+been qualified. Reference-dependent SQ3 input acceptance remains open. Final
+presentation and listening review also remain. The later Macintosh native
+control exercised its available 320x200 path; separate component checks cover
+the shared 2x saved-map path.
+
+Use `devtools/ce/test_sci_profile.py`, `test_sci_mac_cels.py`,
+`test_sci_mac_bits.py`, `test_sci_mac_lines.py`, `test_sci_mac_mono.py` and
+`test_sci_mac_audio.py` for focused regression checks. Native scenarios require
+separate owned test profiles and installed game data. Detailed research and
+validation artifacts are retained privately.
