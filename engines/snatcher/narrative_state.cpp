@@ -414,8 +414,8 @@ bool decodeNarrativeState(const NativeSaveSection &section, const std::string &d
 		next.scenarioStamps.push_back(reader.get(8));
 	next.status = RuntimeStatus(reader.get(1));
 	unsigned flags = unsigned(reader.get(1));
-	if (flags > (bytes[4] == 1 ? 7 : bytes[4] == 2 ? 15
-												   : 31)) {
+	if (flags > (bytes[4] == 1 ? 7u : bytes[4] == 2 ? 15u
+													: 31u)) {
 		error = "narrative payload flags";
 		return false;
 	}

@@ -972,7 +972,7 @@ bool FmPlayer::step(FmSynthSink &synth, std::vector<FmDrumEvent> &drums, std::st
 		}
 		if (!t.active)
 			continue;
-		if (index < 6 && (hold || (_warmup && ((index & 1) == (_warmup & 1)))))
+		if (index < 6 && (hold || (_warmup && ((index & 1u) == (_warmup & 1u)))))
 			continue;
 		if (index >= 8 && hold)
 			continue;

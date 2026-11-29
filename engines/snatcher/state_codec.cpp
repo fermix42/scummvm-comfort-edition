@@ -136,7 +136,7 @@ bool encodeIndexed(const NativeSaveEnvelope &save, const std::string &disc, cons
 	size_t total = 80 + 20 * sections.size() + 4;
 	unsigned previous = 0, mandatory = 0;
 	for (auto s : sections) {
-		if (s->id <= previous || !supportedSection(s->id, s->version) || s->bytes.size() > sectionLimit(s->id, true) || s->bytes.size() > kSaveMaxBytes - total) {
+		if (unsigned(s->id) <= previous || !supportedSection(s->id, s->version) || s->bytes.size() > sectionLimit(s->id, true) || s->bytes.size() > kSaveMaxBytes - total) {
 			error = "Invalid indexed save section/schema";
 			return false;
 		}
