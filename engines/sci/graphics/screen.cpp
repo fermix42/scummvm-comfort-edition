@@ -409,22 +409,19 @@ void GfxScreen::vectorPutLinePixel(int16 x, int16 y, byte drawMask, byte color, 
 
 // Special 480x300 Mac putPixel for vector line drawing, also draws an additional pixel below the actual one
 void GfxScreen::vectorPutLinePixel480x300(int16 x, int16 y, byte drawMask, byte color, byte priority, byte control) {
-	int offset = y * _width + x;
-
-	if (drawMask & GFX_SCREEN_MASK_VISUAL) {
-		// also set pixel below actual pixel
-		_visualScreen[offset] = color;
-		_visualScreen[offset + _width] = color;
-		_displayScreen[offset] = color;
-		_displayScreen[offset + _displayWidth] = color;
-	}
-	if (drawMask & GFX_SCREEN_MASK_PRIORITY) {
-		_priorityScreen[offset] = priority;
-		_priorityScreen[offset + _width] = priority;
-	}
-	if (drawMask & GFX_SCREEN_MASK_CONTROL) {
-		_controlScreen[offset] = control;
-		_controlScreen[offset + _width] = control;
+	if (x < 0 || x >= _width || y < 0 || y >= _height)
+		return;
+	// The line footprint includes the pixel below, clipped to the maps.
+	for (int row = y; row <= y + 1 && row < _height; ++row) {
+		const int offset = row * _width + x;
+		if (drawMask & GFX_SCREEN_MASK_VISUAL) {
+			_visualScreen[offset] = color;
+			_displayScreen[row * _displayWidth + x] = color;
+		}
+		if (drawMask & GFX_SCREEN_MASK_PRIORITY)
+			_priorityScreen[offset] = priority;
+		if (drawMask & GFX_SCREEN_MASK_CONTROL)
+			_controlScreen[offset] = control;
 	}
 }
 
@@ -464,8 +461,10 @@ byte GfxScreen::vectorIsFillMatch(int16 x, int16 y, byte screenMask, byte checkF
  * with flood fill, due to small difference in the Bresenham logic.
  */
 void GfxScreen::drawLine(Common::Point startPoint, Common::Point endPoint, byte color, byte priority, byte control) {
-	int16 maxWidth = _width - 1;
-	int16 maxHeight = _height - 1;
+	// Macintosh line coordinates are expanded below; clip their script-space
+	// endpoints before converting them to physical map coordinates.
+	int16 maxWidth = (_upscaledHires == GFX_SCREEN_UPSCALED_480x300 ? _scriptWidth : _width) - 1;
+	int16 maxHeight = (_upscaledHires == GFX_SCREEN_UPSCALED_480x300 ? _scriptHeight : _height) - 1;
 	// we need to clip values here, lsl3 room 620 background picture draws a line from 0, 199 t 320, 199
 	//  otherwise we would get heap corruption.
 	int16 left = CLIP<int16>(startPoint.x, 0, maxWidth);
