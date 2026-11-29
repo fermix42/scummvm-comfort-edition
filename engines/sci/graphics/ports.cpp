@@ -511,7 +511,7 @@ void GfxPorts::drawWindow(Window *pWnd) {
 					_paint16->fillRect(r, GFX_SCREEN_MASK_VISUAL, 8); // grey titlebar for SCI0
 				else
 					_paint16->fillRect(r, GFX_SCREEN_MASK_VISUAL, 0); // black titlebar for SCI01+
-				if (!pWnd->title.empty()) {
+				if (!pWnd->title.empty() && !getMacSci0Gui()) {
 					int16 oldcolor = getPort()->penClr;
 					penColor(_screen->getColorWhite());
 					_text16->Box(pWnd->title.c_str(), true, r, SCI_TEXT16_ALIGNMENT_CENTER, 0);
@@ -530,11 +530,13 @@ void GfxPorts::drawWindow(Window *pWnd) {
 			_paint16->fillRect(r, GFX_SCREEN_MASK_VISUAL, pWnd->backClr);
 
 		_paint16->bitsShow(pWnd->dims);
-		if (getMacSci0Gui() && !(wndStyle & (SCI_WINDOWMGR_STYLE_NOFRAME | SCI_WINDOWMGR_STYLE_USER))) {
-			Common::Rect rect = pWnd->dims;
-			rect.translate(_wmgrPort->left, _wmgrPort->top);
-			getMacSci0Gui()->setDialog(pWnd->id, rect, pWnd->title);
-		}
+	}
+	if (getMacSci0Gui()) {
+		Common::Rect rect = pWnd->dims;
+		rect.translate(_wmgrPort->left, _wmgrPort->top);
+		getMacSci0Gui()->setDialog(pWnd->id, rect, pWnd->title,
+			!(wndStyle & (SCI_WINDOWMGR_STYLE_NOFRAME | SCI_WINDOWMGR_STYLE_USER)),
+			!(wndStyle & SCI_WINDOWMGR_STYLE_TRANSPARENT));
 	}
 	setPort(oldport);
 }

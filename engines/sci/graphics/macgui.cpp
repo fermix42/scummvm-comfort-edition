@@ -107,12 +107,14 @@ void MacSci0Gui::draw() {
 		const Graphics::Font *font = _wm->_fontMan->getFont(Graphics::MacFont(Graphics::kMacFontSystem, 12));
 		font->drawString(&_presentation, _status, status.left, status.top, status.width(), _wm->_colorBlack);
 	}
-	for (const auto &decoration : _decorations) {
+	auto drawDecoration = [&](const Decoration &decoration) {
+		if (!decoration.decorate)
+			return;
 		Common::Rect rect = decoration.rect;
 		const Common::Point origin = contentOrigin();
 		rect.translate(origin.x, origin.y);
 		if (!Common::Rect(kWidth, kHeight).contains(rect))
-			continue;
+			return;
 		// Preserve VM content and hit rectangles; replace the generic border.
 		_presentation.frameRect(rect, _wm->_colorWhite);
 		Graphics::MacPlotData plot(&_presentation, nullptr, &_wm->getPatterns(), Graphics::kPatternSolid, 0, 0, Common::Point(1,1), _wm->_colorWhite);
@@ -127,7 +129,35 @@ void MacSci0Gui::draw() {
 			title.grow(-1);
 			_presentation.fillRect(title, _wm->_colorBlack);
 			const Graphics::Font *font = _wm->_fontMan->getFont(Graphics::MacFont(Graphics::kMacFontSystem, 12));
+			if (font->getStringWidth(decoration.title) > title.width())
+				font = _wm->_fontMan->getFont(Graphics::MacFont(Graphics::kMacFontSystem, 9));
 			font->drawString(&_presentation, decoration.title, title.left, title.top, title.width(), _wm->_colorWhite, Graphics::kTextAlignCenter);
+		}
+	};
+	// SCI has already composited script windows into the game surface. Apply
+	// each window's native decorations in stacking order, retaining foreground
+	// content over background decorations, including script-drawn/user windows.
+	// Otherwise an inventory frame/button is painted over its item description.
+	for (uint i = 0; i < _decorations.size(); ++i) {
+		const Decoration &window = _decorations[i];
+		if (window.button)
+			continue;
+		drawDecoration(window);
+		for (const auto &control : _decorations)
+			if (control.button && control.port == window.port)
+				drawDecoration(control);
+		for (uint j = i + 1; j < _decorations.size(); ++j) {
+			const Decoration &above = _decorations[j];
+			if (above.button || !above.opaque)
+				continue;
+			Common::Rect rect = above.rect;
+			rect.clip(Common::Rect(480, 300));
+			if (rect.isEmpty())
+				continue;
+			const Graphics::ManagedSurface *content = _window->getWindowSurface();
+			const Common::Point origin = contentOrigin();
+			_presentation.copyRectToSurface(content->getBasePtr(rect.left, rect.top), content->pitch,
+				rect.left + origin.x, rect.top + origin.y, rect.width(), rect.height());
 		}
 	}
 	_menu->draw(&_presentation, true);
@@ -201,7 +231,7 @@ void MacSci0Gui::setEditState(uint16 port, bool text, bool selection, bool paste
 	_editUndo = undo;
 	bool modal = false;
 	for (const auto &decoration : _decorations)
-		modal |= !decoration.button;
+		modal |= !decoration.button && decoration.port >= PORTS_FIRSTSCRIPTWINDOWID;
 	for (int i = 0; i < _menu->numberOfMenus(); ++i)
 		_menu->getMenuItem(i)->enabled = !modal || (port && i == _editMenu - 1);
 	if (!_editMenu || _editMenu > _menu->numberOfMenus())
@@ -236,9 +266,9 @@ void MacSci0Gui::setEditBounds(const Common::Rect &rect) {
 	_editBounds = macDialogRect(rect);
 }
 
-void MacSci0Gui::setDialog(uint16 id, const Common::Rect &rect, const Common::String &title) {
+void MacSci0Gui::setDialog(uint16 id, const Common::Rect &rect, const Common::String &title, bool decorate, bool opaque) {
 	removeDialog(id);
-	_decorations.push_back(Decoration { id, macDialogRect(rect), title, false, false });
+	_decorations.push_back(Decoration { id, macDialogRect(rect), title, false, false, decorate, opaque });
 	setEditState(_editPort, _editText, _editSelection, _editPaste, _editUndo);
 	draw();
 }
@@ -253,7 +283,7 @@ void MacSci0Gui::setButton(uint16 port, const Common::Rect &rect, bool selected)
 		}
 	}
 	if (_decorations.size() < 256)
-		_decorations.push_back(Decoration { port, physical, Common::String(), true, selected });
+		_decorations.push_back(Decoration { port, physical, Common::String(), true, selected, true, false });
 	draw();
 }
 
@@ -264,6 +294,16 @@ void MacSci0Gui::removeDialog(uint16 id) {
 		if (_decorations[i - 1].port == id)
 			_decorations.remove_at(i - 1);
 	setEditState(_editPort, _editText, _editSelection, _editPaste, _editUndo);
+}
+
+void MacSci0Gui::clearDialogs() {
+	// Keep the permanent picture window as the base decoration layer. It is
+	// not a modal script window, and survives SCI restore/restart with its port.
+	for (uint i = _decorations.size(); i > 0; --i)
+		if (_decorations[i - 1].button || _decorations[i - 1].port >= PORTS_FIRSTSCRIPTWINDOWID)
+			_decorations.remove_at(i - 1);
+	setEditState(0, false, false, _editPaste, false);
+	_editCommand.clear();
 }
 
 uint16 MacSci0Gui::takeCommand() {
@@ -298,7 +338,7 @@ bool MacSci0Gui::processEvent(Common::Event &event) {
 	if (event.type == Common::EVENT_MOUSEMOVE || event.type == Common::EVENT_LBUTTONDOWN || event.type == Common::EVENT_LBUTTONUP) {
 		if (_trackingWindow || !_window->getInnerDimensions().contains(event.mouse)) {
 			for (const auto &decoration : _decorations)
-				if (!decoration.button)
+				if (!decoration.button && decoration.port >= PORTS_FIRSTSCRIPTWINDOWID)
 					return true;
 			if (event.type == Common::EVENT_LBUTTONDOWN)
 				_trackingWindow = true;
@@ -327,7 +367,7 @@ bool MacSci0Gui::keyboardMenu(Common::Event &event) {
 			return true;
 		}
 		for (const auto &decoration : _decorations)
-			if (!decoration.button)
+			if (!decoration.button && decoration.port >= PORTS_FIRSTSCRIPTWINDOWID)
 				return false;
 		_keyboardMenu = 0;
 		_keyboardItem = -1;

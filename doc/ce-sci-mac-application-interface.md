@@ -57,6 +57,15 @@ fresh owned root for real-input menu, credits, dragging and keyboard checks.
 `test_sci_hoyle_gameplay.py` observes the game content independently of its
 surrounding frame. Both tools retain evidence under the supplied test root.
 
+SQ3 item descriptions also exercise nested script-drawn windows. The compositor
+tracks their opaque bounds even when they have no native decoration, so a
+background window's frame and buttons cannot cover foreground content. Native
+titles are drawn once, with a smaller face for narrow windows.
+`test_sci_mac_inventory.py` copies a supplied early-game save into its isolated
+profile and checks inventory, item description, return, OK and preserved saves.
+Its image check detects the background title bar crossing the description;
+successful command dispatch or text-history inspection alone is insufficient.
+
 The final Release candidate passed all six game/color-mode interface cases,
 game-specific menu commands, actual Edit menu operations and mouse selection,
 card deals and stock draws, SQ3 parser/movement/lifecycle, preferences and cold

@@ -92,6 +92,9 @@ is a short review of the accepted implementation, not an exhaustive playthrough.
 - **SQ3:** finish the opening sequence, walk, LOOK and open inventory. Save to
   an unused manual slot, quit/relaunch and restore; verify position and inventory.
   Pause/resume sound, restart and confirm the saved game remains available.
+- Select an inventory item, read and dismiss its description, then close
+  inventory with OK. Check that background titles/buttons do not overlap the
+  description and that returning to inventory restores its frame and controls.
 - Check that closing dialogs restores the background, text is legible and placed
   appropriately, familiar music/effects are recognizable, and no stuck sound or
   shutdown hang appears.

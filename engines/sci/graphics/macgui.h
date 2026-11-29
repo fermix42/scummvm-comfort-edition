@@ -35,10 +35,10 @@ public:
 	Common::Point contentOrigin() const;
 	Common::Point mouseToContent(Common::Point pos) const;
 	Common::JSONValue *testCLIState() const;
-	void setDialog(uint16 id, const Common::Rect &rect, const Common::String &title);
+	void setDialog(uint16 id, const Common::Rect &rect, const Common::String &title, bool decorate, bool opaque);
 	void setButton(uint16 port, const Common::Rect &rect, bool selected);
 	void removeDialog(uint16 id);
-	void clearDialogs() { _decorations.clear(); setEditState(0, false, false, _editPaste, false); _editCommand.clear(); }
+	void clearDialogs();
 	void setEditState(uint16 port, bool text, bool selection, bool paste, bool undo);
 	Common::String takeEditCommand();
 	void setEditBounds(const Common::Rect &rect);
@@ -76,6 +76,8 @@ private:
 		Common::String title;
 		bool button;
 		bool selected;
+		bool decorate;
+		bool opaque;
 	};
 	Common::Array<Decoration> _decorations;
 };
