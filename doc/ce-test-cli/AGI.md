@@ -980,5 +980,44 @@ handling remain host boundaries. No universal raw-key or cycle-perfect claim.
 
 Same combined candidate passes prompt8,input192,F58 active/muted bell controls,
 parser,chapel,CE keys/autosave/slot0/cold saves,modern chooser,DOS11,bell/save-load
-2.93515258s and475debug/release+4CE+62Snatcher. Full unskipped intro remains running
-at this source checkpoint; its eventual receipt retains this exact hash.
+2.93515258s and475debug/release+4CE+62Snatcher. Full unskipped intro/hat/YM also PASS on this exact hash.
+
+
+## F61/F62 custom prompt and keyboard mode
+
+`agi_atarist_custom_prompt.py` executes original controller19/2cda/2af8/2362/
+4c52/cursor routines;2738 supplies logical dialog keys and570a is the character
+sink. Six cases establish empty/normal prompt,29-character capacity (30 includes
+NUL),35-character truncation,backspace and unchanged-on-Escape. Adjacent256 raw
+variables remain unchanged. Native Ctrl-P previously opened no dialog. Native
+string editing now matches all6 through actual key events; console drawing,
+command echo and row reservation use the runtime prefix plus space.
+--lifecycle-only verifies that warm restore retains the current preference while
+a new process defaults to > and does not import the saved session's prefix.
+Original8467 is outside saved game payload; this is distinct from raw253 below.
+Native sequential cancellation preserves currentAC rather than resetting to the
+independently initialized original >; the unchanged-value relation is explicit.
+Prefix-only1f54720a852cd52b12d798ee37b018bdff05de321692c5a046dcfc4cb71a7751
+passes6 and lifecycle; final combined candidate below also passes both.
+
+`agi_atarist_keyboard_mode.py` executes original69de/25dc/3660/373c/2bd4/2d1c/
+4c52 with only console BIOS and570a sinks. Sixteen cases cover canonical initial
+mode0/1,toggle0/1,digits8/5,lettera andUp. Raw8582 is numeric variable253;
+controller18 XOR1 must operate on that byte,not a separate Boolean. Normal8
+changes both direction latches to1; baseline1f547... remains0/0. Missing new
+read-only mode/text diagnostics in that baseline are not counted as defect proof.
+Corrected postqueue Ctrl-T toggles raw253,prints its state,and uses an independent
+repeat latch. Normal numeric directions feed the previously qualified latch path;
+0/5 are consumed without direction change (original sentinel9 discards them).
+Nonzero debug mode permits numeric command text. Native normalized navigation/
+numpad diagonal mappings remain framework input adaptations; native modal string
+editing accepts logical text/numeric input. This is not raw TOS keyboard-layout
+or noncanonical-byte permutation qualification. Raw253 remains part of native
+variable/save representation; custom prefix does not.
+
+Combined candidate
+`a2dea2ed809b906439312cd5076b9078062626b3425a846742c6af20ff4c77fd`
+passes mode16,prefix6+warm/cold preference,prompt8,pause10,input192,F58 active/
+muted bell controls,parser,chapel,CE keys/autosave/slot0/coldsaves,modern chooser,
+DOS11,full unskipped intro/hat/YM,bell/save-load2.93426047s and475debug/release+
+4CE+62Snatcher. Inventory/status/UI reconciliation continues; WP6 remains open.

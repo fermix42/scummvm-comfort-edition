@@ -551,6 +551,15 @@ bool AgiEngine::handleController(uint16 key) {
 		}
 	}
 
+	if (isKQ2AtariST10() && !_game.vars[253] && key >= '0' && key <= '9') {
+		// Original normal table $7c5e consumes numeric directions before
+		// text editing; 0/5 are discarded sentinel9, not a stop command.
+		if (key == '0' || key == '5') return true;
+		const uint16 numeric[] = {0, AGI_KEY_DOWN_LEFT, AGI_KEY_DOWN, AGI_KEY_DOWN_RIGHT,
+			AGI_KEY_LEFT, 0, AGI_KEY_RIGHT, AGI_KEY_UP_LEFT, AGI_KEY_UP, AGI_KEY_UP_RIGHT};
+		key = numeric[key - '0'];
+	}
+
 	for (uint16 curMapping = 0; curMapping < MAX_CONTROLLER_KEYMAPPINGS; curMapping++) {
 		if (_game.controllerKeyMapping[curMapping].keycode == key) {
 			debugC(3, kDebugLevelInput, "event %d: key press", _game.controllerKeyMapping[curMapping].controllerSlot);
@@ -712,7 +721,8 @@ int AgiEngine::waitAnyKey() {
 			// Original $26ea accepts text, Escape and controller11 ('=' as
 			// Enter), discarding directions and other controller events.
 			if (key == '=') key = AGI_KEY_ENTER;
-			else if (key > 0xff || key == 9 || key == 20 || key == 19 ||
+			else if ((!_game.vars[253] && key >= '0' && key <= '9') ||
+				key > 0xff || key == 9 || key == 20 || key == 19 ||
 				key == 16 || key == 5 || key == 3 || key == 10) key = 0;
 		}
 		if (key)

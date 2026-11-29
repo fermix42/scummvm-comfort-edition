@@ -1,5 +1,127 @@
 # Atari ST continuous execution checkpoint
 
+## Latest F61/F62 verified and all regressions complete; commit next
+
+Combinedruntime/keyboard-mode.exe SHA
+a2dea2ed809b906439312cd5076b9078062626b3425a846742c6af20ff4c77fd.
+All16mode cases,6prefix+warm/coldpreference,8prompt,10pause,192input,F58builtin,
+parser,chapel,keys/autosave/slot0/coldsaves,modern,DOS11,fullintro/hat/YM,
+bell/save2.93426047s,475debug/release+4CE+62Snatcher PASS. Allsessions terminal.
+F61/F62ledger+AGI.md updated. Commitowned engineagi.cpp/agi.h/cycle/keyboard/
+fidelity/text.cpp/text.h + custom_prompt.py/keyboard_mode.py +docs. Keepnew
+inventory_ui.py UNTRACKED fornextcontract. ThenGitHub301/34 milestone exactreadback.
+F59/F60source95340277b64 GitHub301comment7247654041 verified; same87b9allpass.
+WP2/WP3/WP5/WP8completed,remainingpackagescontinue,detectionexperimental.
+
+F63next inventory/status genuineoriginalandnative gap:
+Newuntrackedagi_atarist_inventory_ui.py actual67a4 content/format/owned249loop/
+25dc/3660Tabwait, with explicit graphicsboundary1bc0/1bb8,599acolor,58bacursor,
+570acharactersink and3e96BIOS. Syntheticthree-entrydecodedtable,12cases:
+ownednone vsalpha+gamma (beta248excluded),score0/17,max185,Tabalone orEnter/F1
+thenTab. R/inventory-ui-original/original.json. Actualstrings/positions:
+row0col12 Your score is N;row1col10 out of a possible185;row5col11 You are
+carrying:;ownedrow7col0/20;emptyrow7col16 nothing;row24col4 Press TAB to return
+to the game. Real85resource data alreadyF54; no newpixel/resourceclaim.
+NativebaselineR/inventory-ui-baseline/summary.json a2de...:Tabopensstatus,
+EnterWRONGLYcloses (cycles5/4->8/8), screenshot00001 visuallyonly'nothing'
+andPressanykey;titleinvisible,score/maxabsent. OriginalwaitacceptsONLYTab,
+notgenericwaitAnyKey (whichnowcorrectlyignoresTabforotherdialogs). Needtarget-
+specificinventoryinnerloop/keyPressTabonly;latency/timercontinue,nomutation.
+Rootcauseinvisibleheading cmdStatus passeszerooperandpointertocmdTextScreen,
+whichV1readsparameter0 ascolor; mustexplicitlypasscolor9 for exactST peroriginal599a.
+Thenexactinventorydrawscore/max/title+items+Tabnotice using9fg/0bg and original
+finitepositions. Othereditionsunchanged. ExactST mustnotuse laterSTATUS_SELECTS_ITEMS
+orwrite selected-itemvar; originaldisplayonly. getPlayerInventoryalreadyfilters249
+correctly; nativearraylayoutcurrentlyrow2/rightaligned, targetmayrow7/cols0,20.
+Addreadonlyinventorydiagnostic from actualdrawn_array (id/name/row/col +score/max),
+exposeonlywhileinnerloopinventory. Nativeintegrationempty thenauthoreddebuggetobject3
+andsetflag6=17, compareactualslot3nameagainstF54originalresource. KeyEnter/F1ignored,
+Tabreturns,inventory/scorelocationsunchanged. Take/view screenshotafterfix toverify
+visibleinfo; no exhaustive UIraster/cycle equality. Do noteditbeforeF61/F62commit.
+No morebuild/unit processes currentlylive. Preserveunrelateddirty/ownerpaths.
+
+## Current F61 six cases pass; F62 keyboard mode building
+
+F61 runtime/custom-prompt.exe SHA1f54720a852cd52b12d798ee37b018bdff05de321692c5a046dcfc4cb71a7751
+passes6/6 cachedoriginal customprompt nativekeycases. No broaderregressionsyet;
+combineF61/F62productioninput/consolechanges oncecorecomparisonsverified.
+F61source/toolalluncommitted onHEAD95340277b64 (F59/F60 verified/tracked).
+F59/F60fullintroalsoPASS now;ledger/AGI.md pendingintroreplacedwithPASSuncommitted.
+
+F62 original16canonicalcases captured R/keyboard-mode-original/original.json,
+newuntrackedagi_atarist_keyboard_mode.py. Actual69de/25dc/3660/373c/2bd4/2d1c/
+4c52,onlyconsoleBIOS and570acharactersink. Initialmode0/1, toggle0/1,
+key8/5/a/Up =>rawmode,directiontwolatches,textbuffer. Baselineon1f547...
+keyboard-mode-baseline MISMATCHfirstcase:originalkey8=>direction1/1, native0/0;
+mode/textdiagnosticsabsentnotdefectproof, directionmismatchisproof.
+Sourceuncommittednewfix: controller18 service after19 XORraw_game.vars[253],
+printmode,state st_keyboard_debug rawbyte +st_prompt_input readonly. Repeatlatch
+_st10KeyboardToggleReady, fidelitybacks6latches. Normalmode0handleController
+mapsdigits1/2/3/4/6/7/8/9 intoexistingnormalizeddirectionpath;consume0/5 without
+change asoriginalsentinel9discard. Debugmodeanynonzero allowsnumerictext.
+ExistingnormalizedHome/numpadkeysremainframeworkadapter(notrawhardwareequality).
+waitAnyKey alsoignoresnormalmode numericdirections, consistentoriginal26ea;
+modalStringEdit logicaltext remainsnativeadapter (numericdialogs preserved).
+BUILD15415ACTIVE R/build-keyboard-mode.log; noengineeditsuntilterminal.
+Then copyruntime/keyboard-mode.exe andrun16nativefreshprocesscases withcached
+original; toolalsoassertsmodeconsolemessageaftertoggle. Inspectdifferencesbeforeclaim.
+ThenF61six/F59eight/F60ten/F58builtin,input192,parser,console,saves,modern,DOS,
+fullintro/bell,broadproductionregressions oncecombinedcandidate. Addprefixlifecycle
+checkcurrentprefixpersistswarmrestore/newprocessdefaults'>' ifneeded;original
+8467outsidepayload,253INSIDEpayload (doNOTconfuse). Preserveexacttestedhashes.
+
+NextremainingWP6status/inventory/showobj/textscreenfunctionalintegration,
+keyboard/joystick/displayhostadapterdispositions thenfiniteacceptance. No arbitrary
+newrawaliaspermutations: canonicalmode0/1 sufficientnormalUI; fullrawvariable
+VM storage alreadyF45. Raw253keptbyte/XOR ratherthanbool toavoidaliasloss.
+No subagents; ownerpaths/release/detectionunchanged. Continueallremainingpackages.
+
+## Current F61 custom prompt building; F59/F60 complete and tracked
+
+F59/F60source95340277b64a46401a8f31843349e7305860658d. Same87b93... fullintro
+nowPASS too. GitHub301comment7247654041 and301/302/34 milestonebodies exact
+readbacks. Ledger+AGI.md replacedpendingintro withPASS (uncommitteddocupdate).
+Allpreviousregressionbuildsessions terminal.
+
+F61 uncommitted production:TextMgr private_st10Prompt Stringdefault'>',
+readPromptST10(stringEdit29,Enterchangesprefix,Escpreserves),readonlygetter;
+agi.cpp state.st_prompt; agi.h _st10PromptChangeReady bool; enabledpostqueue
+controller19 callsreadPromptST10 withlatch; fidelitybacks5latches. ExactST
+promptdraw/enteredcommandecho/rowreservation nowprefix+space, otherV1default'>'.
+Prefixnotserialized (original8467outsidepayload). Newtoolagi_atarist_custom_prompt.py
+untrackedoriginal6+nativeharness. Baseline2b6df...noCtrlPdialogMISMATCHfirstcase.
+Original6values empty/Royal/29x/35x->29x/ABbackspaceC->AC/Escunchanged'>'.
+BUILD95313ACTIVE R/build-custom-prompt.log; noengineeditsuntilterminal.
+Nextcopyruntime/custom-prompt.exe, run6cachedoriginal nativekeys; cancellation
+usesunchanged-currentprefixrelation. Thenapplicabledefaultparser/F59/F60/F58,
+console/keys/saves/modern/DOS/fullintro/bell/broad becauseconsoleprefixproduction
+changed. CanbatchnextdemonstratedUIbehavior beforefinalproductionregressions
+ifavoidsduplicateruns,butkeepcoreoriginal-versuscompiled resultsdistinct.
+
+Important nextF62 keyboardDEBUGmode sourcefinding (notimplemented/capturedyet):
+CtrlTcontroller18 original2d1c..2d7e XOR1 at8582. 8582==rawv253 (8485+253)!
+Use existing_game.vars[253],NOTseparatebool, preservefullbyte XOR andsavealias.
+Normalmode0 table7c5e mapsdigits1/2/3/4/6/7/8/9 toSW/S/SE/W/E/NW/N/NE;
+0/5 produce9 sentinel and25dc26be DISCARDS (notstop). Debugmode anynonzero
+uses7c3a cardinal+Home/PageUp/End/PageDown, allowingtopdigittext. Hostalready
+normalizesdiagonalnumpad/navigation, retaindocumentedframeworkmappingratherthan
+hardwareexactmatrix. NativehandleController currentlydigitsalwaysprompttext,
+CtrlTonlysetscontroller18withoutservice. Needactualoriginalmode/toggle+native
+baseline beforefix; tablealoneisnotcompiledproof. OriginalF39explicitlycompares
+normalizedlogicaldirections,notphysicaltopdigitmapping. ModalnativeStringEdit
+acceptingdigitsisframeworkinputadaptation; doNOTbreakdebugnumeric/descriptionUI.
+Futurepostqueuecontroller18 after19 prints Keyboard is in/not in debug mode.,
+XORraw253,independent9008repeatlatch. ProposednormalhandleControllerdigitmap
+feeds existingdirectiontogglepath;consume0/5withoutchange. Readonlyst_keyboard_debug
+canexposeraw253. Needkeepfullrawvariablealiasbehavior (F45coreprograms).
+
+CtrlJcontroller13 isphysicaljoystickinstall33f6,nothelp. Hardwarehookinstallation
+isnativeinputadapterdifference likeWP8init.disk; doNOTemulateTOSinterruptvectors.
+RemainingWP6inventory/status/showobj/textscreen functionalnativeintegration and
+explicit UI/display/keyboardadapters thenfiniteacceptance; WP7timing/PCM/pause
+reconciliation;WP4stalerowsreconcilewithactualVMevidence;WP1/WP9finalintegration.
+Usercontinuousassignmentrequirescontinuing,notstopatmilestones.
+
 ## Latest F59/F60 bounded checks pass; final intro active
 
 Combinedcandidate runtime/pause-controls.exe SHA

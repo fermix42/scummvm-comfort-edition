@@ -377,6 +377,20 @@ uint16 AgiEngine::processAGIEvents() {
 				_game.controllerOccurred[17] = false;
 				_st10SoundToggleReady = false;
 			}
+			if (!_game.controllerOccurred[19]) _st10PromptChangeReady = true;
+			else if (_st10PromptChangeReady) {
+				_st10PromptChangeReady = false;
+				_text->readPromptST10();
+			}
+			if (!_game.controllerOccurred[18]) _st10KeyboardToggleReady = true;
+			else if (_st10KeyboardToggleReady) {
+				// Original $8582 is raw v253, including noncanonical byte values.
+				_game.vars[253] ^= 1;
+				const char *message = _game.vars[253] ? "Keyboard is in debug mode." : "Keyboard is not in debug mode.";
+				testCLIRecordSystemPrint(message);
+				_text->printV1Text(message);
+				_st10KeyboardToggleReady = false;
+			}
 		}
 
 	} else {

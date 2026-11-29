@@ -447,6 +447,23 @@ void TextMgr::printV1WrappedText(const char *line) {
 	drawV1Text(_promptEnabled);
 }
 
+void TextMgr::readPromptST10() {
+	const bool hadPrompt = _promptEnabled;
+	promptDisable();
+	_vm->testCLIRecordSystemPrint("New prompt:");
+	printV1Text("New prompt:");
+	_vm->cycleInnerLoopActive(CYCLE_INNERLOOP_GETSTRING);
+	stringSet("");
+	// Original $2cda passes capacity30 to $2af8, including the terminator.
+	stringEdit(29);
+	if (stringWasEntered()) {
+		_st10Prompt = (const char *)_inputString;
+		if (_v1TextLineCount) _v1TextLines[_v1TextLineCount - 1] += _st10Prompt;
+	}
+	_promptEnabled = hadPrompt;
+	promptRedraw();
+}
+
 bool TextMgr::readNumberST10(const char *leadIn) {
 	const bool hadPrompt = _promptEnabled;
 	promptDisable();
@@ -927,7 +944,7 @@ void TextMgr::promptKeyPress(uint16 newKey) {
 			_vm->_words->parseUsingDictionary((char *)&_prompt);
 
 			if (_vm->getVersion() < 0x2000)
-				appendV1TextLine(Common::String("> ") + (char *)_prompt);
+				appendV1TextLine((_vm->isKQ2AtariST10() ? _st10Prompt : Common::String(">")) + " " + (char *)_prompt);
 			_promptCursorPos = 0;
 			_prompt[0] = 0;
 			if (_vm->isKQ2AtariST10() && !_vm->_words->getUnknownAtariWord().empty()) {
@@ -1057,7 +1074,7 @@ void TextMgr::clearV1Text() {
 
 void TextMgr::drawV1Text(bool showPrompt) {
 	showPrompt = showPrompt && !_optionCommandPromptWindow;
-	const int promptRows = showPrompt && _vm->isKQ2AtariST10() ? (3 + _promptCursorPos + FONT_COLUMN_CHARACTERS - 1) / FONT_COLUMN_CHARACTERS : 1;
+	const int promptRows = showPrompt && _vm->isKQ2AtariST10() ? (int(_st10Prompt.size()) + 2 + _promptCursorPos + FONT_COLUMN_CHARACTERS - 1) / FONT_COLUMN_CHARACTERS : 1;
 	const int maxLines = showPrompt ? 4 - promptRows : 4;
 	while (_v1TextLineCount > maxLines) {
 		for (int i = 1; i < _v1TextLineCount; ++i)
@@ -1078,7 +1095,8 @@ void TextMgr::drawV1Text(bool showPrompt) {
 		// backspace over the last character of the history we just drew.
 		_inputEditEnabled = true;
 		charPos_Set(_promptRow, 0);
-		displayText("> ");
+		displayText((_vm->isKQ2AtariST10() ? _st10Prompt : Common::String(">")).c_str());
+		displayText(" ");
 		displayText((char *)_prompt);
 		inputEditOff();
 	}

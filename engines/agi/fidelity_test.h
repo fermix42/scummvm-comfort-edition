@@ -85,7 +85,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		bool &latch; bool saved;
 		RestoreBuiltinLatch(bool &value) : latch(value), saved(value) {}
 		~RestoreBuiltinLatch() { latch = saved; }
-	} restoreBuiltinLatch(_st10SoundToggleReady), restoreCancelLatch(_st10PromptCancelReady), restoreRecallLatch(_st10PromptRecallReady), restorePauseLatch(_st10PauseReady);
+	} restoreBuiltinLatch(_st10SoundToggleReady), restoreCancelLatch(_st10PromptCancelReady), restoreRecallLatch(_st10PromptRecallReady), restorePauseLatch(_st10PauseReady), restorePromptChangeLatch(_st10PromptChangeReady), restoreKeyboardToggleLatch(_st10KeyboardToggleReady);
 	struct RestoreVariables {
 		AgiGame &game;
 		byte vars[MAX_VARS], flags[MAX_FLAGS];

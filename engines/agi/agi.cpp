@@ -134,6 +134,9 @@ Common::JSONValue *AgiEngine::testCLIState() {
 	state["print_serial"] = new JSONValue((long long)_testCLIPrintSerial);
 	if (isKQ2AtariST10()) {
 		state["st_rng_seed"] = new JSONValue((long long)_stRandom.state());
+		state["st_prompt"] = new JSONValue(_text ? _text->getPromptST10() : Common::String(">"));
+		state["st_prompt_input"] = new JSONValue(_text ? Common::String((const char *)_text->_prompt) : Common::String());
+		state["st_keyboard_debug"] = new JSONValue((long long)_game.vars[253]);
 		state["st_input_direction"] = new JSONValue((long long)_st10Direction);
 		state["st_key_direction"] = new JSONValue((long long)_st10KeyDirection);
 		JSONArray block;

@@ -83,6 +83,7 @@ private:
 	SystemUI *_systemUI;
 	Common::String _v1TextLines[4];
 	uint8 _v1TextLineCount = 0;
+	Common::String _st10Prompt = ">"; // Original $8467, outside the saved game payload.
 	void appendV1TextLine(const Common::String &line);
 	void drawV1Text(bool showPrompt);
 	void printV1WrappedText(const char *text);
@@ -138,6 +139,8 @@ public:
 	void printAt(int16 textNr, int16 textPos_Row, int16 textPos_Column, int16 text_Width);
 	void print(int16 textNr);
 	void printV1Text(const char *text);
+	void readPromptST10();
+	const Common::String &getPromptST10() const { return _st10Prompt; }
 	bool readNumberST10(const char *leadIn);
 
 	bool messageBox(const char *textPtr);

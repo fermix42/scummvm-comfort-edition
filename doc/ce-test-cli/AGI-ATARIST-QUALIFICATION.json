@@ -2252,7 +2252,7 @@
       },
       "compiled_after": {
         "executable_sha256": "87b93c8feb20d0933dbd4c62b8e8bf839b85c63c7627876932f5d14770f5522d",
-        "regressions": "Same-hash prompt8,pause10,input192,builtin sound,parser,chapel,saves/shortcuts/autosave/slot0/coldrestore,modernchooser,DOS11,bell/save2.93515258s PASS;475debug/release+4CE+62Snatcher PASS; fullintro pending at commit checkpoint.",
+        "regressions": "Same-hash prompt8,pause10,input192,builtin sound,parser,chapel,saves/shortcuts/autosave/slot0/coldrestore,modernchooser,DOS11,bell/save2.93515258s PASS;475debug/release+4CE+62Snatcher PASS; full unskipped intro/hat/YM PASS on the same hash.",
         "cases": 8,
         "mismatches": 0,
         "earlier_prompt_only_candidate": "2b6df44624bdd5a410d7747cfe790357241d95e21fd76b9c2c34c674f5de2c16"
@@ -2294,7 +2294,7 @@
       "intermediate": "pause-basic first6 paths pass,butCtrlC prematurely resumes;7case receipt retains first divergence.",
       "compiled_after": {
         "executable_sha256": "87b93c8feb20d0933dbd4c62b8e8bf839b85c63c7627876932f5d14770f5522d",
-        "regressions": "Same-hash prompt8,pause10,input192,builtin sound,parser,chapel,saves/shortcuts/autosave/slot0/coldrestore,modernchooser,DOS11,bell/save2.93515258s PASS;475debug/release+4CE+62Snatcher PASS; fullintro pending at commit checkpoint.",
+        "regressions": "Same-hash prompt8,pause10,input192,builtin sound,parser,chapel,saves/shortcuts/autosave/slot0/coldrestore,modernchooser,DOS11,bell/save2.93515258s PASS;475debug/release+4CE+62Snatcher PASS; full unskipped intro/hat/YM PASS on the same hash.",
         "cases": 10,
         "mismatches": 0
       },
@@ -2310,6 +2310,89 @@
         "Native300ms script holds retain cycle count while timer advances; ignored events retain pause/sound state; accepted events resume. Functional steady-clock proof,not hardware cycle equality.",
         "Native normalized input/layout and defensive unsupported character behavior remain host boundaries; not a universal raw-key matrix."
       ]
+    },
+    {
+      "id": "F61",
+      "contract": "Built-in controller19 custom prompt editor and session preference lifecycle",
+      "work_package": 6,
+      "original_status": "Verified dynamic",
+      "ce_status": "Verified functional equivalence in bounded native editor matrix",
+      "original_addresses": [
+        "2bd4/2cda dispatcher",
+        "2af8 editor",
+        "2362 copy",
+        "4c52 console",
+        "8467 prompt outside saved game payload"
+      ],
+      "original_capture": {
+        "cases": 6,
+        "coverage": "Empty,Royal,29/35characters,backspace,Escape; adjacent256 raw variables preserved"
+      },
+      "compiled_before": {
+        "executable_sha256": "2b6df44624bdd5a410d7747cfe790357241d95e21fd76b9c2c34c674f5de2c16",
+        "effect": "Ctrl-P opens no string dialog"
+      },
+      "compiled_after": {
+        "executable_sha256": "a2dea2ed809b906439312cd5076b9078062626b3425a846742c6af20ff4c77fd",
+        "cases": 6,
+        "mismatches": 0,
+        "earlier_prefix_candidate": "1f54720a852cd52b12d798ee37b018bdff05de321692c5a046dcfc4cb71a7751",
+        "lifecycle": "Current prefix survives warm game restore; new process starts > and does not import prior prefix from save"
+      },
+      "correction": "Exact-target controller19 invokes native string editor with29-character maximum,Enter updates runtime prefix,Escape leaves it unchanged; drawing/echo/console row reservation use prefix+space. Read-only prefix diagnostic. Other editions retain default prompt.",
+      "evidence": [
+        "Private custom-prompt-original/original.json",
+        "Private custom-prompt-baseline/summary.json",
+        "Private custom-prompt-after/summary.json",
+        "Private mode-regression-prefix/summary.json",
+        "Private mode-regression-prefix-lifecycle/summary.json"
+      ],
+      "limitations": [
+        "Original2738 supplies logical dialog keys,570a sink; actual editor/copy/format/cursor routines execute. No physical translation/raster claim.",
+        "Native cancellation compares unchanged-current-prefix relation; sequential native initial AC differs from independently initialized original >.",
+        "Prefix remains outside game-save payload; raw253 keyboard mode is inside that payload,not the same lifecycle."
+      ],
+      "regressions": "Samea2dea2... customprefix6+warm/cold lifecycle,mode16,prompt8,pause10,input192,builtin active/muted sound,parser,chapel,CEkeys/autosave/slot0/coldsaves,modernchooser,DOS11,fullintro/hat/YM,bell/save2.93426047s PASS;475debug/release+4CE+62Snatcher PASS."
+    },
+    {
+      "id": "F62",
+      "contract": "Controller18 keyboard debug mode,raw v253 alias and canonical numeric/text input dispatch",
+      "work_package": 6,
+      "original_status": "Verified dynamic",
+      "ce_status": "Verified equivalent for canonical mode/input integration",
+      "original_addresses": [
+        "69de service",
+        "25dc queue",
+        "3660/373c key translation",
+        "2bd4/2d1c toggle",
+        "8582 raw v253",
+        "7c5e normal and7c3a debug tables"
+      ],
+      "original_capture": {
+        "cases": 16,
+        "coverage": "Initialmode0/1,toggle0/1,digits8/5,lettera,Up; raw mode,two direction latches and edited buffer"
+      },
+      "compiled_before": {
+        "executable_sha256": "1f54720a852cd52b12d798ee37b018bdff05de321692c5a046dcfc4cb71a7751",
+        "effect": "Normal8 must set both direction latches1; native remains0/0. Mode/text diagnostics absent are not treated as defect proof."
+      },
+      "compiled_after": {
+        "executable_sha256": "a2dea2ed809b906439312cd5076b9078062626b3425a846742c6af20ff4c77fd",
+        "cases": 16,
+        "mismatches": 0
+      },
+      "correction": "Postqueue controller18 XOR1 directly in raw_game.vars[253],prints mode with independent repeat latch. Normal digit directions feed qualified direction path;0/5 consumed without direction change,matching original sentinel9 discard. Nonzero debug mode permits numeric prompt text. Read-only mode/input diagnostics.",
+      "evidence": [
+        "Private keyboard-mode-original/original.json",
+        "Private keyboard-mode-baseline/summary.json",
+        "Private keyboard-mode-after/summary.json"
+      ],
+      "limitations": [
+        "Onlyconsole BIOS and570a sink in original; actual service/translation/controller formatting execute.",
+        "Canonical mode0/1 corpus,not all noncanonical byte permutations; raw storage remains byte/XOR instead of separate bool,retaining F45 variable aliases and save representation.",
+        "Existing host-normalized Home/numpad diagonals remain available; no raw physical keyboard/TOS layout equivalence. Native modal StringEdit accepts logical text/numeric input via framework adapter."
+      ],
+      "regressions": "Samea2dea2... customprefix6+warm/cold lifecycle,mode16,prompt8,pause10,input192,builtin active/muted sound,parser,chapel,CEkeys/autosave/slot0/coldsaves,modernchooser,DOS11,fullintro/hat/YM,bell/save2.93426047s PASS;475debug/release+4CE+62Snatcher PASS."
     }
   ],
   "contracts": [
