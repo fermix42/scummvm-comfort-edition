@@ -1,0 +1,2396 @@
+[
+  {
+    "slot": 0,
+    "sci0_layout_name": "Load",
+    "selected_sci01_name": "Load",
+    "hoyle_static_calls": 138,
+    "original_022_target": {
+      "kernel": 0,
+      "segment": 11,
+      "offset": 23360,
+      "pointer": 1730,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 0,
+      "segment": 11,
+      "offset": 23392,
+      "pointer": 1730,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 1,
+    "sci0_layout_name": "UnLoad",
+    "selected_sci01_name": "UnLoad",
+    "hoyle_static_calls": 5,
+    "original_022_target": {
+      "kernel": 1,
+      "segment": 11,
+      "offset": 23414,
+      "pointer": 1738,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 1,
+      "segment": 11,
+      "offset": 23446,
+      "pointer": 1738,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 2,
+    "sci0_layout_name": "ScriptID",
+    "selected_sci01_name": "ScriptID",
+    "hoyle_static_calls": 54,
+    "original_022_target": {
+      "kernel": 2,
+      "segment": 11,
+      "offset": 29232,
+      "pointer": 2266,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 2,
+      "segment": 11,
+      "offset": 29264,
+      "pointer": 2266,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 3,
+    "sci0_layout_name": "DisposeScript",
+    "selected_sci01_name": "DisposeScript",
+    "hoyle_static_calls": 51,
+    "original_022_target": {
+      "kernel": 3,
+      "segment": 11,
+      "offset": 29086,
+      "pointer": 2250,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 3,
+      "segment": 11,
+      "offset": 29118,
+      "pointer": 2250,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 4,
+    "sci0_layout_name": "Clone",
+    "selected_sci01_name": "Clone",
+    "hoyle_static_calls": 10,
+    "original_022_target": {
+      "kernel": 4,
+      "segment": 11,
+      "offset": 28936,
+      "pointer": 2234,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 4,
+      "segment": 11,
+      "offset": 28968,
+      "pointer": 2234,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 5,
+    "sci0_layout_name": "DisposeClone",
+    "selected_sci01_name": "DisposeClone",
+    "hoyle_static_calls": 3,
+    "original_022_target": {
+      "kernel": 5,
+      "segment": 11,
+      "offset": 29048,
+      "pointer": 2242,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 5,
+      "segment": 11,
+      "offset": 29080,
+      "pointer": 2242,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 6,
+    "sci0_layout_name": "IsObject",
+    "selected_sci01_name": "IsObject",
+    "hoyle_static_calls": 17,
+    "original_022_target": {
+      "kernel": 6,
+      "segment": 11,
+      "offset": 29814,
+      "pointer": 2290,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 6,
+      "segment": 11,
+      "offset": 29846,
+      "pointer": 2290,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 7,
+    "sci0_layout_name": "RespondsTo",
+    "selected_sci01_name": "RespondsTo",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 7,
+      "segment": 11,
+      "offset": 29856,
+      "pointer": 2298,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 7,
+      "segment": 11,
+      "offset": 29888,
+      "pointer": 2298,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 8,
+    "sci0_layout_name": "DrawPic",
+    "selected_sci01_name": "DrawPic",
+    "hoyle_static_calls": 1,
+    "original_022_target": {
+      "kernel": 8,
+      "segment": 11,
+      "offset": 23724,
+      "pointer": 1754,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 8,
+      "segment": 11,
+      "offset": 23756,
+      "pointer": 1754,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 9,
+    "sci0_layout_name": "Show",
+    "selected_sci01_name": "Show",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 9,
+      "segment": 11,
+      "offset": 23998,
+      "pointer": 1770,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 9,
+      "segment": 11,
+      "offset": 24030,
+      "pointer": 1770,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 10,
+    "sci0_layout_name": "PicNotValid",
+    "selected_sci01_name": "PicNotValid",
+    "hoyle_static_calls": 1,
+    "original_022_target": {
+      "kernel": 10,
+      "segment": 11,
+      "offset": 23976,
+      "pointer": 1762,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 10,
+      "segment": 11,
+      "offset": 24008,
+      "pointer": 1762,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 11,
+    "sci0_layout_name": "Animate",
+    "selected_sci01_name": "Animate",
+    "hoyle_static_calls": 5,
+    "original_022_target": {
+      "kernel": 11,
+      "segment": 11,
+      "offset": 24154,
+      "pointer": 1786,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 11,
+      "segment": 11,
+      "offset": 24186,
+      "pointer": 1786,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 12,
+    "sci0_layout_name": "SetNowSeen",
+    "selected_sci01_name": "SetNowSeen",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 12,
+      "segment": 11,
+      "offset": 25950,
+      "pointer": 1914,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 12,
+      "segment": 11,
+      "offset": 25982,
+      "pointer": 1914,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 13,
+    "sci0_layout_name": "NumLoops",
+    "selected_sci01_name": "NumLoops",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 13,
+      "segment": 11,
+      "offset": 25790,
+      "pointer": 1898,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 13,
+      "segment": 11,
+      "offset": 25822,
+      "pointer": 1898,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 14,
+    "sci0_layout_name": "NumCels",
+    "selected_sci01_name": "NumCels",
+    "hoyle_static_calls": 1,
+    "original_022_target": {
+      "kernel": 14,
+      "segment": 11,
+      "offset": 25862,
+      "pointer": 1906,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 14,
+      "segment": 11,
+      "offset": 25894,
+      "pointer": 1906,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 15,
+    "sci0_layout_name": "CelWide",
+    "selected_sci01_name": "CelWide",
+    "hoyle_static_calls": 5,
+    "original_022_target": {
+      "kernel": 15,
+      "segment": 11,
+      "offset": 26080,
+      "pointer": 1922,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 15,
+      "segment": 11,
+      "offset": 26112,
+      "pointer": 1922,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 16,
+    "sci0_layout_name": "CelHigh",
+    "selected_sci01_name": "CelHigh",
+    "hoyle_static_calls": 6,
+    "original_022_target": {
+      "kernel": 16,
+      "segment": 11,
+      "offset": 26142,
+      "pointer": 1930,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 16,
+      "segment": 11,
+      "offset": 26174,
+      "pointer": 1930,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 17,
+    "sci0_layout_name": "DrawCel",
+    "selected_sci01_name": "DrawCel",
+    "hoyle_static_calls": 3,
+    "original_022_target": {
+      "kernel": 17,
+      "segment": 11,
+      "offset": 27230,
+      "pointer": 2042,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 17,
+      "segment": 11,
+      "offset": 27262,
+      "pointer": 2042,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 18,
+    "sci0_layout_name": "AddToPic",
+    "selected_sci01_name": "AddToPic",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 18,
+      "segment": 11,
+      "offset": 27436,
+      "pointer": 2050,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 18,
+      "segment": 11,
+      "offset": 27468,
+      "pointer": 2050,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 19,
+    "sci0_layout_name": "NewWindow",
+    "selected_sci01_name": "NewWindow",
+    "hoyle_static_calls": 1,
+    "original_022_target": {
+      "kernel": 19,
+      "segment": 11,
+      "offset": 26846,
+      "pointer": 1986,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 19,
+      "segment": 11,
+      "offset": 26878,
+      "pointer": 1986,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 20,
+    "sci0_layout_name": "GetPort",
+    "selected_sci01_name": "GetPort",
+    "hoyle_static_calls": 2,
+    "original_022_target": {
+      "kernel": 20,
+      "segment": 11,
+      "offset": 26744,
+      "pointer": 1970,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 20,
+      "segment": 11,
+      "offset": 26776,
+      "pointer": 1970,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 21,
+    "sci0_layout_name": "SetPort",
+    "selected_sci01_name": "SetPort",
+    "hoyle_static_calls": 2,
+    "original_022_target": {
+      "kernel": 21,
+      "segment": 11,
+      "offset": 26784,
+      "pointer": 1978,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 21,
+      "segment": 11,
+      "offset": 26816,
+      "pointer": 1978,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 22,
+    "sci0_layout_name": "DisposeWindow",
+    "selected_sci01_name": "DisposeWindow",
+    "hoyle_static_calls": 1,
+    "original_022_target": {
+      "kernel": 22,
+      "segment": 11,
+      "offset": 26962,
+      "pointer": 1994,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 22,
+      "segment": 11,
+      "offset": 26994,
+      "pointer": 1994,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 23,
+    "sci0_layout_name": "DrawControl",
+    "selected_sci01_name": "DrawControl",
+    "hoyle_static_calls": 1,
+    "original_022_target": {
+      "kernel": 23,
+      "segment": 11,
+      "offset": 27000,
+      "pointer": 2002,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 23,
+      "segment": 11,
+      "offset": 27032,
+      "pointer": 2002,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 24,
+    "sci0_layout_name": "HiliteControl",
+    "selected_sci01_name": "HiliteControl",
+    "hoyle_static_calls": 2,
+    "original_022_target": {
+      "kernel": 24,
+      "segment": 11,
+      "offset": 27038,
+      "pointer": 2010,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 24,
+      "segment": 11,
+      "offset": 27070,
+      "pointer": 2010,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 25,
+    "sci0_layout_name": "EditControl",
+    "selected_sci01_name": "EditControl",
+    "hoyle_static_calls": 6,
+    "original_022_target": {
+      "kernel": 25,
+      "segment": 11,
+      "offset": 27076,
+      "pointer": 2018,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 25,
+      "segment": 11,
+      "offset": 27108,
+      "pointer": 2018,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 26,
+    "sci0_layout_name": "TextSize",
+    "selected_sci01_name": "TextSize",
+    "hoyle_static_calls": 5,
+    "original_022_target": {
+      "kernel": 26,
+      "segment": 11,
+      "offset": 24060,
+      "pointer": 1778,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 26,
+      "segment": 11,
+      "offset": 24092,
+      "pointer": 1778,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 27,
+    "sci0_layout_name": "Display",
+    "selected_sci01_name": "Display",
+    "hoyle_static_calls": 10,
+    "original_022_target": {
+      "kernel": 27,
+      "segment": 11,
+      "offset": 24700,
+      "pointer": 1842,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 27,
+      "segment": 11,
+      "offset": 24732,
+      "pointer": 1842,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 28,
+    "sci0_layout_name": "GetEvent",
+    "selected_sci01_name": "GetEvent",
+    "hoyle_static_calls": 2,
+    "original_022_target": {
+      "kernel": 28,
+      "segment": 11,
+      "offset": 25522,
+      "pointer": 1866,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 28,
+      "segment": 11,
+      "offset": 25554,
+      "pointer": 1866,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 29,
+    "sci0_layout_name": "GlobalToLocal",
+    "selected_sci01_name": "GlobalToLocal",
+    "hoyle_static_calls": 4,
+    "original_022_target": {
+      "kernel": 29,
+      "segment": 11,
+      "offset": 27134,
+      "pointer": 2026,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 29,
+      "segment": 11,
+      "offset": 27166,
+      "pointer": 2026,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 30,
+    "sci0_layout_name": "LocalToGlobal",
+    "selected_sci01_name": "LocalToGlobal",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 30,
+      "segment": 11,
+      "offset": 27182,
+      "pointer": 2034,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 30,
+      "segment": 11,
+      "offset": 27214,
+      "pointer": 2034,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 31,
+    "sci0_layout_name": "MapKeyToDir",
+    "selected_sci01_name": "MapKeyToDir",
+    "hoyle_static_calls": 2,
+    "original_022_target": {
+      "kernel": 31,
+      "segment": 11,
+      "offset": 9672,
+      "pointer": 1338,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 31,
+      "segment": 11,
+      "offset": 9672,
+      "pointer": 1338,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 32,
+    "sci0_layout_name": "DrawMenuBar",
+    "selected_sci01_name": "DrawMenuBar",
+    "hoyle_static_calls": 2,
+    "original_022_target": {
+      "kernel": 32,
+      "segment": 11,
+      "offset": 26672,
+      "pointer": 1954,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 32,
+      "segment": 11,
+      "offset": 26704,
+      "pointer": 1954,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 33,
+    "sci0_layout_name": "MenuSelect",
+    "selected_sci01_name": "MenuSelect",
+    "hoyle_static_calls": 1,
+    "original_022_target": {
+      "kernel": 33,
+      "segment": 11,
+      "offset": 26702,
+      "pointer": 1962,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 33,
+      "segment": 11,
+      "offset": 26734,
+      "pointer": 1962,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 34,
+    "sci0_layout_name": "AddMenu",
+    "selected_sci01_name": "AddMenu",
+    "hoyle_static_calls": 12,
+    "original_022_target": {
+      "kernel": 34,
+      "segment": 1,
+      "offset": 59338,
+      "pointer": 59334,
+      "relocation": "CODE1"
+    },
+    "original_024_target": {
+      "kernel": 34,
+      "segment": 1,
+      "offset": 59372,
+      "pointer": 59368,
+      "relocation": "CODE1"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 35,
+    "sci0_layout_name": "DrawStatus",
+    "selected_sci01_name": "DrawStatus",
+    "hoyle_static_calls": 1,
+    "original_022_target": {
+      "kernel": 35,
+      "segment": 11,
+      "offset": 25462,
+      "pointer": 1850,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 35,
+      "segment": 11,
+      "offset": 25494,
+      "pointer": 1850,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 36,
+    "sci0_layout_name": "Parse",
+    "selected_sci01_name": "Parse",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 36,
+      "segment": 11,
+      "offset": 25622,
+      "pointer": 1874,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 36,
+      "segment": 11,
+      "offset": 25654,
+      "pointer": 1874,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 37,
+    "sci0_layout_name": "Said",
+    "selected_sci01_name": "Said",
+    "hoyle_static_calls": 1,
+    "original_022_target": {
+      "kernel": 37,
+      "segment": 11,
+      "offset": 25680,
+      "pointer": 1882,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 37,
+      "segment": 11,
+      "offset": 25712,
+      "pointer": 1882,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 38,
+    "sci0_layout_name": "SetSynonyms",
+    "selected_sci01_name": "SetSynonyms",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 38,
+      "segment": 13,
+      "offset": 25380,
+      "pointer": 2906,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 38,
+      "segment": 13,
+      "offset": 25370,
+      "pointer": 2906,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 39,
+    "sci0_layout_name": "HaveMouse",
+    "selected_sci01_name": "HaveMouse",
+    "hoyle_static_calls": 9,
+    "original_022_target": {
+      "kernel": 39,
+      "segment": 11,
+      "offset": 25500,
+      "pointer": 1858,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 39,
+      "segment": 11,
+      "offset": 25532,
+      "pointer": 1858,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 40,
+    "sci0_layout_name": "SetCursor",
+    "selected_sci01_name": "SetCursor",
+    "hoyle_static_calls": 14,
+    "original_022_target": {
+      "kernel": 40,
+      "segment": 11,
+      "offset": 23456,
+      "pointer": 1746,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 40,
+      "segment": 11,
+      "offset": 23488,
+      "pointer": 1746,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 41,
+    "sci0_layout_name": "FOpen",
+    "selected_sci01_name": "SaveGame",
+    "hoyle_static_calls": 4,
+    "original_022_target": {
+      "kernel": 41,
+      "segment": 11,
+      "offset": 27480,
+      "pointer": 2058,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 41,
+      "segment": 11,
+      "offset": 27512,
+      "pointer": 2058,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 42,
+    "sci0_layout_name": "FPuts",
+    "selected_sci01_name": "RestoreGame",
+    "hoyle_static_calls": 2,
+    "original_022_target": {
+      "kernel": 42,
+      "segment": 11,
+      "offset": 27664,
+      "pointer": 2066,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 42,
+      "segment": 11,
+      "offset": 27696,
+      "pointer": 2066,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 43,
+    "sci0_layout_name": "FGets",
+    "selected_sci01_name": "RestartGame",
+    "hoyle_static_calls": 12,
+    "original_022_target": {
+      "kernel": 43,
+      "segment": 11,
+      "offset": 27732,
+      "pointer": 2074,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 43,
+      "segment": 11,
+      "offset": 27764,
+      "pointer": 2074,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 44,
+    "sci0_layout_name": "FClose",
+    "selected_sci01_name": "GameIsRestarting",
+    "hoyle_static_calls": 4,
+    "original_022_target": {
+      "kernel": 44,
+      "segment": 11,
+      "offset": 27798,
+      "pointer": 2082,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 44,
+      "segment": 11,
+      "offset": 27830,
+      "pointer": 2082,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 45,
+    "sci0_layout_name": "SaveGame",
+    "selected_sci01_name": "DoSound",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 45,
+      "segment": 11,
+      "offset": 19154,
+      "pointer": 1650,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 45,
+      "segment": 11,
+      "offset": 19186,
+      "pointer": 1650,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 46,
+    "sci0_layout_name": "RestoreGame",
+    "selected_sci01_name": "NewList",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 46,
+      "segment": 11,
+      "offset": 20010,
+      "pointer": 1658,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 46,
+      "segment": 11,
+      "offset": 20042,
+      "pointer": 1658,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 47,
+    "sci0_layout_name": "RestartGame",
+    "selected_sci01_name": "DisposeList",
+    "hoyle_static_calls": 1,
+    "original_022_target": {
+      "kernel": 47,
+      "segment": 1,
+      "offset": 49816,
+      "pointer": 49812,
+      "relocation": "CODE1"
+    },
+    "original_024_target": {
+      "kernel": 47,
+      "segment": 1,
+      "offset": 49816,
+      "pointer": 49812,
+      "relocation": "CODE1"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 48,
+    "sci0_layout_name": "GameIsRestarting",
+    "selected_sci01_name": "NewNode",
+    "hoyle_static_calls": 6,
+    "original_022_target": {
+      "kernel": 48,
+      "segment": 1,
+      "offset": 49888,
+      "pointer": 49884,
+      "relocation": "CODE1"
+    },
+    "original_024_target": {
+      "kernel": 48,
+      "segment": 1,
+      "offset": 49888,
+      "pointer": 49884,
+      "relocation": "CODE1"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 49,
+    "sci0_layout_name": "DoSound",
+    "selected_sci01_name": "FirstNode",
+    "hoyle_static_calls": 19,
+    "original_022_target": {
+      "kernel": 49,
+      "segment": 1,
+      "offset": 53646,
+      "pointer": 53642,
+      "relocation": "CODE1"
+    },
+    "original_024_target": {
+      "kernel": 49,
+      "segment": 1,
+      "offset": 53680,
+      "pointer": 53676,
+      "relocation": "CODE1"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 50,
+    "sci0_layout_name": "NewList",
+    "selected_sci01_name": "LastNode",
+    "hoyle_static_calls": 3,
+    "original_022_target": {
+      "kernel": 50,
+      "segment": 11,
+      "offset": 27920,
+      "pointer": 2098,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 50,
+      "segment": 11,
+      "offset": 27952,
+      "pointer": 2098,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 51,
+    "sci0_layout_name": "DisposeList",
+    "selected_sci01_name": "EmptyList",
+    "hoyle_static_calls": 1,
+    "original_022_target": {
+      "kernel": 51,
+      "segment": 11,
+      "offset": 27978,
+      "pointer": 2106,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 51,
+      "segment": 11,
+      "offset": 28010,
+      "pointer": 2106,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 52,
+    "sci0_layout_name": "NewNode",
+    "selected_sci01_name": "NextNode",
+    "hoyle_static_calls": 4,
+    "original_022_target": {
+      "kernel": 52,
+      "segment": 11,
+      "offset": 28072,
+      "pointer": 2114,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 52,
+      "segment": 11,
+      "offset": 28104,
+      "pointer": 2114,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 53,
+    "sci0_layout_name": "FirstNode",
+    "selected_sci01_name": "PrevNode",
+    "hoyle_static_calls": 6,
+    "original_022_target": {
+      "kernel": 53,
+      "segment": 11,
+      "offset": 28130,
+      "pointer": 2122,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 53,
+      "segment": 11,
+      "offset": 28162,
+      "pointer": 2122,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 54,
+    "sci0_layout_name": "LastNode",
+    "selected_sci01_name": "NodeValue",
+    "hoyle_static_calls": 1,
+    "original_022_target": {
+      "kernel": 54,
+      "segment": 11,
+      "offset": 28182,
+      "pointer": 2130,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 54,
+      "segment": 11,
+      "offset": 28214,
+      "pointer": 2130,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 55,
+    "sci0_layout_name": "EmptyList",
+    "selected_sci01_name": "AddAfter",
+    "hoyle_static_calls": 1,
+    "original_022_target": {
+      "kernel": 55,
+      "segment": 11,
+      "offset": 28236,
+      "pointer": 2138,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 55,
+      "segment": 11,
+      "offset": 28268,
+      "pointer": 2138,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 56,
+    "sci0_layout_name": "NextNode",
+    "selected_sci01_name": "AddToFront",
+    "hoyle_static_calls": 6,
+    "original_022_target": {
+      "kernel": 56,
+      "segment": 11,
+      "offset": 28294,
+      "pointer": 2146,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 56,
+      "segment": 11,
+      "offset": 28326,
+      "pointer": 2146,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 57,
+    "sci0_layout_name": "PrevNode",
+    "selected_sci01_name": "AddToEnd",
+    "hoyle_static_calls": 1,
+    "original_022_target": {
+      "kernel": 57,
+      "segment": 11,
+      "offset": 28342,
+      "pointer": 2154,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 57,
+      "segment": 11,
+      "offset": 28374,
+      "pointer": 2154,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 58,
+    "sci0_layout_name": "NodeValue",
+    "selected_sci01_name": "FindKey",
+    "hoyle_static_calls": 8,
+    "original_022_target": {
+      "kernel": 58,
+      "segment": 11,
+      "offset": 28392,
+      "pointer": 2162,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 58,
+      "segment": 11,
+      "offset": 28424,
+      "pointer": 2162,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 59,
+    "sci0_layout_name": "AddAfter",
+    "selected_sci01_name": "DeleteKey",
+    "hoyle_static_calls": 1,
+    "original_022_target": {
+      "kernel": 59,
+      "segment": 11,
+      "offset": 28430,
+      "pointer": 2170,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 59,
+      "segment": 11,
+      "offset": 28462,
+      "pointer": 2170,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 60,
+    "sci0_layout_name": "AddToFront",
+    "selected_sci01_name": "Random",
+    "hoyle_static_calls": 1,
+    "original_022_target": {
+      "kernel": 60,
+      "segment": 11,
+      "offset": 28498,
+      "pointer": 2178,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 60,
+      "segment": 11,
+      "offset": 28530,
+      "pointer": 2178,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 61,
+    "sci0_layout_name": "AddToEnd",
+    "selected_sci01_name": "Abs",
+    "hoyle_static_calls": 2,
+    "original_022_target": {
+      "kernel": 61,
+      "segment": 11,
+      "offset": 28556,
+      "pointer": 2186,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 61,
+      "segment": 11,
+      "offset": 28588,
+      "pointer": 2186,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 62,
+    "sci0_layout_name": "FindKey",
+    "selected_sci01_name": "Sqrt",
+    "hoyle_static_calls": 2,
+    "original_022_target": {
+      "kernel": 62,
+      "segment": 11,
+      "offset": 28614,
+      "pointer": 2194,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 62,
+      "segment": 11,
+      "offset": 28646,
+      "pointer": 2194,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 63,
+    "sci0_layout_name": "DeleteKey",
+    "selected_sci01_name": "GetAngle",
+    "hoyle_static_calls": 1,
+    "original_022_target": {
+      "kernel": 63,
+      "segment": 11,
+      "offset": 28664,
+      "pointer": 2202,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 63,
+      "segment": 11,
+      "offset": 28696,
+      "pointer": 2202,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 64,
+    "sci0_layout_name": "Random",
+    "selected_sci01_name": "GetDistance",
+    "hoyle_static_calls": 77,
+    "original_022_target": {
+      "kernel": 64,
+      "segment": 11,
+      "offset": 27828,
+      "pointer": 2090,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 64,
+      "segment": 11,
+      "offset": 27860,
+      "pointer": 2090,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 65,
+    "sci0_layout_name": "Abs",
+    "selected_sci01_name": "Wait",
+    "hoyle_static_calls": 23,
+    "original_022_target": {
+      "kernel": 65,
+      "segment": 11,
+      "offset": 28814,
+      "pointer": 2210,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 65,
+      "segment": 11,
+      "offset": 28846,
+      "pointer": 2210,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 66,
+    "sci0_layout_name": "Sqrt",
+    "selected_sci01_name": "GetTime",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 66,
+      "segment": 11,
+      "offset": 28848,
+      "pointer": 2218,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 66,
+      "segment": 11,
+      "offset": 28880,
+      "pointer": 2218,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 67,
+    "sci0_layout_name": "GetAngle",
+    "selected_sci01_name": "StrEnd",
+    "hoyle_static_calls": 4,
+    "original_022_target": {
+      "kernel": 67,
+      "segment": 11,
+      "offset": 24222,
+      "pointer": 1794,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 67,
+      "segment": 11,
+      "offset": 24254,
+      "pointer": 1794,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 68,
+    "sci0_layout_name": "GetDistance",
+    "selected_sci01_name": "StrCat",
+    "hoyle_static_calls": 2,
+    "original_022_target": {
+      "kernel": 68,
+      "segment": 11,
+      "offset": 24296,
+      "pointer": 1802,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 68,
+      "segment": 11,
+      "offset": 24328,
+      "pointer": 1802,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 69,
+    "sci0_layout_name": "Wait",
+    "selected_sci01_name": "StrCmp",
+    "hoyle_static_calls": 12,
+    "original_022_target": {
+      "kernel": 69,
+      "segment": 11,
+      "offset": 29298,
+      "pointer": 2274,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 69,
+      "segment": 11,
+      "offset": 29330,
+      "pointer": 2274,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 70,
+    "sci0_layout_name": "GetTime",
+    "selected_sci01_name": "StrLen",
+    "hoyle_static_calls": 10,
+    "original_022_target": {
+      "kernel": 70,
+      "segment": 11,
+      "offset": 25738,
+      "pointer": 1890,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 70,
+      "segment": 11,
+      "offset": 25770,
+      "pointer": 1890,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 71,
+    "sci0_layout_name": "StrEnd",
+    "selected_sci01_name": "StrCpy",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 71,
+      "segment": 11,
+      "offset": 30194,
+      "pointer": 2330,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 71,
+      "segment": 11,
+      "offset": 30226,
+      "pointer": 2330,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 72,
+    "sci0_layout_name": "StrCat",
+    "selected_sci01_name": "Format",
+    "hoyle_static_calls": 93,
+    "original_022_target": {
+      "kernel": 72,
+      "segment": 11,
+      "offset": 30256,
+      "pointer": 2338,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 72,
+      "segment": 11,
+      "offset": 30288,
+      "pointer": 2338,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 73,
+    "sci0_layout_name": "StrCmp",
+    "selected_sci01_name": "GetFarText",
+    "hoyle_static_calls": 1,
+    "original_022_target": {
+      "kernel": 73,
+      "segment": 11,
+      "offset": 29906,
+      "pointer": 2306,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 73,
+      "segment": 11,
+      "offset": 29938,
+      "pointer": 2306,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 74,
+    "sci0_layout_name": "StrLen",
+    "selected_sci01_name": "ReadNumber",
+    "hoyle_static_calls": 6,
+    "original_022_target": {
+      "kernel": 74,
+      "segment": 11,
+      "offset": 30028,
+      "pointer": 2314,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 74,
+      "segment": 11,
+      "offset": 30060,
+      "pointer": 2314,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 75,
+    "sci0_layout_name": "StrCpy",
+    "selected_sci01_name": "BaseSetter",
+    "hoyle_static_calls": 6,
+    "original_022_target": {
+      "kernel": 75,
+      "segment": 11,
+      "offset": 30070,
+      "pointer": 2322,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 75,
+      "segment": 11,
+      "offset": 30102,
+      "pointer": 2322,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 76,
+    "sci0_layout_name": "Format",
+    "selected_sci01_name": "DirLoop",
+    "hoyle_static_calls": 108,
+    "original_022_target": {
+      "kernel": 76,
+      "segment": 11,
+      "offset": 29388,
+      "pointer": 2282,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 76,
+      "segment": 11,
+      "offset": 29420,
+      "pointer": 2282,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 77,
+    "sci0_layout_name": "GetFarText",
+    "selected_sci01_name": "CanBeHere",
+    "hoyle_static_calls": 1,
+    "original_022_target": {
+      "kernel": 77,
+      "segment": 11,
+      "offset": 14836,
+      "pointer": 1578,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 77,
+      "segment": 11,
+      "offset": 14868,
+      "pointer": 1578,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 78,
+    "sci0_layout_name": "ReadNumber",
+    "selected_sci01_name": "OnControl",
+    "hoyle_static_calls": 11,
+    "original_022_target": {
+      "kernel": 78,
+      "segment": 11,
+      "offset": 28894,
+      "pointer": 2226,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 78,
+      "segment": 11,
+      "offset": 28926,
+      "pointer": 2226,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 79,
+    "sci0_layout_name": "BaseSetter",
+    "selected_sci01_name": "InitBresen",
+    "hoyle_static_calls": 2,
+    "original_022_target": {
+      "kernel": 79,
+      "segment": 1,
+      "offset": 46114,
+      "pointer": 46110,
+      "relocation": "CODE1"
+    },
+    "original_024_target": {
+      "kernel": 79,
+      "segment": 1,
+      "offset": 46114,
+      "pointer": 46110,
+      "relocation": "CODE1"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 80,
+    "sci0_layout_name": "DirLoop",
+    "selected_sci01_name": "DoBresen",
+    "hoyle_static_calls": 1,
+    "original_022_target": {
+      "kernel": 80,
+      "segment": 1,
+      "offset": 46320,
+      "pointer": 46316,
+      "relocation": "CODE1"
+    },
+    "original_024_target": {
+      "kernel": 80,
+      "segment": 1,
+      "offset": 46320,
+      "pointer": 46316,
+      "relocation": "CODE1"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 81,
+    "sci0_layout_name": "CanBeHere",
+    "selected_sci01_name": "Platform",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 81,
+      "segment": 11,
+      "offset": 26204,
+      "pointer": 1938,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 81,
+      "segment": 11,
+      "offset": 26236,
+      "pointer": 1938,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 82,
+    "sci0_layout_name": "OnControl",
+    "selected_sci01_name": "SetJump",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 82,
+      "segment": 11,
+      "offset": 26532,
+      "pointer": 1946,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 82,
+      "segment": 11,
+      "offset": 26564,
+      "pointer": 1946,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 83,
+    "sci0_layout_name": "InitBresen",
+    "selected_sci01_name": "SetDebug",
+    "hoyle_static_calls": 1,
+    "original_022_target": {
+      "kernel": 83,
+      "segment": 1,
+      "offset": 46558,
+      "pointer": 46554,
+      "relocation": "CODE1"
+    },
+    "original_024_target": {
+      "kernel": 83,
+      "segment": 1,
+      "offset": 46558,
+      "pointer": 46554,
+      "relocation": "CODE1"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 84,
+    "sci0_layout_name": "DoBresen",
+    "selected_sci01_name": "InspectObj",
+    "hoyle_static_calls": 1,
+    "original_022_target": {
+      "kernel": 84,
+      "segment": 1,
+      "offset": 47352,
+      "pointer": 47348,
+      "relocation": "CODE1"
+    },
+    "original_024_target": {
+      "kernel": 84,
+      "segment": 1,
+      "offset": 47352,
+      "pointer": 47348,
+      "relocation": "CODE1"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 85,
+    "sci0_layout_name": "DoAvoider",
+    "selected_sci01_name": "ShowSends",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 85,
+      "segment": 1,
+      "offset": 48072,
+      "pointer": 48068,
+      "relocation": "CODE1"
+    },
+    "original_024_target": {
+      "kernel": 85,
+      "segment": 1,
+      "offset": 48072,
+      "pointer": 48068,
+      "relocation": "CODE1"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 86,
+    "sci0_layout_name": "SetJump",
+    "selected_sci01_name": "ShowObjs",
+    "hoyle_static_calls": 1,
+    "original_022_target": {
+      "kernel": 86,
+      "segment": 1,
+      "offset": 49016,
+      "pointer": 49012,
+      "relocation": "CODE1"
+    },
+    "original_024_target": {
+      "kernel": 86,
+      "segment": 1,
+      "offset": 49016,
+      "pointer": 49012,
+      "relocation": "CODE1"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 87,
+    "sci0_layout_name": "SetDebug",
+    "selected_sci01_name": "ShowFree",
+    "hoyle_static_calls": 1,
+    "original_022_target": {
+      "kernel": 87,
+      "segment": 13,
+      "offset": 3282,
+      "pointer": 2506,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 87,
+      "segment": 13,
+      "offset": 3272,
+      "pointer": 2506,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 88,
+    "sci0_layout_name": "InspectObj",
+    "selected_sci01_name": "MemoryInfo",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 88,
+      "segment": 13,
+      "offset": 8026,
+      "pointer": 2554,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 88,
+      "segment": 13,
+      "offset": 8016,
+      "pointer": 2554,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 89,
+    "sci0_layout_name": "ShowSends",
+    "selected_sci01_name": "StackUsage",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 89,
+      "segment": 13,
+      "offset": 6448,
+      "pointer": 2522,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 89,
+      "segment": 13,
+      "offset": 6438,
+      "pointer": 2522,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 90,
+    "sci0_layout_name": "ShowObjs",
+    "selected_sci01_name": "Profiler",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 90,
+      "segment": 11,
+      "offset": 30320,
+      "pointer": 2346,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 90,
+      "segment": 11,
+      "offset": 30352,
+      "pointer": 2346,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 91,
+    "sci0_layout_name": "ShowFree",
+    "selected_sci01_name": "GetMenu",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 91,
+      "segment": 13,
+      "offset": 7754,
+      "pointer": 2546,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 91,
+      "segment": 13,
+      "offset": 7744,
+      "pointer": 2546,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 92,
+    "sci0_layout_name": "MemoryInfo",
+    "selected_sci01_name": "SetMenu",
+    "hoyle_static_calls": 4,
+    "original_022_target": {
+      "kernel": 92,
+      "segment": 11,
+      "offset": 29116,
+      "pointer": 2258,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 92,
+      "segment": 11,
+      "offset": 29148,
+      "pointer": 2258,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 93,
+    "sci0_layout_name": "StackUsage",
+    "selected_sci01_name": "GetSaveFiles",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 93,
+      "segment": 13,
+      "offset": 11066,
+      "pointer": 2578,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 93,
+      "segment": 13,
+      "offset": 11056,
+      "pointer": 2578,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 94,
+    "sci0_layout_name": "Profiler",
+    "selected_sci01_name": "GetCWD",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 94,
+      "segment": 13,
+      "offset": 10836,
+      "pointer": 2562,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 94,
+      "segment": 13,
+      "offset": 10826,
+      "pointer": 2562,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 95,
+    "sci0_layout_name": "GetMenu",
+    "selected_sci01_name": "CheckFreeSpace",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 95,
+      "segment": 1,
+      "offset": 61384,
+      "pointer": 61380,
+      "relocation": "CODE1"
+    },
+    "original_024_target": {
+      "kernel": 95,
+      "segment": 1,
+      "offset": 61418,
+      "pointer": 61414,
+      "relocation": "CODE1"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 96,
+    "sci0_layout_name": "SetMenu",
+    "selected_sci01_name": "ValidPath",
+    "hoyle_static_calls": 37,
+    "original_022_target": {
+      "kernel": 96,
+      "segment": 1,
+      "offset": 60976,
+      "pointer": 60972,
+      "relocation": "CODE1"
+    },
+    "original_024_target": {
+      "kernel": 96,
+      "segment": 1,
+      "offset": 61010,
+      "pointer": 61006,
+      "relocation": "CODE1"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 97,
+    "sci0_layout_name": "GetSaveFiles",
+    "selected_sci01_name": "CoordPri",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 97,
+      "segment": 11,
+      "offset": 22616,
+      "pointer": 1690,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 97,
+      "segment": 11,
+      "offset": 22648,
+      "pointer": 1690,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 98,
+    "sci0_layout_name": "GetCWD",
+    "selected_sci01_name": "StrAt",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 98,
+      "segment": 11,
+      "offset": 30394,
+      "pointer": 2354,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 98,
+      "segment": 11,
+      "offset": 30426,
+      "pointer": 2354,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 99,
+    "sci0_layout_name": "CheckFreeSpace",
+    "selected_sci01_name": "DeviceInfo",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 99,
+      "segment": 13,
+      "offset": 25680,
+      "pointer": 2922,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 99,
+      "segment": 13,
+      "offset": 25670,
+      "pointer": 2922,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 100,
+    "sci0_layout_name": "ValidPath",
+    "selected_sci01_name": "GetSaveDir",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 100,
+      "segment": 13,
+      "offset": 25790,
+      "pointer": 2930,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 100,
+      "segment": 13,
+      "offset": 25780,
+      "pointer": 2930,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 101,
+    "sci0_layout_name": "CoordPri",
+    "selected_sci01_name": "CheckSaveGame",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 101,
+      "segment": 11,
+      "offset": 30438,
+      "pointer": 2362,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 101,
+      "segment": 11,
+      "offset": 30470,
+      "pointer": 2362,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 102,
+    "sci0_layout_name": "StrAt",
+    "selected_sci01_name": "ShakeScreen",
+    "hoyle_static_calls": 5,
+    "original_022_target": {
+      "kernel": 102,
+      "segment": 11,
+      "offset": 30472,
+      "pointer": 2370,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 102,
+      "segment": 11,
+      "offset": 30504,
+      "pointer": 2370,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 103,
+    "sci0_layout_name": "DeviceInfo",
+    "selected_sci01_name": "FlushResources",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 103,
+      "segment": 13,
+      "offset": 25968,
+      "pointer": 2938,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 103,
+      "segment": 13,
+      "offset": 25958,
+      "pointer": 2938,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 104,
+    "sci0_layout_name": "GetSaveDir",
+    "selected_sci01_name": "SinMult",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 104,
+      "segment": 11,
+      "offset": 21212,
+      "pointer": 1666,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 104,
+      "segment": 11,
+      "offset": 21244,
+      "pointer": 1666,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 105,
+    "sci0_layout_name": "CheckSaveGame",
+    "selected_sci01_name": "CosMult",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 105,
+      "segment": 11,
+      "offset": 21242,
+      "pointer": 1674,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 105,
+      "segment": 11,
+      "offset": 21274,
+      "pointer": 1674,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 106,
+    "sci0_layout_name": "ShakeScreen",
+    "selected_sci01_name": "SinDiv",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 106,
+      "segment": 11,
+      "offset": 30552,
+      "pointer": 2378,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 106,
+      "segment": 11,
+      "offset": 30584,
+      "pointer": 2378,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 107,
+    "sci0_layout_name": "FlushResources",
+    "selected_sci01_name": "CosDiv",
+    "hoyle_static_calls": 1,
+    "original_022_target": {
+      "kernel": 107,
+      "segment": 11,
+      "offset": 30612,
+      "pointer": 2386,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 107,
+      "segment": 11,
+      "offset": 30644,
+      "pointer": 2386,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 108,
+    "sci0_layout_name": "SinMult",
+    "selected_sci01_name": "Graph",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 108,
+      "segment": 11,
+      "offset": 24472,
+      "pointer": 1810,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 108,
+      "segment": 11,
+      "offset": 24504,
+      "pointer": 1810,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 109,
+    "sci0_layout_name": "CosMult",
+    "selected_sci01_name": "Joystick",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 109,
+      "segment": 11,
+      "offset": 24530,
+      "pointer": 1818,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 109,
+      "segment": 11,
+      "offset": 24562,
+      "pointer": 1818,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 110,
+    "sci0_layout_name": "SinDiv",
+    "selected_sci01_name": "ShiftScreen",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 110,
+      "segment": 11,
+      "offset": 24588,
+      "pointer": 1826,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 110,
+      "segment": 11,
+      "offset": 24620,
+      "pointer": 1826,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 111,
+    "sci0_layout_name": "CosDiv",
+    "selected_sci01_name": "Palette",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 111,
+      "segment": 11,
+      "offset": 24644,
+      "pointer": 1834,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 111,
+      "segment": 11,
+      "offset": 24676,
+      "pointer": 1834,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  },
+  {
+    "slot": 112,
+    "sci0_layout_name": "Graph",
+    "selected_sci01_name": "MemorySegment",
+    "hoyle_static_calls": 30,
+    "original_022_target": {
+      "kernel": 112,
+      "segment": 1,
+      "offset": 32922,
+      "pointer": 32918,
+      "relocation": "CODE1"
+    },
+    "original_024_target": {
+      "kernel": 112,
+      "segment": 1,
+      "offset": 32922,
+      "pointer": 32918,
+      "relocation": "CODE1"
+    },
+    "semantic_verification": "original Graph(2) verified"
+  },
+  {
+    "slot": 113,
+    "sci0_layout_name": "Joystick",
+    "selected_sci01_name": "Intersections",
+    "hoyle_static_calls": 0,
+    "original_022_target": {
+      "kernel": 113,
+      "segment": 11,
+      "offset": 10036,
+      "pointer": 1346,
+      "relocation": "A5"
+    },
+    "original_024_target": {
+      "kernel": 113,
+      "segment": 11,
+      "offset": 10036,
+      "pointer": 1346,
+      "relocation": "A5"
+    },
+    "semantic_verification": "table target recovered; original operation semantics not exhaustively verified"
+  }
+]

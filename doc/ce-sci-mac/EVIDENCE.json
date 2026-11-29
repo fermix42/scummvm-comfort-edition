@@ -1,0 +1,228 @@
+{
+  "audit_date": "2026-11-28 through 2026-11-29 America/Phoenix",
+  "ce_baseline": "d652119508a1bb5da91e0311914c18b84f506cf7",
+  "upstream_release": "7d2709da5136866589f7602f5f5a7b17de03420e",
+  "upstream_master": "ee5df686441e37ab56d8e757feea0f059410af4a",
+  "classification": [
+    "D",
+    "B"
+  ],
+  "source_candidate_lines": 850,
+  "source_scan": "TODO/FIXME/stub/unsupported/error candidates, followed by targeted trace; not proof every branch was executed",
+  "detected_enum": {
+    "symbol": "Sci::g_sciVersion",
+    "value": 3,
+    "name": "SCI_VERSION_01",
+    "method": "read-only PDB/process-memory observation of preserved baseline"
+  },
+  "used_differing_kernel_slots": 45,
+  "differing_static_call_sites": 524,
+  "reference_results": [
+    {
+      "reference": "hoyle1-mac-0.022",
+      "resource_entries": 1450,
+      "resource_identities": 726,
+      "methods": {
+        "1": 1330,
+        "2": 10,
+        "0": 110
+      },
+      "all_entries_decoded": true,
+      "different_duplicate_entries": 62,
+      "duplicate_differences_by_type": {
+        "0": 62
+      },
+      "scripts": 80,
+      "code_blocks": 227,
+      "static_kernel_calls": 902,
+      "decode_errors": [],
+      "vocab999_present": false,
+      "hasSci1Voc900": true,
+      "code1_sha256": "782ffd8ecffd784e2794058fb609c24f2091796a3ce5c4590f6ff52917190333",
+      "original_graph2_probes": [
+        {
+          "mode_word": 0,
+          "result": 16,
+          "changed_addresses": [
+            324396,
+            324397
+          ],
+          "returned": true,
+          "instructions_limit": 1000
+        },
+        {
+          "mode_word": 1,
+          "result": 2,
+          "changed_addresses": [
+            324396,
+            324397
+          ],
+          "returned": true,
+          "instructions_limit": 1000
+        },
+        {
+          "mode_word": 2,
+          "result": 2,
+          "changed_addresses": [
+            324396,
+            324397
+          ],
+          "returned": true,
+          "instructions_limit": 1000
+        },
+        {
+          "mode_word": 65535,
+          "result": 2,
+          "changed_addresses": [
+            324396,
+            324397
+          ],
+          "returned": true,
+          "instructions_limit": 1000
+        }
+      ]
+    },
+    {
+      "reference": "sq3-mac-0.024",
+      "resource_entries": 973,
+      "resource_identities": 724,
+      "methods": {
+        "1": 796,
+        "0": 61,
+        "2": 116
+      },
+      "all_entries_decoded": true,
+      "different_duplicate_entries": 0,
+      "duplicate_differences_by_type": {},
+      "scripts": 123,
+      "code_blocks": 841,
+      "static_kernel_calls": 2373,
+      "decode_errors": [],
+      "vocab999_present": true,
+      "hasSci1Voc900": false,
+      "code1_sha256": "27207ade1e8badb7ea68151d527a38bfbc14a97464615f3bf5e05a1b229b6a87",
+      "original_graph2_probes": [
+        {
+          "mode_word": 0,
+          "result": 16,
+          "changed_addresses": [
+            324392,
+            324393
+          ],
+          "returned": true,
+          "instructions_limit": 1000
+        },
+        {
+          "mode_word": 1,
+          "result": 2,
+          "changed_addresses": [
+            324392,
+            324393
+          ],
+          "returned": true,
+          "instructions_limit": 1000
+        },
+        {
+          "mode_word": 2,
+          "result": 2,
+          "changed_addresses": [
+            324392,
+            324393
+          ],
+          "returned": true,
+          "instructions_limit": 1000
+        },
+        {
+          "mode_word": 65535,
+          "result": 2,
+          "changed_addresses": [
+            324392,
+            324393
+          ],
+          "returned": true,
+          "instructions_limit": 1000
+        }
+      ]
+    }
+  ],
+  "upstream_comparison": [
+    {
+      "path": "engines/sci/detection_tables.h",
+      "baseline_sha256": "e8ca96286fcd50ff11b5ab2e47b50d12ec150a32fa70c6b867899d65e765600f",
+      "master_sha256": "d3dab371ca61b0fe25d696cce8197ec1d7349e4ae6def839e83509a2d595b600",
+      "master_equals_baseline": false
+    },
+    {
+      "path": "engines/sci/engine/kernel.cpp",
+      "baseline_sha256": "41acf5eb2e00be61af9bb242176bcb71991128fb31a99bed4b5a717d82590bc3",
+      "master_sha256": "41acf5eb2e00be61af9bb242176bcb71991128fb31a99bed4b5a717d82590bc3",
+      "master_equals_baseline": true
+    },
+    {
+      "path": "engines/sci/engine/kernel_tables.h",
+      "baseline_sha256": "2d94d4675729ebe985f78efedbf088ff96edc55743172c94ca632eadc5de95c1",
+      "master_sha256": "2d94d4675729ebe985f78efedbf088ff96edc55743172c94ca632eadc5de95c1",
+      "master_equals_baseline": true
+    },
+    {
+      "path": "engines/sci/engine/kmisc.cpp",
+      "baseline_sha256": "c8ca99ac5a80dfdaab6d224adef1c1c9fb882c97c8d245678a8651446e47b0cf",
+      "master_sha256": "c8ca99ac5a80dfdaab6d224adef1c1c9fb882c97c8d245678a8651446e47b0cf",
+      "master_equals_baseline": true
+    },
+    {
+      "path": "engines/sci/graphics/ports.cpp",
+      "baseline_sha256": "0332d24f270ce478abf99ba60a6d787e5a8519d816024a0d2af2833027d6c7cb",
+      "master_sha256": "0332d24f270ce478abf99ba60a6d787e5a8519d816024a0d2af2833027d6c7cb",
+      "master_equals_baseline": true
+    },
+    {
+      "path": "engines/sci/graphics/screen.cpp",
+      "baseline_sha256": "7f39387881316722efa4ae62f17d967f001d5171212221fe72e92d4755a86a27",
+      "master_sha256": "282d91df364ebe545e1a2399783bf59778d3b9168a8f100f4ffa048ff35622ab",
+      "master_equals_baseline": false
+    },
+    {
+      "path": "engines/sci/graphics/screen.h",
+      "baseline_sha256": "2c91bdf589df558d4743ee37af0a17542436561f2884659371f36075780e3a79",
+      "master_sha256": "1f6623b966ed4bb2ea8a209feb046e173396cef4450a651f1d6e5010ca34f589",
+      "master_equals_baseline": false
+    },
+    {
+      "path": "engines/sci/graphics/transitions.cpp",
+      "baseline_sha256": "37e7ec722fa137e8704071324b3cb8ebe1497bb822e07a4c8b064bb9c38c830b",
+      "master_sha256": "37e7ec722fa137e8704071324b3cb8ebe1497bb822e07a4c8b064bb9c38c830b",
+      "master_equals_baseline": true
+    },
+    {
+      "path": "engines/sci/resource/resource.cpp",
+      "baseline_sha256": "96bff962a76219aaae9d186346a61c082dc92f7dc238ee3077d20db4ff297d39",
+      "master_sha256": "96bff962a76219aaae9d186346a61c082dc92f7dc238ee3077d20db4ff297d39",
+      "master_equals_baseline": true
+    }
+  ],
+  "native_results": {
+    "baseline_hoyle": "graphics assertion, expected failure",
+    "candidate_hoyle": "wrong-kernel signature failure with and without external patches",
+    "dos_hoyle": "preserved eight inspections, title screenshot reviewed, clean exit 0",
+    "candidate_sq3_mac": "fresh eight inspections, intro screenshot reviewed, clean exit 0",
+    "limitations": "SCI semantic adapter unsupported; no Macintosh gameplay/save/audio qualification"
+  },
+  "ownership": {
+    "game_data_modified": false,
+    "owner_installations_updated": false,
+    "new_production_changes": false
+  },
+  "preservation_verified": {
+    "extracted_game_hashes_unchanged": true,
+    "ports_patch_unchanged": true,
+    "candidate_exe_unchanged": true
+  },
+  "dos_diagnostic_control": {
+    "code_blocks": 223,
+    "kernel_call_sites": 848,
+    "decode_errors": [],
+    "hasSci1Voc900": false,
+    "runtime_qualification": false
+  }
+}

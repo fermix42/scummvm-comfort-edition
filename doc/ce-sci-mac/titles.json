@@ -1,0 +1,658 @@
+[
+  {
+    "game": "castlebrain",
+    "extra": "",
+    "line": 84,
+    "flags": "ADGF_NO_FLAGS",
+    "gui": "GUIO_STD16_MAC_HIRESFONTS },",
+    "comments": [
+      "Castle of Dr. Brain Macintosh (from omer_mor, bug report #5772)"
+    ],
+    "family": "SCI1 late resource/VM family",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E1",
+    "official_status": "listed supported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:castlebrain/",
+    "official_notes": "Additional Notes Music in Macintosh and Amiga versions may have glitches No support for Macintosh hi-res fonts",
+    "local_availability": "Macintosh members indexed; exact detector match unverified",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  },
+  {
+    "game": "freddypharkas",
+    "extra": "",
+    "line": 897,
+    "flags": "ADGF_MACRESFORK",
+    "gui": "GUIO_STD16_MAC_HIRESFONTS },",
+    "comments": [
+      "Freddy Pharkas - English Macintosh"
+    ],
+    "family": "SCI1.1 Mac-fork family",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E11",
+    "official_status": "listed supported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:freddypharkas/",
+    "official_notes": "",
+    "local_availability": "Macintosh members indexed; exact detector match unverified",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  },
+  {
+    "game": "gk1",
+    "extra": "",
+    "line": 1070,
+    "flags": "ADGF_MACRESFORK",
+    "gui": "GUIO_GK1_MAC },",
+    "comments": [
+      "Gabriel Knight - English Macintosh (Floppy!)",
+      "This version is hi-res ONLY, so it should NOT get GAMEOPTION_HIGH_RESOLUTION_GRAPHICS",
+      "(which is meant for enforcing hi-res graphics), but instead hi-res mode should be enabled all the time.",
+      "Confirmed by [md5] and originally by clone2727."
+    ],
+    "family": "SCI2.1 early Mac (not DOS SCI2)",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E32",
+    "official_status": "listed supported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:gk1/",
+    "official_notes": "",
+    "local_availability": "Macintosh members indexed; exact detector match unverified",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  },
+  {
+    "game": "gk2",
+    "extra": "",
+    "line": 1219,
+    "flags": "ADGF_MACRESFORK | ADGF_UNSTABLE",
+    "gui": "GUIO_GK2_MAC },",
+    "comments": [
+      "Gabriel Knight 2 - English Macintosh",
+      "NOTE: This only contains disc 1 files (as well as the persistent file:",
+      "Data1. Other discs have conflicting names :("
+    ],
+    "family": "SCI2.1 family; precise revision unverified here",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E32",
+    "official_status": "explicitly unsupported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:gk2/",
+    "official_notes": "Additional Notes Video files in the original (1.0) release are corrupt (bad A/V sync)",
+    "local_availability": "not located in checked packages",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  },
+  {
+    "game": "hoyle1",
+    "extra": "",
+    "line": 1307,
+    "flags": "ADGF_NO_FLAGS",
+    "gui": "GUIO_STD16_MAC_UNDITHER },",
+    "comments": [
+      "Hoyle 1 - English Macintosh (supplied by Omer Mor)",
+      "Executable scanning reports \"x.yyy.zzz\"",
+      "Resource fork reports \"Sierra Interpreter 0.022\""
+    ],
+    "family": "Early Mac SCI0-derived; 480x300",
+    "interpreter_revision": "0.022, original Hyl1 resource",
+    "shared_requirements": "E0",
+    "official_status": "omitted from supported platforms",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:hoyle1/",
+    "official_notes": "Additional Notes Music in the Amiga version may have glitches",
+    "local_availability": "supplied SIT verified",
+    "verification": "graphics failure and wrong dispatch reproduced; original leaf probed",
+    "known_defects_or_limits": "F1-F5 apply or require qualification; no playable-game pass"
+  },
+  {
+    "game": "hoyle2",
+    "extra": "",
+    "line": 1380,
+    "flags": "ADGF_NO_FLAGS",
+    "gui": "GUIO_STD16_MAC_UNDITHER },",
+    "comments": [
+      "Hoyle 2 - English Macintosh",
+      "Executable scanning reports \"x.yyy.zzz\""
+    ],
+    "family": "Early Mac SCI0-derived; 480x300",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E0",
+    "official_status": "listed supported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:hoyle2/",
+    "official_notes": "Additional Notes Music in the Amiga version may have glitches",
+    "local_availability": "not in checked Hoyle 2 package",
+    "verification": "not executed; supported status is documentary only",
+    "known_defects_or_limits": "F2-F5 source path shared; runtime applicability unverified"
+  },
+  {
+    "game": "hoyle4",
+    "extra": "",
+    "line": 1464,
+    "flags": "ADGF_MACRESFORK",
+    "gui": "GUIO_STD16_MAC_SPEECH },",
+    "comments": [
+      "Hoyle 4 (Hoyle Classic Card Games) - English Macintosh Floppy",
+      "VERSION file reports \"2.0\"",
+      "Although this is a floppy game, it does have speech. (bug #13007)"
+    ],
+    "family": "SCI1.1 Mac-fork family",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E11",
+    "official_status": "listed supported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:hoyle4/",
+    "official_notes": "",
+    "local_availability": "Macintosh members indexed; exact detector match unverified",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  },
+  {
+    "game": "hoyle5",
+    "extra": "",
+    "line": 1565,
+    "flags": "ADGF_MACRESFORK | ADGF_UNSTABLE",
+    "gui": "GUIO_HOYLE5_SAVELOAD },",
+    "comments": [
+      "Hoyle 5 (Hoyle Classic Games) - Macintosh CD",
+      "VERSION file reports \"1.000.000\""
+    ],
+    "family": "SCI2.1 family; precise revision unverified here",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E32",
+    "official_status": "explicitly unsupported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:hoyle5/",
+    "official_notes": "Additional Notes The poker game of the Hoyle Classic Games collection is not yet supported",
+    "local_availability": "not located in checked packages",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  },
+  {
+    "game": "hoyle5solitaire",
+    "extra": "",
+    "line": 1574,
+    "flags": "ADGF_MACRESFORK | ADGF_UNSTABLE",
+    "gui": "GUIO_HOYLE5 },",
+    "comments": [
+      "Hoyle Solitaire - Macintosh CD",
+      "VERSION file reports \"1.000.000\""
+    ],
+    "family": "SCI2.1 family; precise revision unverified here",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E32",
+    "official_status": "omitted from supported platforms",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:hoyle5solitaire/",
+    "official_notes": "",
+    "local_availability": "not located in checked packages",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  },
+  {
+    "game": "kq5",
+    "extra": "",
+    "line": 2399,
+    "flags": "ADGF_NO_FLAGS",
+    "gui": "GUIO_STD16_MAC },",
+    "comments": [
+      "King's Quest 5 - English Macintosh",
+      "VERSION file reports \"1.000.055\""
+    ],
+    "family": "SCI1 late resource/VM family",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E1",
+    "official_status": "listed supported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:kq5/",
+    "official_notes": "Additional Notes Music in the Macintosh and Amiga versions may have glitches No support for Macintosh hi-res fonts",
+    "local_availability": "Macintosh members indexed; exact detector match unverified",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  },
+  {
+    "game": "kq6",
+    "extra": "",
+    "line": 2613,
+    "flags": "ADGF_MACRESFORK",
+    "gui": "GUIO_STD16_MAC_HIRESFONTS },",
+    "comments": [
+      "King's Quest 6 - English Macintosh Floppy",
+      "VERSION file reports \"1.0\""
+    ],
+    "family": "SCI1.1 Mac-fork family",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E11",
+    "official_status": "listed supported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:kq6/",
+    "official_notes": "",
+    "local_availability": "Macintosh members indexed; exact detector match unverified",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  },
+  {
+    "game": "kq7",
+    "extra": "",
+    "line": 2837,
+    "flags": "ADGF_MACRESFORK | ADGF_UNSTABLE",
+    "gui": "GUIO_KQ7 },",
+    "comments": [
+      "King's Quest 7 - English Macintosh"
+    ],
+    "family": "SCI2.1 family; precise revision unverified here",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E32",
+    "official_status": "explicitly unsupported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:kq7/",
+    "official_notes": "",
+    "local_availability": "not located in checked packages",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  },
+  {
+    "game": "lighthouse",
+    "extra": "",
+    "line": 3221,
+    "flags": "ADGF_MACRESFORK | ADGF_UNSTABLE",
+    "gui": "GUIO_LIGHTHOUSE_MAC },",
+    "comments": [
+      "Lighthouse - English Macintosh CD",
+      "NOTE: This only contains disc 1 files"
+    ],
+    "family": "Late SCI2.1 Mac; not DOS SCI3",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E32",
+    "official_status": "explicitly unsupported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:lighthouse/",
+    "official_notes": "",
+    "local_availability": "Macintosh members indexed; exact detector match unverified",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  },
+  {
+    "game": "lsl1sci",
+    "extra": "SCI",
+    "line": 3289,
+    "flags": "ADGF_NO_FLAGS",
+    "gui": "GUIO_STD16_MAC_HIRESFONTS },",
+    "comments": [
+      "Larry 1 VGA Remake - English Macintosh (from omer_mor, bug report #5774)"
+    ],
+    "family": "SCI1 late resource/VM family",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E1",
+    "official_status": "listed supported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:lsl1sci/",
+    "official_notes": "Additional Notes Music in the Macintosh and Amiga versions may have glitches No support for Macintosh hi-res fonts",
+    "local_availability": "Macintosh members indexed; exact detector match unverified",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  },
+  {
+    "game": "lsl5",
+    "extra": "",
+    "line": 3719,
+    "flags": "ADGF_NO_FLAGS",
+    "gui": "GUIO_STD16_MAC_HIRESFONTS },",
+    "comments": [
+      "Larry 5 - English Macintosh (from omer_mor, bug report #5773)"
+    ],
+    "family": "SCI1 late resource/VM family",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E1",
+    "official_status": "listed supported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:lsl5/",
+    "official_notes": "Additional Notes Music in the Macintosh and Amiga versions may have glitches No support for Macintosh hi-res fonts",
+    "local_availability": "Macintosh members indexed; exact detector match unverified",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  },
+  {
+    "game": "lsl6",
+    "extra": "",
+    "line": 3886,
+    "flags": "ADGF_MACRESFORK | ADGF_UNSTABLE",
+    "gui": "GUIO_STD16_MAC_HIRESFONTS },",
+    "comments": [
+      "Larry 6 - English Macintosh Floppy (provided by sluicebox)",
+      "VERSION file reports \"1.0\""
+    ],
+    "family": "SCI1.1 Mac-fork family",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E11",
+    "official_status": "explicitly unsupported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:lsl6/",
+    "official_notes": "",
+    "local_availability": "Macintosh members indexed; exact detector match unverified",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  },
+  {
+    "game": "lsl6hires",
+    "extra": "Hi-res",
+    "line": 3969,
+    "flags": "ADGF_MACRESFORK | ADGF_UNSTABLE",
+    "gui": "GUIO_LSL6HIRES_MAC },",
+    "comments": [
+      "Larry 6 - English Macintosh CD - HIRES (provided by michaelklaube in bug report #11218)"
+    ],
+    "family": "SCI2.1 family; precise revision unverified here",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E32",
+    "official_status": "explicitly unsupported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:lsl6hires/",
+    "official_notes": "",
+    "local_availability": "Macintosh members indexed; exact detector match unverified",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  },
+  {
+    "game": "lsl6hires",
+    "extra": "Hi-res",
+    "line": 3981,
+    "flags": "ADGF_MACRESFORK | ADGF_UNSTABLE",
+    "gui": "GUIO_LSL6HIRES_MAC },",
+    "comments": [
+      "Larry 6 - English Macintosh CD - HIRES (provided by eriktorbjorn)",
+      "This version has the same game resources as the previous entry.",
+      "Data1 contains an additional six byte resource named DESCRIPT.ION"
+    ],
+    "family": "SCI2.1 family; precise revision unverified here",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E32",
+    "official_status": "explicitly unsupported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:lsl6hires/",
+    "official_notes": "",
+    "local_availability": "Macintosh members indexed; exact detector match unverified",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  },
+  {
+    "game": "lsl7",
+    "extra": "",
+    "line": 4078,
+    "flags": "ADGF_MACRESFORK | ADGF_UNSTABLE",
+    "gui": "GUIO_LSL7 },",
+    "comments": [
+      "Larry 7 - English Macintosh CD"
+    ],
+    "family": "Late SCI2.1 Mac; not DOS SCI3",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E32",
+    "official_status": "explicitly unsupported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:lsl7/",
+    "official_notes": "",
+    "local_availability": "not located in checked packages",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  },
+  {
+    "game": "mothergoosehires",
+    "extra": "",
+    "line": 4244,
+    "flags": "ADGF_MACRESFORK | ADGF_UNSTABLE",
+    "gui": "GUIO_MOTHERGOOSEHIRES },",
+    "comments": [
+      "Mixed-Up Mother Goose Deluxe - English Macintosh CD"
+    ],
+    "family": "SCI2.1 family; precise revision unverified here",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E32",
+    "official_status": "explicitly unsupported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:mothergoosehires/",
+    "official_notes": "",
+    "local_availability": "not located in checked packages",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  },
+  {
+    "game": "phantasmagoria",
+    "extra": "",
+    "line": 4440,
+    "flags": "ADGF_MACRESFORK | ADGF_UNSTABLE",
+    "gui": "GUIO_PHANTASMAGORIA_MAC },",
+    "comments": [
+      "Phantasmagoria - English Macintosh",
+      "NOTE: This only contains disc 1 files (as well as the two persistent files:",
+      "Data1 and Data13. Other discs have conflicting names :(",
+      "Game script sets version to \"1.000.000\""
+    ],
+    "family": "SCI2.1 family; precise revision unverified here",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E32",
+    "official_status": "explicitly unsupported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:phantasmagoria/",
+    "official_notes": "",
+    "local_availability": "not located in checked packages",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  },
+  {
+    "game": "pq4",
+    "extra": "",
+    "line": 4937,
+    "flags": "ADGF_MACRESFORK | ADGF_UNSTABLE",
+    "gui": "GUIO_PQ4_MAC },",
+    "comments": [
+      "Police Quest 4 - English Macintosh CD"
+    ],
+    "family": "SCI2.1 family; precise revision unverified here",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E32",
+    "official_status": "explicitly unsupported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:pq4/",
+    "official_notes": "",
+    "local_availability": "Macintosh members indexed; exact detector match unverified",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  },
+  {
+    "game": "pqswat",
+    "extra": "",
+    "line": 5050,
+    "flags": "ADGF_MACRESFORK | ADGF_UNSTABLE",
+    "gui": "GUIO_PQSWAT },",
+    "comments": [
+      "Police Quest: SWAT - English Macintosh CD",
+      "NOTE: This only contains disc 1 files"
+    ],
+    "family": "SCI2.1 family; precise revision unverified here",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E32",
+    "official_status": "explicitly unsupported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:pqswat/",
+    "official_notes": "",
+    "local_availability": "not located in checked packages",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  },
+  {
+    "game": "qfg1vga",
+    "extra": "VGA",
+    "line": 5282,
+    "flags": "ADGF_MACRESFORK",
+    "gui": "GUIO_STD16_MAC_HIRESFONTS },",
+    "comments": [
+      "Quest for Glory 1 VGA Remake - English Macintosh Floppy",
+      "VERSION file reports \"2.0\""
+    ],
+    "family": "SCI1.1 Mac-fork family",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E11",
+    "official_status": "listed supported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:qfg1vga/",
+    "official_notes": "",
+    "local_availability": "Macintosh members indexed; exact detector match unverified",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  },
+  {
+    "game": "rama",
+    "extra": "",
+    "line": 5637,
+    "flags": "ADGF_MACRESFORK | ADGF_UNSTABLE",
+    "gui": "GUIO_RAMA },",
+    "comments": [
+      "RAMA - English Macintosh CD",
+      "NOTE: This only contains disc 1 files"
+    ],
+    "family": "Late SCI2.1 Mac; not DOS SCI3",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E32",
+    "official_status": "explicitly unsupported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:rama/",
+    "official_notes": "",
+    "local_availability": "not located in checked packages",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  },
+  {
+    "game": "shivers",
+    "extra": "",
+    "line": 5733,
+    "flags": "ADGF_MACRESFORK | ADGF_UNSTABLE",
+    "gui": "GUIO_SHIVERS },",
+    "comments": [
+      "Shivers - English Macintosh CD"
+    ],
+    "family": "SCI2.1 family; precise revision unverified here",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E32",
+    "official_status": "explicitly unsupported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:shivers/",
+    "official_notes": "",
+    "local_availability": "Macintosh members indexed; exact detector match unverified",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  },
+  {
+    "game": "slater",
+    "extra": "",
+    "line": 5805,
+    "flags": "ADGF_MACRESFORK",
+    "gui": "GUIO1(GUIO_NONE)\t},",
+    "comments": [
+      "Slater & Charlie Go Camping - English Macintosh"
+    ],
+    "family": "SCI1.1 Mac-fork family",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E11",
+    "official_status": "listed supported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:slater/",
+    "official_notes": "",
+    "local_availability": "not located in checked packages",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  },
+  {
+    "game": "sq1sci",
+    "extra": "SCI",
+    "line": 5889,
+    "flags": "ADGF_NO_FLAGS",
+    "gui": "GUIO_STD16_MAC_HIRESFONTS },",
+    "comments": [
+      "Space Quest 1 VGA Remake - English Mac (from Fingolfin)"
+    ],
+    "family": "SCI1 late resource/VM family",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E1",
+    "official_status": "listed supported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:sq1sci/",
+    "official_notes": "Additional Notes Music in Macintosh and Amiga versions may have glitches No support for Macintosh hi-res fonts",
+    "local_availability": "Macintosh members indexed; exact detector match unverified",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  },
+  {
+    "game": "sq3",
+    "extra": "",
+    "line": 6089,
+    "flags": "ADGF_UNSTABLE",
+    "gui": "GUIO_STD16_MAC_PALETTEMODS },",
+    "comments": [
+      "Space Quest 3 - English Mac (from Fingolfin)"
+    ],
+    "family": "Early Mac SCI0-derived; 480x300",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E0",
+    "official_status": "explicitly unsupported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:sq3/",
+    "official_notes": "Additional Notes Music in the Amiga version may have glitches",
+    "local_availability": "three-volume variant not located",
+    "verification": "not executed",
+    "known_defects_or_limits": "same 480x300 source and explicit unstable flag; variant not qualified"
+  },
+  {
+    "game": "sq3",
+    "extra": "",
+    "line": 6100,
+    "flags": "ADGF_UNSTABLE",
+    "gui": "GUIO_STD16_MAC_PALETTEMODS\t},",
+    "comments": [
+      "Space Quest 3 v1.1 (game says 0.016) - English Mac (supplied by misterhands in bug report #6484)",
+      "Game version 0.016 from VERSION file",
+      "Executable scanning reports \"0.024\""
+    ],
+    "family": "Early Mac SCI0-derived; 480x300",
+    "interpreter_revision": "0.024; game VERSION 0.016 is different",
+    "shared_requirements": "E0",
+    "official_status": "explicitly unsupported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:sq3/",
+    "official_notes": "Additional Notes Music in the Amiga version may have glitches",
+    "local_availability": "four-volume exact detection match",
+    "verification": "resource/script scan; original leaf probes; candidate intro/quit only",
+    "known_defects_or_limits": "F3-F5 shared; upstream text/display mode missing"
+  },
+  {
+    "game": "sq4",
+    "extra": "",
+    "line": 6423,
+    "flags": "ADGF_NO_FLAGS",
+    "gui": "GUIO_STD16_MAC },",
+    "comments": [
+      "Space Quest 4 - English Macintosh",
+      "Executable scanning reports \"x.yyy.zzz\"",
+      "VERSION file reports \"1.148\""
+    ],
+    "family": "SCI1 late resource/VM family",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E1",
+    "official_status": "listed supported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:sq4/",
+    "official_notes": "Additional Notes Music in Macintosh and Amiga versions may have glitches No support for Macintosh hi-res fonts",
+    "local_availability": "Macintosh members indexed; exact detector match unverified",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  },
+  {
+    "game": "sq6",
+    "extra": "",
+    "line": 6622,
+    "flags": "ADGF_MACRESFORK | ADGF_UNSTABLE",
+    "gui": "GUIO_SQ6_MAC },",
+    "comments": [
+      "Space Quest 6 - English Macintosh CD",
+      "VERSION file reports \"1.000\""
+    ],
+    "family": "SCI2.1 family; precise revision unverified here",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E32",
+    "official_status": "explicitly unsupported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:sq6/",
+    "official_notes": "",
+    "local_availability": "not located in checked packages",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  },
+  {
+    "game": "torin",
+    "extra": "",
+    "line": 6834,
+    "flags": "ADGF_MACRESFORK | ADGF_UNSTABLE",
+    "gui": "GUIO_TORIN_MAC },",
+    "comments": [
+      "Torin's Passage - English Macintosh"
+    ],
+    "family": "SCI2.1 family; precise revision unverified here",
+    "interpreter_revision": "not established",
+    "shared_requirements": "E32",
+    "official_status": "explicitly unsupported",
+    "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:torin/",
+    "official_notes": "",
+    "local_availability": "not located in checked packages",
+    "verification": "not executed in this audit",
+    "known_defects_or_limits": "outside SCI0 implementation scope; official notes and source flags retained"
+  }
+]

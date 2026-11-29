@@ -1,0 +1,742 @@
+[
+  {
+    "id": "C01",
+    "subsystem": "Recognition and release identity",
+    "classification": "Implemented and verified",
+    "expected_original_behavior": "Recognize the supplied Hoyle release by its actual resources, independently of interpreter revision.",
+    "current_scummvm_behavior": "All three resource hashes/sizes match the explicit Macintosh entry. No unsupported/testing flag; this is recognition, not qualification.",
+    "source_files_and_functions": [
+      "engines/sci/detection_tables.h Hoyle 1 entry",
+      "engines/sci/detection.cpp"
+    ],
+    "supporting_evidence": [
+      "E1",
+      "E6"
+    ],
+    "affected_games_and_variants": "Hoyle 1 supplied release",
+    "implementation_coverage": "All three resource hashes/sizes match the explicit Macintosh entry. No unsupported/testing flag; this is recognition, not qualification.",
+    "required_corrective_work": "WP7: align flags/compatibility only after qualification.",
+    "dependencies": [
+      "none"
+    ],
+    "verification_strategy": "Retain positive and negative detection fixtures; do not accept startup as a support-status test."
+  },
+  {
+    "id": "C02",
+    "subsystem": "Interpreter generation and feature identification",
+    "classification": "Incorrect interpreter identification or dispatch",
+    "expected_original_behavior": "Honor the original 0.022 SCI0-derived kernel family without assuming every feature matches DOS SCI0.",
+    "current_scummvm_behavior": "Original old-kernel layout conflicts with runtime SCI01 enum 3; no vocab999 plus SCI1-style vocab900 triggers the heuristic.",
+    "source_files_and_functions": [
+      "engines/sci/resource/resource.cpp detectSciVersion/hasSci1Voc900",
+      "engines/sci/engine/features.cpp",
+      "engines/sci/engine/kernel.cpp loadKernelNames"
+    ],
+    "supporting_evidence": [
+      "E2",
+      "E4",
+      "E5",
+      "E6"
+    ],
+    "affected_games_and_variants": "Confirmed Hoyle 1; Hoyle 2 unknown; SQ3 has vocab999 and differs",
+    "implementation_coverage": "Original old-kernel layout conflicts with runtime SCI01 enum 3; no vocab999 plus SCI1-style vocab900 triggers the heuristic.",
+    "required_corrective_work": "WP0/WP1: coherent feature profile; do not force all Macintosh or alter SCI01 globally.",
+    "dependencies": [
+      "WP0"
+    ],
+    "verification_strategy": "Assert full kernel selection and all dependent feature decisions against pinned originals and real SCI01 controls."
+  },
+  {
+    "id": "C03",
+    "subsystem": "Macintosh resource forks and native executable metadata",
+    "classification": "Implemented but not verified",
+    "expected_original_behavior": "Read big-endian resource forks and preserve original executable/driver metadata separately from game volumes.",
+    "current_scummvm_behavior": "Common MacResManager support exists; scanner reads raw/AppleDouble/APPL MacBinary references. Native early-Mac executable loading is not fully qualified by the reference parser.",
+    "source_files_and_functions": [
+      "common/macresman.cpp",
+      "engines/sci/sci.cpp loadMacExecutable/loadMacFonts",
+      "engines/sci/resource/resource.cpp MacResourceForkResourceSource"
+    ],
+    "supporting_evidence": [
+      "E1",
+      "E4",
+      "E8"
+    ],
+    "affected_games_and_variants": "Early Mac originals; later Mac-fork data use additional paths",
+    "implementation_coverage": "Common MacResManager support exists; scanner reads raw/AppleDouble/APPL MacBinary references. Native early-Mac executable loading is not fully qualified by the reference parser.",
+    "required_corrective_work": "WP0: direct native fork fixtures and format checks; preserve metadata without requiring unrelated later icon resources.",
+    "dependencies": [
+      "WP0"
+    ],
+    "verification_strategy": "Round-trip equivalent reference metadata through native loaders; reject malformed lengths; original fork bytes unchanged."
+  },
+  {
+    "id": "C04",
+    "subsystem": "SCI0 volumes and external patch selection",
+    "classification": "Partially implemented",
+    "expected_original_behavior": "Resolve map entries, disk/volume identities and external patch precedence as the original does.",
+    "current_scummvm_behavior": "Native loader reaches script0; all map entries decode independently. First-entry selection is explicit; 62 duplicate Hoyle view entries differ. External patch removal does not change wrong-dispatch failure, but audio precedence remains unverified.",
+    "source_files_and_functions": [
+      "engines/sci/resource/resource.cpp readResourceMapSCI0/readResourcePatches",
+      "engines/sci/resource/resource_intern.h"
+    ],
+    "supporting_evidence": [
+      "E1",
+      "E3",
+      "E5"
+    ],
+    "affected_games_and_variants": "Hoyle 1 two volumes; SQ3 four-volume variant; other early data unavailable",
+    "implementation_coverage": "Native loader reaches script0; all map entries decode independently. First-entry selection is explicit; 62 duplicate Hoyle view entries differ. External patch removal does not change wrong-dispatch failure, but audio precedence remains unverified.",
+    "required_corrective_work": "WP0: characterize alternate view copies and audio patch precedence; no asset modification.",
+    "dependencies": [
+      "WP0"
+    ],
+    "verification_strategy": "Validate selected identities across disk order and patch presence; compare native versus original selection, not just decompression sizes."
+  },
+  {
+    "id": "C05",
+    "subsystem": "Compression and byte ordering",
+    "classification": "Implemented but not verified",
+    "expected_original_behavior": "SCI0 resource/script words remain little-endian; native resource-fork structures are big-endian. Decode actual resource methods.",
+    "current_scummvm_behavior": "Existing native LZW/Huffman implementations and endian macros exist. Independent scanner decoded every supplied entry using methods 0/1/2, with correct headers/sizes. No full native resource-byte equivalence test was run.",
+    "source_files_and_functions": [
+      "engines/sci/resource/decompressor.cpp",
+      "engines/sci/resource/resource.cpp",
+      "engines/sci/util.h",
+      "engines/sci/graphics/view.cpp"
+    ],
+    "supporting_evidence": [
+      "E4",
+      "E5",
+      "E8"
+    ],
+    "affected_games_and_variants": "Hoyle 1 0.022 and SQ3 0.024; later Mac compression excluded",
+    "implementation_coverage": "Existing native LZW/Huffman implementations and endian macros exist. Independent scanner decoded every supplied entry using methods 0/1/2, with correct headers/sizes. No full native resource-byte equivalence test was run.",
+    "required_corrective_work": "WP0: compare native decoder outputs with pinned metadata; do not globally byte-swap all Mac data.",
+    "dependencies": [
+      "WP0"
+    ],
+    "verification_strategy": "All used resources decode with matching bytes/hashes in native and diagnostic paths; malformed resources fail safely."
+  },
+  {
+    "id": "C06",
+    "subsystem": "Script loading, relocation and objects",
+    "classification": "Implemented but not verified",
+    "expected_original_behavior": "Load SCI0 block scripts, export/relocation tables, class instances and selectors with original addressing semantics.",
+    "current_scummvm_behavior": "80 Hoyle and 123 SQ3 scripts decode; actual Hoyle reaches cardGames::init and SQ3 runs its intro. Native loader/relocator exists, but full object/lifecycle equivalence is unverified.",
+    "source_files_and_functions": [
+      "engines/sci/engine/script.cpp Script::init/relocate",
+      "engines/sci/engine/object.cpp",
+      "engines/sci/engine/seg_manager.cpp"
+    ],
+    "supporting_evidence": [
+      "E2",
+      "E3",
+      "E5",
+      "E7"
+    ],
+    "affected_games_and_variants": "Both supplied early interpreters",
+    "implementation_coverage": "80 Hoyle and 123 SQ3 scripts decode; actual Hoyle reaches cardGames::init and SQ3 runs its intro. Native loader/relocator exists, but full object/lifecycle equivalence is unverified.",
+    "required_corrective_work": "WP0/WP1/WP6: characterize LOFS/class and restart boundaries before changing global version.",
+    "dependencies": [
+      "WP0",
+      "WP1"
+    ],
+    "verification_strategy": "Native object/export/relocation fixtures across all scripts; no unresolved references, double relocation or stale object ownership."
+  },
+  {
+    "id": "C07",
+    "subsystem": "VM instructions, operand widths and LOFS",
+    "classification": "Implemented but not verified",
+    "expected_original_behavior": "Execute original instruction/stack/arithmetic semantics, including feature-specific relative addressing.",
+    "current_scummvm_behavior": "Shared SCI16 VM and independent feature detectors exist; diagnostic instruction walking has no boundary errors. This is not a differential execution test of every opcode. CE adds guarded SQ5 and legacy-jump logic.",
+    "source_files_and_functions": [
+      "engines/sci/engine/vm.cpp readPMachineInstruction/run_vm",
+      "engines/sci/engine/features.cpp detectLofsType",
+      "engines/sci/engine/kernel.cpp script_adjust_opcode_formats"
+    ],
+    "supporting_evidence": [
+      "E5",
+      "E6",
+      "E8"
+    ],
+    "affected_games_and_variants": "Early Mac 0.022/0.024; DOS/Amiga/ST controls required",
+    "implementation_coverage": "Shared SCI16 VM and independent feature detectors exist; diagnostic instruction walking has no boundary errors. This is not a differential execution test of every opcode. CE adds guarded SQ5 and legacy-jump logic.",
+    "required_corrective_work": "WP0/WP1: preserve opcode widths/LOFS and characterize differing original arithmetic/stack cases.",
+    "dependencies": [
+      "WP0"
+    ],
+    "verification_strategy": "Bounded original/native instruction traces and stack/branch fixtures; no guessing new opcodes from the platform."
+  },
+  {
+    "id": "C08",
+    "subsystem": "Kernel function identity and table selection",
+    "classification": "Incorrect interpreter identification or dispatch",
+    "expected_original_behavior": "Use original SCI0 insertion of file operations and correct original slot identities.",
+    "current_scummvm_behavior": "All 114 reference targets recovered per original; selected SCI01 table differs at 73 slots, of which 45 are used at 524 Hoyle static sites. Most original function semantics remain unexecuted.",
+    "source_files_and_functions": [
+      "engines/sci/engine/kernel.cpp loadKernelNames/mapFunctions",
+      "engines/sci/engine/kernel_tables.h",
+      "engines/sci/engine/vm.cpp callKernelFunc"
+    ],
+    "supporting_evidence": [
+      "E2",
+      "E4",
+      "E5"
+    ],
+    "affected_games_and_variants": "Confirmed Hoyle 1; original SQ3 layout comparable",
+    "implementation_coverage": "All 114 reference targets recovered per original; selected SCI01 table differs at 73 slots, of which 45 are used at 524 Hoyle static sites. Most original function semantics remain unexecuted.",
+    "required_corrective_work": "WP1: correct family once, not 45 signature exceptions.",
+    "dependencies": [
+      "WP0",
+      "WP1"
+    ],
+    "verification_strategy": "Compare complete slot-name maps, native argument validation and selected subfunction versions; protect DOS SCI01."
+  },
+  {
+    "id": "C09",
+    "subsystem": "Graph(2) identity, arguments, return, ownership",
+    "classification": "Incorrect interpreter identification or dispatch",
+    "expected_original_behavior": "One op word; return 16 or 2 from original mode state, no allocation or persistent-buffer ownership.",
+    "current_scummvm_behavior": "Existing GraphGetColorCount is available but the actual call is routed to MemorySegment. Eight original leaf executions return as expected, with accumulator-only non-stack changes.",
+    "source_files_and_functions": [
+      "engines/sci/engine/kgraphics.cpp kGraphGetColorCount",
+      "engines/sci/engine/kernel_tables.h kGraph_subops",
+      "engines/sci/engine/kmisc.cpp kMemorySegment"
+    ],
+    "supporting_evidence": [
+      "E2",
+      "E3",
+      "E4"
+    ],
+    "affected_games_and_variants": "Hoyle 1 0.022; shared original Graph branch in SQ3 0.024",
+    "implementation_coverage": "Existing GraphGetColorCount is available but the actual call is routed to MemorySegment. Eight original leaf executions return as expected, with accumulator-only non-stack changes.",
+    "required_corrective_work": "WP1 route to Graph; WP3 make reported color count agree with supported rendering mode.",
+    "dependencies": [
+      "WP0",
+      "WP1",
+      "WP3"
+    ],
+    "verification_strategy": "Original/native color-count results and no-buffer/no-I/O contract; no guessed MemorySegment extension."
+  },
+  {
+    "id": "C10",
+    "subsystem": "Other original Graph suboperations and signatures",
+    "classification": "Partially implemented",
+    "expected_original_behavior": "Honor actual original rectangle/map/handle arguments and return effects; original 1/3/5/6 are no-op branches.",
+    "current_scummvm_behavior": "Shared drawing/saved-bits implementations exist; omitted no-op registrations and Mac optional arguments are not fully qualified. See GRAPH-CONTRACT.md for every identified branch.",
+    "source_files_and_functions": [
+      "engines/sci/engine/kernel_tables.h kGraph_subops",
+      "engines/sci/engine/kgraphics.cpp",
+      "engines/sci/graphics/paint16.cpp"
+    ],
+    "supporting_evidence": [
+      "E4",
+      "E5",
+      "E8"
+    ],
+    "affected_games_and_variants": "Both original early Mac routines; actual reachability varies",
+    "implementation_coverage": "Shared drawing/saved-bits implementations exist; omitted no-op registrations and Mac optional arguments are not fully qualified. See GRAPH-CONTRACT.md for every identified branch.",
+    "required_corrective_work": "WP0/WP2: classify each used subop and validate handles/maps, including null/stale state.",
+    "dependencies": [
+      "WP0",
+      "WP1",
+      "WP2"
+    ],
+    "verification_strategy": "Native versus original operation fixtures, argument counts, return values and state mutations; do not add unused behavior speculatively."
+  },
+  {
+    "id": "C11",
+    "subsystem": "Persistent MemorySegment buffer as a fix for this call",
+    "classification": "Not applicable",
+    "expected_original_behavior": "The actual slot is a graphics query and has no persistent-memory contract.",
+    "current_scummvm_behavior": "kmisc operations 0/1 and EngineState buffer implement a different kernel; extending them would address the wrong function.",
+    "source_files_and_functions": [
+      "engines/sci/engine/kmisc.cpp kMemorySegment",
+      "engines/sci/engine/state.h"
+    ],
+    "supporting_evidence": [
+      "E4"
+    ],
+    "affected_games_and_variants": "Reported Hoyle startup call only",
+    "implementation_coverage": "kmisc operations 0/1 and EngineState buffer implement a different kernel; extending them would address the wrong function.",
+    "required_corrective_work": "No MemorySegment(2) implementation; retain existing other-dialect behavior.",
+    "dependencies": [
+      "WP1"
+    ],
+    "verification_strategy": "Verify correct dispatch and that no extra state, file or allocation is introduced."
+  },
+  {
+    "id": "C12",
+    "subsystem": "Segments, heap allocation and saved-bits lifetime",
+    "classification": "Implemented but not verified",
+    "expected_original_behavior": "Represent handles/objects/native pointers within ScummVM segments with original observable lifetimes.",
+    "current_scummvm_behavior": "SCI16 segments/hunks/garbage collection exist and load real scripts; original saved-bits/invalid-reference edge cases and lifecycle are not fully verified.",
+    "source_files_and_functions": [
+      "engines/sci/engine/seg_manager.cpp",
+      "engines/sci/engine/segment.cpp",
+      "engines/sci/graphics/screen.cpp bitsSave/bitsRestore"
+    ],
+    "supporting_evidence": [
+      "E3",
+      "E4",
+      "E8"
+    ],
+    "affected_games_and_variants": "Early Mac shared path; potentially other SCI16 games",
+    "implementation_coverage": "SCI16 segments/hunks/garbage collection exist and load real scripts; original saved-bits/invalid-reference edge cases and lifecycle are not fully verified.",
+    "required_corrective_work": "WP0/WP2/WP6: establish and test ownership before any persistence change.",
+    "dependencies": [
+      "WP0",
+      "WP1",
+      "WP2"
+    ],
+    "verification_strategy": "Allocate/save/restore/free/restart boundary tests with stale/null handles and no leaks; actual native objects, not fabricated game saves."
+  },
+  {
+    "id": "C13",
+    "subsystem": "Vector rendering, sprites, filling and 3:2 scaling",
+    "classification": "Partially implemented",
+    "expected_original_behavior": "Render original pictures/views at 480x300 while scripts use 320x200; consistent edge/fill behavior.",
+    "current_scummvm_behavior": "Dedicated vector and pixel code exists; original 2014 scaling work and a current fidelity TODO show incomplete qualification. SQ3 intro renders but not equivalent rendering of all scenes.",
+    "source_files_and_functions": [
+      "engines/sci/graphics/screen.h putPixel480x300/vectorPutPixel",
+      "engines/sci/graphics/screen.cpp vectorAdjustLineCoordinates",
+      "engines/sci/graphics/picture.cpp/view.cpp"
+    ],
+    "supporting_evidence": [
+      "E6",
+      "E7",
+      "E8"
+    ],
+    "affected_games_and_variants": "Hoyle 1/2 and both SQ3 entries share the mode",
+    "implementation_coverage": "Dedicated vector and pixel code exists; original 2014 scaling work and a current fidelity TODO show incomplete qualification. SQ3 intro renders but not equivalent rendering of all scenes.",
+    "required_corrective_work": "WP2: original-referenced vectors, fills, sprites, clipping and map behavior as one subsystem.",
+    "dependencies": [
+      "WP0",
+      "WP2"
+    ],
+    "verification_strategy": "Odd/even edges and corner fixtures, asymmetric scenes, fills and occlusion; compare maps as well as images."
+  },
+  {
+    "id": "C14",
+    "subsystem": "Visual, priority and control reads",
+    "classification": "Implemented incorrectly",
+    "expected_original_behavior": "Map lookups depend independently on x and y and agree with scaled writes.",
+    "current_scummvm_behavior": "getPixel uses y in the horizontal term for 480x300. getVisual/getPriority/getControl feed drawing, comparison and OnControl. Source defect exists in CE/base/current master; no scene impact quantified.",
+    "source_files_and_functions": [
+      "engines/sci/graphics/screen.h GfxScreen::getPixel",
+      "engines/sci/graphics/compare.cpp isOnControl",
+      "engines/sci/graphics/paint16.cpp",
+      "engines/sci/graphics/view.cpp"
+    ],
+    "supporting_evidence": [
+      "E6",
+      "E8"
+    ],
+    "affected_games_and_variants": "All early Mac games using the 480x300 path",
+    "implementation_coverage": "getPixel uses y in the horizontal term for 480x300. getVisual/getPriority/getControl feed drawing, comparison and OnControl. Source defect exists in CE/base/current master; no scene impact quantified.",
+    "required_corrective_work": "WP2: correct sampling with original map contract; no production change in this audit.",
+    "dependencies": [
+      "WP0",
+      "WP2"
+    ],
+    "verification_strategy": "Actual native asymmetric map fixtures, read-after-write, collision/occlusion queries; verify non-Mac modes unchanged."
+  },
+  {
+    "id": "C15",
+    "subsystem": "Window bounds, clipping and screen updates",
+    "classification": "Implemented incorrectly",
+    "expected_original_behavior": "Keep window/port bounds in script coordinates before scaling physical copies.",
+    "current_scummvm_behavior": "Baseline physical 300-row window-manager bound yields script row210 beyond map table. Preserved getScriptHeight correction advances Hoyle startup. Other window paths are unqualified.",
+    "source_files_and_functions": [
+      "engines/sci/graphics/ports.cpp init/addWindow/drawWindow",
+      "engines/sci/graphics/paint16.cpp bitsShow",
+      "engines/sci/graphics/screen.cpp copyRectToScreen"
+    ],
+    "supporting_evidence": [
+      "E2",
+      "E3",
+      "E6"
+    ],
+    "affected_games_and_variants": "Confirmed Hoyle 1; same source shared by early Mac",
+    "implementation_coverage": "Baseline physical 300-row window-manager bound yields script row210 beyond map table. Preserved getScriptHeight correction advances Hoyle startup. Other window paths are unqualified.",
+    "required_corrective_work": "WP2: retain correction, cover nested windows, borders, saved bits, screen edges and menu origins.",
+    "dependencies": [
+      "WP0",
+      "WP2"
+    ],
+    "verification_strategy": "No invalid scaling indices or backend copies; original-visible bounds; fresh non-upscaled and later-Mac controls."
+  },
+  {
+    "id": "C16",
+    "subsystem": "Scaled blackout and transition rectangles",
+    "classification": "Implemented incorrectly",
+    "expected_original_behavior": "Clear the corresponding physical rectangle in an upscaled blackout pass.",
+    "current_scummvm_behavior": "The code computes upscaledRect but passes rect to clearRect, whose backend uses physical coordinates. Source-confirmed; per-game transition reachability/impact not qualified.",
+    "source_files_and_functions": [
+      "engines/sci/graphics/transitions.cpp copyRectToScreen",
+      "engines/sci/graphics/drivers/common.cpp clearRect"
+    ],
+    "supporting_evidence": [
+      "E6",
+      "E8"
+    ],
+    "affected_games_and_variants": "Early 480x300 and other scaled modes; not every transition used by every title",
+    "implementation_coverage": "The code computes upscaledRect but passes rect to clearRect, whose backend uses physical coordinates. Source-confirmed; per-game transition reachability/impact not qualified.",
+    "required_corrective_work": "WP2: original-referenced blackout/reveal and scroll fixtures.",
+    "dependencies": [
+      "WP0",
+      "WP2"
+    ],
+    "verification_strategy": "Track actual native clear/copy rectangles and pixel regions, including partial windows and corner edges."
+  },
+  {
+    "id": "C17",
+    "subsystem": "SQ3 original display/text mode",
+    "classification": "Missing implementation",
+    "expected_original_behavior": "Supply the original display mode required to render SQ3 Macintosh text.",
+    "current_scummvm_behavior": "Upstream explicitly marks SQ3 unstable for unimplemented display mode/no text; generic 480x300 rendering and font functions alone do not fill that contract.",
+    "source_files_and_functions": [
+      "engines/sci/detection_tables.h SQ3 entries",
+      "engines/sci/graphics/drivers/init.cpp",
+      "engines/sci/graphics/scifont.cpp/text16.cpp"
+    ],
+    "supporting_evidence": [
+      "E6",
+      "E7",
+      "E8"
+    ],
+    "affected_games_and_variants": "Both detected SQ3 Mac variants; applicability to Hoyle display choices needs reference tests",
+    "implementation_coverage": "Upstream explicitly marks SQ3 unstable for unimplemented display mode/no text; generic 480x300 rendering and font functions alone do not fill that contract.",
+    "required_corrective_work": "WP3: original mode/text contract, not a superficial scaler replacement.",
+    "dependencies": [
+      "WP0",
+      "WP2",
+      "WP3"
+    ],
+    "verification_strategy": "Original-visible text, metrics, erase/redraw and supported color mode; no qualification from logo startup alone."
+  },
+  {
+    "id": "C18",
+    "subsystem": "Fonts, text metrics and controls",
+    "classification": "Partially implemented",
+    "expected_original_behavior": "Use original early-Mac glyphs, layout, scaling and control bounds; avoid importing later native font rules.",
+    "current_scummvm_behavior": "SCI resource fonts and 480x300 putFontPixel exist. Their complete equivalence is unverified; SQ3 display path remains incomplete. Later native Mac font support is a separate implemented family.",
+    "source_files_and_functions": [
+      "engines/sci/graphics/scifont.cpp",
+      "engines/sci/graphics/text16.cpp",
+      "engines/sci/graphics/screen.h putFontPixel",
+      "engines/sci/graphics/macfont.h"
+    ],
+    "supporting_evidence": [
+      "E4",
+      "E6",
+      "E8"
+    ],
+    "affected_games_and_variants": "Early Mac; later Mac fonts are comparison/regression controls only",
+    "implementation_coverage": "SCI resource fonts and 480x300 putFontPixel exist. Their complete equivalence is unverified; SQ3 display path remains incomplete. Later native Mac font support is a separate implemented family.",
+    "required_corrective_work": "WP3: glyph and metric oracles; preserve later Mac fonts/fallbacks.",
+    "dependencies": [
+      "WP0",
+      "WP2",
+      "WP3"
+    ],
+    "verification_strategy": "Line wrapping, text size, button labels, highlighted/greyed controls and background erase against original references."
+  },
+  {
+    "id": "C19",
+    "subsystem": "Menus and Macintosh interface behavior",
+    "classification": "Implemented but not verified",
+    "expected_original_behavior": "Expose original game actions, item state, pause/quit and text controls using functionally equivalent native engine UI.",
+    "current_scummvm_behavior": "Shared SCI menus/controls exist. Original early-Mac menu argument/state parity and lifetime unverified. Later LSL6 native-menu limitation is not automatically a Hoyle failure.",
+    "source_files_and_functions": [
+      "engines/sci/engine/kmenu.cpp",
+      "engines/sci/graphics/menu.cpp",
+      "engines/sci/graphics/controls16.cpp"
+    ],
+    "supporting_evidence": [
+      "E4",
+      "E5",
+      "E6",
+      "E8"
+    ],
+    "affected_games_and_variants": "Hoyle selection/settings menus and SQ3 menus",
+    "implementation_coverage": "Shared SCI menus/controls exist. Original early-Mac menu argument/state parity and lifetime unverified. Later LSL6 native-menu limitation is not automatically a Hoyle failure.",
+    "required_corrective_work": "WP4: trace actual AddMenu/GetMenu/SetMenu/MenuSelect and ownership.",
+    "dependencies": [
+      "WP1",
+      "WP2",
+      "WP3",
+      "WP4"
+    ],
+    "verification_strategy": "Ordinary game actions and all menu state transitions, keyboard/click activation and cancel paths; no direct script mutation."
+  },
+  {
+    "id": "C20",
+    "subsystem": "Mouse, keyboard, events and cursor",
+    "classification": "Implemented but not verified",
+    "expected_original_behavior": "Translate 480x300 pointer coordinates to 320x200 script space and deliver expected keys/buttons/modifiers.",
+    "current_scummvm_behavior": "Coordinate conversion and SCI0 cursor resources exist. Native semantic adapter is unsupported; no game-specific input acceptance has passed. Keyup TODO is generic; later Mac native cursor stub not proven reachable here.",
+    "source_files_and_functions": [
+      "engines/sci/event.cpp getSciEvent",
+      "engines/sci/engine/kevent.cpp",
+      "engines/sci/graphics/cursor.cpp",
+      "engines/sci/graphics/coordadjuster.cpp",
+      "engines/sci/graphics/screen.cpp adjustBackUpscaledCoordinates"
+    ],
+    "supporting_evidence": [
+      "E5",
+      "E7",
+      "E8"
+    ],
+    "affected_games_and_variants": "Early Mac; later cursors protected separately",
+    "implementation_coverage": "Coordinate conversion and SCI0 cursor resources exist. Native semantic adapter is unsupported; no game-specific input acceptance has passed. Keyup TODO is generic; later Mac native cursor stub not proven reachable here.",
+    "required_corrective_work": "WP4: edge/asymmetric click and key/modifier fixtures against original behavior.",
+    "dependencies": [
+      "WP1",
+      "WP2",
+      "WP3",
+      "WP4"
+    ],
+    "verification_strategy": "Native event-driven menu/game actions, bounds/rounding and cursor state; avoid desktop automation and arbitrary VM changes."
+  },
+  {
+    "id": "C21",
+    "subsystem": "Sound synthesis, music and patch banks",
+    "classification": "Implemented but not verified",
+    "expected_original_behavior": "Use original native Mac0 voice allocation, instruments, cues, patch data and music/effects mixing.",
+    "current_scummvm_behavior": "Dedicated Mac0/Mac1 synthesizers and sample mixer exist. Global version affects driver selection. Controller0x4d TODO has no established game-use evidence; nearby patch FIXME is Amiga-specific. GM fallback startup is not audio qualification.",
+    "source_files_and_functions": [
+      "engines/sci/sound/drivers/amigamac0.cpp",
+      "engines/sci/sound/drivers/amigamac1.cpp",
+      "engines/sci/sound/drivers/macmixer.*",
+      "engines/sci/sound/music.cpp",
+      "engines/sci/sound/midiparser_sci.cpp"
+    ],
+    "supporting_evidence": [
+      "E4",
+      "E5",
+      "E6",
+      "E8"
+    ],
+    "affected_games_and_variants": "Hoyle/SQ3 early Mac; Amiga/DOS controls required",
+    "implementation_coverage": "Dedicated Mac0/Mac1 synthesizers and sample mixer exist. Global version affects driver selection. Controller0x4d TODO has no established game-use evidence; nearby patch FIXME is Amiga-specific. GM fallback startup is not audio qualification.",
+    "required_corrective_work": "WP0/WP5: correct generation and deterministic original/native audio comparisons.",
+    "dependencies": [
+      "WP0",
+      "WP1",
+      "WP5"
+    ],
+    "verification_strategy": "Actual parsed tracks and controller allocation, output/cues, pause/stop/restart and repeated shutdown; do not assert an unused TODO is missing game behavior."
+  },
+  {
+    "id": "C22",
+    "subsystem": "Timing, ticks and event scheduling",
+    "classification": "Implemented but not verified",
+    "expected_original_behavior": "Maintain script-visible tick/time, cue order and bounded event processing, without cycle-accurate Mac hardware emulation.",
+    "current_scummvm_behavior": "kWait/kGetTime, event update throttling and audio timers exist. Native runs respond/quit; exact original scheduling and pause behavior not compared.",
+    "source_files_and_functions": [
+      "engines/sci/engine/kmisc.cpp kWait/kGetTime",
+      "engines/sci/event.cpp updateScreen",
+      "engines/sci/sound/*"
+    ],
+    "supporting_evidence": [
+      "E4",
+      "E7",
+      "E8"
+    ],
+    "affected_games_and_variants": "Early Mac scripts; shared SCI scheduling",
+    "implementation_coverage": "kWait/kGetTime, event update throttling and audio timers exist. Native runs respond/quit; exact original scheduling and pause behavior not compared.",
+    "required_corrective_work": "WP0/WP5: establish observable timing/order constraints.",
+    "dependencies": [
+      "WP1",
+      "WP4",
+      "WP5"
+    ],
+    "verification_strategy": "Controlled script/audio event sequence, pause/resume/cue and quit deadlines; no compatibility verdict from elapsed seconds."
+  },
+  {
+    "id": "C23",
+    "subsystem": "Legacy Random and other DOS assumptions",
+    "classification": "Unresolved — additional evidence required",
+    "expected_original_behavior": "Honor original Mac random argument/return semantics used by the game rather than infer DOS 0.530 behavior.",
+    "current_scummvm_behavior": "Shared kRandom documents incomplete early-DOS behavior. Hoyle has 76 two-argument sites and one one-argument site. Original Mac contract at that site has not been executed.",
+    "source_files_and_functions": [
+      "engines/sci/engine/kmath.cpp kRandom",
+      "engines/sci/engine/features.cpp"
+    ],
+    "supporting_evidence": [
+      "E4",
+      "E5",
+      "E8"
+    ],
+    "affected_games_and_variants": "Confirmed static Hoyle usage; other early Mac possible",
+    "implementation_coverage": "Shared kRandom documents incomplete early-DOS behavior. Hoyle has 76 two-argument sites and one one-argument site. Original Mac contract at that site has not been executed.",
+    "required_corrective_work": "WP0: reference-call probes and reachability analysis before any change.",
+    "dependencies": [
+      "WP0",
+      "WP1"
+    ],
+    "verification_strategy": "Normal/reversed ranges, one-argument case, seed and accumulator effects against original executable; preserve other dialects."
+  },
+  {
+    "id": "C24",
+    "subsystem": "Game-specific script patches/workarounds",
+    "classification": "Implemented but not verified",
+    "expected_original_behavior": "Apply only patches/workarounds matching the actual version and preserve required original behavior.",
+    "current_scummvm_behavior": "Hoyle1 patch table is a demo event patch, not Mac platform completion. SQ3 intro Display workaround exists. Other source TODOs are not evidence of missing Mac0 implementation.",
+    "source_files_and_functions": [
+      "engines/sci/engine/script_patches.cpp hoyle1Signatures",
+      "engines/sci/engine/workarounds.cpp kDisplay_workarounds",
+      "engines/sci/resource/resource_patcher.cpp"
+    ],
+    "supporting_evidence": [
+      "E3",
+      "E5",
+      "E6",
+      "E8"
+    ],
+    "affected_games_and_variants": "Hoyle1 full release versus demo; SQ3 variants",
+    "implementation_coverage": "Hoyle1 patch table is a demo event patch, not Mac platform completion. SQ3 intro Display workaround exists. Other source TODOs are not evidence of missing Mac0 implementation.",
+    "required_corrective_work": "WP0/WP7: inventory actual native patch matches per edition, no game-specific bypass for dispatch.",
+    "dependencies": [
+      "WP0",
+      "WP1",
+      "WP7"
+    ],
+    "verification_strategy": "Record actual applied signatures and normal input boundaries; retain original assets and verify with/without external audio patches where relevant."
+  },
+  {
+    "id": "C25",
+    "subsystem": "Preference files and cold persistence",
+    "classification": "Partially implemented",
+    "expected_original_behavior": "Read/write HOYLE.SET and NAME.SET with intended lifetime and error/cancel semantics.",
+    "current_scummvm_behavior": "General native file functions exist but supplied scripts select them via SCI0 slots that CE currently misnames. Startup never qualifies preference I/O.",
+    "source_files_and_functions": [
+      "engines/sci/engine/kfile.cpp",
+      "engines/sci/engine/file.cpp",
+      "engines/sci/engine/state.cpp",
+      "engines/sci/sci.cpp wrapFilename"
+    ],
+    "supporting_evidence": [
+      "E1",
+      "E4",
+      "E5",
+      "E8"
+    ],
+    "affected_games_and_variants": "Hoyle1; related Hoyle2 behavior unknown",
+    "implementation_coverage": "General native file functions exist but supplied scripts select them via SCI0 slots that CE currently misnames. Startup never qualifies preference I/O.",
+    "required_corrective_work": "WP1/WP4/WP6: native portable preference contract, distinct from save slots.",
+    "dependencies": [
+      "WP1",
+      "WP4",
+      "WP6"
+    ],
+    "verification_strategy": "Cold restart selected settings/player names, failed/cancelled writes, no source-asset changes or external persistent-state paths."
+  },
+  {
+    "id": "C26",
+    "subsystem": "Normal gameplay saving in Hoyle1/2",
+    "classification": "Not applicable",
+    "expected_original_behavior": "Do not invent an unsupported game-save feature; preferences are separate.",
+    "current_scummvm_behavior": "GuestAdditions deliberately excludes Hoyle1/2 save/restore patching; supplied Hoyle scripts have no direct SCI0 SaveGame/RestoreGame sites.",
+    "source_files_and_functions": [
+      "engines/sci/engine/guest_additions.cpp patchGameSaveRestore",
+      "engines/sci/metaengine.cpp"
+    ],
+    "supporting_evidence": [
+      "E5",
+      "E8"
+    ],
+    "affected_games_and_variants": "Hoyle1/2 normal in-game saving; not a statement about SQ3",
+    "implementation_coverage": "GuestAdditions deliberately excludes Hoyle1/2 save/restore patching; supplied Hoyle scripts have no direct SCI0 SaveGame/RestoreGame sites.",
+    "required_corrective_work": "Retain policy unless original contrary behavior is demonstrated; test preferences instead.",
+    "dependencies": [
+      "WP0",
+      "WP6"
+    ],
+    "verification_strategy": "Confirm menu/capability behavior and do not synthesize saves merely to make a generic test pass."
+  },
+  {
+    "id": "C27",
+    "subsystem": "SQ3 save, restore and menu-state persistence",
+    "classification": "Implemented but not verified",
+    "expected_original_behavior": "Restore observable script/object/map/sound/menu state and preserve supported legacy saves.",
+    "current_scummvm_behavior": "Common SCI16 serialization and native save/restore APIs exist; generic full-menu-state TODO remains. No actual SQ3 save/cold restore was qualified here.",
+    "source_files_and_functions": [
+      "engines/sci/engine/savegame.cpp",
+      "engines/sci/engine/kfile.cpp",
+      "engines/sci/engine/segment.cpp",
+      "engines/sci/graphics/ports.cpp"
+    ],
+    "supporting_evidence": [
+      "E5",
+      "E7",
+      "E8"
+    ],
+    "affected_games_and_variants": "SQ3 Mac; supported later Mac controls",
+    "implementation_coverage": "Common SCI16 serialization and native save/restore APIs exist; generic full-menu-state TODO remains. No actual SQ3 save/cold restore was qualified here.",
+    "required_corrective_work": "WP6: real native save/restore after display/input correctness, obey CE save/storage policy.",
+    "dependencies": [
+      "WP1",
+      "WP2",
+      "WP3",
+      "WP4",
+      "WP5",
+      "WP6"
+    ],
+    "verification_strategy": "Empty/occupied reserved slots where advertised, manual save, non-destructive cold restore, scene/map/sound/menu equivalence, legacy save compatibility."
+  },
+  {
+    "id": "C28",
+    "subsystem": "Restart and shutdown lifetime",
+    "classification": "Implemented but not verified",
+    "expected_original_behavior": "Dispose/rebuild the correct transient state and preserve only intended preferences; clean audio/resource shutdown.",
+    "current_scummvm_behavior": "Native SQ3 and DOS quits complete with exit0. Hoyle candidate fails before normal gameplay; cold restart and callback/segment lifetime have no equivalence pass.",
+    "source_files_and_functions": [
+      "engines/sci/engine/kmisc.cpp kRestartGame",
+      "engines/sci/engine/state.cpp",
+      "engines/sci/sci.cpp run/destructor",
+      "engines/sci/sound/music.cpp"
+    ],
+    "supporting_evidence": [
+      "E3",
+      "E7",
+      "E8"
+    ],
+    "affected_games_and_variants": "All early Mac; repeated native runs required",
+    "implementation_coverage": "Native SQ3 and DOS quits complete with exit0. Hoyle candidate fails before normal gameplay; cold restart and callback/segment lifetime have no equivalence pass.",
+    "required_corrective_work": "WP6: repeated restart/quit with original lifetime contracts and owned profiles.",
+    "dependencies": [
+      "WP1",
+      "WP4",
+      "WP5",
+      "WP6"
+    ],
+    "verification_strategy": "Normal input restart/quit, no dangling references, leaks, busy loops or out-of-root state; do not mislabel forced abort as normal shutdown."
+  },
+  {
+    "id": "C29",
+    "subsystem": "Later Macintosh SCI1/1.1/SCI32 paths",
+    "classification": "Not applicable",
+    "expected_original_behavior": "Preserve already-supported families without expanding SCI0 completion into their independent platform kernels/formats.",
+    "current_scummvm_behavior": "Existing native fonts, Mac resource compression, palettes/icon bars, SCI2.1 kernels and save/video variants are inventoried; many later entries are unstable. They were not executed in this audit.",
+    "source_files_and_functions": [
+      "engines/sci/graphics/macfont.*",
+      "engines/sci/engine/kernel.cpp",
+      "engines/sci/resource/resource.cpp",
+      "engines/sci/engine/kmisc.cpp kPlatformMac32"
+    ],
+    "supporting_evidence": [
+      "E6",
+      "E8"
+    ],
+    "affected_games_and_variants": "Later Mac titles in TITLES.md",
+    "implementation_coverage": "Existing native fonts, Mac resource compression, palettes/icon bars, SCI2.1 kernels and save/video variants are inventoried; many later entries are unstable. They were not executed in this audit.",
+    "required_corrective_work": "Regression controls in WP7; keep their own incomplete work separate.",
+    "dependencies": [
+      "WP7"
+    ],
+    "verification_strategy": "Available supported Mac controls test unchanged alongside DOS/Amiga/ST/SCI01; no broad Macintosh override or unsupported-status promotion."
+  }
+]

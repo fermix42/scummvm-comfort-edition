@@ -1,0 +1,5102 @@
+[
+  {
+    "path": "engines/sci/console.cpp",
+    "line": 1660,
+    "text": "error(\"Impossible situation\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/console.cpp",
+    "line": 1693,
+    "text": "// TODO: enable custom descriptions? force filename into a specific format?",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/console.cpp",
+    "line": 1904,
+    "text": "// TODO: Maybe turn this into a proper said spec compiler",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/console.cpp",
+    "line": 2368,
+    "text": "// FIXME: This probably won't work well with hi-res games",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/console.cpp",
+    "line": 2746,
+    "text": "// TODO: Maybe also add a playBed option.",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/console.cpp",
+    "line": 3913,
+    "text": "\"unimplemented functions (mapped to kStub/kStubNull)\\n\", argv[0]);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/console.cpp",
+    "line": 3950,
+    "text": "// Find all unmapped kernel functions (mapped to kStub/kStubNull)",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/console.cpp",
+    "line": 3952,
+    "text": "if (kernel->_kernelFuncs[i].function == &kStub ||",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/console.cpp",
+    "line": 3953,
+    "text": "kernel->_kernelFuncs[i].function == &kStubNull) {",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/detection_tables.h",
+    "line": 1503,
+    "text": "// This version is unsupported because it is missing the main menu resources and will crash.",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/detection_tables.h",
+    "line": 1510,
+    "text": "Common::EN_ANY, Common::kPlatformWindows, ADGF_UNSUPPORTED | ADGF_DROPPLATFORM, GUIO_HOYLE5_SAVELOAD },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/detection_tables.h",
+    "line": 1514,
+    "text": "// This versi on is unsupported because it is missing the main menu resources and will crash.",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/detection_tables.h",
+    "line": 1521,
+    "text": "Common::EN_ANY, Common::kPlatformWindows, ADGF_UNSUPPORTED | ADGF_DROPPLATFORM, GUIO_HOYLE5_SAVELOAD },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/detection_tables.h",
+    "line": 1609,
+    "text": "// SCI interpreter version 1.000.172 (not 100% sure FIXME)",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/detection_tables.h",
+    "line": 4467,
+    "text": "// TODO: Learn which are the censored game editions and give them this GUIO",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/detection_tables.h",
+    "line": 4515,
+    "text": "// Note: Fully uncensored, but one scene is missing probably because of a mastering error (Curtis + Therese meeting near water cooler)",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/detection_tables.h",
+    "line": 4970,
+    "text": "// Currently unsupported, since this demo uses Version 4 of Robot videos,",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/detection_tables.h",
+    "line": 4973,
+    "text": "{\"pqswat\", _s(\"This demo uses an unimplemented version of Robot videos\"), {",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/detection_tables.h",
+    "line": 4977,
+    "text": "Common::EN_ANY, Common::kPlatformDOS, ADGF_DEMO | ADGF_UNSUPPORTED, GUIO_PQSWAT_DEMO },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/detection_tables.h",
+    "line": 5768,
+    "text": "Common::EN_ANY, Common::kPlatformWindows, ADGF_DEMO | ADGF_UNSUPPORTED, GUIO5(GAMEOPTION_ENABLE_BLACK_LINED_VIDEO, GUIO_NOASPECT, GAMEOPTION_PREFER_DIGITAL_SFX, GAMEOPTION_ORIGINAL_SAVELOAD, GAMEOPTION_MIDI_MODE)\t},",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/detection_tables.h",
+    "line": 5776,
+    "text": "Common::EN_ANY, Common::kPlatformWindows, ADGF_UNSUPPORTED, GUIO6(GAMEOPTION_ENABLE_BLACK_LINED_VIDEO, GUIO_NOSPEECH, GUIO_NOASPECT, GAMEOPTION_PREFER_DIGITAL_SFX, GAMEOPTION_ORIGINAL_SAVELOAD, GAMEOPTION_MIDI_MODE)\t},",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/detection_tables.h",
+    "line": 6878,
+    "text": "FANMADE_L(\"Grostesteing: Plus Mechant que Jamais\", \"ec9a97ccb134f69249f6ea8b16c13d8e\", 1500, \"b869f5f11bfe2ab5f67f4f0c618f2ce1\", 464657, \"resource.001\", Common::FR_FRA), // FIXME: Accent",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/detection_tables.h",
+    "line": 6939,
+    "text": "// FIXME: The vga demo does not have a resource.000/001 file.",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/features.cpp",
+    "line": 60,
+    "text": "error(\"getDetectionAddr: %s object couldn't be found\", objName.c_str());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/features.cpp",
+    "line": 66,
+    "text": "error(\"getDetectionAddr: target selector is not a method of object %s\", objName.c_str());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/features.cpp",
+    "line": 555,
+    "text": "error(\"Could not detect the SCI2.1 kernel table type\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/features.cpp",
+    "line": 710,
+    "text": "error(\"Move count autodetection failed\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/features.h",
+    "line": 163,
+    "text": "// TODO: Optional extra flag to kPlayVMD which defaults to Yes: PQ:SWAT",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/features.h",
+    "line": 164,
+    "text": "// TODO: SCI3, GK2 (GK2's VMD code is closer to SCI3 than SCI21)",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/file.cpp",
+    "line": 237,
+    "text": "error(\"file_open: unsupported mode %d (filename '%s')\", mode, englishName.c_str());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/file.cpp",
+    "line": 257,
+    "text": "error(\"Attempt to use invalid file handle (%d)\", handle);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/file.cpp",
+    "line": 279,
+    "text": "error(\"fgets_wrapper: Trying to read from file '%s' opened for writing\", f->_name.c_str());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/file.cpp",
+    "line": 285,
+    "text": "readBytes = Common::strnlen(dest, maxsize); // FIXME: sierra sci returned byte count and didn't react on NUL characters",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/file.cpp",
+    "line": 541,
+    "text": "error(\"invalid virtual filename access\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/file.cpp",
+    "line": 548,
+    "text": "error(\"DirSeeker::firstFile('%s') invoked with invalid buffer\", mask.c_str());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/guest_additions.cpp",
+    "line": 885,
+    "text": "error(\"Restoring gamestate '%s' failed\", fileName.c_str());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/guest_additions.cpp",
+    "line": 1117,
+    "text": "// TODO: In SCI16, the volume slider only changed the music volume.",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/guest_additions.cpp",
+    "line": 1211,
+    "text": "error(\"Trying to sync audio volume globals in a game with no implementation\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/guest_additions.cpp",
+    "line": 1243,
+    "text": "error(\"Unknown sound type\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/guest_additions.cpp",
+    "line": 1267,
+    "text": "error(\"Unknown sound type %d\", type);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/hoyle5poker.cpp",
+    "line": 726,
+    "text": "error(\"Unknown Poker logic operation: %d\", operation);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 65,
+    "text": "// TODO: maybe check, if there is a fixed selector-table and error() out in that case",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 133,
+    "text": "error(\"Kernel: Could not retrieve selector names\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 197,
+    "text": "error(\"signature for k%s: '[' used within '[]'\", kernelName);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 203,
+    "text": "error(\"signature for k%s: ']' used without leading '['\", kernelName);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 205,
+    "text": "error(\"signature for k%s: '[]' does not surround valid type(s)\", kernelName);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 212,
+    "text": "error(\"signature for k%s: '(' used within '()' brackets\", kernelName);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 214,
+    "text": "error(\"signature for k%s: '(' used within '[]' brackets\", kernelName);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 221,
+    "text": "error(\"signature for k%s: ')' used without leading '('\", kernelName);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 223,
+    "text": "error(\"signature for k%s: '()' does not to surround valid type(s)\", kernelName);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 237,
+    "text": "error(\"signature for k%s: non-optional type may not follow optional type\", kernelName);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 247,
+    "text": "error(\"signature for k%s: a valid type must be in front of '*'\", kernelName);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 250,
+    "text": "error(\"signature for k%s: '*' may not be inside '[]'\", kernelName);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 253,
+    "text": "error(\"signature for k%s: '*' may only be used for last type\", kernelName);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 256,
+    "text": "error(\"signature for k%s: '*' may only be used for last type\", kernelName);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 260,
+    "text": "error(\"signature for k%s: '%c' unknown\", kernelName, *curPos);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 290,
+    "text": "error(\"signature for k%s: invalid ('!') may only get used in combination with a real type\", kernelName);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 292,
+    "text": "error(\"signature for k%s: invalid ('!') should not be used on exclusive null/integer type\", kernelName);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 322,
+    "text": "error(\"signature for k%s: NULL ('0') specified more than once\", kernelName);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 327,
+    "text": "error(\"signature for k%s: integer ('i') specified more than once\", kernelName);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 332,
+    "text": "error(\"signature for k%s: object ('o') specified more than once\", kernelName);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 337,
+    "text": "error(\"signature for k%s: reference ('r') specified more than once\", kernelName);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 342,
+    "text": "error(\"signature for k%s: list ('l') specified more than once\", kernelName);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 347,
+    "text": "error(\"signature for k%s: node ('n') specified more than once\", kernelName);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 352,
+    "text": "error(\"signature for k%s: maybe-any ('.') shouldn't get specified with other types in front of it\", kernelName);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 357,
+    "text": "error(\"signature for k%s: invalid ('!') specified more than once\", kernelName);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 657,
+    "text": "error(\"k%s[%x]: no subfunctions found for requested version %s\", kernelName.c_str(), id, getSciVersionDesc(mySubVersion));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 690,
+    "text": "error(\"k%s: no previous signatures\", kernelSubMap->name);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 701,
+    "text": "error(\"k%s[%x]: not found for this version/platform\", kernelName.c_str(), id);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 704,
+    "text": "_kernelFuncs[id].function = kStub;",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 909,
+    "text": "error(\"text.%03d not found\", address.getOffset());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.cpp",
+    "line": 943,
+    "text": "// TODO: script_adjust_opcode_formats should probably be part of the",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.h",
+    "line": 418,
+    "text": "reg_t kStub(EngineState *s, int argc, reg_t *argv);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel.h",
+    "line": 419,
+    "text": "reg_t kStubNull(EngineState *s, int argc, reg_t *argv);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 101,
+    "text": "#define MAP_DUMMY(_name_) #_name_, kDummy",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 232,
+    "text": "{ SIG_SCI32,          11, MAP_DUMMY(DoAudioDistort),           \"(i)\",                  NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 238,
+    "text": "{ SIG_SINCE_SCI21MID, 16, MAP_DUMMY(DoAudioFade36),            \"iiiii(iii)(i)\",        NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 389,
+    "text": "{ SIG_SINCE_SCI21,     2, MAP_DUMMY(BitmapDrawLine),           \"riiiii(i)(i)\",         NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 393,
+    "text": "{ SIG_SINCE_SCI21,     6, MAP_DUMMY(BitmapDrawBitmap),         \"rr(i)(i)(i)\",          NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 394,
+    "text": "{ SIG_SINCE_SCI21,     7, MAP_DUMMY(BitmapInvert),             \"riiiiii\",              NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 397,
+    "text": "{ SIG_SINCE_SCI21MID, 10, MAP_DUMMY(BitmapCopyPixels),         \"rr\",                   NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 398,
+    "text": "{ SIG_SINCE_SCI21MID, 11, MAP_DUMMY(BitmapClone),              \"r\",                    NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 400,
+    "text": "{ SIG_SINCE_SCI21LATE,13, MAP_DUMMY(BitmapScale),              \"r...ii\",               NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 401,
+    "text": "{ SIG_SINCE_SCI21LATE,14, MAP_DUMMY(BitmapCreateFromUnknown),  \"......\",               NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 402,
+    "text": "{ SIG_SCI3,           15, MAP_DUMMY(Bitmap),                   \"(.*)\",                 NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 403,
+    "text": "{ SIG_SCI3,           16, MAP_DUMMY(Bitmap),                   \"(.*)\",                 NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 588,
+    "text": "{ SIG_SINCE_SCI21MID,  0, MAP_DUMMY(CelLink0),                 \"\",                     NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 589,
+    "text": "{ SIG_SINCE_SCI21MID,  1, MAP_DUMMY(CelLink1),                 \"\",                     NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 592,
+    "text": "{ SIG_SINCE_SCI21MID,  4, MAP_DUMMY(CelLink4),                 \"\",                     NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 600,
+    "text": "{ SIG_SCI32,           2, MAP_DUMMY(ScrollWindowClear),        \"i\",                    NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 607,
+    "text": "{ SIG_SCI32,           9, MAP_DUMMY(ScrollWindowResize),       \"i.\",                   NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 610,
+    "text": "{ SIG_SCI32,          12, MAP_DUMMY(ScrollWindowInsert),       \"i.....\",               NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 611,
+    "text": "{ SIG_SCI32,          13, MAP_DUMMY(ScrollWindowDelete),       \"i.\",                   NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 860,
+    "text": "// Unimplemented SCI0-SCI1.1 unused functions, always mapped to kDummy",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 861,
+    "text": "{ MAP_DUMMY(InspectObj),      SIG_EVERYWHERE,           \"(.*)\",                  NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 862,
+    "text": "{ MAP_DUMMY(ShowSends),       SIG_EVERYWHERE,           \"(.*)\",                  NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 863,
+    "text": "{ MAP_DUMMY(ShowObjs),        SIG_EVERYWHERE,           \"(.*)\",                  NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 864,
+    "text": "{ MAP_DUMMY(ShowFree),        SIG_EVERYWHERE,           \"(.*)\",                  NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 865,
+    "text": "{ MAP_DUMMY(StackUsage),      SIG_EVERYWHERE,           \"(.*)\",                  NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 866,
+    "text": "{ MAP_DUMMY(Profiler),        SIG_EVERYWHERE,           \"(.*)\",                  NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 867,
+    "text": "{ MAP_DUMMY(ShiftScreen),     SIG_EVERYWHERE,           \"(.*)\",                  NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 868,
+    "text": "{ MAP_DUMMY(ListOps),         SIG_EVERYWHERE,           \"(.*)\",                  NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 870,
+    "text": "{ MAP_DUMMY(ATan),            SIG_EVERYWHERE,           \"(.*)\",                  NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 871,
+    "text": "{ MAP_DUMMY(Record),          SIG_EVERYWHERE,           \"(.*)\",                  NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 872,
+    "text": "{ MAP_DUMMY(PlayBack),        SIG_EVERYWHERE,           \"(.*)\",                  NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 873,
+    "text": "{ MAP_DUMMY(DbugStr),         SIG_EVERYWHERE,           \"(.*)\",                  NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 882,
+    "text": "// TODO: whoever knows his way through those calls, fix the signatures.",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 884,
+    "text": "{ MAP_DUMMY(TextColors),       SIG_THRU_SCI21EARLY, SIGFOR_ALL, \"(.*)\",           NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 885,
+    "text": "{ MAP_DUMMY(TextFonts),        SIG_THRU_SCI21EARLY, SIGFOR_ALL, \"(.*)\",           NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 929,
+    "text": "// Future TODO: This call is used in the floppy version of QFG4 to add",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 945,
+    "text": "{ MAP_DUMMY(AddMagnify),       SIG_EVERYWHERE,           \"(.*)\",                  NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 946,
+    "text": "{ MAP_DUMMY(DeleteMagnify),    SIG_EVERYWHERE,           \"(.*)\",                  NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 947,
+    "text": "{ MAP_DUMMY(RepaintPlane),     SIG_EVERYWHERE,           \"o\",                     NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 948,
+    "text": "{ MAP_DUMMY(InspectObject),    SIG_EVERYWHERE,           \"(.*)\",                  NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 952,
+    "text": "{ MAP_DUMMY(MonoOut),          SIG_EVERYWHERE,           \"(.*)\",                  NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 953,
+    "text": "{ MAP_DUMMY(SetFatalStr),      SIG_EVERYWHERE,           \"(.*)\",                  NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 954,
+    "text": "{ MAP_DUMMY(IntegrityChecking),SIG_EVERYWHERE,           \"(.*)\",                  NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 955,
+    "text": "{ MAP_DUMMY(CheckIntegrity),   SIG_EVERYWHERE,           \"(.*)\",                  NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 956,
+    "text": "{ MAP_DUMMY(MarkMemory),       SIG_EVERYWHERE,           \"(.*)\",                  NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 957,
+    "text": "{ MAP_DUMMY(GetHighItemPri),   SIG_EVERYWHERE,           \"(.*)\",                  NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 958,
+    "text": "{ MAP_DUMMY(ShowStylePercent), SIG_EVERYWHERE,           \"(.*)\",                  NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 959,
+    "text": "{ MAP_DUMMY(InvertRect),       SIG_THRU_SCI21EARLY, SIGFOR_ALL, \"(.*)\",           NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 1013,
+    "text": "{ MAP_DUMMY(FindSelector),      SIG_EVERYWHERE,           \"(.*)\",                 NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 1014,
+    "text": "{ MAP_DUMMY(FindClass),         SIG_EVERYWHERE,           \"(.*)\",                 NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 1015,
+    "text": "{ MAP_DUMMY(CelRect),           SIG_EVERYWHERE,           \"(.*)\",                 NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 1016,
+    "text": "{ MAP_DUMMY(BaseLineSpan),      SIG_EVERYWHERE,           \"(.*)\",                 NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 1018,
+    "text": "{ MAP_DUMMY(AddPolygon),        SIG_EVERYWHERE,           \"(.*)\",                 NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 1019,
+    "text": "{ MAP_DUMMY(DeletePolygon),     SIG_EVERYWHERE,           \"(.*)\",                 NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 1020,
+    "text": "{ MAP_DUMMY(UpdatePolygon),     SIG_EVERYWHERE,           \"(.*)\",                 NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 1021,
+    "text": "{ MAP_DUMMY(Table),             SIG_EVERYWHERE,           \"(.*)\",                 NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 1022,
+    "text": "{ MAP_DUMMY(LoadChunk),         SIG_EVERYWHERE,           \"(.*)\",                 NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 1023,
+    "text": "{ MAP_DUMMY(Priority),          SIG_EVERYWHERE,           \"(.*)\",                 NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 1025,
+    "text": "{ MAP_DUMMY(DeletePic),         SIG_EVERYWHERE,           \"(.*)\",                 NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 1026,
+    "text": "{ MAP_DUMMY(GetSierraProfileString), SIG_EVERYWHERE,      \"(.*)\",                 NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 1029,
+    "text": "{ MAP_DUMMY(PreloadResource),   SIG_EVERYWHERE,           \"(.*)\",                 NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kernel_tables.h",
+    "line": 1030,
+    "text": "{ MAP_DUMMY(TestPoly),          SIG_EVERYWHERE,           \"(.*)\",                 NULL,            NULL },",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kevent.cpp",
+    "line": 59,
+    "text": "// TODO: This does not really work as expected for keyup events, since the",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kevent.cpp",
+    "line": 381,
+    "text": "debug(5, \"Unimplemented syscall 'Joystick()'\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kevent.cpp",
+    "line": 397,
+    "text": "error(\"kGlobalToLocal: Plane %04x:%04x not found\", PRINT_REG(planeObj));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kevent.cpp",
+    "line": 420,
+    "text": "error(\"kLocalToGlobal: Plane %04x:%04x not found\", PRINT_REG(planeObj));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kfile.cpp",
+    "line": 58,
+    "text": "// TODO/FIXME: Is \"/\" a good value? Maybe \"\" or \".\" or \"C:\\\" are better?",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kfile.cpp",
+    "line": 116,
+    "text": "// FIXME: Implement if needed, for now return NULL_REG",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kfile.cpp",
+    "line": 136,
+    "text": "error(\"kDeviceInfo(deleteSave): invalid savegame ID specified\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kfile.cpp",
+    "line": 150,
+    "text": "error(\"Unknown DeviceInfo() sub-command: %d\", mode);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kfile.cpp",
+    "line": 187,
+    "text": "error(\"kCheckFreeSpace: called with unknown sub-op %d\", subop);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kfile.cpp",
+    "line": 205,
+    "text": "error(\"not supposed to call this\");",
+    "near_mac_context": true
+  },
+  {
+    "path": "engines/sci/engine/kfile.cpp",
+    "line": 273,
+    "text": "error(\"Could not find CatalogFile object to retrieve save game name\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kfile.cpp",
+    "line": 278,
+    "text": "error(\"Could not read CatalogFile object list\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kfile.cpp",
+    "line": 295,
+    "text": "error(\"Could not find a save name for save %u\", saveNo);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kfile.cpp",
+    "line": 302,
+    "text": "error(\"not supposed to call this\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kfile.cpp",
+    "line": 609,
+    "text": "error(\"kFileIO(readRaw): invalid destination %04x:%04x\", PRINT_REG(dest));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kfile.cpp",
+    "line": 734,
+    "text": "error(\"kFileIO(readString): invalid destination %04x:%04x\", PRINT_REG(argv[0]));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kfile.cpp",
+    "line": 736,
+    "text": "error(\"kFileIO(readString) attempting to read %u bytes into buffer of size %u\", bytesRead, dest_r.maxSize);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kfile.cpp",
+    "line": 795,
+    "text": "error(\"kFileIOSeek: Unsupported seek operation on a writeable stream (offset: %d, whence: %d)\", offset, whence);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kfile.cpp",
+    "line": 826,
+    "text": "// TODO: Fix this properly.",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kfile.cpp",
+    "line": 855,
+    "text": "// TODO: It may apparently be worth caching the existence of",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kfile.cpp",
+    "line": 1038,
+    "text": "error(\"kFileIO(WriteWord): Attempt to write non-number %04x:%04x to non-save file\", PRINT_REG(argv[1]));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kfile.cpp",
+    "line": 1069,
+    "text": "error(\"not supposed to call this\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kfile.cpp",
+    "line": 1100,
+    "text": "error(\"kSaveGame: assumed patched call isn't accurate\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kfile.cpp",
+    "line": 1118,
+    "text": "error(\"kSaveGame: called with description being NULL\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kfile.cpp",
+    "line": 1203,
+    "text": "error(\"kSavegame: no more savegame slots available\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kfile.cpp",
+    "line": 1217,
+    "text": "error(\"kSaveGame: invalid savegameId used\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kfile.cpp",
+    "line": 1331,
+    "text": "error(\"kCheckSaveGame: called with invalid savegame ID (%d)\", virtualId);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics.cpp",
+    "line": 209,
+    "text": "error(\"kSetCursor: Unhandled case: %d arguments given\", argc);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics.cpp",
+    "line": 222,
+    "text": "error(\"Unknown SetCursor type\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics.cpp",
+    "line": 257,
+    "text": "error(\"not supposed to call this\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics.cpp",
+    "line": 617,
+    "text": "error(\"not supposed to call this\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics.cpp",
+    "line": 773,
+    "text": "error(\"not supposed to call this\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics.cpp",
+    "line": 838,
+    "text": "error(\"kPortrait(loadResource) called with unsupported argc %d\", argc);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics.cpp",
+    "line": 856,
+    "text": "error(\"kPortrait(show) called with unsupported argc %d\", argc);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics.cpp",
+    "line": 865,
+    "text": "error(\"kPortrait(unload) called with unsupported argc %d\", argc);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics.cpp",
+    "line": 870,
+    "text": "error(\"kPortrait(%d), not implemented (argc = %d)\", operation, argc);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics.cpp",
+    "line": 996,
+    "text": "// TODO: This is rather convoluted... It would be a lot cleaner",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics.cpp",
+    "line": 1023,
+    "text": "error(\"unsupported control type %d\", type);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics.cpp",
+    "line": 1127,
+    "text": "error(\"kAddToPic with unsupported parameter count %d\", argc);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics.cpp",
+    "line": 1162,
+    "text": "error(\"SetPort was called with %d parameters\", argc);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics.cpp",
+    "line": 1372,
+    "text": "error(\"Unused subop kRemapColors(2) has been called\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics.cpp",
+    "line": 1404,
+    "text": "error(\"Unsupported SCI32-style kRemapColors(%d) has been called\", operation);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics32.cpp",
+    "line": 53,
+    "text": "#include \"sci/graphics/scifont.h\"\t// TODO: remove once kBitmap is moved in a separate class",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics32.cpp",
+    "line": 151,
+    "text": "error(\"kSetCursor: Invalid number of arguments (%d)\", argc);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics32.cpp",
+    "line": 323,
+    "text": "error(\"not supposed to call this\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics32.cpp",
+    "line": 331,
+    "text": "error(\"kTextSize: %04x:%04x cannot be dereferenced\", PRINT_REG(argv[0]));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics32.cpp",
+    "line": 392,
+    "text": "// TODO: Rename to frameOutNow?",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics32.cpp",
+    "line": 432,
+    "text": "error(\"Illegal show style %d for plane %04x:%04x\", type, PRINT_REG(planeObj));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics32.cpp",
+    "line": 472,
+    "text": "error(\"not supposed to call this\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics32.cpp",
+    "line": 494,
+    "text": "error(\"not supposed to call this\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics32.cpp",
+    "line": 510,
+    "text": "error(\"not supposed to call this\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics32.cpp",
+    "line": 658,
+    "text": "error(\"not supposed to call this\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics32.cpp",
+    "line": 675,
+    "text": "error(\"not supposed to call this\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics32.cpp",
+    "line": 876,
+    "text": "error(\"kUpdateLine: Plane %04x:%04x not found\", PRINT_REG(planeObject));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics32.cpp",
+    "line": 881,
+    "text": "error(\"kUpdateLine: Screen item %04x:%04x not found\", PRINT_REG(screenItemObject));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics32.cpp",
+    "line": 1022,
+    "text": "error(\"not supposed to call this\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kgraphics32.cpp",
+    "line": 1074,
+    "text": "error(\"not supposed to call this\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/klists.cpp",
+    "line": 47,
+    "text": "error(\"isSaneNodePointer: Node at %04x:%04x wasn't found\", PRINT_REG(addr));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/klists.cpp",
+    "line": 53,
+    "text": "error(\"isSaneNodePointer: Node at %04x:%04x points to invalid predecessor %04x:%04x (should be %04x:%04x)\",",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/klists.cpp",
+    "line": 72,
+    "text": "error(\"checkListPointer (list %04x:%04x): The requested list wasn't found\",",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/klists.cpp",
+    "line": 85,
+    "text": "error(\"checkListPointer (list %04x:%04x): missing first node\", PRINT_REG(addr));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/klists.cpp",
+    "line": 90,
+    "text": "error(\"checkListPointer (list %04x:%04x): missing last node\", PRINT_REG(addr));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/klists.cpp",
+    "line": 95,
+    "text": "error(\"checkListPointer (list %04x:%04x): First node of the list points to a predecessor node\",",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/klists.cpp",
+    "line": 104,
+    "text": "error(\"checkListPointer (list %04x:%04x): Last node of the list points to a successor node\",",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/klists.cpp",
+    "line": 116,
+    "text": "error(\"checkListPointer (list %04x:%04x): missing pointer to first element\",",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/klists.cpp",
+    "line": 119,
+    "text": "error(\"checkListPointer (list %04x:%04x): missing pointer to last element\",",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/klists.cpp",
+    "line": 204,
+    "text": "error(\"Attempt to add non-node (%04x:%04x) to list at %04x:%04x\", PRINT_REG(nodeRef), PRINT_REG(listRef));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/klists.cpp",
+    "line": 230,
+    "text": "error(\"Attempt to add non-node (%04x:%04x) to list at %04x:%04x\", PRINT_REG(nodeRef), PRINT_REG(listRef));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/klists.cpp",
+    "line": 312,
+    "text": "error(\"New 'node' %04x:%04x is not a node\", PRINT_REG(argv[2]));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/klists.cpp",
+    "line": 317,
+    "text": "error(\"kAddAfter: Haven't got 3 or 4 arguments, aborting\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/klists.cpp",
+    "line": 354,
+    "text": "error(\"New 'node' %04x:%04x is not a node\", PRINT_REG(argv[2]));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/klists.cpp",
+    "line": 359,
+    "text": "error(\"kAddBefore: Haven't got 3 or 4 arguments, aborting\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/klists.cpp",
+    "line": 531,
+    "text": "error(\"kListAt called with %d parameters\", argc);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/klists.cpp",
+    "line": 599,
+    "text": "error(\"Too much recursion in kListEachElementDo\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/klists.cpp",
+    "line": 614,
+    "text": "error(\"kListEachElementDo: Attempted to modify a variable selector with %d params\", argc);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/klists.cpp",
+    "line": 652,
+    "text": "error(\"Too much recursion in kListFirstTrue\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/klists.cpp",
+    "line": 713,
+    "text": "error(\"Too much recursion in kListAllTrue\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/klists.cpp",
+    "line": 799,
+    "text": "error(\"not supposed to call this\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/klists.cpp",
+    "line": 803,
+    "text": "error(\"Unimplemented function kMoveToFront called\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/klists.cpp",
+    "line": 808,
+    "text": "error(\"Unimplemented function kMoveToEnd called\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/klists.cpp",
+    "line": 815,
+    "text": "error(\"not supposed to call this\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmath.cpp",
+    "line": 35,
+    "text": "// Right now, the weird SCI0 behavior (up until 0.530) for getting parameters and getting the seed is not implemented.",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmath.cpp",
+    "line": 233,
+    "text": "error(\"kCosDiv: Attempted division by zero\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmath.cpp",
+    "line": 245,
+    "text": "error(\"kSinDiv: Attempted division by zero\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmath.cpp",
+    "line": 257,
+    "text": "error(\"kTimesTan: Attempted tan(pi/2)\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmath.cpp",
+    "line": 268,
+    "text": "error(\"kTimesCot: Attempted tan(pi/2)\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmath.cpp",
+    "line": 283,
+    "text": "error(\"kMulDiv: attempt to divide by zero (%d * %d / %d\", multiplicant, multiplier, denominator);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmisc.cpp",
+    "line": 231,
+    "text": "error(\"Unknown MemoryInfo operation: %04x\", argv[0].getOffset());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmisc.cpp",
+    "line": 249,
+    "text": "error(\"Insufficient number of arguments passed to MemorySegment\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmisc.cpp",
+    "line": 260,
+    "text": "error(\"kMemorySegment: Requested to save more than 256 bytes (%d)\", size);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmisc.cpp",
+    "line": 273,
+    "text": "error(\"Unknown MemorySegment operation %04x\", argv[0].toUint16());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmisc.cpp",
+    "line": 316,
+    "text": "error(\"kGetTime called in SCI0 with mode %d (expected 0 or 1)\", mode);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmisc.cpp",
+    "line": 352,
+    "text": "error(\"Attempt to use unknown GetTime mode %d\", mode);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmisc.cpp",
+    "line": 386,
+    "text": "error(\"Critical heap allocation failed\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmisc.cpp",
+    "line": 424,
+    "text": "error(\"Attempt to peek invalid memory at %04x:%04x\", PRINT_REG(argv[1]));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmisc.cpp",
+    "line": 431,
+    "text": "error(\"Attempt to peek memory at odd offset %04X:%04X\", PRINT_REG(argv[1]));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmisc.cpp",
+    "line": 440,
+    "text": "error(\"Attempt to poke invalid memory at %04x:%04x\", PRINT_REG(argv[1]));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmisc.cpp",
+    "line": 446,
+    "text": "error(\"Attempt to poke memory reference %04x:%04x to %04x:%04x\", PRINT_REG(argv[2]), PRINT_REG(argv[1]));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmisc.cpp",
+    "line": 452,
+    "text": "error(\"Attempt to poke memory at odd offset %04X:%04X\", PRINT_REG(argv[1]));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmisc.cpp",
+    "line": 534,
+    "text": "error(\"GetConfig: Unknown configuration setting %s\", setting.c_str());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmisc.cpp",
+    "line": 616,
+    "text": "error(\"Unknown kIconBar(%d)\", argv[0].toUint16());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmisc.cpp",
+    "line": 651,
+    "text": "error(\"Unknown kMacPlatform(%d)\", argv[0].toUint16());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmisc.cpp",
+    "line": 673,
+    "text": "error(\"kMacKq7SaveGame: save game hasn't been initialized\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmisc.cpp",
+    "line": 749,
+    "text": "//  Lighthouse: 3 with sub-subops: -1, 0, and 1 (TODO)",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmisc.cpp",
+    "line": 794,
+    "text": "error(\"Unknown kMacPlatform32(%d)\", argv[0].toUint16());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmisc.cpp",
+    "line": 847,
+    "text": "error(\"Unsupported kPlatform operation %d\", operation);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmisc.cpp",
+    "line": 893,
+    "text": "error(\"Unknown platform %d\", g_sci->getPlatform());",
+    "near_mac_context": true
+  },
+  {
+    "path": "engines/sci/engine/kmisc.cpp",
+    "line": 939,
+    "text": "error(\"kWinDLL: Unknown DLL to invoke: %s\", dllName.c_str());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmisc.cpp",
+    "line": 994,
+    "text": "reg_t kStub(EngineState *s, int argc, reg_t *argv) {",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmisc.cpp",
+    "line": 1029,
+    "text": "reg_t kStubNull(EngineState *s, int argc, reg_t *argv) {",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmisc.cpp",
+    "line": 1030,
+    "text": "kStub(s, argc, argv);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmisc.cpp",
+    "line": 1035,
+    "text": "kStub(s, argc, argv);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmisc.cpp",
+    "line": 1036,
+    "text": "error(\"Kernel function was called, which was considered to be unused - see log for details\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmovement.cpp",
+    "line": 115,
+    "text": "// FIXME: Where is the 3 coming from? Maybe they hard/coded, by \"accident\", that usually gy=3 ?",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmovement.cpp",
+    "line": 142,
+    "text": "// FIXME: This choice of vy makes t roughly (2+sqrt(2))/gy * sqrt(dy);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmovement.cpp",
+    "line": 241,
+    "text": "error(\"kInitBresen failed\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kmovement.cpp",
+    "line": 411,
+    "text": "error(\"DoAvoider() where avoider %04x:%04x is not an object\", PRINT_REG(avoider));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kparse.cpp",
+    "line": 193,
+    "text": "error(\"Segtable corruption: script.%03d has %d synonyms\",",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kpathing.cpp",
+    "line": 45,
+    "text": "// TODO: Code cleanup",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kpathing.cpp",
+    "line": 337,
+    "text": "// FIXME: Do proper line clipping",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kpathing.cpp",
+    "line": 1577,
+    "text": "error(\"[avoidpath] Not enough arguments\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kpathing.cpp",
+    "line": 1953,
+    "text": "if (!len_dc) error(\"zero length edge in polygon\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kpathing.cpp",
+    "line": 2251,
+    "text": "error(\"kMergePoly: Too many patches\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kpathing.cpp",
+    "line": 2355,
+    "text": "// TODO: We could continue after the re-entry point here?",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kpathing.cpp",
+    "line": 2426,
+    "text": "// TODO: Check behaviour for single-vertex polygons",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kscripts.cpp",
+    "line": 202,
+    "text": "error(\"Attempt to clone non-object/class at %04x:%04x failed\", PRINT_REG(parentAddr));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kscripts.cpp",
+    "line": 212,
+    "text": "error(\"Cloning %04x:%04x failed-- internal error\", PRINT_REG(parentAddr));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kscripts.cpp",
+    "line": 248,
+    "text": "error(\"Attempt to dispose non-class/object at %04x:%04x\",",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kscripts.cpp",
+    "line": 287,
+    "text": "error(\"Script 0x%x does not have a dispatch table and export %d \"",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/ksound.cpp",
+    "line": 45,
+    "text": "error(\"not supposed to call this\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/ksound.cpp",
+    "line": 118,
+    "text": "error(\"Unknown kDoSoundMac32 subop %d\", argv[0].toUint16());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/ksound.cpp",
+    "line": 161,
+    "text": "error(\"kCdDoAudio: Unhandled case %d\", argv[0].toUint16());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/ksound.cpp",
+    "line": 412,
+    "text": "error(\"DoSync: Unhandled subfunction %d\", argv[0].toUint16());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/ksound.cpp",
+    "line": 422,
+    "text": "error(\"not supposed to call this\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kstring.cpp",
+    "line": 117,
+    "text": "// FIXME: Move this to segman",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kstring.cpp",
+    "line": 493,
+    "text": "error(\"SCI32 kMessage(3)\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kstring.cpp",
+    "line": 499,
+    "text": "//\tTODO: Perhaps fix this check, currently doesn't work with PUSH and POP subfunctions",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kstring.cpp",
+    "line": 589,
+    "text": "warning(\"Message: subfunction %i invoked (not implemented)\", func);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kstring.cpp",
+    "line": 627,
+    "text": "error(\"not supposed to call this\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kstring.cpp",
+    "line": 757,
+    "text": "error(\"Unsupported format type %c\", type);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kstring.cpp",
+    "line": 846,
+    "text": "error(\"TODO: kStringReplaceSubstring not implemented\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kstring.cpp",
+    "line": 851,
+    "text": "error(\"TODO: kStringReplaceSubstringEx not implemented\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kvideo.cpp",
+    "line": 88,
+    "text": "// TODO: Probably should do aspect ratio correction in KQ6",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kvideo.cpp",
+    "line": 149,
+    "text": "// TODO: Allow dithering to be configured separately",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kvideo.cpp",
+    "line": 252,
+    "text": "error(\"not supposed to call this\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kvideo.cpp",
+    "line": 328,
+    "text": "error(\"not supposed to call this\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kvideo.cpp",
+    "line": 414,
+    "text": "error(\"not supposed to call this\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/kvideo.cpp",
+    "line": 529,
+    "text": "error(\"not supposed to call this\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/message.cpp",
+    "line": 258,
+    "text": "warning(\"Message: unsupported resource version %d\", version);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/message.cpp",
+    "line": 418,
+    "text": "error(\"Message: attempt to pop from empty stack\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/object.cpp",
+    "line": 46,
+    "text": "error(\"Attempt to reinitialize already-initialized object %04x:%04x in script %u\", PRINT_REG(obj_pos), owner.getScriptNumber());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/object.cpp",
+    "line": 353,
+    "text": "error(\"Selector %d is invalid for object %04x:%04x\", index, PRINT_REG(_pos));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/object.h",
+    "line": 195,
+    "text": "error(\"getPropDictSelector called for SCI3\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/object.h",
+    "line": 205,
+    "text": "error(\"setPropDictSelector called for SCI3\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/object.h",
+    "line": 224,
+    "text": "error(\"setClassScriptSelector called for SCI3\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/savegame.cpp",
+    "line": 156,
+    "text": "* TODO: Add something like this for lists, queues....",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/savegame.cpp",
+    "line": 863,
+    "text": "error(\"Attempt to sync invalid SciArray type %d\", _type);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/savegame.cpp",
+    "line": 1322,
+    "text": "s->saveLoadWithSerializer(ser);\t\t// FIXME: Error handling?",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/savegame.cpp",
+    "line": 1329,
+    "text": "// TODO: SSCI (at least JonesCD, presumably more) also stores the Menu state",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/savegame.cpp",
+    "line": 1369,
+    "text": "// FIXME: Save and restore full menu state as SSCI did and don't apply these",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/savegame.cpp",
+    "line": 1420,
+    "text": "// FIXME: The original interpreter saves and restores the menu state, so these attributes",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/savegame.cpp",
+    "line": 1577,
+    "text": "s->saveLoadWithSerializer(ser);\t// FIXME: Error handling?",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 90,
+    "text": "error(\"Script %d not found\", script_nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 108,
+    "text": "error(\"Heap %d not found\", script_nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 120,
+    "text": "error(\"Script and heap %d sizes combined exceed 64K. This means a fundamental \"",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 124,
+    "text": "error(\"Script %d size exceeds 256K (it is %u bytes).\\n\"",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 222,
+    "text": "error(\"Locals extend beyond end of script %d: offset %04x, count %u vs size %u\", _nr, _localsOffset, _localsCount, _buf->size());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 258,
+    "text": "error(\"Script::identifyOffsets(): unexpected end of script %d\", _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 264,
+    "text": "error(\"Script::identifyOffsets(): unexpected end of script %d\", _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 272,
+    "text": "error(\"Script::identifyOffsets(): unexpected end of script %d\", _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 276,
+    "text": "error(\"Script::identifyOffsets(): invalid block size in script %d\", _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 281,
+    "text": "error(\"Script::identifyOffsets(): invalid block size in script %d\", _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 368,
+    "text": "error(\"Script::identifyOffsets(): said-string without terminator in script %d\", _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 373,
+    "text": "error(\"Script::identifyOffsets(): said-string without terminator in script %d\", _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 408,
+    "text": "error(\"Script::identifyOffsets(): unexpected end of script in script %d\", _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 414,
+    "text": "error(\"Script::identifyOffsets(): object start is beyond heap size in script %d\", _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 416,
+    "text": "error(\"Script::identifyOffsets(): end of string is beyond heap size in script %d\", _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 425,
+    "text": "error(\"Script::identifyOffsets(): unexpected end of script %d\", _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 442,
+    "text": "error(\"Script::identifyOffsets(): unexpected end of script in script %d\", _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 447,
+    "text": "error(\"Script::identifyOffsets(): invalid block size in script %d\", _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 461,
+    "text": "error(\"Script::identifyOffsets(): invalid block size in script %d\", _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 470,
+    "text": "error(\"Script::identifyOffsets(): string block / end-of-string block mismatch in script %d\", _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 508,
+    "text": "error(\"Script::identifyOffsets(): script %d smaller than expected SCI3-header\", _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 515,
+    "text": "error(\"Script::identifyOffsets(): relocation offset is beyond end of script %d\", _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 521,
+    "text": "error(\"Script::identifyOffsets(): unexpected end of script %d\", _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 538,
+    "text": "error(\"Script::identifyOffsets(): unexpected end of script in script %d\", _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 542,
+    "text": "error(\"Script::identifyOffsets(): invalid block size in script %d\", _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 546,
+    "text": "error(\"Script::identifyOffsets(): invalid block size in script %d\", _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 555,
+    "text": "error(\"Script::identifyOffsets(): string offset is beyond end of script %d\", _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 558,
+    "text": "error(\"Script::identifyOffsets(): string offset points beyond relocation offset in script %d\", _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 607,
+    "text": "error(\"Script::identifyOffsets(): SCI3 string boundary adjustment goes beyond end of string block in script %d\", _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 652,
+    "text": "error(\"Attempt to initialize object beyond end of script %d (%u >= %u)\", _nr, obj_pos.getOffset(), _buf->size());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 674,
+    "text": "error(\"Attempt to relocate odd variable #%d.5e (relative to %04x)\\n\", idx, block_location);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 782,
+    "text": "error(\"Invalid engine version called Script::getRelocationTableSci0Sci21 on script %d\", _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 843,
+    "text": "// FIXME",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 878,
+    "text": "error(\"Script %d validateExportFunc(): pubfunct %d is invalid\", _nr, pubfunct);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 913,
+    "text": "error(\"Invalid export %d function pointer (%d) in script %d\", pubfunct, offset, _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 959,
+    "text": "error(\"Script::dereference(): Attempt to dereference invalid pointer %04x:%04x into script %d segment (script size=%u)\",",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 983,
+    "text": "error(\"Invalid script %d locals segment while allocating locals\", _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 1027,
+    "text": "error(\"Invalid species %d in script %d\", species, _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 1062,
+    "text": "error(\"Failed to locate base object for object at %04x:%04x in script %d\", PRINT_REG(addr), _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 1118,
+    "text": "// FIXME: As this selector is filled in at run-time, it is likely",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script.cpp",
+    "line": 1216,
+    "text": "error(\"Request for outgoing script-object reference at %04x:%04x failed in script %d\", PRINT_REG(addr), _nr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 52,
+    "text": "//      the whole signature actually matches. If it's not included, the script patcher will error() out",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 792,
+    "text": "0x67, SIG_ADDTOOFFSET(+1),       // pTos ticksToDo",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 799,
+    "text": "0x2a,                            // ult? [ ticksToDo + lastTime u< kGetTime ]",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 812,
+    "text": "0x67, PATCH_GETORIGINALBYTE(+1), // pTos ticksToDo",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 818,
+    "text": "0x1e,                            // gt? [ kGetTime - (ticksToDo + lastTime) > 0 ]",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 3526,
+    "text": "// Applies to: All PC Floppy and CD versions. TODO: Test Mac",
+    "near_mac_context": true
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 3589,
+    "text": "// TODO: Check if English Mac is affected too and if this patch applies",
+    "near_mac_context": true
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 3925,
+    "text": "// Applies to: All PC Floppy and CD versions. TODO: Test Mac, should apply",
+    "near_mac_context": true
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 4025,
+    "text": "// Applies to: All PC Floppy and CD versions. TODO: Test Mac, should apply",
+    "near_mac_context": true
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 4053,
+    "text": "// Applies to: All PC Floppy and CD versions. TODO: Test Mac, should apply",
+    "near_mac_context": true
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 4201,
+    "text": "// Applies to: All PC Floppy and CD versions. TODO: Test Mac, should apply",
+    "near_mac_context": true
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 4252,
+    "text": "// Applies to: All PC Floppy and CD versions. TODO: Test Mac, should apply",
+    "near_mac_context": true
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 10285,
+    "text": "// Applies to: English PC CD when PATCHES is missing (TODO: check localizations)",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 15298,
+    "text": "// TODO: The object structure changed in PQ4CD so ticks moved from 0x20 to 0x22.",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 16640,
+    "text": "// TODO: Check, if patch works for 1.000. That version surely has the same bug.",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 25970,
+    "text": "// Applies to: English PC 1.0 (TODO: develop a Mac patch)",
+    "near_mac_context": true
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 26656,
+    "text": "error(\"Script-Patcher: can not get requested original byte from script\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 26664,
+    "text": "error(\"Script-Patcher: can not get requested original byte from script\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 26675,
+    "text": "error(\"Script-Patcher: can not get requested original uint16 from script\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 26706,
+    "text": "error(\"Script-Patcher: Patch inconsistent\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 26732,
+    "text": "error(\"Script-Patcher: 8 bit selector required, game uses 16 bit selector\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 26773,
+    "text": "error(\"Script-Patcher: signature inconsistent\\nFaulty signature: '%s'\", signatureDescription);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 26804,
+    "text": "error(\"Script-Patcher: 8 bit selector required, game uses 16 bit selector\\nFaulty signature: '%s'\", signatureDescription);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 26884,
+    "text": "error(\"Script-Patcher: Magic-DWORD specified multiple times in signature\\nFaulty patch: '%s'\", signatureDescription);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 26888,
+    "text": "error(\"Script-Patcher: Magic-DWORD sequence found in patch data\\nFaulty patch: '%s'\", signatureDescription);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 26895,
+    "text": "error(\"Script-Patcher: Magic-DWORD contains AddToOffset command\\nFaulty patch: '%s'\", signatureDescription);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 26905,
+    "text": "error(\"Script-Patcher: signature entry inconsistent\\nFaulty patch: '%s'\", signatureDescription);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 26958,
+    "text": "error(\"Script-Patcher: 8 bit selector required, game uses 16 bit selector\\nFaulty patch: '%s'\", signatureDescription);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 26988,
+    "text": "error(\"Script-Patcher: Magic-DWORD beyond End-Of-Signature\\nFaulty patch: '%s'\", signatureDescription);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 26991,
+    "text": "error(\"Script-Patcher: Magic-DWORD not specified in signature\\nFaulty patch: '%s'\", signatureDescription);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/script_patches.cpp",
+    "line": 27044,
+    "text": "error(\"Script-Patcher: no patch found to enable\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/scriptdebug.cpp",
+    "line": 310,
+    "text": "error(\"Internal assertion failed in disassemble()\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/scriptdebug.cpp",
+    "line": 468,
+    "text": "uint16 code_buf_size = scr->getBufSize();\t// TODO: change to a 32-bit integer for large SCI3 scripts",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/scriptdebug.cpp",
+    "line": 479,
+    "text": "// FIXME: fall through intended?",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/scriptdebug.cpp",
+    "line": 717,
+    "text": "debugN(\"Unsupported!\\n\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/scriptdebug.cpp",
+    "line": 978,
+    "text": "// TODO: error, warning, debug?",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/scriptdebug.cpp",
+    "line": 1046,
+    "text": "// TODO: Any other segment types which could",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.cpp",
+    "line": 114,
+    "text": "error(\"SegManager: invalid mobj\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.cpp",
+    "line": 159,
+    "text": "error(\"Attempt to deallocate an invalid segment ID\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.cpp",
+    "line": 163,
+    "text": "error(\"Attempt to deallocate an already freed segment\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.cpp",
+    "line": 200,
+    "text": "error(\"SegManager::getScript(): seg id %x out of bounds\", actualSegment);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.cpp",
+    "line": 204,
+    "text": "error(\"SegManager::getScript(): seg id %x is not in memory\", actualSegment);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.cpp",
+    "line": 207,
+    "text": "error(\"SegManager::getScript(): seg id %x refers to type %d != SEG_TYPE_SCRIPT\", actualSegment, mobj->getType());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.cpp",
+    "line": 544,
+    "text": "error(\"Attempt to use non-list %04x:%04x as list\", PRINT_REG(addr));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.cpp",
+    "line": 551,
+    "text": "error(\"Attempt to use non-list %04x:%04x as list\", PRINT_REG(addr));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.cpp",
+    "line": 565,
+    "text": "error(\"Attempt to use non-node %04x:%04x (type %d) as list node\", PRINT_REG(addr), type);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.cpp",
+    "line": 575,
+    "text": "error(\"Attempt to use invalid or discarded reference %04x:%04x as list node\", PRINT_REG(addr));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.cpp",
+    "line": 964,
+    "text": "error(\"Attempt to use non-array %04x:%04x as array\", PRINT_REG(addr));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.cpp",
+    "line": 969,
+    "text": "error(\"Attempt to use non-array %04x:%04x as array\", PRINT_REG(addr));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.cpp",
+    "line": 981,
+    "text": "error(\"Attempt to use non-array %04x:%04x as array\", PRINT_REG(addr));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.cpp",
+    "line": 986,
+    "text": "error(\"Attempt to use non-array %04x:%04x as array\", PRINT_REG(addr));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.cpp",
+    "line": 1020,
+    "text": "error(\"Attempt to use non-bitmap %04x:%04x as bitmap\", PRINT_REG(addr));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.cpp",
+    "line": 1025,
+    "text": "error(\"Attempt to use invalid entry %04x:%04x as bitmap\", PRINT_REG(addr));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.cpp",
+    "line": 1032,
+    "text": "error(\"Attempt to free non-bitmap %04x:%04x as bitmap\", PRINT_REG(addr));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.cpp",
+    "line": 1037,
+    "text": "error(\"Attempt to free invalid entry %04x:%04x as bitmap\", PRINT_REG(addr));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.cpp",
+    "line": 1050,
+    "text": "error(\"SegManager: failed to open vocab 996\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.cpp",
+    "line": 1068,
+    "text": "error(\"[VM] Attempt to dereference class %x, which doesn't exist (max %x)\", classnr, _classTable.size());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.cpp",
+    "line": 1078,
+    "text": "error(\"[VM] Trying to instantiate class %x by instantiating script 0x%x (%03d) failed\", classnr, the_class->script, the_class->script);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.cpp",
+    "line": 1134,
+    "text": "// FIXME: Add proper script uninstantiation for SCI 1.1",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.h",
+    "line": 130,
+    "text": "// TODO: document this",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.h",
+    "line": 136,
+    "text": "* not loaded, this will invoke error().",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.h",
+    "line": 330,
+    "text": "* TODO: determine if dest should always be null-terminated.",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.h",
+    "line": 338,
+    "text": "* TODO: determine if dest should always be null-terminated.",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.h",
+    "line": 376,
+    "text": "// TODO: document this",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.h",
+    "line": 379,
+    "text": "// TODO: document this",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.h",
+    "line": 382,
+    "text": "// TODO: document this",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/seg_manager.h",
+    "line": 399,
+    "text": "// TODO: document this",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/segment.cpp",
+    "line": 74,
+    "text": "error(\"Unknown SegmentObj type %d\", type);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/segment.cpp",
+    "line": 84,
+    "text": "error(\"Error: Trying to dereference pointer %04x:%04x to inappropriate segment\",",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/segment.cpp",
+    "line": 96,
+    "text": "error(\"Unexpected request for outgoing references from clone at %04x:%04x\", PRINT_REG(addr));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/segment.cpp",
+    "line": 155,
+    "text": "error(\"LocalVariables::dereference: Offset at end or out of bounds %04x:%04x\", PRINT_REG(pointer));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/segment.cpp",
+    "line": 207,
+    "text": "error(\"Invalid list referenced for outgoing references: %04x:%04x\", PRINT_REG(addr));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/segment.cpp",
+    "line": 225,
+    "text": "error(\"Invalid node referenced for outgoing references: %04x:%04x\", PRINT_REG(addr));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/segment.h",
+    "line": 45,
+    "text": "// FIXME: Perhaps a generic 'offset' is more appropriate here",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/segment.h",
+    "line": 48,
+    "text": "// TODO: Add this?",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/segment.h",
+    "line": 51,
+    "text": "// TODO: Add this?",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/segment.h",
+    "line": 289,
+    "text": "::error(\"Table::freeEntry: Attempt to release invalid table index %d\", idx);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/segment.h",
+    "line": 493,
+    "text": "error(\"Invalid array type %d\", type);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/segment.h",
+    "line": 571,
+    "text": "error(\"Invalid array type %d\", _type);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/segment.h",
+    "line": 596,
+    "text": "error(\"Invalid array type %d\", _type);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/segment.h",
+    "line": 708,
+    "text": "error(\"Non-number %04x:%04x sent to byte or string array\", PRINT_REG(*source));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/segment.h",
+    "line": 716,
+    "text": "error(\"Attempted write to SciArray with invalid type %d\", _type);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/segment.h",
+    "line": 756,
+    "text": "error(\"Attempted write to uninitialized SciArray\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/segment.h",
+    "line": 785,
+    "text": "error(\"SciArray::byteCopy not implemented\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/segment.h",
+    "line": 949,
+    "text": "// TODO: These values are accurate for each engine, but there may be no reason",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/selector.cpp",
+    "line": 274,
+    "text": "error(\"Attempt to write to invalid selector %d. Address %04x:%04x\", selectorId, PRINT_REG(object));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/selector.cpp",
+    "line": 278,
+    "text": "error(\"Selector '%s' of object could not be written to. Address %04x:%04x\", g_sci->getKernel()->getSelectorName(selectorId).c_str(), PRINT_REG(object));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/selector.cpp",
+    "line": 306,
+    "text": "error(\"invokeSelector: Selector '%s' could not be invoked. Address %04x:%04x\", g_sci->getKernel()->getSelectorName(selectorId).c_str(), PRINT_REG(object));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/selector.cpp",
+    "line": 309,
+    "text": "error(\"invokeSelector: Attempting to invoke variable selector %s. Address %04x:%04x\", g_sci->getKernel()->getSelectorName(selectorId).c_str(), PRINT_REG(object));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/selector.cpp",
+    "line": 336,
+    "text": "error(\"lookupSelector: Attempt to send to non-object or invalid script. Address %04x:%04x\", PRINT_REG(obj_location));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/state.cpp",
+    "line": 167,
+    "text": "error(\"Script 0 has no locals block\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/state.cpp",
+    "line": 285,
+    "text": "error(\"SJIS character %02X is missing second byte\", curChar);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/state.cpp",
+    "line": 409,
+    "text": "error(\"current script not found at: %04x\", xs->local_segment);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/static_selectors.cpp",
+    "line": 270,
+    "text": "error(\"illegalBits and xStep selectors aren't found in \"",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/static_selectors.cpp",
+    "line": 304,
+    "text": "error(\"The %s class has less than %d methods (%d)\",",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/static_selectors.cpp",
+    "line": 314,
+    "text": "error(\"The %s class has less than %d variables (%d)\",",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 64,
+    "text": "error(\"validate_property: Sending to disposed object\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 90,
+    "text": "error(\"[VM] Stack index %d out of valid range [%d..%d]\",",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 110,
+    "text": "error(\"%s. [VM] Access would be outside even of the stack (%d); access denied\", txt.c_str(), total_offset);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 141,
+    "text": "error(\"Uninitialized read for temp %d\", index);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 224,
+    "text": "error(\"Invalid varselector exec stack entry\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 262,
+    "text": "error(\"send_selector(): More than 0x800 arguments to function call\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 270,
+    "text": "error(\"Send to invalid selector 0x%x (%s) of object at %04x:%04x\", 0xffff & selector, g_sci->getKernel()->getSelectorName(0xffff & selector).c_str(), PRINT_REG(send_obj));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 326,
+    "text": "error(\"Invalid kernel function 0x%x requested\", kernelCallNr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 340,
+    "text": "error(\"\\n%s[VM] k%s[%x]: signature mismatch\", signatureDetailsStr.c_str(), kernelCall.name, kernelCallNr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 351,
+    "text": "error(\"unknown workaround type\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 367,
+    "text": "error(\"[VM] k%s[%x]: no subfunction ID parameter given\", kernelCall.name, kernelCallNr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 369,
+    "text": "error(\"[VM] k%s[%x]: given subfunction ID is actually a pointer\", kernelCall.name, kernelCallNr);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 390,
+    "text": "error(\"[VM] k%s: subfunction ID %d requested, but not available\", kernelCall.name, subId);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 403,
+    "text": "error(\"\\n%s[VM] k%s(%s): signature mismatch\",",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 406,
+    "text": "error(\"\\n%s[VM] k%s: signature mismatch\",",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 418,
+    "text": "error(\"unknown workaround type\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 422,
+    "text": "error(\"[VM] k%s: subfunction ID %d requested, but not available\", kernelCall.name, subId);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 497,
+    "text": "error(\"opcode %02x: Invalid\", extOpcode);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 541,
+    "text": "error(\"Unknown lofs type\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 566,
+    "text": "error(\"run_vm(): program counter gone astray (local_script pointer is null)\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 592,
+    "text": "error(\"No script in segment %d\",  s->xs->addr.pc.getSegment());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 599,
+    "text": "error(\"Could not find local script from segment %x\", s->xs->local_segment);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 639,
+    "text": "// TODO: re-implement sci_debug_flags",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 648,
+    "text": "error(\"run_vm(): stack underflow, sp: %04x:%04x, fp: %04x:%04x\",",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 652,
+    "text": "error(\"run_vm(): program counter gone astray, addr: %d, code buffer size: %d\",",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 680,
+    "text": "error(\"Infinite loop detected in script %d\", scr->getScriptNumber());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 807,
+    "text": "error(\"[VM] op_bt: request to jump past the end of script %d (offset %d, script is %d bytes)\",",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 829,
+    "text": "error(\"[VM] op_bnt: request to jump past the end of script %d (offset %d, script is %d bytes)\",",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 837,
+    "text": "error(\"[VM] op_jmp: request to jump past the end of script %d (offset %d, script is %d bytes)\",",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 1033,
+    "text": "error(\"Dummy opcode 0x%x called\", opcode);\t// should never happen",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 1043,
+    "text": "error(\"Dummy opcode 0x%x called\", opcode);\t// should never happen",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 1058,
+    "text": "error(\"Dummy opcode 0x%x called\", opcode);\t// should never happen",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 1082,
+    "text": "error(\"[VM]: Invalid superclass in object\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 1145,
+    "text": "error(\"Dummy opcode 0x%x called\", opcode);\t// should never happen",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 1255,
+    "text": "error(\"VM: lofsa/lofss operation overflowed: %04x:%04x beyond end\"",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 1437,
+    "text": "error(\"run_vm(): illegal opcode %x\", opcode);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.cpp",
+    "line": 1445,
+    "text": "error(\"xs is stale (%p vs %p); last command was %02x\",",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm.h",
+    "line": 409,
+    "text": "* @todo How about changing opparams from int16 to int / int32 to preserve",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm_types.cpp",
+    "line": 63,
+    "text": "error(\"Invalid arithmetic operation (%s - params: %04x:%04x and %04x:%04x)\", operation, PRINT_REG(*this), PRINT_REG(right));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/vm_types.cpp",
+    "line": 74,
+    "text": "error(\"[VM]: Attempt to add %d to invalid pointer %04x:%04x\", right.getOffset(), PRINT_REG(*this));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/workarounds.cpp",
+    "line": 607,
+    "text": "0x38, SIG_ADDTOOFFSET(+2),       // pushi selector[drawPic] TODO: implement selectors",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/engine/workarounds.cpp",
+    "line": 946,
+    "text": "{ GID_GK1,           370,   370,  0,        \"graceComeOut\", \"changeState\",           nullptr,     0,     0, { WORKAROUND_STILLCALL, 0 } }, // there's an extra parameter in GK1, when changing chapters. This extra parameter seems to be a bug or just unimplemented functionality, as there's no visible change from the original in the chapter change room",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/event.cpp",
+    "line": 52,
+    "text": "static const byte codePageMap88591ToDOS[0x80] = {",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/event.cpp",
+    "line": 321,
+    "text": "// TODO: Leaky abstractions from SDL should not be handled in game",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/event.cpp",
+    "line": 342,
+    "text": "input.character = codePageMap88591ToDOS[input.character & 0x7f];",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/event.cpp",
+    "line": 391,
+    "text": "// TODO: Leaky abstractions from SDL should not be handled in game engines!",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/animate.cpp",
+    "line": 242,
+    "text": "// Possible TODO: As noted in the comment in sortHelper we actually",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/animate.cpp",
+    "line": 359,
+    "text": "error(\"global scaling panic\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/animate.cpp",
+    "line": 577,
+    "text": "while (it != _lastCastData.begin()) {\t\t// FIXME: HACK, this iterator use is not very safe",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/animate.cpp",
+    "line": 764,
+    "text": "error(\"kAnimate called with non-list as parameter\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/animate.cpp",
+    "line": 832,
+    "text": "error(\"kAddToPic called with non-list as parameter\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/celobj32.cpp",
+    "line": 734,
+    "text": "error(\"Invalid cache index\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/celobj32.cpp",
+    "line": 992,
+    "text": "error(\"Expected a CelObjView in cache slot %d\", cacheIndex);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/celobj32.cpp",
+    "line": 1003,
+    "text": "error(\"View resource %d not found\", viewId);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/celobj32.cpp",
+    "line": 1031,
+    "text": "error(\"Loop is less than 0\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/celobj32.cpp",
+    "line": 1063,
+    "text": "error(\"Cel is less than 0 on loop 0\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/celobj32.cpp",
+    "line": 1080,
+    "text": "error(\"Compression type not supported - V: %d  L: %d  C: %d\", _info.resourceId, _info.loopNo, _info.celNo);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/celobj32.cpp",
+    "line": 1143,
+    "text": "error(\"Failed to load view %d from resource manager\", _info.resourceId);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/celobj32.cpp",
+    "line": 1152,
+    "text": "error(\"%s unsupported version %u for Links\", _info.toString().c_str(), resource[18]);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/celobj32.cpp",
+    "line": 1200,
+    "text": "error(\"Expected a CelObjPic in cache slot %d\", cacheIndex);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/celobj32.cpp",
+    "line": 1211,
+    "text": "error(\"Pic resource %d not found\", picId);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/celobj32.cpp",
+    "line": 1219,
+    "text": "error(\"Cel number %d greater than cel count %d\", _info.celNo, _celCount);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/celobj32.cpp",
+    "line": 1263,
+    "text": "error(\"Compression type not supported - P: %d  C: %d\", picId, celNo);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/celobj32.cpp",
+    "line": 1303,
+    "text": "error(\"Failed to load pic %d from resource manager\", _info.resourceId);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/celobj32.cpp",
+    "line": 1325,
+    "text": "error(\"Bitmap %04x:%04x not found\", PRINT_REG(bitmapObject));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/celobj32.cpp",
+    "line": 1372,
+    "text": "error(\"Unsupported method\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/celobj32.cpp",
+    "line": 1383,
+    "text": "error(\"Unsupported method\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/compare.cpp",
+    "line": 140,
+    "text": "if (!checkRect.isValidRect()) {\t// can occur in Iceman and Mother Goose - HACK? TODO: is this really occurring in sierra sci? check this",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/compare.cpp",
+    "line": 151,
+    "text": "error(\"kCanBeHere called with non-list as parameter\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/compare.cpp",
+    "line": 186,
+    "text": "error(\"kCantBeHere called with non-list as parameter\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/controls16.cpp",
+    "line": 171,
+    "text": "error(\"kEditControl called on object that doesn't have a text reference\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/controls16.cpp",
+    "line": 182,
+    "text": "// TODO: Implement mouse support for cursor change",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/controls32.cpp",
+    "line": 105,
+    "text": "error(\"Could not find plane %04x:%04x\", PRINT_REG(planeObj));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/controls32.cpp",
+    "line": 120,
+    "text": "error(\"Titled bitmaps are not known to be used by any game. Please submit a bug report with details about the game you were playing and what you were doing that triggered this error. Thanks!\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/controls32.cpp",
+    "line": 557,
+    "text": "error(\"[ScrollWindow::show]: Plane %04x:%04x not found\", PRINT_REG(_plane));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/controls32.cpp",
+    "line": 750,
+    "text": "error(\"Index is Out of Range in ScrollWindow\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/controls32.cpp",
+    "line": 823,
+    "text": "error(\"Illegal font size font = %d pointSize = %d, should be %d.\", _fontId, _gfxText32._font->getHeight(), _pointSize);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/controls32.cpp",
+    "line": 904,
+    "text": "error(\"Invalid ScrollWindow ID\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/controls32.cpp",
+    "line": 940,
+    "text": "error(\"Unsupported MessageBox style 0x%x\", style & 0xF);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/cursor.cpp",
+    "line": 115,
+    "text": "error(\"cursor resource %d not found\", resourceId);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/cursor.cpp",
+    "line": 117,
+    "text": "error(\"cursor resource %d has invalid size\", resourceId);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/cursor.cpp",
+    "line": 174,
+    "text": "error(\"cursor %d's hotspot (%d, %d) is out of range of the cursor's dimensions (%dx%d)\",",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/cursor.cpp",
+    "line": 353,
+    "text": "// FIXME: Do this only when mouse is grabbed?",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/cursor.cpp",
+    "line": 382,
+    "text": "//  TODO: we should also do this",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/cursor.cpp",
+    "line": 447,
+    "text": "error(\"Unexpected zoom multiplier (expected 1, 2 or 4)\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/drivers/cgabw.cpp",
+    "line": 60,
+    "text": "error(\"Failed to open '%s' or '%s'\", _driverFiles[0], _driverFiles[1]);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/drivers/common.cpp",
+    "line": 111,
+    "text": "error(\"SCI0_DOSPreVGADriver::initScreen(): Unsupported screen format\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/drivers/common.cpp",
+    "line": 128,
+    "text": "error(\"SCI0_DOSPreVGADriver::replaceMacCursor(Graphics::Cursor*): Not implemented\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/drivers/common.cpp",
+    "line": 133,
+    "text": "error(\"SCI0_DOSPreVGADriver::copyCurrentBitmap(): Not implemented\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/drivers/common.cpp",
+    "line": 150,
+    "text": "error(\"SCI0_DOSPreVGADriver::drawTextFontGlyph(): Not implemented\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/drivers/default.cpp",
+    "line": 53,
+    "text": "error(\"GfxDefaultDriver: Unknown view type\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/drivers/default.cpp",
+    "line": 217,
+    "text": "error(\"GfxDefaultDriver::replaceMacCursor(Graphics::Cursor*): Not implemented\");",
+    "near_mac_context": true
+  },
+  {
+    "path": "engines/sci/graphics/drivers/default.cpp",
+    "line": 227,
+    "text": "error(\"GfxDefaultDriver::copyCurrentBitmap(): unexpected call\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/drivers/default.cpp",
+    "line": 254,
+    "text": "error(\"GfxDefaultDriver::drawTextFontGlyph(): Not implemented\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/drivers/default.cpp",
+    "line": 264,
+    "text": "error(\"GfxDefaultDriver::updatePalette(): Unsupported pixel size %d\", _pixelSize);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/drivers/ega.cpp",
+    "line": 101,
+    "text": "error(\"SCI1_EGADriver::initScreen(): Unsupported screen format\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/drivers/ega.cpp",
+    "line": 202,
+    "text": "error(\"SCI1_EGADriver::drawTextFontGlyph(): Not implemented\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/drivers/ega.cpp",
+    "line": 250,
+    "text": "error(\"SCI1_EGADriver: Failed to retrieve color info from '%s'\", _driverFile);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/drivers/ega.cpp",
+    "line": 276,
+    "text": "error(\"SCI1_EGADriver: Failed to load color data from '%s'\", _driverFile);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/drivers/gfxdriver_intern.h",
+    "line": 42,
+    "text": "void drawTextFontGlyph(const byte*, int, int, int, int, int, int, const PaletteMod*, const byte*) override; // Only for HiRes fonts. Not implemented here.",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/drivers/gfxdriver_intern.h",
+    "line": 75,
+    "text": "void drawTextFontGlyph(const byte*, int, int, int, int, int, int, const PaletteMod*, const byte*) override; // Only for HiRes fonts. Not implemented here.",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/drivers/gfxdriver_intern.h",
+    "line": 137,
+    "text": "void drawTextFontGlyph(const byte*, int, int, int, int, int, int, const PaletteMod*, const byte*) override; // Only for HiRes fonts. Not implemented here.",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/drivers/gfxdriver_intern.h",
+    "line": 168,
+    "text": "error(\"%s(): initScreen() must be called before using this method\", __FUNCTION__)",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/drivers/gfxdriver_intern.h",
+    "line": 171,
+    "text": "error(\"%s(): Failed to open '%s'\", __FUNCTION__, x)",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/drivers/gfxdriver_intern.h",
+    "line": 174,
+    "text": "error(\"%s(): Driver file '%s' unknown version\", __FUNCTION__, x)",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/drivers/pc98_8col_sci1.cpp",
+    "line": 89,
+    "text": "error(\"SCI1_PC98Gfx8ColorsDriver: Failed to load dithering data from '%s'\", _driverFile);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/drivers/win16col.cpp",
+    "line": 148,
+    "text": "error(\"%s(): Failed to load 16 colors match table\", __FUNCTION__);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/fontkorean.cpp",
+    "line": 38,
+    "text": "error(\"Could not load ScummVM's 'korean.fnt'\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/fontkorean.cpp",
+    "line": 73,
+    "text": "// TODO: Check, if character fits on screen - if it doesn't we need to skip it",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/fontsjis.cpp",
+    "line": 36,
+    "text": "error(\"I don't want to initialize, when not being in upscaled hires mode\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/fontsjis.cpp",
+    "line": 41,
+    "text": "error(\"Could not load ScummVM's 'SJIS.FNT'\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/fontsjis.cpp",
+    "line": 69,
+    "text": "// TODO: Check, if character fits on screen - if it doesn't we need to skip it",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/frameout.cpp",
+    "line": 176,
+    "text": "error(\"GfxFrameout::addScreenItem: Could not find plane %04x:%04x for screen item %04x:%04x\", PRINT_REG(screenItem._plane), PRINT_REG(screenItem._object));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/frameout.cpp",
+    "line": 182,
+    "text": "// TODO: In SCI3+ this will need to go through Plane",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/frameout.cpp",
+    "line": 185,
+    "text": "//\t\terror(\"GfxFrameout::updateScreenItem: Could not find plane %04x:%04x for screen item %04x:%04x\", PRINT_REG(screenItem._plane), PRINT_REG(screenItem._object));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/frameout.cpp",
+    "line": 194,
+    "text": "error(\"GfxFrameout::deleteScreenItem: Could not find plane %04x:%04x for screen item %04x:%04x\", PRINT_REG(screenItem._plane), PRINT_REG(screenItem._object));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/frameout.cpp",
+    "line": 197,
+    "text": "error(\"GfxFrameout::deleteScreenItem: Screen item %04x:%04x not found in plane %04x:%04x\", PRINT_REG(screenItem._object), PRINT_REG(screenItem._plane));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/frameout.cpp",
+    "line": 216,
+    "text": "error(\"GfxFrameout::deleteScreenItem: Could not find plane %04x:%04x for screen item %04x:%04x\", PRINT_REG(planeObject), PRINT_REG(screenItem._object));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/frameout.cpp",
+    "line": 228,
+    "text": "error(\"kAddScreenItem: Plane %04x:%04x not found for screen item %04x:%04x\", PRINT_REG(planeObject), PRINT_REG(object));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/frameout.cpp",
+    "line": 253,
+    "text": "error(\"kUpdateScreenItem: Screen item %04x:%04x not found in plane %04x:%04x\", PRINT_REG(object), PRINT_REG(planeObject));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/frameout.cpp",
+    "line": 258,
+    "text": "error(\"Magnifier view is not known to be used by any game. Please submit a bug report with details about the game you were playing and what you were doing that triggered this error. Thanks!\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/frameout.cpp",
+    "line": 319,
+    "text": "error(\"kUpdatePlane: Plane %04x:%04x not found\", PRINT_REG(object));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/frameout.cpp",
+    "line": 329,
+    "text": "error(\"kDeletePlane: Plane %04x:%04x not found\", PRINT_REG(object));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/frameout.cpp",
+    "line": 345,
+    "text": "error(\"deletePlane: Plane %04x:%04x not found\", PRINT_REG(planeToFind._object));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/frameout.cpp",
+    "line": 412,
+    "text": "error(\"kMovePlaneItems: Plane %04x:%04x not found\", PRINT_REG(object));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/frameout.cpp",
+    "line": 446,
+    "text": "error(\"Plane %04x:%04x already exists\", PRINT_REG(plane->_object));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/frameout.cpp",
+    "line": 472,
+    "text": "error(\"kAddPicAt: Plane %04x:%04x not found\", PRINT_REG(planeObject));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/frameout.cpp",
+    "line": 938,
+    "text": "error(\"Missing visible plane for source plane %04x:%04x\", PRINT_REG(plane._object));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/frameout.cpp",
+    "line": 958,
+    "text": "error(\"[GfxFrameout::calcLists]: Attempt to update nonexistent visible plane\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/frameout.cpp",
+    "line": 982,
+    "text": "error(\"Transparent plane's erase list not absorbed\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/frameout.cpp",
+    "line": 1334,
+    "text": "// TODO/HACK: When clicking at the very bottom edge of a scaled cel, it",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/frameout.cpp",
+    "line": 1363,
+    "text": "error(\"getNowSeenRect: Plane %04x:%04x not found for screen item %04x:%04x\", PRINT_REG(planeObject), PRINT_REG(screenItemObject));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/frameout.cpp",
+    "line": 1376,
+    "text": "error(\"getNowSeenRect: Unable to find screen item %04x:%04x\", PRINT_REG(screenItemObject));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/frameout.h",
+    "line": 260,
+    "text": "* TODO: Documentation",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/frameout.h",
+    "line": 410,
+    "text": "// TODO: Cannot check Shivers or MGDX until those executables can be",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/macfont.h",
+    "line": 74,
+    "text": "* TODO: Add KQ5 support. It did things differently and it only had two window",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/maciconbar.cpp",
+    "line": 109,
+    "text": "error(\"Could not find a non-selected image for icon %d\", iconIndex);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/menu.cpp",
+    "line": 109,
+    "text": "error(\"multiple tag markers within one menu-item\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/menu.cpp",
+    "line": 122,
+    "text": "error(\"multiple control markers within one menu-item\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/menu.cpp",
+    "line": 127,
+    "text": "error(\"multiple alt markers within one menu-item\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/menu.cpp",
+    "line": 135,
+    "text": "error(\"multiple function markers within one menu-item\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/menu.cpp",
+    "line": 152,
+    "text": "error(\"control marker at end of item\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/menu.cpp",
+    "line": 161,
+    "text": "error(\"alt marker at end of item\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/menu.cpp",
+    "line": 170,
+    "text": "error(\"function marker at end of item\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/menu.cpp",
+    "line": 184,
+    "text": "error(\"illegal function key specified\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/menu.cpp",
+    "line": 271,
+    "text": "error(\"tag marker at end of item\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/menu.cpp",
+    "line": 322,
+    "text": "// TODO: Find out how modifier is handled",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/menu.cpp",
+    "line": 330,
+    "text": "warning(\"setAttribute() called with unsupported attributeId %X\", attributeId);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/menu.cpp",
+    "line": 337,
+    "text": "error(\"Tried to getAttribute() on non-existent menu-item %d:%d\", menuId, itemId);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/menu.cpp",
+    "line": 348,
+    "text": "// TODO: Find out how modifier is handled",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/menu.cpp",
+    "line": 353,
+    "text": "error(\"getAttribute() called with unsupported attributeId %X\", attributeId);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/paint16.cpp",
+    "line": 560,
+    "text": "error(\"Unknown kDisplay argument (%04x:%04x)\", PRINT_REG(displayArg));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/paint16.cpp",
+    "line": 650,
+    "text": "// TODO: cache portraits",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/paint32.cpp",
+    "line": 35,
+    "text": "error(\"kAddLine: Plane %04x:%04x not found\", PRINT_REG(planeObject));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/palette16.cpp",
+    "line": 206,
+    "text": "error(\"Amiga palette file ends prematurely\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/palette16.cpp",
+    "line": 598,
+    "text": "// TODO: Not really sure about this, sierra sci seems to do exactly this here",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/palette16.cpp",
+    "line": 615,
+    "text": "// TODO: Not sure when sierra actually removes a schedule",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/palette16.cpp",
+    "line": 649,
+    "text": "error(\"Bad handle used for kPalette(restore)\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/palette16.cpp",
+    "line": 852,
+    "text": "// FIXME: increments from another thread aren't guaranteed to be atomic",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/palette16.cpp",
+    "line": 991,
+    "text": "error(\"Could not find clut 150 for the Mac icon bar\");",
+    "near_mac_context": true
+  },
+  {
+    "path": "engines/sci/graphics/palette32.cpp",
+    "line": 79,
+    "text": "error(\"Invalid HunkPalette\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/palette32.cpp",
+    "line": 85,
+    "text": "error(\"Invalid HunkPalette\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/palette32.cpp",
+    "line": 551,
+    "text": "error(\"Could not load vary palette %d\", resourceId);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/palette32.cpp",
+    "line": 941,
+    "text": "error(\"Cycles intersect\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/picture.cpp",
+    "line": 63,
+    "text": "error(\"picture resource %d not found\", resourceId);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/picture.cpp",
+    "line": 118,
+    "text": "error(\"invalid priorityBandCount for sci1.1 pic: %d\", priorityBandCount);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/picture.cpp",
+    "line": 159,
+    "text": "//\terror(\"unsupported embedded cel-data in picture\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/picture.cpp",
+    "line": 195,
+    "text": "// TODO: Finish this",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/picture.cpp",
+    "line": 555,
+    "text": "error(\"pic-operation set pattern inside sci1.1+ vector data\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/picture.cpp",
+    "line": 561,
+    "text": "error(\"pic-operation short pattern inside sci1.1+ vector data\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/picture.cpp",
+    "line": 573,
+    "text": "error(\"pic-operation medium pattern inside sci1.1+ vector data\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/picture.cpp",
+    "line": 585,
+    "text": "error(\"pic-operation absolute pattern inside sci1.1+ vector data\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/picture.cpp",
+    "line": 603,
+    "text": "error(\"picture trying to write to invalid EGA-palette\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/picture.cpp",
+    "line": 611,
+    "text": "error(\"picture trying to write to invalid palette %d\", (int)pixel);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/picture.cpp",
+    "line": 647,
+    "text": "error(\"Unsupported sci1 extended pic-operation %X\", pic_op);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/picture.cpp",
+    "line": 701,
+    "text": "error(\"Unsupported sci1 extended pic-operation %X\", pic_op);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/picture.cpp",
+    "line": 726,
+    "text": "error(\"Unsupported pic-operation %X at position %d\", pic_op, curPos - 1);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/picture.cpp",
+    "line": 734,
+    "text": "error(\"picture vector data without terminator\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/picture.cpp",
+    "line": 933,
+    "text": "// TODO: perhaps this is a better way to set the s_patternTextures array below?",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/plane32.cpp",
+    "line": 414,
+    "text": "// TODO: SCI3 update rects for VMD?",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/portrait.cpp",
+    "line": 94,
+    "text": "error(\"portrait %s.bin not found\", _resourceName.c_str());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/portrait.cpp",
+    "line": 100,
+    "text": "error(\"portrait %s doesn't have valid header\", _resourceName.c_str());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/portrait.cpp",
+    "line": 129,
+    "text": "error(\"kPortrait: bytesPerLine larger than actual width\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/portrait.cpp",
+    "line": 222,
+    "text": "// TODO: maybe try to create the missing sync resources for low-res KQ6 out of the rave resources",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/portrait.cpp",
+    "line": 357,
+    "text": "// TODO: find out what to do then",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/ports.cpp",
+    "line": 207,
+    "text": "error(\"GfxPorts::kernelSetActive was requested to set invalid port id %d\", portId);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/ports.cpp",
+    "line": 250,
+    "text": "error(\"kDisposeWindow: used already disposed window id %d\", windowId);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/ports.cpp",
+    "line": 253,
+    "text": "error(\"kDisposeWindow: used unknown window id %d\", windowId);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/remap.cpp",
+    "line": 42,
+    "text": "error(\"remapColor(): Color %d isn't remapped\", remappedColor);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/remap32.cpp",
+    "line": 61,
+    "text": "error(\"Illegal remap type %d\", _type);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/remap32.cpp",
+    "line": 406,
+    "text": "error(\"RemapToGray percent out of range; gray = %d\", gray);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/scifont.cpp",
+    "line": 206,
+    "text": "error(\"font resource %d not found\", resourceId);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/screen.cpp",
+    "line": 72,
+    "text": "// TODO: Verify that LSL1 and LSL5 use height 190",
+    "near_mac_context": true
+  },
+  {
+    "path": "engines/sci/graphics/screen.cpp",
+    "line": 138,
+    "text": "error(\"Unknown SCI1.1 Mac game\");",
+    "near_mac_context": true
+  },
+  {
+    "path": "engines/sci/graphics/screen.cpp",
+    "line": 335,
+    "text": "error(\"%s(): Hires graphics display is not supported by the active gfx driver\", __FUNCTION__);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/screen.h",
+    "line": 296,
+    "text": "// TODO: figure out, what Sierra exactly did on Mac for these games",
+    "near_mac_context": true
+  },
+  {
+    "path": "engines/sci/graphics/screen_item32.cpp",
+    "line": 171,
+    "text": "error(\"Failed to load %s\", _celInfo.toString().c_str());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/screen_item32.cpp",
+    "line": 354,
+    "text": "if (/* TODO: dword_C6288 */ (false) && _celInfo.type == kCelTypePic) {",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/screen_item32.cpp",
+    "line": 375,
+    "text": "error(\"Expected a CelObjPic\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/screen_item32.cpp",
+    "line": 401,
+    "text": "// TODO: This was in SSCI, baked into the multiplication. It is",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/screen_item32.cpp",
+    "line": 421,
+    "text": "error(\"Expected a CelObjPic\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/screen_item32.cpp",
+    "line": 477,
+    "text": "error(\"Internal error, pic screen item with no cel.\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/screen_item32.cpp",
+    "line": 557,
+    "text": "error(\"ScreenItem::update: Invalid plane %04x:%04x\", PRINT_REG(_plane));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/screen_item32.cpp",
+    "line": 561,
+    "text": "error(\"ScreenItem::update: %04x:%04x not in plane %04x:%04x\", PRINT_REG(_object), PRINT_REG(_plane));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/screen_item32.cpp",
+    "line": 637,
+    "text": "// TODO: This was in SSCI, baked into the multiplication. It is",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/screen_item32.cpp",
+    "line": 676,
+    "text": "// TODO: This was in SSCI, baked into the multiplication. It is not",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/text16.cpp",
+    "line": 348,
+    "text": "error(\"Seeking back went too far, data corruption?\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/text16.cpp",
+    "line": 352,
+    "text": "error(\"Non double byte while seeking back\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/text32.cpp",
+    "line": 160,
+    "text": "error(\"TODO: Implement transparent text\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/text32.cpp",
+    "line": 340,
+    "text": "error(\"DrawTextBox GetLongest=0\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/text32.cpp",
+    "line": 548,
+    "text": "error(\"InvertRect too big: %u >= %u\", invertSize, bitmapSize);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/text32.cpp",
+    "line": 811,
+    "text": "// TODO: Due to getLongest and getTextWidth not having side",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/transitions.cpp",
+    "line": 283,
+    "text": "warning(\"Transitions: ID %d not implemented\", number);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/transitions.cpp",
+    "line": 361,
+    "text": "// TODO: it seems this needs to get applied on _picRect only if possible",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/transitions.cpp",
+    "line": 387,
+    "text": "// TODO: it seems this needs to get applied on _picRect only if possible",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/transitions32.cpp",
+    "line": 209,
+    "text": "error(\"Plane %04x:%04x is not present in active planes list\", PRINT_REG(planeObj));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/transitions32.cpp",
+    "line": 294,
+    "text": "error(\"Cannot edit non-existing ShowStyle entry\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/transitions32.cpp",
+    "line": 305,
+    "text": "error(\"ShowStyle has no duration\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/transitions32.cpp",
+    "line": 406,
+    "text": "error(\"Unknown delete transition type %d\", showStyle->type);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/transitions32.cpp",
+    "line": 641,
+    "text": "error(\"HShutterOut is not known to be used by any game. Please submit a bug report with details about the game you were playing and what you were doing that triggered this error. Thanks!\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/transitions32.cpp",
+    "line": 649,
+    "text": "error(\"HShutterIn is not known to be used by any SCI2.1early- game. Please submit a bug report with details about the game you were playing and what you were doing that triggered this error. Thanks!\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/transitions32.cpp",
+    "line": 694,
+    "text": "error(\"VShutterOut is not known to be used by any game. Please submit a bug report with details about the game you were playing and what you were doing that triggered this error. Thanks!\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/transitions32.cpp",
+    "line": 698,
+    "text": "error(\"VShutterIn is not known to be used by any game. Please submit a bug report with details about the game you were playing and what you were doing that triggered this error. Thanks!\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/transitions32.cpp",
+    "line": 703,
+    "text": "error(\"WipeLeft is not known to be used by any SCI2.1mid+ game. Please submit a bug report with details about the game you were playing and what you were doing that triggered this error. Thanks!\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/transitions32.cpp",
+    "line": 709,
+    "text": "error(\"WipeRight is not known to be used by any SCI2.1mid+ game. Please submit a bug report with details about the game you were playing and what you were doing that triggered this error. Thanks!\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/transitions32.cpp",
+    "line": 714,
+    "text": "error(\"WipeUp is not known to be used by any game. Please submit a bug report with details about the game you were playing and what you were doing that triggered this error. Thanks!\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/transitions32.cpp",
+    "line": 718,
+    "text": "error(\"WipeDown is not known to be used by any game. Please submit a bug report with details about the game you were playing and what you were doing that triggered this error. Thanks!\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/transitions32.cpp",
+    "line": 723,
+    "text": "error(\"IrisOut is not known to be used by any SCI2.1mid+ game. Please submit a bug report with details about the game you were playing and what you were doing that triggered this error. Thanks!\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/transitions32.cpp",
+    "line": 731,
+    "text": "error(\"IrisIn is not known to be used by any SCI2.1mid+ game. Please submit a bug report with details about the game you were playing and what you were doing that triggered this error. Thanks!\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/transitions32.cpp",
+    "line": 739,
+    "text": "error(\"DissolveNoMorph is not known to be used by any game. Please submit a bug report with details about the game you were playing and what you were doing that triggered this error. Thanks!\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/transitions32.cpp",
+    "line": 1034,
+    "text": "error(\"Scroll already exists on plane %04x:%04x\", PRINT_REG(planeId));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/transitions32.cpp",
+    "line": 1039,
+    "text": "error(\"kSetScroll: Scroll has no movement\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/transitions32.cpp",
+    "line": 1043,
+    "text": "error(\"kSetScroll: Cannot scroll in two dimensions\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/transitions32.cpp",
+    "line": 1058,
+    "text": "error(\"kSetScroll: Plane %04x:%04x not found\", PRINT_REG(planeId));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/transitions32.cpp",
+    "line": 1063,
+    "text": "error(\"kSetScroll: Visible plane %04x:%04x not found\", PRINT_REG(planeId));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/transitions32.cpp",
+    "line": 1125,
+    "text": "error(\"[GfxTransitions32::processScroll]: Plane %04x:%04x not found\", PRINT_REG(scroll.plane));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/video32.cpp",
+    "line": 78,
+    "text": "void VideoPlayer::showUnsupportedFormatDialog() {",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/video32.cpp",
+    "line": 81,
+    "text": "// TODO: Optionally support dithering for Cinepak videos",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/video32.cpp",
+    "line": 317,
+    "text": "error(\"renderLQToSurface: Unsupported pixel format: %s\", out.format.toString().c_str());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/video32.cpp",
+    "line": 465,
+    "text": "showUnsupportedFormatDialog();",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/video32.cpp",
+    "line": 571,
+    "text": "showUnsupportedFormatDialog();",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/video32.cpp",
+    "line": 632,
+    "text": "error(\"Attempted to play %s, but another VMD was loaded\", fileName.toString().c_str());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/video32.cpp",
+    "line": 917,
+    "text": "// TODO: Allow interpolation for videos where the cursor is drawn, either by",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/video32.cpp",
+    "line": 1188,
+    "text": "error(\"Attempted to play %u.duk, but another video was loaded\", resourceId);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/video32.cpp",
+    "line": 1221,
+    "text": "showUnsupportedFormatDialog();",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/video32.h",
+    "line": 178,
+    "text": "void showUnsupportedFormatDialog();",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/video32.h",
+    "line": 527,
+    "text": "* @TODO It should be possible in the future to allow high color composited",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/view.cpp",
+    "line": 104,
+    "text": "error(\"view resource %d not found\", _resourceId);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/view.cpp",
+    "line": 207,
+    "text": "// FIXME: Remove this once we figure out why Ego jumps so high.",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/view.cpp",
+    "line": 260,
+    "text": "error(\"unsupported flags byte (%d) inside sci1.1 view\", _resource->getUint8At(3));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/view.cpp",
+    "line": 286,
+    "text": "error(\"Bad loop-pointer in sci 1.1 view\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/view.cpp",
+    "line": 330,
+    "text": "error(\"ViewType was not detected, can't continue\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/view.cpp",
+    "line": 454,
+    "text": "// TODO: Calculate correct maximum dimensions",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/graphics/view.cpp",
+    "line": 604,
+    "text": "error(\"Unsupported picture viewtype\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/metaengine.cpp",
+    "line": 86,
+    "text": "// TODO: distinguish the full version of Phantasmagoria from the demo",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/metaengine.cpp",
+    "line": 87,
+    "text": "// TODO: distinguish the full version of RAMA from the demo",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/metaengine.cpp",
+    "line": 88,
+    "text": "// TODO: distinguish the full version of SQ6 from the demo",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/metaengine.cpp",
+    "line": 119,
+    "text": "// TODO: cnick-laurabow (the name of the game object contains junk)",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/metaengine.cpp",
+    "line": 235,
+    "text": "return Common::Error(Common::kUnsupportedGameidError, _s(\"SCI32 support not compiled in\"));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/metaengine.cpp",
+    "line": 253,
+    "text": "return Common::kUnsupportedGameidError;",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/metaengine.cpp",
+    "line": 662,
+    "text": "// TODO: Add error handling.",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/metaengine.cpp",
+    "line": 675,
+    "text": "// Can't be SCI (or unsupported SCI views). Pinball Creep by Sierra also uses resource.map/resource.000 files",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/parser/grammar.cpp",
+    "line": 43,
+    "text": "static int _allocd_rules = 0;\t// FIXME: Avoid non-const global vars",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/parser/grammar.cpp",
+    "line": 56,
+    "text": "// FIXME remove this one again?",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/parser/grammar.cpp",
+    "line": 234,
+    "text": "// TODO: Inserting an array in the middle of another array is slow",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/parser/said.cpp",
+    "line": 73,
+    "text": "// TODO: maybe turn this into a proper n-ary tree instead of an",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/parser/vocabulary.cpp",
+    "line": 268,
+    "text": "error(\"Vocabulary alt from %s appears truncated for suffix %d at %u\", resource->name().c_str(), _parserSuffixes.size(), seeker);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/parser/vocabulary.cpp",
+    "line": 288,
+    "text": "error(\"Vocabulary word from %s appears truncated for suffix %d at %u\", resource->name().c_str(), _parserSuffixes.size(), seeker);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/parser/vocabulary.cpp",
+    "line": 363,
+    "text": "error(\"Alt input from %s appears truncated at %d\", resource->name().c_str(), it - resource->cbegin());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/parser/vocabulary.cpp",
+    "line": 372,
+    "text": "error(\"Alt input replacement from %s appears truncated at %d\", resource->name().c_str(), it - resource->cbegin());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/parser/vocabulary.cpp",
+    "line": 540,
+    "text": "PrefixMeaning prefixes[] = {",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/parser/vocabulary.cpp",
+    "line": 875,
+    "text": "// FIXME: Do we really want to print the *addresses*",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/parser/vocabulary.cpp",
+    "line": 947,
+    "text": "// FIXME: Duplicated from said.cpp",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/parser/vocabulary.h",
+    "line": 415,
+    "text": "struct PrefixMeaning {",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.cpp",
+    "line": 59,
+    "text": "SciVersion g_sciVersion = SCI_VERSION_NONE;\t// FIXME: Move this inside a suitable class, e.g. SciEngine",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.cpp",
+    "line": 164,
+    "text": "// TODO: 12 should be \"Wave\", but SCI seems to just store it in Audio resources",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.cpp",
+    "line": 328,
+    "text": "error(\"Can't allocate %u bytes needed for loading %s\", size() + _headerSize, _id.toString().c_str());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.cpp",
+    "line": 335,
+    "text": "error(\"Read %d bytes from %s but expected %d\", bytesRead, _id.toString().c_str(), _headerSize);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.cpp",
+    "line": 340,
+    "text": "error(\"Read %d bytes from %s but expected %u\", bytesRead, _id.toString().c_str(), size());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.cpp",
+    "line": 373,
+    "text": "// TODO: check if it still works",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.cpp",
+    "line": 434,
+    "text": "// TODO: We used to fallback to the \"default\" code here if loadFromPatchFile",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.cpp",
+    "line": 557,
+    "text": "error(\"Bad Mac compression code %02x\", code);",
+    "near_mac_context": true
+  },
+  {
+    "path": "engines/sci/resource/resource.cpp",
+    "line": 611,
+    "text": "// FIXME: if resource.msg has different version from SCI, this has to be modified.",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.cpp",
+    "line": 927,
+    "text": "error(\"Trying to load non-existent chunk\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.cpp",
+    "line": 963,
+    "text": "error(\"Trying to load non-existent chunk\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.cpp",
+    "line": 967,
+    "text": "error(\"Trying to load non-existent resource %s from chunk %d\", res->_id.toString().c_str(), _number);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.cpp",
+    "line": 970,
+    "text": "error(\"Resource %s is too large to exist within chunk %d (%u + %u > %u)\", res->_id.toString().c_str(), _number, entry.offset, entry.length, chunk->size());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.cpp",
+    "line": 1024,
+    "text": "// FIXME: put this in an Init() function, so that we can error out if detection fails completely",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.cpp",
+    "line": 1063,
+    "text": "// FIXME: This error message is not always correct.",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.cpp",
+    "line": 1067,
+    "text": "//error(\"Somehow I can't seem to find the sound files I need (RESOURCE.AUD/RESOURCE.SFX), aborting\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.cpp",
+    "line": 1404,
+    "text": "// possible TODO",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.cpp",
+    "line": 2119,
+    "text": "error(\"%s is not a valid Mac resource fork\", getLocationName().toString().c_str());",
+    "near_mac_context": true
+  },
+  {
+    "path": "engines/sci/resource/resource.cpp",
+    "line": 2222,
+    "text": "error(\"Could not open %s for reading\", src->getLocationName().toString().c_str());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.cpp",
+    "line": 2401,
+    "text": "error(\"Resource %s: Compression method %d not supported\", _id.toString().c_str(), compression);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.cpp",
+    "line": 2417,
+    "text": "error(\"Unexpected audio header size for %s: should be >= 11, but got %d\", _id.toString().c_str(), headerSize);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.cpp",
+    "line": 2578,
+    "text": "error(\"resource signature is too small, internal error\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.cpp",
+    "line": 2724,
+    "text": "// TODO: this call seems to be different on Mac",
+    "near_mac_context": true
+  },
+  {
+    "path": "engines/sci/resource/resource.cpp",
+    "line": 2778,
+    "text": "error(\"Failed to accurately determine SCI version\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.cpp",
+    "line": 2812,
+    "text": "error(\"detectSciVersion(): Unable to detect the game's SCI version\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.cpp",
+    "line": 3019,
+    "text": "error(\"Unable to find exports block from script 0\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.h",
+    "line": 106,
+    "text": "kResourceTypeTranslation, // Currently unsupported",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.h",
+    "line": 260,
+    "text": "// FIXME: These 'friend' declarations are meant to be a temporary hack to",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.h",
+    "line": 300,
+    "text": "// FIXME: This audio specific method is a hack. After all, why should a",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.h",
+    "line": 308,
+    "text": "ResourceId _id;\t// TODO: _id could almost be made const, only readResourceInfo() modifies it...",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.h",
+    "line": 328,
+    "text": "// FIXME: These 'friend' declarations are meant to be a temporary hack to",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource.h",
+    "line": 365,
+    "text": "void addAppropriateSourcesForDetection(const Common::FSList &fslist);\t// TODO: Switch from FSList to Common::Archive?",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource_audio.cpp",
+    "line": 58,
+    "text": "error(\"Compressed audio volume %s has no relocation table entries\", name.toString().c_str());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource_audio.cpp",
+    "line": 90,
+    "text": "error(\"Read %d bytes from %s but expected %u\", bytesRead, _id.toString().c_str(), _size);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource_audio.cpp",
+    "line": 121,
+    "text": "warning(\"Unsupported audio header size %d in %s\", headerSize, _id.toString().c_str());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource_audio.cpp",
+    "line": 152,
+    "text": "error(\"Can't allocate %u bytes needed for loading %s\", _size, _id.toString().c_str());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource_audio.cpp",
+    "line": 492,
+    "text": "error(\"Unexpected header size in %s: should be 11 or 12, got %d\", audioResId.toString().c_str(), headerSize);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource_audio.cpp",
+    "line": 546,
+    "text": "// FIXME: The sync36 resource seems to be two bytes too big in KQ6CD",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource_audio.cpp",
+    "line": 1014,
+    "text": "error(\"SoundResource: SCI version %s is unsupported\", getSciVersionDesc(_soundVersion));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource_audio.cpp",
+    "line": 1128,
+    "text": "return 0; // TODO",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource_audio.cpp",
+    "line": 1203,
+    "text": "error(\"Could not find %s\", resAudPath.toString().c_str());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource_intern.h",
+    "line": 70,
+    "text": "* TODO: Document this",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource_intern.h",
+    "line": 77,
+    "text": "* Scan this source for TODO.",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource_intern.h",
+    "line": 86,
+    "text": "// FIXME: This audio specific method is a hack. After all, why should a",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource_patcher.cpp",
+    "line": 668,
+    "text": "error(\"Invalid control code %02x in patch data\", op);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/resource/resource_patcher.cpp",
+    "line": 732,
+    "text": "error(\"Invalid control code %02x in patch data\", op);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sci.cpp",
+    "line": 291,
+    "text": "// TODO: Add error handling. Check return values of addAppropriateSources",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sci.cpp",
+    "line": 379,
+    "text": "// TODO: Add an \"init failed\" error?",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sci.cpp",
+    "line": 560,
+    "text": "error(\"initGame(): Could not instantiate script 0\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sci.cpp",
+    "line": 651,
+    "text": "error(\"initStackBaseWithSelector: error while registering the first selector in the call stack\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sci.cpp",
+    "line": 1053,
+    "text": "error(\"Could not load Mac resource fork '%s'\", filename.toString().c_str());",
+    "near_mac_context": true
+  },
+  {
+    "path": "engines/sci/sound/audio.cpp",
+    "line": 70,
+    "text": "// TODO: This is a bare bones implementation. Only the play/playx and stop commands",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/audio.cpp",
+    "line": 144,
+    "text": "error(\"sciAudio: unsupported file type\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/audio.cpp",
+    "line": 174,
+    "text": "error(\"sciAudio: requested compression not compiled into ScummVM\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/audio.cpp",
+    "line": 251,
+    "text": "// FIXME: Move this to sound/adpcm.cpp?",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/audio.cpp",
+    "line": 420,
+    "text": "error(\"Compressed audio file encountered, but no decoder compiled in for: '%s'\", tag2str(audioCompressionType));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/audio.cpp",
+    "line": 446,
+    "text": "error(\"Failed to load WAV from stream\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/audio.cpp",
+    "line": 461,
+    "text": "error(\"Failed to load Mac sound stream\");",
+    "near_mac_context": true
+  },
+  {
+    "path": "engines/sci/sound/audio.cpp",
+    "line": 504,
+    "text": "error(\"Could not open cdaudio.map\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/audio32.cpp",
+    "line": 174,
+    "text": "error(\"Cannot get length from a non-seekable stream\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/audio32.cpp",
+    "line": 539,
+    "text": "error(\"Audio32::findChannelById: Unknown resource type %d\", resourceId.getType());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/audio32.cpp",
+    "line": 697,
+    "text": "// TODO: Avoid unnecessary channel conversion",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/audio32.cpp",
+    "line": 762,
+    "text": "error(\"[Audio32::play]: Unable to cast stream for resource %s\", resourceId.toString().c_str());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/audio32.cpp",
+    "line": 812,
+    "text": "// TODO: This should be fixed to use streaming, which means fixing the",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/audio32.cpp",
+    "line": 864,
+    "text": "// TODO: Avoid unnecessary channel conversion",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/audio32.cpp",
+    "line": 876,
+    "text": "error(\"[Audio32::play]: Unable to cast stream for resource %s\", resourceId.toString().c_str());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/decoders/sol.cpp",
+    "line": 371,
+    "text": "error(\"SCI2 and earlier did not support stereo SOL audio\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/adlib.cpp",
+    "line": 867,
+    "text": "error(\"ADLIB: Unsupported patch format (%u bytes)\", size);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/amigamac0.cpp",
+    "line": 22,
+    "text": "// TODO: Original Mac driver allows the interpreter to play notes. Channel",
+    "near_mac_context": true
+  },
+  {
+    "path": "engines/sci/sound/drivers/amigamac0.cpp",
+    "line": 26,
+    "text": "// FIXME: SQ3, LSL2 and HOYLE1 for Amiga don't seem to load any",
+    "near_mac_context": true
+  },
+  {
+    "path": "engines/sci/sound/drivers/amigamac1.cpp",
+    "line": 336,
+    "text": "error(\"MidiPlayer_AmigaMac1: Invalid segment offsets found for wave '%s'\", wave->name);",
+    "near_mac_context": true
+  },
+  {
+    "path": "engines/sci/sound/drivers/casio.cpp",
+    "line": 127,
+    "text": "error(\"CASIO: Unsupported music data type %i\", midiType);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/casio.cpp",
+    "line": 134,
+    "text": "error(\"CASIO: Unsupported patch format (%u bytes)\", size);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/casio.cpp",
+    "line": 400,
+    "text": "warning(\"CASIO: Unsupported SCI version\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/fb01.cpp",
+    "line": 532,
+    "text": "error(\"Failed to read FB-01 patch\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/fb01.cpp",
+    "line": 599,
+    "text": "error(\"Failed to locate start of FB-01 sound bank\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/macmixer.h",
+    "line": 138,
+    "text": "// FIXME: One or two more bits of step precision might be nice here",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/midi.cpp",
+    "line": 440,
+    "text": "// FIXME: consider putting a workaround in the MIDI backend drivers",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/midi.cpp",
+    "line": 637,
+    "text": "error(\"Failed to detect MT-32 patch format\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/midi.cpp",
+    "line": 804,
+    "text": "error(\"Failed to read MIDI data\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/midi.cpp",
+    "line": 822,
+    "text": "error(\"Failed to find end of sysEx\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/midi.cpp",
+    "line": 836,
+    "text": "error(\"MIDI command exceeds data size\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/midi.cpp",
+    "line": 845,
+    "text": "error(\"MIDI command exceeds data size\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/midi.cpp",
+    "line": 851,
+    "text": "error(\"Failed to find MIDI command byte\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/midi.cpp",
+    "line": 869,
+    "text": "error(\"Unknown MT32.DRV size (%d)\", size);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/midi.cpp",
+    "line": 926,
+    "text": "error(\"Error reading MT32.DRV\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/midi.cpp",
+    "line": 942,
+    "text": "error(\"Failed to open MT32.DRV\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/midi.cpp",
+    "line": 955,
+    "text": "error(\"No D-110 driver is known to exist for this game\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/midi.cpp",
+    "line": 965,
+    "text": "error(\"Unknown '%s' size (%d)\", fileName, (int)f.size());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/midi.cpp",
+    "line": 995,
+    "text": "error(\"Error reading '%s'\", fileName);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/midi.cpp",
+    "line": 1032,
+    "text": "error(\"No aftermarket D-110 patch is known to exist for this game\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/midi.cpp",
+    "line": 1048,
+    "text": "error(\"Error reading '%s'\", fileName);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/midi.cpp",
+    "line": 1054,
+    "text": "error(\"Unexpected data found in SysEx file '%s'\", fileName);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/midi.cpp",
+    "line": 1065,
+    "text": "error(\"SysEx has invalid size in SysEx file '%s'\", fileName);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/midi.cpp",
+    "line": 1130,
+    "text": "// FIXME: Clean this up",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/midi.cpp",
+    "line": 1380,
+    "text": "// TODO: The MT-32 <-> GM mapping hasn't been worked on for SCI1 games. Throw",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/midi.cpp",
+    "line": 1403,
+    "text": "error(\"MT-32 patch has wrong type\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/midi.cpp",
+    "line": 1406,
+    "text": "warning(\"TODO: Ignoring new SCI3 type of MT-32 patch for now (size = %u)\", res->size());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/drivers/pc9801.cpp",
+    "line": 1483,
+    "text": "warning(\"MidiDriver_PC9801: Midi Control Change '0x%2x' not implemented\", para1);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/midiparser_sci.cpp",
+    "line": 100,
+    "text": "// FIXME: SSCI does not always start playing a track at the first byte.",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/midiparser_sci.cpp",
+    "line": 105,
+    "text": "// mapped. See also the related FIXME in MidiParser_SCI::processEvent.",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/midiparser_sci.cpp",
+    "line": 174,
+    "text": "// FIXME: creates overhead and still may not be enough to hold all data.",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/midiparser_sci.cpp",
+    "line": 414,
+    "text": "s._patch = 0; // TODO: Initialize properly (from data in LoadMusic?)",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/midiparser_sci.cpp",
+    "line": 449,
+    "text": "// TODO: Should we skip the control channel?",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/midiparser_sci.cpp",
+    "line": 728,
+    "text": "\"MidiParser_SCI::parseNextEvent: Unsupported event code %x\",",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/midiparser_sci.cpp",
+    "line": 774,
+    "text": "// FIXME: SSCI doesn't start playing at the very beginning",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/midiparser_sci.cpp",
+    "line": 859,
+    "text": "error(\"Unsupported _soundVersion %s\", getSciVersionDesc(_soundVersion));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/midiparser_sci.cpp",
+    "line": 888,
+    "text": "// TODO: is any support for this needed at the MIDI parser level?",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/midiparser_sci.cpp",
+    "line": 997,
+    "text": "error(\"MidiParser_SCI::setVolume: Unsupported soundVersion %s\", getSciVersionDesc(_soundVersion));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/midiparser_sci.cpp",
+    "line": 1015,
+    "text": "error(\"MidiParser_SCI::setVolume: Unsupported soundVersion %s\", getSciVersionDesc(_soundVersion));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/music.cpp",
+    "line": 122,
+    "text": "// FIXME: There's no Amiga sound option, so we hook it up to AdLib",
+    "near_mac_context": true
+  },
+  {
+    "path": "engines/sci/sound/music.cpp",
+    "line": 187,
+    "text": "error(\"Failed to initialize sound driver\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/music.cpp",
+    "line": 544,
+    "text": "// FIXME: Most MIDI tracks use the first 10 bytes for",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/music.cpp",
+    "line": 640,
+    "text": "// TODO: Sound number, loop state, and volume come from soundObj",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/music.cpp",
+    "line": 654,
+    "text": "// TODO: SSCI actually calls kDoAudio(play) internally, which stops other samples from being played",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/music.cpp",
+    "line": 1553,
+    "text": "// TODO: Maybe we should have checked this before making room?",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/music.h",
+    "line": 121,
+    "text": "// TODO: We need to revise how we store the different",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/soundcmd.cpp",
+    "line": 54,
+    "text": "// TODO: Check the QFG4 demo",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/soundcmd.cpp",
+    "line": 213,
+    "text": "error(\"Failed to initialize uninitialized sound slot\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/soundcmd.cpp",
+    "line": 341,
+    "text": "// FIXME: This *may* be wrong, it's impossible to find out in Sierra DOS",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/soundcmd.cpp",
+    "line": 381,
+    "text": "error(\"kDoSound(pause): parameter 0 is invalid for sound-sci0\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/soundcmd.cpp",
+    "line": 536,
+    "text": "error(\"kDoSound(fade): unsupported argc %d\", argc);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/soundcmd.cpp",
+    "line": 681,
+    "text": "// TODO: More thoroughly check the different SCI version:",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/soundcmd.cpp",
+    "line": 750,
+    "text": "// TODO: maybe it's possible to call this with obj == 0:0 and send directly?!",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/soundcmd.cpp",
+    "line": 795,
+    "text": "// TODO: this can't be right, this gets called in kq1 - e.g. being in witch house, getting the note",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/sound/soundcmd.cpp",
+    "line": 920,
+    "text": "// TODO",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/version.h",
+    "line": 34,
+    "text": "// FIXME: declared in sci/resource/resource.cpp",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/video/robot_decoder.cpp",
+    "line": 373,
+    "text": "error(\"Unable to open robot file %s\", fileName.toString().c_str());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/video/robot_decoder.cpp",
+    "line": 379,
+    "text": "// TODO: id 0x3d for PQ:SWAT demo?",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/video/robot_decoder.cpp",
+    "line": 381,
+    "text": "error(\"Invalid robot file %s\", fileName.toString().c_str());",
+    "near_mac_context": true
+  },
+  {
+    "path": "engines/sci/video/robot_decoder.cpp",
+    "line": 395,
+    "text": "error(\"Resource %s is not Robot type!\", fileName.toString().c_str());",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/video/robot_decoder.cpp",
+    "line": 424,
+    "text": "error(\"Unknown audio header compression type %d\", compressionType);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/video/robot_decoder.cpp",
+    "line": 450,
+    "text": "error(\"Invalid plane %04x:%04x passed to RobotDecoder::open\", PRINT_REG(plane));",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/video/robot_decoder.cpp",
+    "line": 503,
+    "text": "error(\"Unknown Robot version %d\", _version);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/video/robot_decoder.cpp",
+    "line": 541,
+    "text": "// TODO: Version 4 for PQ:SWAT demo?",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/video/robot_decoder.cpp",
+    "line": 543,
+    "text": "error(\"Unsupported version %d of Robot resource\", _version);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/video/robot_decoder.cpp",
+    "line": 1131,
+    "text": "error(\"ReadPrimerData - Flags corrupt\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/video/robot_decoder.cpp",
+    "line": 1374,
+    "text": "error(\"RobotDecoder::doVersion5: Read error\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/video/robot_decoder.cpp",
+    "line": 1544,
+    "text": "error(\"Unknown compression type %d!\", compressionType);",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/video/robot_decoder.cpp",
+    "line": 1618,
+    "text": "error(\"Cel Handle has bad status\");",
+    "near_mac_context": false
+  },
+  {
+    "path": "engines/sci/video/seq_decoder.cpp",
+    "line": 222,
+    "text": "warning(\"Unsupported operation %i encountered\", op >> 3);",
+    "near_mac_context": false
+  }
+]
