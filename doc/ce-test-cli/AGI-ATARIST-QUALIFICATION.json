@@ -2439,6 +2439,62 @@
         "Overfull synthetic inventories clip before reserved row24; no unsafe original offscreen text writes reproduced."
       ],
       "regressions": "Same47de... fullintro/hat/YM,bell/save2.93301426s,parser,chapel,CEkeys/autosave/slot0/coldsaves,modernchooser,DOS11 and475debug/release+4CE+62Snatcher PASS. F61/F62/F59/F60 core matrices retain exact precedinga2de/87b9 identities; unchanged input kernels not relabeled."
+    },
+{
+      "id": "F64",
+      "contract": "Object preview panel,placement,description and temporary view ownership",
+      "work_package": 6,
+      "original_status": "Verified dynamic with explicit display/input boundaries",
+      "ce_status": "Verified bounded compiled rendering and authored native integration",
+      "original_addresses": [
+        "640e viewer",
+        "6460 opaque30x50 panel",
+        "6578 description",
+        "6628..663c cache ownership"
+      ],
+      "original_capture": {
+        "cases": 36,
+        "coverage": "Every unique view referenced by38 static show.object sites;actual loaded view payloads,real blitter,heap/save/restore and formatter",
+        "limitations": [
+          "Cached resources;not original cache-miss disk I/O or runtime reachability of all sites",
+          "570a character sink and3e96 console BIOS source;not physical console pagination/raster",
+          "Isolated zeroed stack;deterministic temporary flags,not arbitrary caller memory"
+        ]
+      },
+      "compiled_before": {
+        "executable_sha256": "47de641a85a1468c4d914a66a5352fad2d1d97572dcd67e8acfe92592b95f32a",
+        "coverage": "Authored get object50/look sword uses view142",
+        "panel_pixel_mismatches": 1486,
+        "panel_pixels": 1500,
+        "new_cache_retained": true
+      },
+      "compiled_after": {
+        "executable_sha256": "adcc2f34d4eecea27271a8d5d0f5284a712abc6b2eea54f240390991716f70d9",
+        "cases": 72,
+        "mismatches": 0,
+        "coverage": "36 actual resources fresh/cached;full visual/priority planes,tempgeometry,formatted text,restored planes,cache ownership",
+        "native_ui": "Authored look sword:1500/1500 palette-normalized panel pixels,Enter returns,new view unloaded;visible description/footer reviewed"
+      },
+      "correction": "Exact-target opaque black30x50 panel at64,167 and actual cel centered within it;shared original text formatter and paginated console/footer;native unload before restoring captured planes because unload rebuilds actor sprites;preserve preexisting view ownership and modal save/load guard",
+      "evidence": [
+        "Private show-object-original/original.json",
+        "Private show-object-live-baseline-valid/summary.json",
+        "Private show-object-compiled-v2/summary.json",
+        "Private show-object-live-after/summary.json"
+      ],
+      "regressions": [
+        "Native chapel pagination/complete command echo",
+        "Native F2/F5/F7/F9,autosave/slot0/cold restore",
+        "DOS gameplay/native format11 save/load",
+        "475 CxxTest debug and release;4CE;62Snatcher"
+      ],
+      "limitations": [
+        "Original cache-miss cleanup branch statically established;CPU render oracle uses cached resources",
+        "Fixture invokes actual production begin/end and formatter,not modalwait;native authored UI separately tested",
+        "Initial wrong-loop baseline incomplete and excluded",
+        "First candidate72cases had36fresh restoration divergences,corrected and retained as first-divergence evidence",
+        "Non-authored oversized previews safely clipped;no arbitrary stack-state equality claim"
+      ]
     }
   ],
   "contracts": [

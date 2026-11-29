@@ -442,7 +442,65 @@ void SpritesMgr::showAllSpriteLists() {
  * a message box with the object description.
  * @param n  Number of the object to show
  */
+bool SpritesMgr::beginST10ObjectPreview(int16 viewNr, ST10ObjectPreview &preview) {
+	if (!_vm->isKQ2AtariST10()) return false;
+	preview.hadView = (_vm->_game.dirView[viewNr].flags & RES_LOADED) != 0;
+	if (_vm->loadResource(RESOURCETYPE_VIEW, viewNr) != errOK) return false;
+	preview.viewNr = viewNr;
+	// Preserve all native planes, including safe clipping of non-authored
+	// oversized previews. Original authored previews fit the30x50 panel.
+	preview.background.resize(SCRIPT_WIDTH * SCRIPT_HEIGHT * 2);
+	_gfx->block_save(0, 0, SCRIPT_WIDTH, SCRIPT_HEIGHT, preview.background.data());
+	ScreenObjEntry object = {};
+	object.objectNr = -1;
+	object.flags = fFixedPriority;
+	object.priority = 15;
+	object.xPos = 64; object.yPos = 167;
+	_vm->setView(&object, viewNr);
+
+	// Original $6460 builds an opaque black cel with transparent key1.
+	// Use the qualified blitter for its control-priority behavior as well.
+	byte black[30 * 50] = {};
+	AgiViewCel panelCel = {};
+	panelCel.width = 30; panelCel.height = 50; panelCel.clearKey = 1;
+	panelCel.rawBitmap = black;
+	ScreenObjEntry panel = object;
+	panel.celData = &panelCel;
+	panel.xSize = 30; panel.ySize = 50;
+	drawCel(&panel);
+	object.xPos = 64 + (30 - object.xSize) / 2;
+	object.yPos = 167 - (50 - object.ySize) / 2;
+	preview.x = object.xPos; preview.y = object.yPos;
+	preview.width = object.xSize; preview.height = object.ySize;
+	drawCel(&object);
+	_gfx->render_Block(0, 0, SCRIPT_WIDTH, SCRIPT_HEIGHT);
+	return true;
+}
+
+void SpritesMgr::endST10ObjectPreview(ST10ObjectPreview &preview) {
+	if (preview.viewNr < 0) return;
+	// Original $6628..$663c clears only a view brought in for this preview.
+	if (!preview.hadView) _vm->unloadResource(RESOURCETYPE_VIEW, preview.viewNr);
+	// Native unloading rebuilds actor sprites. Restore the captured planes
+	// afterwards so that resource cleanup cannot repaint the saved scene.
+	_gfx->block_restore(0, 0, SCRIPT_WIDTH, SCRIPT_HEIGHT, preview.background.data());
+	_gfx->render_Block(0, 0, SCRIPT_WIDTH, SCRIPT_HEIGHT);
+	preview.viewNr = -1;
+}
+
 void SpritesMgr::showObject(int16 viewNr) {
+	if (_vm->isKQ2AtariST10()) {
+		ST10ObjectPreview preview;
+		if (!beginST10ObjectPreview(viewNr, preview)) return;
+		const bool noSaveLoad = _vm->_noSaveLoadAllowed;
+		_vm->_noSaveLoadAllowed = true;
+		const char *description = (const char *)_vm->_game.views[viewNr].description;
+		_vm->testCLIRecordSystemPrint(description ? description : "");
+		_vm->_text->showObjectDescriptionST10(description ? description : "");
+		endST10ObjectPreview(preview);
+		_vm->_noSaveLoadAllowed = noSaveLoad;
+		return;
+	}
 	ScreenObjEntry screenObj;
 	uint8 *backgroundBuffer = nullptr;
 

@@ -140,6 +140,7 @@ public:
 	void print(int16 textNr);
 	void printV1Text(const char *text);
 	void readPromptST10();
+	void showObjectDescriptionST10(const char *description);
 	const Common::String &getPromptST10() const { return _st10Prompt; }
 	bool readNumberST10(const char *leadIn);
 

@@ -1025,3 +1025,30 @@ DirectaddToPicdrawCel canaccessnegativeY. Needcanary-backedvisual+priorityprobe,
 thenSTskipoffscreenpixels andintgeometryguard. Keeporiginalunsafeaddressbehavior
 classifiedintentionalmodernization, preserveall946onscreencelcorpus.
 F40GitHubupdatedandexactreadback; F41ledgerpendingnotclaimedqualified.
+
+
+## F64 object preview qualification
+
+Candidate SHA256 adcc2f34d4eecea27271a8d5d0f5284a712abc6b2eea54f240390991716f70d9.
+Original36 actual resources referenced by38 static sites execute640e, real blitter,
+heap,metadata,save/restore and formatter. Explicit570a character sink/3e96 console
+source do not establish physical console pagination. Cached oracle does not claim
+original cache-miss disk I/O; cleanup ownership established at6628..663c.
+Compiled72fresh/cached cases PASS full visual/priority planes,temp geometry,text,
+restored planes and cache ownership. Actual authored get object50/look sword
+(view142) PASS1500fixed panel pixels,Enter return,newly loaded view released;
+visible description/footer screenshot reviewed. Baseline47de had1486/1500 panel
+mismatches and leaked newly loaded view. First candidate36fresh-only restoration
+failures traced to native unload rebuilding sprites; unload now precedes restore.
+Same candidate chapel pagination/echo,native keys/autosave/slot0/cold restore,DOS
+format11 and475CxxTest debug/release+4CE+62Snatcher PASS. No owner install changes.
+Reproduce with devtools/ce/agi_atarist_show_object.py --interpreter PRG --game GAME
+--audit AUDIT --exe CANDIDATE --extra ENGINE_DATA --reuse-original ORIGINAL_JSON
+--artifacts NEW_DIRECTORY; add --live-ui for authored integration.
+Original raw evidence,planes,text and screenshots remain private.
+
+Next text-mode investigation:1bc0 calls185a which clears physical framebuffer;
+1bb8 calls185a then1ba0 copies logical background to physical display. Reject
+prior persistent physical backup hypothesis. Execute original transitions before
+changing production behavior. F63 display helpers were explicit boundaries and
+its contents/Tab evidence did not establish original physical restoration.

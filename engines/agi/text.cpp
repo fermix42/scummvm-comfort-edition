@@ -447,6 +447,26 @@ void TextMgr::printV1WrappedText(const char *line) {
 	drawV1Text(_promptEnabled);
 }
 
+void TextMgr::showObjectDescriptionST10(const char *description) {
+	const bool hadPrompt = _promptEnabled;
+	promptDisable();
+	Common::String wrapped(formatST10Text(description));
+	if (!wrapped.empty()) wrapped += '\n';
+	wrapped += "Press RETURN to continue.";
+#ifdef USE_TTS
+	_vm->sayText(wrapped.c_str(), Common::TextToSpeechManager::INTERRUPT, false);
+#endif
+	// Keep the footer in the same paginated stream: it must not silently
+	// push an unread description line out of the four-row console.
+	printV1WrappedText(wrapped.c_str());
+	_vm->waitAnyKey();
+#ifdef USE_TTS
+	_vm->stopTextToSpeech();
+#endif
+	_promptEnabled = hadPrompt;
+	promptRedraw();
+}
+
 void TextMgr::readPromptST10() {
 	const bool hadPrompt = _promptEnabled;
 	promptDisable();

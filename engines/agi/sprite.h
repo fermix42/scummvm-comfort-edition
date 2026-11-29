@@ -22,6 +22,8 @@
 #ifndef AGI_SPRITE_H
 #define AGI_SPRITE_H
 
+#include "common/array.h"
+
 namespace Agi {
 
 /**
@@ -47,6 +49,13 @@ typedef Common::List<Sprite *> SpritePtrList;
 class AgiEngine;
 class GfxMgr;
 class Obejcts;
+
+struct ST10ObjectPreview {
+	Common::Array<byte> background;
+	int16 viewNr = -1;
+	int16 x = 0, y = 0, width = 0, height = 0;
+	bool hadView = false;
+};
 
 class SpritesMgr {
 private:
@@ -90,6 +99,8 @@ public:
 	void showAllSpriteLists();
 
 	void showObject(int16 viewNr);
+	bool beginST10ObjectPreview(int16 viewNr, ST10ObjectPreview &preview);
+	void endST10ObjectPreview(ST10ObjectPreview &preview);
 
 public:
 	SpritesMgr(AgiEngine *agi, GfxMgr *gfx);

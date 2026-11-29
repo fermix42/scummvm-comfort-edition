@@ -49,6 +49,24 @@ struct FixtureSoundDriver : AtariSTSoundDriver {
 		for (byte b : record) { trace += hex[b >> 4]; trace += hex[b & 15]; }
 	}
 };
+
+Common::String fixturePlaneRLE(const GfxMgr &gfx, bool priority) {
+	Common::String encoded;
+	const char *hex = "0123456789abcdef";
+	int last = -1, count = 0;
+	auto append = [&]() {
+		if (!count) return;
+		for (int shift = 12; shift >= 0; shift -= 4) encoded += hex[(count >> shift) & 15];
+		encoded += hex[(last >> 4) & 15]; encoded += hex[last & 15];
+	};
+	for (int y = 0; y < SCRIPT_HEIGHT; ++y) for (int x = 0; x < SCRIPT_WIDTH; ++x) {
+		const int value = priority ? gfx.getPriority(x, y) : gfx.getColor(x, y);
+		if (value != last) { append(); last = value; count = 0; }
+		++count;
+	}
+	append();
+	return encoded;
+}
 }
 
 Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
@@ -124,7 +142,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			return fail("invalid_fixture_case");
 		const String kind = CETestCLI::stringField(entry, "kind");
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
-			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm", "vm_program", "sound_alias", "sound_sequence", "resource_body", "input_drain", "logic_decode", "logic_load_program", "inventory_data", "add_to_pic",
+			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm", "vm_program", "sound_alias", "sound_sequence", "resource_body", "input_drain", "logic_decode", "logic_load_program", "inventory_data", "add_to_pic", "object_preview",
 			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "condition_markers", "sound_driver", "sound_warm", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
 			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "fix_position", "collision", "priority_check", "rng_motion_phase", "registry_lifecycle", "movement_frames", "movement_scheduler", "movement_persistence", "movement_reject_load", "direction_input", "relocation_search", "geometry_safety", "sprite_geometry"};
 		bool known = false;
@@ -325,6 +343,51 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			for (int slot = 0; slot < 20; ++slot) controllers.push_back(new JSONValue((long long)_game.controllerOccurred[slot]));
 			result["controllers"] = new JSONValue(controllers);
 			result["remaining"] = new JSONValue((long long)((_keyQueueEnd - _keyQueueStart + KEY_QUEUE_SIZE) % KEY_QUEUE_SIZE));
+			results.push_back(new JSONValue(result)); continue;
+		}
+		if (kind == "object_preview") {
+			const int nr = CETestCLI::intField(entry, "resource", -1);
+			const int preload = CETestCLI::intField(entry, "flags", 0);
+			const byte allowed[] = {50,113,120,121,123,125,126,128,129,130,131,132,133,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,152,153,154,155,157,158,165};
+			bool found = false;
+			for (byte candidate : allowed) found = found || nr == candidate;
+			if (!isKQ2AtariST10() || cases->countChildren() != 1 || !found || preload < 0 || preload > 1)
+				return fail("invalid_object_preview_fixture");
+			if (_game.dirView[nr].flags & RES_LOADED) return fail("object_preview_requires_uncached_owner_resource");
+			struct RestorePreviewOwner {
+				AgiEngine &vm; int nr; AgiDir directory; AgiView view; Array<byte> planes, display;
+				RestorePreviewOwner(AgiEngine &v, int resource) : vm(v), nr(resource), directory(v._game.dirView[resource]), view(v._game.views[resource]) {
+					planes.resize(SCRIPT_WIDTH * SCRIPT_HEIGHT * 2);
+					v._gfx->block_save(0, 0, SCRIPT_WIDTH, SCRIPT_HEIGHT, planes.data());
+					v._gfx->saveDisplay(display);
+				}
+				~RestorePreviewOwner() {
+					if (vm._game.dirView[nr].flags & RES_LOADED) vm.unloadResource(RESOURCETYPE_VIEW, nr);
+					vm._game.views[nr] = view; vm._game.dirView[nr] = directory;
+					vm._gfx->block_restore(0, 0, SCRIPT_WIDTH, SCRIPT_HEIGHT, planes.data()); vm._gfx->restoreDisplay(display);
+				}
+			} owner(*this, nr);
+			if (preload && loadResource(RESOURCETYPE_VIEW, nr) != errOK) return fail("object_preview_preload_failed");
+			_gfx->clear(3, 4);
+			ST10ObjectPreview preview;
+			if (!_sprites->beginST10ObjectPreview(nr, preview)) return fail("object_preview_load_failed");
+			JSONObject result, object;
+			result["kind"] = new JSONValue(kind);
+			result["visual"] = new JSONValue(fixturePlaneRLE(*_gfx, false));
+			result["priority"] = new JSONValue(fixturePlaneRLE(*_gfx, true));
+			object["x"] = new JSONValue((long long)preview.x); object["y"] = new JSONValue((long long)preview.y);
+			object["width"] = new JSONValue((long long)preview.width); object["height"] = new JSONValue((long long)preview.height);
+			result["object"] = new JSONValue(object);
+			const char *description = (const char *)_game.views[nr].description;
+			const String wrapped(_text->formatST10Text(description ? description : ""));
+			String textHex; const char *hex = "0123456789abcdef";
+			for (uint at = 0; at < wrapped.size(); ++at) { byte ch = wrapped[at]; textHex += hex[ch >> 4]; textHex += hex[ch & 15]; }
+			result["text_hex"] = new JSONValue(textHex);
+			_sprites->endST10ObjectPreview(preview);
+			JSONObject final;
+			final["visual"] = new JSONValue(fixturePlaneRLE(*_gfx, false)); final["priority"] = new JSONValue(fixturePlaneRLE(*_gfx, true));
+			result["final"] = new JSONValue(final);
+			result["cache_after"] = new JSONValue((_game.dirView[nr].flags & RES_LOADED) != 0);
 			results.push_back(new JSONValue(result)); continue;
 		}
 		if (kind == "add_to_pic") {
