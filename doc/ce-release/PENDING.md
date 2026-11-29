@@ -66,6 +66,10 @@ when releasing another source, rather than claiming they shipped.
   preserving independent personal state; validate the required formatter version
   and retain immutable release artifact checks.
 
+- Use one immutable-source Windows Release candidate workflow, short-lived
+  artifacts and stable dependency caches; retain automatic lightweight checks
+  without requiring hosted compilation for normal development.
+
 ## Internal-only classification (no separate player release-note bullet)
 
 The remaining committed changes in the range below are formatting/readability,

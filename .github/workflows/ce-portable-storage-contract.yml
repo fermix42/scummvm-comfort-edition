@@ -2,6 +2,7 @@ name: CE permanent portable storage contract
 on: [push, pull_request, workflow_dispatch]
 jobs:
   source-contract:
+    if: github.event.repository.private == false
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
