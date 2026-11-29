@@ -27,6 +27,7 @@
 #include "sci/graphics/remap.h"
 #include "sci/graphics/coordadjuster.h"
 #include "sci/graphics/view.h"
+#include "sci/graphics/macsc0.h"
 
 #include "sci/graphics/scifx.h"
 
@@ -196,6 +197,10 @@ void GfxView::initData() {
 				CelInfo *cel = &_loop[loopNo].cel[celNo];
 				cel->scriptWidth = cel->width = celData.getUint16LEAt(0);
 				cel->scriptHeight = cel->height = celData.getUint16LEAt(2);
+				if (_screen->getUpscaledHires() == GFX_SCREEN_UPSCALED_480x300) {
+					cel->scriptWidth = macSci0CelSize(cel->width);
+					cel->scriptHeight = macSci0CelSize(cel->height);
+				}
 				cel->displaceX = (signed char)celData[4];
 				cel->displaceY = celData[5];
 				cel->clearKey = celData[6];
@@ -387,11 +392,11 @@ GuiResourceId GfxView::getResourceId() const {
 }
 
 int16 GfxView::getWidth(int16 loopNo, int16 celNo) const {
-	return _loop.size() ? getCelInfo(loopNo, celNo)->width : 0;
+	return _loop.size() ? getCelInfo(loopNo, celNo)->scriptWidth : 0;
 }
 
 int16 GfxView::getHeight(int16 loopNo, int16 celNo) const {
-	return _loop.size() ? getCelInfo(loopNo, celNo)->height : 0;
+	return _loop.size() ? getCelInfo(loopNo, celNo)->scriptHeight : 0;
 }
 
 const CelInfo *GfxView::getCelInfo(int16 loopNo, int16 celNo) const {
@@ -417,6 +422,11 @@ bool GfxView::isScaleable() {
 
 void GfxView::getCelRect(int16 loopNo, int16 celNo, int16 x, int16 y, int16 z, Common::Rect &outRect) const {
 	const CelInfo *celInfo = getCelInfo(loopNo, celNo);
+	if (_screen->getUpscaledHires() == GFX_SCREEN_UPSCALED_480x300) {
+		macSci0CelRect(x, y - z, celInfo->width, celInfo->height,
+				celInfo->displaceX, (int8)celInfo->displaceY, outRect);
+		return;
+	}
 	outRect.left = x + celInfo->displaceX - (celInfo->width >> 1);
 	outRect.right = outRect.left + celInfo->width;
 	outRect.bottom = y + celInfo->displaceY - z + 1 + _adjustForSci0Early;
@@ -800,6 +810,29 @@ void GfxView::draw(const Common::Rect &rect, const Common::Rect &clipRect, const
 	const int16 celWidth = celInfo->width;
 	const byte clearKey = celInfo->clearKey;
 	const byte drawMask = priority > 15 ? GFX_SCREEN_MASK_VISUAL : GFX_SCREEN_MASK_VISUAL|GFX_SCREEN_MASK_PRIORITY;
+
+	if (_screen->getUpscaledHires() == GFX_SCREEN_UPSCALED_480x300) {
+		// Scale the location and clipping bounds, never the cel's bitmap.
+		const int portX = clipRectTranslated.left - clipRect.left;
+		const int portY = clipRectTranslated.top - clipRect.top;
+		const int left = ((rect.left + portX) * 3) / 2;
+		const int top = ((rect.top + portY) * 3) / 2;
+		Common::Rect physicalClip(clipRectTranslated);
+		physicalClip.left = physicalClip.left * 3 / 2;
+		physicalClip.top = physicalClip.top * 3 / 2;
+		physicalClip.right = physicalClip.right * 3 / 2;
+		physicalClip.bottom = physicalClip.bottom * 3 / 2;
+		physicalClip.clip(Common::Rect(_screen->getDisplayWidth(), _screen->getDisplayHeight()));
+		physicalClip.clip(Common::Rect(left, top, left + celWidth, top + celHeight));
+		for (int y = physicalClip.top; y < physicalClip.bottom; ++y) {
+			for (int x = physicalClip.left; x < physicalClip.right; ++x) {
+				const byte color = bitmap[(y - top) * celWidth + x - left];
+				if (color != clearKey && priority >= _screen->vectorGetPriority(x, y))
+					_screen->vectorPutPixel(x, y, drawMask, getMappedColor(color, scaleSignal, palette, x, y), priority, 0);
+			}
+		}
+		return;
+	}
 
 	if (_embeddedPal)
 		// Merge view palette in...

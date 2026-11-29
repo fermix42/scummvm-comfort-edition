@@ -119,7 +119,7 @@ void GfxPorts::init(bool usesOldGfxFunctions, GfxPaint16 *paint16, GfxText16 *te
 	default:
 		// For Mac games running with a height of 190, we do not have a menu bar
 		// so the top offset should be 0.
-		if (_screen->getHeight() == 190)
+		if (_screen->getScriptHeight() == 190)
 			offTop = 0;
 		break;
 	}
@@ -128,11 +128,13 @@ void GfxPorts::init(bool usesOldGfxFunctions, GfxPaint16 *paint16, GfxText16 *te
 	setPort(_wmgrPort);
 	// SCI0 games till kq4 (.502 - not including) did not adjust against _wmgrPort in kNewWindow
 	//  We leave _wmgrPort top at 0, so the adjustment won't get done
+	// Port bounds use script coordinates. SCI0 Mac screens have 300 physical
+	// rows, but the scripts and the upscaling table only cover 200 rows.
 	if (!_usesOldGfxFunctions) {
 		setOrigin(0, offTop);
-		_wmgrPort->rect.bottom = _screen->getHeight() - offTop;
+		_wmgrPort->rect.bottom = _screen->getScriptHeight() - offTop;
 	} else {
-		_wmgrPort->rect.bottom = _screen->getHeight();
+		_wmgrPort->rect.bottom = _screen->getScriptHeight();
 	}
 	_wmgrPort->rect.right = _screen->getScriptWidth();
 	_wmgrPort->rect.moveTo(0, 0);
