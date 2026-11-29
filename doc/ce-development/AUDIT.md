@@ -46,17 +46,32 @@ changes without claiming exhaustive gameplay or interpreter qualification.
 
 ## Verification and transition
 
-Local implementation checks, clean builds, analyzer review and focused contracts
-passed during engineering development. The publication branch is checked again
-against its actual public baseline. Its hosted results will be recorded here
-before this dedicated cleanup task is closed.
+The engineering-only publication checkpoint passed the following hosted checks:
+
+- [Changed-code standards, commit messages and generated Windows policy](https://github.com/fermix42/scummvm-comfort-edition/actions/runs/46302859810).
+- [Permanent portable storage and related contract tests](https://github.com/fermix42/scummvm-comfort-edition/actions/runs/46302859935).
+- [All-engine Windows x64 build](https://github.com/fermix42/scummvm-comfort-edition/actions/runs/46302859818).
+
+CI initially installed distribution clang-format 18.1.3 rather than the adopted
+18.1.8. The workflow now pins 18.1.8 and runs the formatter integration test.
+No source formatting exception was added to conceal that mismatch.
+
+The actual public-baseline branch also passed a regenerated clean-environment
+engineering Release build, six standards tests, five storage tests, five Gooka
+tests, five release-package tests and generated Snatcher/detector policy checks.
+Fresh isolated native Snatcher startup/frame and Nox title/music/menu/creation
+smoke tests passed. These are focused regressions, not full gameplay qualification.
 
 - [x] Permanent development instructions and contributor policy
 - [x] Reviewed local changes and justified architectural exceptions
 - [x] Publication-sensitive material and unrelated work excluded
-- [ ] Hosted standards, storage and build verification
-- [ ] Final integration and transition to routine maintenance
+- [x] Hosted standards, storage and build verification
+- [x] Dedicated cleanup completed; standards become routine requirements
 
-After integration, the standards are routine requirements for every change.
+Final integration is tracked in [PR #307](https://github.com/fermix42/scummvm-comfort-edition/pull/307).
+The dedicated engineering cleanup is complete. The completion update changes
+only this ledger; it does not change the source verified by the runs above.
+
+The standards are routine requirements for every change.
 New defects and justified exception changes belong in normal focused development
 issues; this assignment does not authorize further broad cleanup campaigns.
