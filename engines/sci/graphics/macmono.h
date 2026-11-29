@@ -13,8 +13,10 @@ namespace Sci {
 // The bank contains sixteen 12x8 patterns in padded big-endian words. Keep
 // the game's patterns in its resources rather than distributing asset data.
 inline int findMacSci0Patterns(const byte *data, uint32 size) {
+	if (size < 256)
+		return -1;
 	int found = -1;
-	for (uint32 offset = 0; offset + 256 <= size; offset += 2) {
+	for (uint32 offset = 0; offset <= size - 256; offset += 2) {
 		bool valid = true;
 		for (uint i = 0; i < 128 && valid; ++i) {
 			const uint16 word = (data[offset + 2 * i] << 8) | data[offset + 2 * i + 1];

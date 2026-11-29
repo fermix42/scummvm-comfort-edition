@@ -628,8 +628,13 @@ void GfxPicture::drawVectorData(const SciSpan<const byte> &data) {
 					break;
 				case PIC_OPX_EGA_MONO1:
 					pixel = data[curPos++];
-					if (macMono)
+					if (macMono) {
+						if (pixel >= PIC_EGAPALETTE_SIZE) {
+							warning("Invalid Macintosh monochrome palette index %u", pixel);
+							return;
+						}
 						pic_color = (EGApalette[pixel] & 15) * 17;
+					}
 					break;
 				case PIC_OPX_EGA_MONO3:
 					pixel = data[curPos++];
