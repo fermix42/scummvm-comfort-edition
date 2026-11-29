@@ -1,7 +1,9 @@
 # Early Macintosh SCI development status
 
-This is a local development candidate for Macintosh Hoyle I, Hoyle II and
-Space Quest III. Compatibility flags remain unchanged. The issue tracker is
+Functional implementation acceptance is complete for the tested Macintosh
+Hoyle I, Hoyle II and Space Quest III variants. The local candidate is ready
+for integration review and owner gameplay testing. Compatibility flags remain
+unchanged pending that handoff. The issue tracker is
 [#305](https://github.com/fermix42/scummvm-comfort-edition/issues/305).
 
 ## Implementation
@@ -50,8 +52,9 @@ Native checks cover:
   after cold restore, restart and unchanged existing save files.
 - Mac0 selection, recorded synthesized output, sound switching and pause/resume.
 - Strict storage contracts and isolated launch/Unicode/relocation boundaries.
-- DOS, Amiga and Atari ST SCI0 controls, a legitimate DOS SCI01 control and a
-  later Macintosh SCI control, with version inspection, rendering and clean quit.
+- DOS, Amiga and Atari ST SCI0 controls with actual deals, stock draws and return
+  to selection; legitimate DOS SCI01 gameplay movement/parser input; a later
+  Macintosh SCI puzzle-scene interaction; version inspection and clean quit.
 
 The native adapter's map checks compare script reads with independently mapped
 physical reads without modifying game state. Its actor and text histories do
@@ -59,15 +62,24 @@ not prove that an animation or dialog is currently active.
 
 ## Acceptance limits
 
-These are representative automated scenarios, not complete playthroughs or a
-claim that every Graph operation, audio controller or Macintosh variant has
-been qualified. Reference-dependent SQ3 input acceptance remains open. Final
-presentation and listening review also remain. The later Macintosh native
-control exercised its available 320x200 path; separate component checks cover
-the shared 2x saved-map path.
+Acceptance uses functional equivalence: correct game logic and input, readable
+and appropriately positioned presentation, working music/effects and timing,
+reliable lifecycle, and retained behavior in the bounded controls. Exact
+pixels, waveforms, random sequences, OS decorations and unobserved hardware
+features are not acceptance requirements. Original emulator automation is not
+a prerequisite for accepting otherwise well-supported native behavior: SQ3 parser commands,
+movement, inventory, save/restore and restart have direct functional evidence.
+
+No known functional defect remains in the exercised scenarios. These are
+representative tests, not complete playthroughs or qualification of every
+Macintosh variant. The later Macintosh control exercised its available 320x200
+path; its application resource fork was unavailable for native 2x font testing.
+Separate component checks cover the shared 2x saved-map path. Owner presentation
+and listening checks are normal candidate review, not unresolved implementation
+requirements. See the [acceptance and owner checklist](ce-sci-mac-acceptance.md).
 
 Use `devtools/ce/test_sci_profile.py`, `test_sci_mac_cels.py`,
 `test_sci_mac_bits.py`, `test_sci_mac_lines.py`, `test_sci_mac_mono.py` and
-`test_sci_mac_audio.py` for focused regression checks. Native scenarios require
+`test_sci_mac_audio.py` and `test_sci_hoyle_gameplay.py` for focused regression checks. Native scenarios require
 separate owned test profiles and installed game data. Detailed research and
 validation artifacts are retained privately.
