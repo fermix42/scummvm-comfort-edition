@@ -4,8 +4,11 @@ The reconstruction is technically qualified within the finite functional
 contracts recorded by WP1â€“WP9. Every original command and condition has a current
 behavioral contract and evidence disposition. This is not an exhaustive claim
 about every script path, historical machine state or complete game playthrough.
-Parent issue #34 remains open for final owner acceptance. Detection remains
-experimental; no owner installation, release, merge or push is part of this work.
+The owner subsequently completed the game,confirmed the swimming fix and
+explicitly authorized stable detection for this pinned Atari ST entry. The
+owner-facing Test installation includes the verified fixes. Historical receipts
+below retain their original status and hashes; release,merge and push remain
+separate owner decisions.
 
 ## Exact target and candidate
 
@@ -180,3 +183,21 @@ The existing Test executable was updated in place after these checks. Every
 other existing Test file,including profile,saves and session sidecars,was hashed
 unchanged. Previous executable,F12 JSON/PNG/log and owner autosave are preserved
 privately. Release remains unchanged.
+
+
+## Owner-approved stable detection
+
+The owner reports a completed playthrough,with the swimming issue corrected,and
+explicitly requests removal of the unstable tag. The pinned early KQ2 Atari ST
+entry now has `ADGF_NO_FLAGS` and version label `1.0 (extracted disks)`.
+This promotion does not generalize to other Atari ST interpreters. Required and
+optional runtime files are documented in [the file list](AGI-ATARIST-FILES.md).
+Historical experimental labels and candidate receipts remain provenance.
+
+Stable-detection candidate SHA256
+`98f179968d460e334da8b3365f8820fe3ecdaf932fda1500edf8fc82e118f4fb`
+passes a native launch to playable beach/save-load availability using only the
+two required images and the compiled fallback font. Clean build zero warnings/
+errors. Test updated in place;only its executable and stale detection description
+changed. All saves/session data and other preferences verified unchanged;release
+unchanged. Previous qualification/regression receipts retain their own hashes.

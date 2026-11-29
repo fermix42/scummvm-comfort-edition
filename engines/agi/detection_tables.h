@@ -428,11 +428,11 @@ static const AGIGameDescription gameDescriptions[] = {
 	// devtools/ce/extract_kq2_atarist.py retain the original booter layout.
 	// Match both fixed-name disks, including Atari executable bytes on disk 1;
 	// do not identify this release as a DOS booter from a resource hash alone.
-	GAME_LVFPN2_FLAGS("kq2", "1.0 (extracted disks, experimental)",
+	GAME_LVFPN2_FLAGS("kq2", "1.0 (extracted disks)",
 		"kq2st1.img", "d93bec0cd91b456e0a58135dfb6b34f9", 368640,
 		"kq2st2.img", "2eafc0970d00304c5971bd2bf2f41afe", 368640,
 		Common::EN_ANY, 0x1120, GF_KQ2_ST_10, GID_KQ2, Common::kPlatformAtariST,
-		GType_V1, GAMEOPTIONS_DEFAULT, ADGF_UNSTABLE),
+		GType_V1, GAMEOPTIONS_DEFAULT, ADGF_NO_FLAGS),
 
 	// King's Quest 2 (Mac) 2.0R 3/23/88
 	GAME_P("kq2", "2.0R 1988-03-23", "cbdb0083317c8e7cfb7ac35da4bc7fdc", 0x2440, GID_KQ2, Common::kPlatformMacintosh),
