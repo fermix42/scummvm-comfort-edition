@@ -52,105 +52,105 @@ static const AgiOpCodeDefinitionEntry opCodesV1Cond[] = {
 };
 
 static const AgiOpCodeDefinitionEntry opCodesV1[] = {
-	{ "return",             "",         nullptr },              // 00
-	{ "increment",          "v",        &cmdIncrement },        // 01
-	{ "decrement",          "v",        &cmdDecrement },        // 02
-	{ "assignn",            "vn",       &cmdAssignN },          // 03
-	{ "assignv",            "vv",       &cmdAssignV },          // 04
-	{ "addn",               "vn",       &cmdAddN },             // 05
-	{ "addv",               "vv",       &cmdAddV },             // 06
-	{ "subn",               "vn",       &cmdSubN },             // 07
-	{ "subv",               "vv",       &cmdSubV },             // 08
-	{ "load.view",          "n",        &cmdLoadView },         // 09
-	{ "animate.obj",        "n",        &cmdAnimateObj },       // 0A
-	{ "new.room",           "n",        &cmdNewRoom },          // 0B TODO
-	{ "draw.pic",           "v",        &cmdDrawPicV1 },        // 0C
-	{ "print",              "s",        &cmdPrint },            // 0D TODO
-	{ "status",             "",         &cmdStatus },           // 0E TODO
-	{ "save.game",          "",         &cmdSaveGame },         // 0F TODO
-	{ "restore.game",       "",         &cmdLoadGame },         // 10 TODO
-	{ "init.disk",          "",         &cmdInitDisk },         // 11 TODO
-	{ "restart.game",       "",         &cmdRestartGame },      // 12 TODO
-	{ "random",             "v",        &cmdRandomV1 },         // 13
-	{ "get",                "n",        &cmdGetV1 },            // 14
-	{ "drop",               "n",        &cmdDrop },             // 15
-	{ "draw",               "n",        &cmdDraw },             // 16 TODO
-	{ "erase",              "n",        &cmdErase },            // 17 TODO
-	{ "position",           "nnn",      &cmdPositionV1 },       // 18
-	{ "position.v",         "nvv",      &cmdPositionFV1 },      // 19
-	{ "get.posn",           "nvv",      &cmdGetPosn },          // 1A
-	{ "set.cel",            "nn",       &cmdSetCel },           // 1B
-	{ "set.loop",           "nn",       &cmdSetLoop },          // 1C
-	{ "end.of.loop",        "nn",       &cmdEndOfLoopV1 },      // 1D
-	{ "reverse.loop",       "nn",       &cmdReverseLoopV1 },    // 1E
-	{ "move.obj",           "nnnnn",    &cmdMoveObj },          // 1F
-	{ "set.view",           "nn",       &cmdSetView },          // 20
-	{ "follow.ego",         "nnv",      &cmdFollowEgo },        // 21
-	{ "block",              "nnnn",     &cmdBlock },            // 22
-	{ "unblock",            "",         &cmdUnblock },          // 23
-	{ "ignore.blocks",      "n",        &cmdIgnoreBlocks },     // 24
-	{ "observe.blocks",     "n",        &cmdObserveBlocks },    // 25
-	{ "wander",             "n",        &cmdWander },           // 26
-	{ "reposition",         "nvv",      &cmdRepositionV1 },     // 27
-	{ "stop.motion",        "n",        &cmdStopMotionV1 },     // 28
-	{ "start.motion",       "n",        &cmdStartMotionV1 },    // 29
-	{ "stop.cycling",       "n",        &cmdStopCycling },      // 2A
-	{ "start.cycling",      "n",        &cmdStartCycling },     // 2B
-	{ "stop.update",        "n",        &cmdStopUpdate },       // 2C
-	{ "start.update",       "n",        &cmdStartUpdate },      // 2D
-	{ "program.control",    "",         &cmdProgramControl },   // 2E
-	{ "player.control",     "",         &cmdPlayerControl },    // 2F
-	{ "set.priority",       "nn",       &cmdSetPriority },      // 30
-	{ "release.priority",   "n",        &cmdReleasePriority },  // 31
-	{ "add.to.pic",         "nnnnnn",   &cmdAddToPicV1 },       // 32
-	{ "set.horizon",        "n",        &cmdSetHorizon },       // 33
-	{ "ignore.horizon",     "n",        &cmdIgnoreHorizon },    // 34
-	{ "observe.horizon",    "n",        &cmdObserveHorizon },   // 35
-	{ "load.logics",        "n",        &cmdLoadLogic },        // 36 TODO
-	{ "object.on.water",    "n",        &cmdObjectOnWater },    // 37
-	{ "load.pic",           "v",        &cmdLoadPicV1 },        // 38
-	{ "load.sound",         "n",        &cmdLoadSound },        // 39
-	{ "sound",              "nn",       &cmdSound },            // 3A
-	{ "stop.sound",         "",         &cmdStopSound },        // 3B
-	{ "set.v",              "v",        &cmdSetV },             // 3C
-	{ "reset.v",            "v",        &cmdResetV },           // 3D
-	{ "toggle.v",           "v",        &cmdToggleV },          // 3E
-	{ "new.room.v",         "v",        &cmdNewRoomF },         // 3F
-	{ "call",               "n",        &cmdCallV1 },           // 40 TODO
-	{ "quit",               "",         &cmdQuitV1 },           // 41
-	{ "set.speed",          "v",        &cmdSetSpeed },         // 42
-	{ "move.obj.v",         "nvvvv",    &cmdMoveObjF },         // 43
-	{ "get.num",            "nv",       &cmdUnknown },          // 44
-	{ "get.v",              "v",        &cmdUnknown },          // 45
-	{ "assign.v",           "vv",       &cmdUnknown },          // 46
-	{ "printvar",           "v",        &cmdUnknown },          // 47 prints a variable (debug script)
-	{ "get.priority",       "nv",       &cmdGetPriority },      // 48
-	{ "ignore.objs",        "n",        &cmdIgnoreObjs },       // 49
-	{ "observe.objs",       "n",        &cmdObserveObjs },      // 4A
-	{ "distance",           "nnv",      &cmdDistance },         // 4B
-	{ "object.on.land",     "n",        &cmdObjectOnLand },     // 4C
-	{ "set.priority.v",     "nv",       &cmdSetPriorityF },     // 4D
-	{ "show.obj",           "n",        &cmdShowObj },          // 4E # show.obj (KQ2)
-	{ "load.global.logics", "n",        &cmdLoadGlobalLogicV1 }, // 4F
-	{ "display",            "nnns",     &cmdDisplay },          // 50 TODO: 4 vs 3 args
-	{ "prevent.input",      "",         &cmdPreventInputV1 },   // 51
-	{ "...",                "",         &cmdUnknown },          // 52 nop, 0 args
-	{ "text.screen",        "n",        &cmdTextScreen },       // 53
-	{ "graphics",           "",         &cmdGraphics },         // 54
-	{ "clear.text",         "",         &cmdClearTextV1 },       // 55
-	{ "discard.view",       "n",        &cmdDiscardView },      // 56
-	{ "discard.pic",        "v",        &cmdDiscardPic },       // 57
-	{ "set.item.view",      "nn",       &cmdSetItemView },      // 58
-	{ "reverse.cycle",      "n",        &cmdReverseCycle },     // 59
-	{ "last.cel",           "nv",       &cmdLastCel },          // 5A
-	{ "set.cel.v",          "nv",       &cmdSetCelF },          // 5B
-	{ "normal.cycle",       "n",        &cmdNormalCycle },      // 5C
-	{ "load.view",          "n",        &cmdLoadView },         // 5D duplicate opcode: same table entry as 09
-	{ "...",                "n",        &cmdUnknown },          // 5E nop, 1 arg
-	{ "near.water",         "nv",       &cmdNearWater },        // 5F BC script 102 when attempting to fill flask
-	{ "set.bit",            "nv",       &cmdSetBit },           // 60
-	{ "clear.bit",          "nv",       &cmdClearBit },         // 61
-	{ "set.upper.left",     "nn",       &cmdSetUpperLeft }      // 62 BC Apple II
+	{"return", "", nullptr},                            // 00
+	{"increment", "v", &cmdIncrement},                  // 01
+	{"decrement", "v", &cmdDecrement},                  // 02
+	{"assignn", "vn", &cmdAssignN},                     // 03
+	{"assignv", "vv", &cmdAssignV},                     // 04
+	{"addn", "vn", &cmdAddN},                           // 05
+	{"addv", "vv", &cmdAddV},                           // 06
+	{"subn", "vn", &cmdSubN},                           // 07
+	{"subv", "vv", &cmdSubV},                           // 08
+	{"load.view", "n", &cmdLoadView},                   // 09
+	{"animate.obj", "n", &cmdAnimateObj},               // 0A
+	{"new.room", "n", &cmdNewRoom},                     // 0B TODO
+	{"draw.pic", "v", &cmdDrawPicV1},                   // 0C
+	{"print", "s", &cmdPrint},                          // 0D TODO
+	{"status", "", &cmdStatus},                         // 0E TODO
+	{"save.game", "", &cmdSaveGame},                    // 0F TODO
+	{"restore.game", "", &cmdLoadGame},                 // 10 TODO
+	{"init.disk", "", &cmdInitDisk},                    // 11 TODO
+	{"restart.game", "", &cmdRestartGame},              // 12 TODO
+	{"random", "v", &cmdRandomV1},                      // 13
+	{"get", "n", &cmdGetV1},                            // 14
+	{"drop", "n", &cmdDrop},                            // 15
+	{"draw", "n", &cmdDraw},                            // 16 TODO
+	{"erase", "n", &cmdErase},                          // 17 TODO
+	{"position", "nnn", &cmdPositionV1},                // 18
+	{"position.v", "nvv", &cmdPositionFV1},             // 19
+	{"get.posn", "nvv", &cmdGetPosn},                   // 1A
+	{"set.cel", "nn", &cmdSetCel},                      // 1B
+	{"set.loop", "nn", &cmdSetLoop},                    // 1C
+	{"end.of.loop", "nn", &cmdEndOfLoopV1},             // 1D
+	{"reverse.loop", "nn", &cmdReverseLoopV1},          // 1E
+	{"move.obj", "nnnnn", &cmdMoveObj},                 // 1F
+	{"set.view", "nn", &cmdSetView},                    // 20
+	{"follow.ego", "nnv", &cmdFollowEgo},               // 21
+	{"block", "nnnn", &cmdBlock},                       // 22
+	{"unblock", "", &cmdUnblock},                       // 23
+	{"ignore.blocks", "n", &cmdIgnoreBlocks},           // 24
+	{"observe.blocks", "n", &cmdObserveBlocks},         // 25
+	{"wander", "n", &cmdWander},                        // 26
+	{"reposition", "nvv", &cmdRepositionV1},            // 27
+	{"stop.motion", "n", &cmdStopMotionV1},             // 28
+	{"start.motion", "n", &cmdStartMotionV1},           // 29
+	{"stop.cycling", "n", &cmdStopCycling},             // 2A
+	{"start.cycling", "n", &cmdStartCycling},           // 2B
+	{"stop.update", "n", &cmdStopUpdate},               // 2C
+	{"start.update", "n", &cmdStartUpdate},             // 2D
+	{"program.control", "", &cmdProgramControl},        // 2E
+	{"player.control", "", &cmdPlayerControl},          // 2F
+	{"set.priority", "nn", &cmdSetPriority},            // 30
+	{"release.priority", "n", &cmdReleasePriority},     // 31
+	{"add.to.pic", "nnnnnn", &cmdAddToPicV1},           // 32
+	{"set.horizon", "n", &cmdSetHorizon},               // 33
+	{"ignore.horizon", "n", &cmdIgnoreHorizon},         // 34
+	{"observe.horizon", "n", &cmdObserveHorizon},       // 35
+	{"load.logics", "n", &cmdLoadLogic},                // 36 TODO
+	{"object.on.water", "n", &cmdObjectOnWater},        // 37
+	{"load.pic", "v", &cmdLoadPicV1},                   // 38
+	{"load.sound", "n", &cmdLoadSound},                 // 39
+	{"sound", "nn", &cmdSound},                         // 3A
+	{"stop.sound", "", &cmdStopSound},                  // 3B
+	{"set.v", "v", &cmdSetV},                           // 3C
+	{"reset.v", "v", &cmdResetV},                       // 3D
+	{"toggle.v", "v", &cmdToggleV},                     // 3E
+	{"new.room.v", "v", &cmdNewRoomF},                  // 3F
+	{"call", "n", &cmdCallV1},                          // 40 TODO
+	{"quit", "", &cmdQuitV1},                           // 41
+	{"set.speed", "v", &cmdSetSpeed},                   // 42
+	{"move.obj.v", "nvvvv", &cmdMoveObjF},              // 43
+	{"get.num", "nv", &cmdUnknown},                     // 44
+	{"get.v", "v", &cmdUnknown},                        // 45
+	{"assign.v", "vv", &cmdUnknown},                    // 46
+	{"printvar", "v", &cmdUnknown},                     // 47 prints a variable (debug script)
+	{"get.priority", "nv", &cmdGetPriority},            // 48
+	{"ignore.objs", "n", &cmdIgnoreObjs},               // 49
+	{"observe.objs", "n", &cmdObserveObjs},             // 4A
+	{"distance", "nnv", &cmdDistance},                  // 4B
+	{"object.on.land", "n", &cmdObjectOnLand},          // 4C
+	{"set.priority.v", "nv", &cmdSetPriorityF},         // 4D
+	{"show.obj", "n", &cmdShowObj},                     // 4E # show.obj (KQ2)
+	{"load.global.logics", "n", &cmdLoadGlobalLogicV1}, // 4F
+	{"display", "nnns", &cmdDisplay},                   // 50 TODO: 4 vs 3 args
+	{"prevent.input", "", &cmdPreventInputV1},          // 51
+	{"...", "", &cmdUnknown},                           // 52 nop, 0 args
+	{"text.screen", "n", &cmdTextScreen},               // 53
+	{"graphics", "", &cmdGraphics},                     // 54
+	{"clear.text", "", &cmdClearTextV1},                // 55
+	{"discard.view", "n", &cmdDiscardView},             // 56
+	{"discard.pic", "v", &cmdDiscardPic},               // 57
+	{"set.item.view", "nn", &cmdSetItemView},           // 58
+	{"reverse.cycle", "n", &cmdReverseCycle},           // 59
+	{"last.cel", "nv", &cmdLastCel},                    // 5A
+	{"set.cel.v", "nv", &cmdSetCelF},                   // 5B
+	{"normal.cycle", "n", &cmdNormalCycle},             // 5C
+	{"load.view", "n", &cmdLoadView},                   // 5D duplicate opcode: same table entry as 09
+	{"...", "n", &cmdUnknown},                          // 5E nop, 1 arg
+	{"near.water", "nv", &cmdNearWater},                // 5F BC script 102 when attempting to fill flask
+	{"set.bit", "nv", &cmdSetBit},                      // 60
+	{"clear.bit", "nv", &cmdClearBit},                  // 61
+	{"set.upper.left", "nn", &cmdSetUpperLeft}          // 62 BC Apple II
 };
 
 static const AgiOpCodeDefinitionEntry opCodesV2Cond[] = {

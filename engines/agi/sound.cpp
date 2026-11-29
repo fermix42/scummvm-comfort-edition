@@ -56,7 +56,7 @@ SoundGen::SoundGen(AgiBase *vm, Audio::Mixer *pMixer) : _vm(vm), _mixer(pMixer) 
 
 bool SoundMgr::getAtariSTTimerTicks(uint32 &ticks) const {
 	if (_vm->getPlatform() != Common::kPlatformAtariST || _vm->getVersion() > 0x2001 ||
-	    !_soundGen->_mixer->isReady())
+		!_soundGen->_mixer->isReady())
 		return false;
 	ticks = static_cast<SoundGenAtariST *>(_soundGen)->getTimerTicks();
 	return true;
@@ -222,7 +222,7 @@ SoundMgr::SoundMgr(AgiBase *agi, Audio::Mixer *pMixer) {
 	// sounds in PC Speaker mode (SOUND_EMU_PC) or accept SOUND_EMU_NONE,
 	// because SoundGenSarien supports these but SoundGenPCJr does not.
 	if (agi->getVersion() <= 0x2001 &&
-	    agi->getPlatform() == Common::kPlatformDOS) {
+		agi->getPlatform() == Common::kPlatformDOS) {
 		if (_vm->_soundemu != SOUND_EMU_PCJR) {
 			warning("Unsupported sound emulation %d for AGIv1 sounds, using PCjr", _vm->_soundemu);
 			_vm->_soundemu = SOUND_EMU_PCJR;

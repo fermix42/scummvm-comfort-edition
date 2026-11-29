@@ -31,7 +31,8 @@
 namespace Agi {
 
 AgiLoader_v1::~AgiLoader_v1() {
-	for (auto *disk : _disks) delete disk;
+	for (auto *disk : _disks)
+		delete disk;
 }
 
 // AgiLoader_v1 reads PC Booter floppy disk images.
@@ -56,8 +57,11 @@ AgiLoader_v1::~AgiLoader_v1() {
 // file inside disk one, hashes LOGDIR, and matches against the detection table.
 
 void AgiLoader_v1::init() {
-	for (auto *disk : _disks) delete disk;
-	_disks.clear(); _imageFiles.clear(); _volumes.clear();
+	for (auto *disk : _disks)
+		delete disk;
+	_disks.clear();
+	_imageFiles.clear();
+	_volumes.clear();
 	// build sorted array of files with image extensions
 	Common::Array<Common::Path> imageFiles;
 	FileMap fileMap;
@@ -72,7 +76,8 @@ void AgiLoader_v1::init() {
 		for (const auto &path : imageFiles) {
 			for (int n = 0; n < 2; ++n) {
 				if (path.baseName().equalsIgnoreCase(_vm->_gameDescription->desc.filesDescriptions[n].fileName)) {
-					matched.push_back(path); break;
+					matched.push_back(path);
+					break;
 				}
 			}
 		}

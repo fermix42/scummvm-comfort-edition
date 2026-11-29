@@ -48,6 +48,7 @@ public:
 		result["state"] = new Common::JSONValue((long long)_state);
 		return new Common::JSONValue(result);
 	}
+
 private:
 	void writeRegister(byte reg, byte value) override { _chip->writeReg(reg, value); }
 	void onTimer() {

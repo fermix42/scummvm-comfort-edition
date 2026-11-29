@@ -110,12 +110,12 @@ enum AgiGameType {
 };
 
 enum AgiGameFeatures {
-	GF_AGIMOUSE    = (1 << 0), // marks games created with AGIMOUSE, disables "Click-to-walk mouse interface"
-	GF_AGDS        = (1 << 1), // marks games created with AGDS - all using AGI version 2.440
-	GF_AGI256      = (1 << 2), // marks fanmade AGI-256 games
-	GF_FANMADE     = (1 << 3), // marks fanmade games
+	GF_AGIMOUSE = (1 << 0), // marks games created with AGIMOUSE, disables "Click-to-walk mouse interface"
+	GF_AGDS = (1 << 1),     // marks games created with AGDS - all using AGI version 2.440
+	GF_AGI256 = (1 << 2),   // marks fanmade AGI-256 games
+	GF_FANMADE = (1 << 3),  // marks fanmade games
 	GF_2GSOLDSOUND = (1 << 5),
-	GF_KQ2_ST_10  = (1 << 6)  // Exact audited early ST edition, not later ST AGI
+	GF_KQ2_ST_10 = (1 << 6) // Exact audited early ST edition, not later ST AGI
 };
 
 enum AgiGameID {
@@ -257,7 +257,7 @@ enum AgiMonitorType {
 	kAgiMonitorCgaRGB = 1,
 	kAgiMonitorHercules = 2,
 	kAgiMonitorEga = 3
-	//kAgiMonitorVga = 4 // Not sure about this
+	// kAgiMonitorVga = 4 // Not sure about this
 };
 
 /**
@@ -282,22 +282,22 @@ enum AgiSoundType {
  * AGI flags
  */
 enum AgiFlag {
-	VM_FLAG_EGO_WATER = 0,  // 0
+	VM_FLAG_EGO_WATER = 0, // 0
 	VM_FLAG_EGO_INVISIBLE,
 	VM_FLAG_ENTERED_CLI,
 	VM_FLAG_EGO_TOUCHED_P2,
 	VM_FLAG_SAID_ACCEPTED_INPUT,
-	VM_FLAG_NEW_ROOM_EXEC,  // 5
+	VM_FLAG_NEW_ROOM_EXEC, // 5
 	VM_FLAG_RESTART_GAME,
 	VM_FLAG_SCRIPT_BLOCKED,
 	VM_FLAG_JOY_SENSITIVITY,
 	VM_FLAG_SOUND_ON,
-	VM_FLAG_DEBUGGER_ON,        // 10
+	VM_FLAG_DEBUGGER_ON, // 10
 	VM_FLAG_LOGIC_ZERO_FIRST_TIME,
 	VM_FLAG_RESTORE_JUST_RAN,
 	VM_FLAG_STATUS_SELECTS_ITEMS,
 	VM_FLAG_MENUS_ACCESSIBLE,
-	VM_FLAG_OUTPUT_MODE,        // 15
+	VM_FLAG_OUTPUT_MODE, // 15
 	VM_FLAG_AUTO_RESTART
 };
 
@@ -743,9 +743,9 @@ private:
 	int _keyQueueStart;
 	int _keyQueueEnd;
 	ST10ObjectRegistry _st10Objects;
-	byte _st10Key = 0; // Host input latch; never an original bytecode variable.
-	byte _st10Direction = 0; // Original $8581, separate from published v12.
-	byte _st10KeyDirection = 0; // Original $8708 previous keyboard direction.
+	byte _st10Key = 0;                            // Host input latch; never an original bytecode variable.
+	byte _st10Direction = 0;                      // Original $8581, separate from published v12.
+	byte _st10KeyDirection = 0;                   // Original $8708 previous keyboard direction.
 	int16 _st10JoystickX = 0, _st10JoystickY = 0; // Native device state, outside save payload.
 	byte _st10JoystickDpad = 0;
 	bool _st10JoystickActive = false;
@@ -753,11 +753,11 @@ private:
 	void queueST10JoystickDirection();
 	bool _st10ModalKeyRead = false;
 	void updateST10ModalDirection(uint16 key);
-	bool _st10SoundToggleReady = true; // Original $9007 controller17 repeat latch.
-	bool _st10PromptCancelReady = true; // Original $9004 controller14.
-	bool _st10PromptRecallReady = true; // Original $9005 controller15.
-	bool _st10PauseReady = true; // Original $9006 controller16.
-	bool _st10PromptChangeReady = true; // Original $9009 controller19.
+	bool _st10SoundToggleReady = true;    // Original $9007 controller17 repeat latch.
+	bool _st10PromptCancelReady = true;   // Original $9004 controller14.
+	bool _st10PromptRecallReady = true;   // Original $9005 controller15.
+	bool _st10PauseReady = true;          // Original $9006 controller16.
+	bool _st10PromptChangeReady = true;   // Original $9009 controller19.
 	bool _st10KeyboardToggleReady = true; // Original $9008 controller18.
 
 	bool _allowSynthetic;
@@ -783,7 +783,8 @@ public:
 	}
 	void registerST10Object(byte id) {
 		if (isKQ2AtariST10()) {
-			if (!_st10Objects.append(id)) error("ST object registration limit exceeded");
+			if (!_st10Objects.append(id))
+				error("ST object registration limit exceeded");
 			// Neutral framework bookkeeping; ST has no per-object step timer.
 			_game.screenObjTable[id].stepTime = _game.screenObjTable[id].stepTimeCount = 1;
 		}

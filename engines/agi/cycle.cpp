@@ -36,14 +36,21 @@ namespace Agi {
 
 void AgiEngine::positionForRoomEntry(ScreenObjEntry *ego, byte border, int16 horizon) {
 	switch (border) {
-	case 1: ego->yPos = SCRIPT_HEIGHT - 1; break;
-	case 2: ego->xPos = 0; break;
-	case 3: ego->yPos = horizon + 1; break;
+	case 1:
+		ego->yPos = SCRIPT_HEIGHT - 1;
+		break;
+	case 2:
+		ego->xPos = 0;
+		break;
+	case 3:
+		ego->yPos = horizon + 1;
+		break;
 	case 4:
 		// Original KQ2 ST $4298 uses 159 - width, not later AGI's 160.
 		ego->xPos = SCRIPT_WIDTH - ego->xSize - (isKQ2AtariST10() ? 1 : 0);
 		break;
-	default: break;
+	default:
+		break;
 	}
 }
 
@@ -56,7 +63,9 @@ void AgiEngine::prepareST10NewRoom() {
 	for (uint i = 0; i < _st10Objects.count(); ++i) {
 		ScreenObjEntry &obj = _game.screenObjTable[_st10Objects.at(i)];
 		obj.flags &= ~fDrawn;
-		obj.viewResource = nullptr; obj.loopData = nullptr; obj.celData = nullptr;
+		obj.viewResource = nullptr;
+		obj.loopData = nullptr;
+		obj.celData = nullptr;
 	}
 	_game.screenObjTable[0].flags = fAnimated | fUpdate | fCycling;
 	_st10Objects.newRoom();
@@ -87,17 +96,18 @@ void AgiEngine::newRoom(int16 newRoomNr) {
 
 	if (usesST10ObjectOrder()) {
 		prepareST10NewRoom();
-	} else for (int i = 0; i < SCREENOBJECTS_MAX; i++) {
-		ScreenObjEntry &screenObj = _game.screenObjTable[i];
-		screenObj.objectNr = i;
-		screenObj.flags &= ~(fAnimated | fDrawn);
-		screenObj.flags |= fUpdate;
-		screenObj.stepTime = 1;
-		screenObj.stepTimeCount = 1;
-		screenObj.cycleTime = 1;
-		screenObj.cycleTimeCount = 1;
-		screenObj.stepSize = 1;
-	}
+	} else
+		for (int i = 0; i < SCREENOBJECTS_MAX; i++) {
+			ScreenObjEntry &screenObj = _game.screenObjTable[i];
+			screenObj.objectNr = i;
+			screenObj.flags &= ~(fAnimated | fDrawn);
+			screenObj.flags |= fUpdate;
+			screenObj.stepTime = 1;
+			screenObj.stepTimeCount = 1;
+			screenObj.cycleTime = 1;
+			screenObj.cycleTimeCount = 1;
+			screenObj.stepSize = 1;
+		}
 	unloadResources();
 
 	_game.playerControl = true;
@@ -185,7 +195,8 @@ void AgiEngine::interpretCycle(bool fixture) {
 	if (isKQ2AtariST10()) {
 		// Original $3834..$385a selects controller direction, then publishes
 		// current ego direction once before scripts. Motion does not republish.
-		if (_game.playerControl) screenObjEgo->direction = _st10Direction;
+		if (_game.playerControl)
+			screenObjEgo->direction = _st10Direction;
 		_game.vars[12] = screenObjEgo->direction;
 	} else if (!_game.playerControl) {
 		setVar(VM_VAR_EGO_DIRECTION, screenObjEgo->direction);
@@ -236,7 +247,8 @@ void AgiEngine::interpretCycle(bool fixture) {
 		_game.exitAllLogics = false;
 		_veryFirstInitialCycle = false;
 		artificialDelay_CycleDone();
-		if (!isKQ2AtariST10()) resetControllers();
+		if (!isKQ2AtariST10())
+			resetControllers();
 
 		// Reset mouse button state after new.room, because we don't poll input.
 		// Otherwise, AGIMOUSE games that call new.room in response to a click
@@ -248,7 +260,8 @@ void AgiEngine::interpretCycle(bool fixture) {
 	artificialDelay_CycleDone();
 	resetControllers();
 
-	if (!isKQ2AtariST10()) screenObjEgo->direction = getVar(VM_VAR_EGO_DIRECTION);
+	if (!isKQ2AtariST10())
+		screenObjEgo->direction = getVar(VM_VAR_EGO_DIRECTION);
 
 	if (getVar(VM_VAR_SCORE) != oldScore || getFlag(VM_FLAG_SOUND_ON) != oldSound)
 		_game._vm->_text->statusDraw(getVar(VM_VAR_SCORE) != oldScore, getFlag(VM_FLAG_SOUND_ON) != oldSound);
@@ -323,8 +336,7 @@ uint16 AgiEngine::processAGIEvents() {
 		// Original ST $69de drains the translated queue before scripts run.
 		// Bound this service to the queue already polled; dialogs retain their
 		// own input loop and newly arriving host events wait for the next poll.
-		int pendingKeys = isKQ2AtariST10() && _text->promptIsEnabled() ?
-			(_keyQueueEnd - _keyQueueStart + KEY_QUEUE_SIZE) % KEY_QUEUE_SIZE : 0;
+		int pendingKeys = isKQ2AtariST10() && _text->promptIsEnabled() ? (_keyQueueEnd - _keyQueueStart + KEY_QUEUE_SIZE) % KEY_QUEUE_SIZE : 0;
 		while (key) {
 			if (!handleController(key)) {
 				// Only set VAR_KEY, when no controller/direction was detected
@@ -349,14 +361,18 @@ uint16 AgiEngine::processAGIEvents() {
 			// independent of the sound controller's consumed-event flag.
 			for (int controller : {15, 14}) {
 				bool &ready = controller == 15 ? _st10PromptRecallReady : _st10PromptCancelReady;
-				if (!_game.controllerOccurred[controller]) ready = true;
+				if (!_game.controllerOccurred[controller])
+					ready = true;
 				else if (ready) {
-					if (controller == 15) _text->promptEchoLine();
-					else _text->promptCancelLine();
+					if (controller == 15)
+						_text->promptEchoLine();
+					else
+						_text->promptCancelLine();
 					ready = false;
 				}
 			}
-			if (!_game.controllerOccurred[16]) _st10PauseReady = true;
+			if (!_game.controllerOccurred[16])
+				_st10PauseReady = true;
 			else if (_st10PauseReady) {
 				// Original $2c28..$2c54 flushes input and waits in $2738;
 				// its interrupt-driven sound/timer continues while scripts stop.
@@ -369,7 +385,8 @@ uint16 AgiEngine::processAGIEvents() {
 				_st10SoundToggleReady = true;
 			} else if (_st10SoundToggleReady) {
 				const bool enabled = getFlag(VM_FLAG_SOUND_ON);
-				if (enabled) _sound->stopSound();
+				if (enabled)
+					_sound->stopSound();
 				setFlag(VM_FLAG_SOUND_ON, !enabled);
 				const char *message = enabled ? "Sound is off." : "Sound is on.";
 				testCLIRecordSystemPrint(message);
@@ -377,12 +394,14 @@ uint16 AgiEngine::processAGIEvents() {
 				_game.controllerOccurred[17] = false;
 				_st10SoundToggleReady = false;
 			}
-			if (!_game.controllerOccurred[19]) _st10PromptChangeReady = true;
+			if (!_game.controllerOccurred[19])
+				_st10PromptChangeReady = true;
 			else if (_st10PromptChangeReady) {
 				_st10PromptChangeReady = false;
 				_text->readPromptST10();
 			}
-			if (!_game.controllerOccurred[18]) _st10KeyboardToggleReady = true;
+			if (!_game.controllerOccurred[18])
+				_st10KeyboardToggleReady = true;
 			else if (_st10KeyboardToggleReady) {
 				// Original $8582 is raw v253, including noncanonical byte values.
 				_game.vars[253] ^= 1;

@@ -120,9 +120,12 @@ void InventoryMgr::drawAll() {
 		_text->displayText("You are carrying:");
 #ifdef USE_TTS
 		_vm->sayText(Common::String::format("Your score is %u out of a possible %u. You are carrying:",
-			_vm->getVar(VM_VAR_SCORE), _vm->getVar(VM_VAR_MAX_SCORE)).c_str(), Common::TextToSpeechManager::INTERRUPT, false);
+											_vm->getVar(VM_VAR_SCORE), _vm->getVar(VM_VAR_MAX_SCORE))
+						 .c_str(),
+					 Common::TextToSpeechManager::INTERRUPT, false);
 #endif
-		for (int16 item = 0; item < inventoryCount; ++item) drawItem(item);
+		for (int16 item = 0; item < inventoryCount; ++item)
+			drawItem(item);
 		return;
 	}
 
@@ -139,7 +142,8 @@ void InventoryMgr::drawAll() {
 
 void InventoryMgr::drawItem(int16 itemNr) {
 	if (_vm->isKQ2AtariST10()) {
-		if (_array[itemNr].row >= 24) return; // Safe clipping of overfull synthetic inventories.
+		if (_array[itemNr].row >= 24)
+			return; // Safe clipping of overfull synthetic inventories.
 		_text->charAttrib_Set(9, 0);
 #ifdef USE_TTS
 		_vm->sayText(_array[itemNr].name, Common::TextToSpeechManager::QUEUE, false);
@@ -235,7 +239,8 @@ void InventoryMgr::show() {
 
 void InventoryMgr::keyPress(uint16 newKey) {
 	if (_vm->isKQ2AtariST10()) {
-		if (newKey == 9) _vm->cycleInnerLoopInactive();
+		if (newKey == 9)
+			_vm->cycleInnerLoopInactive();
 		return;
 	}
 	switch (newKey) {

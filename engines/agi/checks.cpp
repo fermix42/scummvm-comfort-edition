@@ -32,8 +32,8 @@ bool AgiEngine::checkPosition(ScreenObjEntry *screenObj) {
 		// Original $293c: word additions, right edge159, and y+height>0.
 		// Partial sprites above the picture are allowed when horizon is ignored.
 		return screenObj->xPos >= 0 && int16(screenObj->xPos + screenObj->xSize) <= SCRIPT_WIDTH - 1 &&
-			int16(screenObj->yPos + screenObj->ySize) > 0 && screenObj->yPos <= SCRIPT_HEIGHT - 1 &&
-			((screenObj->flags & fIgnoreHorizon) || screenObj->yPos > _game.horizon);
+			   int16(screenObj->yPos + screenObj->ySize) > 0 && screenObj->yPos <= SCRIPT_HEIGHT - 1 &&
+			   ((screenObj->flags & fIgnoreHorizon) || screenObj->yPos > _game.horizon);
 	}
 
 	if (screenObj->xPos < 0) {
@@ -121,8 +121,8 @@ bool AgiEngine::checkPriority(ScreenObjEntry *screenObj) {
 	// arrays. Preserve the pure predicate contract, but never reproduce those
 	// memory accesses in the host implementation (including automatic bands).
 	if (isKQ2AtariST10() && (screenObj->xPos < 0 || screenObj->yPos < 0 ||
-	    screenObj->yPos >= SCRIPT_HEIGHT || screenObj->xSize <= 0 ||
-	    int(screenObj->xPos) + screenObj->xSize > SCRIPT_WIDTH))
+							 screenObj->yPos >= SCRIPT_HEIGHT || screenObj->xSize <= 0 ||
+							 int(screenObj->xPos) + screenObj->xSize > SCRIPT_WIDTH))
 		return false;
 
 	bool touchedWater = false;
@@ -244,10 +244,10 @@ int AgiEngine::clampMotionToRoom(ScreenObjEntry *screenObj, int &x, int &y) {
 		}
 	}
 
-//		} else if (v->entry == 0 && x == 0 && v->flags & fAdjEgoXY) { // should not be required
-//			// Extra test to walk west clicking the mouse
-//			x = 0;
-//			border = 4;
+	//		} else if (v->entry == 0 && x == 0 && v->flags & fAdjEgoXY) { // should not be required
+	//			// Extra test to walk west clicking the mouse
+	//			x = 0;
+	//			border = 4;
 
 	if (!border) {
 		if (x + screenObj->xSize > SCRIPT_WIDTH) {
@@ -413,8 +413,10 @@ void AgiEngine::fixPosition(ScreenObjEntry *screenObj) {
 			if (screenObj->xSize > 0 && maxX >= 0) {
 				for (int y = 0; y < SCRIPT_HEIGHT; ++y) {
 					for (int x = 0; x <= maxX; ++x) {
-						screenObj->xPos = x; screenObj->yPos = y;
-						if (checkPosition(screenObj) && !checkCollision(screenObj) && checkPriority(screenObj)) return;
+						screenObj->xPos = x;
+						screenObj->yPos = y;
+						if (checkPosition(screenObj) && !checkCollision(screenObj) && checkPriority(screenObj))
+							return;
 					}
 				}
 			}
@@ -424,9 +426,11 @@ void AgiEngine::fixPosition(ScreenObjEntry *screenObj) {
 			screenObj->yPos = CLIP<int>(suppliedY, 0, SCRIPT_HEIGHT - 1);
 			screenObj->xPos_prev = screenObj->xPos;
 			screenObj->yPos_prev = screenObj->yPos;
-			screenObj->direction = 0; screenObj->flags |= fDidntMove;
+			screenObj->direction = 0;
+			screenObj->flags |= fDidntMove;
 			screenObj->priority = suppliedPriority;
-			_game.vars[4] = suppliedWater; _game.vars[10] = suppliedTrigger;
+			_game.vars[4] = suppliedWater;
+			_game.vars[10] = suppliedTrigger;
 			return;
 		}
 		switch (dir) {

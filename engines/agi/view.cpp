@@ -49,7 +49,8 @@ static const byte apple2ViewColorMap[16] = {
 void AgiEngine::updateView(ScreenObjEntry *screenObj) {
 	if (screenObj->flags & fDontUpdate) {
 		screenObj->flags &= ~fDontUpdate;
-		if (isKQ2AtariST10()) setCel(screenObj, screenObj->currentCelNr, false);
+		if (isKQ2AtariST10())
+			setCel(screenObj, screenObj->currentCelNr, false);
 		return;
 	}
 
@@ -569,7 +570,8 @@ void AgiEngine::setLoop(ScreenObjEntry *screenObj, int16 loopNr, bool scriptDriv
 
 	if (!scriptDriven) {
 		// Original internal loop selection $6e60 does not clip or inhibit.
-		if (screenObj->currentCelNr >= screenObj->celCount) screenObj->currentCelNr = 0;
+		if (screenObj->currentCelNr >= screenObj->celCount)
+			screenObj->currentCelNr = 0;
 		return;
 	}
 	if (screenObj->currentCelNr >= screenObj->celCount) {
@@ -733,16 +735,26 @@ void AgiEngine::updateScreenObjTable() {
 			// Original $3e..$41 are shared by motion and animation. Keep the
 			// completion flag synchronized even when AI just ended its motion.
 			switch (previousMotion) {
-			case kMotionWander: screenObj->loop_flag = screenObj->wander_count; break;
-			case kMotionFollowEgo: screenObj->loop_flag = screenObj->follow_stepSize; break;
-			case kMotionMoveObj: screenObj->loop_flag = byte(screenObj->move_x); break;
-			default: break;
+			case kMotionWander:
+				screenObj->loop_flag = screenObj->wander_count;
+				break;
+			case kMotionFollowEgo:
+				screenObj->loop_flag = screenObj->follow_stepSize;
+				break;
+			case kMotionMoveObj:
+				screenObj->loop_flag = byte(screenObj->move_x);
+				break;
+			default:
+				break;
 			}
 			if ((screenObj->flags & fCycling) && screenObj->cycleTimeCount && --screenObj->cycleTimeCount == 0) {
 				loopNr = 4;
-				if (screenObj->loopCount == 2) loopNr = loopTable2[screenObj->direction];
-				else if (screenObj->loopCount == 4) loopNr = loopTable4[screenObj->direction];
-				if (loopNr != 4 && loopNr != screenObj->currentLoopNr) setLoop(screenObj, loopNr, false);
+				if (screenObj->loopCount == 2)
+					loopNr = loopTable2[screenObj->direction];
+				else if (screenObj->loopCount == 4)
+					loopNr = loopTable4[screenObj->direction];
+				if (loopNr != 4 && loopNr != screenObj->currentLoopNr)
+					setLoop(screenObj, loopNr, false);
 				updateView(screenObj);
 				screenObj->cycleTimeCount = screenObj->cycleTime;
 			}

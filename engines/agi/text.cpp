@@ -161,7 +161,8 @@ static byte charAttrib_CGA_Conversion[] = {
 
 void TextMgr::charAttrib_Set(byte foreground, byte background) {
 	// Original $599a/$59d0 keeps only the low four selector bits.
-	if (_vm->isKQ2AtariST10()) foreground &= 0x0f;
+	if (_vm->isKQ2AtariST10())
+		foreground &= 0x0f;
 	_textAttrib.foreground = foreground;
 	_textAttrib.background = calculateTextBackground(background);
 
@@ -453,7 +454,8 @@ void TextMgr::showObjectDescriptionST10(const char *description) {
 	const bool hadPrompt = _promptEnabled;
 	promptDisable();
 	Common::String wrapped(formatST10Text(description));
-	if (!wrapped.empty()) wrapped += '\n';
+	if (!wrapped.empty())
+		wrapped += '\n';
 	wrapped += "Press RETURN to continue.";
 #ifdef USE_TTS
 	_vm->sayText(wrapped.c_str(), Common::TextToSpeechManager::INTERRUPT, false);
@@ -480,7 +482,8 @@ void TextMgr::readPromptST10() {
 	stringEdit(29);
 	if (stringWasEntered()) {
 		_st10Prompt = (const char *)_inputString;
-		if (_v1TextLineCount) _v1TextLines[_v1TextLineCount - 1] += _st10Prompt;
+		if (_v1TextLineCount)
+			_v1TextLines[_v1TextLineCount - 1] += _st10Prompt;
 	}
 	_promptEnabled = hadPrompt;
 	promptRedraw();
@@ -977,7 +980,8 @@ void TextMgr::promptKeyPress(uint16 newKey) {
 				// console then wraps at40 columns, including inside the word.
 				Common::String wrapped;
 				for (uint start = 0; start < message.size(); start += FONT_COLUMN_CHARACTERS) {
-					if (start) wrapped += '\n';
+					if (start)
+						wrapped += '\n';
 					wrapped += message.substr(start, FONT_COLUMN_CHARACTERS);
 				}
 				printV1WrappedText(wrapped.c_str());
@@ -1320,7 +1324,7 @@ void TextMgr::stringKeyPress(uint16 newKey) {
 
 			if (acceptableInput) {
 				if ((_vm->_game.cycleInnerLoopType == CYCLE_INNERLOOP_GETSTRING) ||
-				    _vm->isKQ2AtariST10() || ((newKey >= '0') && (newKey <= '9'))) {
+					_vm->isKQ2AtariST10() || ((newKey >= '0') && (newKey <= '9'))) {
 					// Additionally check for GETNUMBER-mode, if character is a number
 					// Sierra also did not do this
 					_inputString[_inputStringCursorPos] = newKey;
@@ -1492,7 +1496,10 @@ Common::String TextMgr::formatST10Text(const char *text) {
 				continue;
 			}
 			const char selector = text[pos + 1];
-			if (!selector) { ++pos; break; }
+			if (!selector) {
+				++pos;
+				break;
+			}
 			if (selector >= '1' && selector <= '5') {
 				const char *word = _vm->_words->getEgoWord(selector - '1');
 				if (line.size() + strlen(word) >= 40)

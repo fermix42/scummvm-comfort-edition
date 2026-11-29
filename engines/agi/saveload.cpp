@@ -83,14 +83,21 @@ int AgiEngine::saveGame(const Common::String &fileName, const Common::String &de
 
 	const int soundCompletion = getVersion() < 0x2000 && getPlatform() == Common::kPlatformAtariST ? _sound->getCompletionFlag() : -1;
 	ST10MovementState movement;
-	movement.direction = _st10Direction; movement.keyDirection = _st10KeyDirection; movement.active = _game.block.active;
-	movement.x1 = _game.block.x1; movement.y1 = _game.block.y1;
-	movement.x2 = _game.block.x2; movement.y2 = _game.block.y2;
+	movement.direction = _st10Direction;
+	movement.keyDirection = _st10KeyDirection;
+	movement.active = _game.block.active;
+	movement.x1 = _game.block.x1;
+	movement.y1 = _game.block.y1;
+	movement.x2 = _game.block.x2;
+	movement.y2 = _game.block.y2;
 	if (isKQ2AtariST10()) {
-		if (soundCompletion == 252) movement.direction = 1;
-		if (soundCompletion == 254) movement.active = true;
+		if (soundCompletion == 252)
+			movement.direction = 1;
+		if (soundCompletion == 254)
+			movement.active = true;
 	}
-	if (isKQ2AtariST10() && (!_st10Objects.valid() || !movement.valid())) return errBadResource;
+	if (isKQ2AtariST10() && (!_st10Objects.valid() || !movement.valid()))
+		return errBadResource;
 	debugC(3, kDebugLevelSavegame, "AgiEngine::saveGame(%s, %s)", fileName.c_str(), descriptionString.c_str());
 	if (!(out = _saveFileMan->openForSaving(fileName))) {
 		warning("Can't create file '%s', game not saved", fileName.c_str());
@@ -118,7 +125,8 @@ int AgiEngine::saveGame(const Common::String &fileName, const Common::String &de
 	assert(SAVEDGAME_DESCRIPTION_LEN + 1 == 31); // safety
 	out->write(description, 31);
 
-	const byte saveVersion = isKQ2AtariST10() ? SAVEGAME_ST10_VERSION : getVersion() < 0x2000 ? SAVEGAME_V1_VERSION : SAVEGAME_CURRENT_VERSION;
+	const byte saveVersion = isKQ2AtariST10() ? SAVEGAME_ST10_VERSION : getVersion() < 0x2000 ? SAVEGAME_V1_VERSION
+																							  : SAVEGAME_CURRENT_VERSION;
 	out->writeByte(saveVersion);
 	debugC(5, kDebugLevelSavegame, "Writing save game version (%d)", saveVersion);
 
@@ -359,7 +367,8 @@ int AgiEngine::saveGame(const Common::String &fileName, const Common::String &de
 			out->writeByte(_game.logic_list[j]);
 	}
 
-	if (isKQ2AtariST10() && (!_st10Objects.write(*out) || !movement.write(*out))) result = errIOError;
+	if (isKQ2AtariST10() && (!_st10Objects.write(*out) || !movement.write(*out)))
+		result = errIOError;
 	out->finalize();
 	if (out->err()) {
 		warning("Can't write file '%s'. (Disk full?)", fileName.c_str());
@@ -431,10 +440,10 @@ int AgiEngine::loadGame(const Common::String &fileName, bool checkId) {
 	if (saveVersion >= SAVEGAME_ST10_REGISTRY_VERSION) {
 		const int64 headerPosition = in->pos();
 		registryOffset = in->size() - ST10ObjectRegistry::kSerializedSize -
-			(saveVersion >= SAVEGAME_ST10_VERSION ? ST10MovementState::kSerializedSize :
-			 saveVersion >= SAVEGAME_ST10_MOVEMENT_VERSION ? ST10MovementState::kLegacySerializedSize : 0);
+						 (saveVersion >= SAVEGAME_ST10_VERSION ? ST10MovementState::kSerializedSize : saveVersion >= SAVEGAME_ST10_MOVEMENT_VERSION ? ST10MovementState::kLegacySerializedSize
+																																					: 0);
 		if (registryOffset <= headerPosition || !in->seek(registryOffset) || !loadedRegistry.read(*in) ||
-		    (saveVersion >= SAVEGAME_ST10_MOVEMENT_VERSION && !loadedMovement.read(*in, saveVersion == SAVEGAME_ST10_MOVEMENT_VERSION)) || !in->seek(headerPosition)) {
+			(saveVersion >= SAVEGAME_ST10_MOVEMENT_VERSION && !loadedMovement.read(*in, saveVersion == SAVEGAME_ST10_MOVEMENT_VERSION)) || !in->seek(headerPosition)) {
 			delete in;
 			return errBadResource;
 		}
@@ -749,7 +758,8 @@ int AgiEngine::loadGame(const Common::String &fileName, bool checkId) {
 
 	// Versions12/13 stored controller direction in the published v12 slot.
 	// Their missing independent latch history cannot be recovered.
-	if (isKQ2AtariST10()) _st10KeyDirection = _st10Direction = _game.vars[12] <= 8 ? _game.vars[12] : 0;
+	if (isKQ2AtariST10())
+		_st10KeyDirection = _st10Direction = _game.vars[12] <= 8 ? _game.vars[12] : 0;
 
 	// Fix some pointers in screenObjTable
 	// Original ST $51d4..$5208 rebuilds metadata through the saved active
@@ -804,7 +814,7 @@ int AgiEngine::loadGame(const Common::String &fileName, bool checkId) {
 		const int exclusive = in->readSint16BE();
 		const byte speed = in->readByte();
 		if (getVersion() >= 0x2000 || count < 1 || count > 256 ||
-		    global < -1 || global > 255 || exclusive < -1 || exclusive >= count) {
+			global < -1 || global > 255 || exclusive < -1 || exclusive >= count) {
 			delete in;
 			return errBadResource;
 		}
@@ -825,7 +835,10 @@ int AgiEngine::loadGame(const Common::String &fileName, bool checkId) {
 
 	if (isKQ2AtariST10()) {
 		if (saveVersion >= SAVEGAME_ST10_REGISTRY_VERSION) {
-			if (in->pos() != registryOffset) { delete in; return errBadResource; }
+			if (in->pos() != registryOffset) {
+				delete in;
+				return errBadResource;
+			}
 			_st10Objects = loadedRegistry;
 		} else {
 			// Version12 has no order/count/tail history. Preserve explicit
@@ -842,8 +855,10 @@ int AgiEngine::loadGame(const Common::String &fileName, bool checkId) {
 			// a coherent noncanonical aliased byte, otherwise retain their
 			// authoritative movement-state fallback. No layout change.
 			_game.block.active = ((_game.vars[254] != 0) == loadedMovement.active) ? _game.vars[254] : byte(loadedMovement.active);
-			_game.block.x1 = loadedMovement.x1; _game.block.y1 = loadedMovement.y1;
-			_game.block.x2 = loadedMovement.x2; _game.block.y2 = loadedMovement.y2;
+			_game.block.x1 = loadedMovement.x1;
+			_game.block.y1 = loadedMovement.y1;
+			_game.block.x2 = loadedMovement.x2;
+			_game.block.y2 = loadedMovement.y2;
 		}
 	}
 	delete in;

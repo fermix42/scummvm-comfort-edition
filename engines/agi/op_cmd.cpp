@@ -294,7 +294,8 @@ void cmdPreventInputV1(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 void cmdClearTextV1(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	// Opcode 55 in the ST interpreter clears the four rows below the picture.
 	vm->_text->clearV1Text();
-	if (vm->isKQ2AtariST10()) vm->_text->charPos_Set(21, 0);
+	if (vm->isKQ2AtariST10())
+		vm->_text->charPos_Set(21, 0);
 }
 
 void cmdLoadSound(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
@@ -1556,7 +1557,7 @@ void cmdReverseLoop(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 
 static void setV1CycleStartCel(AgiGame *state, AgiEngine *vm, ScreenObjEntry *object, int16 cel) {
 	if (vm->isKQ2AtariST10() && !(object->flags & fDrawn) &&
-			!(state->dirView[object->currentViewNr].flags & RES_LOADED)) {
+		!(state->dirView[object->currentViewNr].flags & RES_LOADED)) {
 		// ST end/reverse.loop call internal $6ec8, not checked set.cel $6dbe.
 		// Logic152 still starts dormant waves in ocean room15 after their view
 		// was released. Original retained loop bytes are stale arena storage.
@@ -1797,7 +1798,8 @@ void cmdWander(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	if (objectNr == 0)
 		state->playerControl = false;
 
-	if (vm->isKQ2AtariST10()) screenObj->wander_count = screenObj->loop_flag;
+	if (vm->isKQ2AtariST10())
+		screenObj->wander_count = screenObj->loop_flag;
 	screenObj->motionType = kMotionWander;
 	if (vm->getVersion() < 0x2000) {
 		screenObj->flags |= fUpdate | fAnimated;
@@ -1897,7 +1899,8 @@ void cmdTextScreen(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	textMgr->charAttrib_Set(textMgr->_textAttrib.foreground, textMgr->_textAttrib.background);
 	gfxMgr->clearDisplay(0);
 	textMgr->clearLines(0, 24, textMgr->_textAttrib.combinedBackground);
-	if (vm->isKQ2AtariST10()) textMgr->charPos_Set(0, 0);
+	if (vm->isKQ2AtariST10())
+		textMgr->charPos_Set(0, 0);
 }
 
 void cmdGraphics(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
@@ -1907,7 +1910,8 @@ void cmdGraphics(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	vm->stopTextToSpeech();
 #endif
 	vm->redrawScreen();
-	if (vm->isKQ2AtariST10()) vm->_text->charPos_Set(21, 0);
+	if (vm->isKQ2AtariST10())
+		vm->_text->charPos_Set(21, 0);
 }
 
 void cmdSetTextAttribute(AgiGame *state, AgiEngine *vm, uint8 *parameter) {

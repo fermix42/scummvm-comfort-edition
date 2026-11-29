@@ -86,10 +86,17 @@ void AgiEngine::motionActivated(ScreenObjEntry *screenObj) {
 		// The original shares the first motion byte with the cycle flag.
 		// It does deliver the resulting flag; later-AGI suppression is wrong here.
 		switch (screenObj->motionType) {
-		case kMotionWander: screenObj->loop_flag = screenObj->wander_count; break;
-		case kMotionFollowEgo: screenObj->loop_flag = screenObj->follow_stepSize; break;
-		case kMotionMoveObj: screenObj->loop_flag = byte(screenObj->move_x); break;
-		default: break;
+		case kMotionWander:
+			screenObj->loop_flag = screenObj->wander_count;
+			break;
+		case kMotionFollowEgo:
+			screenObj->loop_flag = screenObj->follow_stepSize;
+			break;
+		case kMotionMoveObj:
+			screenObj->loop_flag = byte(screenObj->move_x);
+			break;
+		default:
+			break;
 		}
 		screenObj->ignoreLoopFlag = false;
 		return;
@@ -153,9 +160,7 @@ void AgiEngine::cyclerActivated(ScreenObjEntry *screenObj) {
 void AgiEngine::motionWander(ScreenObjEntry *screenObj) {
 	uint8 originalWanderCount = screenObj->wander_count;
 	const bool st10 = isKQ2AtariST10();
-	const bool stationary = st10 ?
-		(screenObj->xPos == screenObj->xPos_prev && screenObj->yPos == screenObj->yPos_prev) :
-		(screenObj->flags & fDidntMove) != 0;
+	const bool stationary = st10 ? (screenObj->xPos == screenObj->xPos_prev && screenObj->yPos == screenObj->yPos_prev) : (screenObj->flags & fDidntMove) != 0;
 
 	screenObj->wander_count--;
 	if ((originalWanderCount == 0) || stationary) {
@@ -193,9 +198,7 @@ void AgiEngine::motionFollowEgo(ScreenObjEntry *screenObj) {
 
 	if (screenObj->follow_count == 0xff) {
 		screenObj->follow_count = 0;
-	} else if (isKQ2AtariST10() ?
-	           (screenObj->xPos == screenObj->xPos_prev && screenObj->yPos == screenObj->yPos_prev) :
-	           (screenObj->flags & fDidntMove) != 0) {
+	} else if (isKQ2AtariST10() ? (screenObj->xPos == screenObj->xPos_prev && screenObj->yPos == screenObj->yPos_prev) : (screenObj->flags & fDidntMove) != 0) {
 		int d;
 
 		while ((screenObj->direction = isKQ2AtariST10() ? _stRandom.direction() : _rnd->getRandomNumber(8)) == 0) {
@@ -311,11 +314,13 @@ void AgiEngine::motionMoveObjStop(ScreenObjEntry *screenObj) {
 
 	screenObj->motionType = kMotionNormal;
 	// Original $40ce sets player control even when an NPC completes move.obj.
-	if (isKQ2AtariST10()) _game.playerControl = true;
+	if (isKQ2AtariST10())
+		_game.playerControl = true;
 	if (isEgoView(screenObj)) {
 		_game.playerControl = true;
 		setVar(VM_VAR_EGO_DIRECTION, 0);
-		if (isKQ2AtariST10()) _st10KeyDirection = 0;
+		if (isKQ2AtariST10())
+			_st10KeyDirection = 0;
 	}
 }
 

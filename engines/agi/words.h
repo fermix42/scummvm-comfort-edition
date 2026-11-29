@@ -52,6 +52,7 @@ private:
 
 	bool _hasExtendedCharacters; // true on WORDS.TOK.EXTENDED
 	Common::String _unknownAtariWord;
+
 public:
 	uint16 getEgoWordCount() const;
 	const char *getEgoWord(int16 wordNr) const;
