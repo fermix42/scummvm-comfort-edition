@@ -137,6 +137,8 @@ Common::JSONValue *AgiEngine::testCLIState() {
 		state["st_prompt"] = new JSONValue(_text ? _text->getPromptST10() : Common::String(">"));
 		state["st_prompt_input"] = new JSONValue(_text ? Common::String((const char *)_text->_prompt) : Common::String());
 		state["st_keyboard_debug"] = new JSONValue((long long)_game.vars[253]);
+		if (_inventory && _game.cycleInnerLoopActive && _game.cycleInnerLoopType == CYCLE_INNERLOOP_INVENTORY)
+			state["st_inventory"] = _inventory->testCLIState();
 		state["st_input_direction"] = new JSONValue((long long)_st10Direction);
 		state["st_key_direction"] = new JSONValue((long long)_st10KeyDirection);
 		JSONArray block;

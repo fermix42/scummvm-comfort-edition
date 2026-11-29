@@ -22,6 +22,8 @@
 #ifndef AGI_INV_H
 #define AGI_INV_H
 
+#include "common/formats/json.h"
+
 namespace Agi {
 
 struct InventoryEntry {
@@ -41,6 +43,7 @@ private:
 
 	InventoryArray _array;
 	int16 _activeItemNr;
+	bool _empty = true;
 
 public:
 	InventoryMgr(AgiEngine *agi, GfxMgr *gfx, TextMgr *text, SystemUI *systemUI);
@@ -50,6 +53,7 @@ public:
 	void drawAll();
 	void drawItem(int16 itemNr);
 	void show();
+	Common::JSONValue *testCLIState() const;
 
 	void keyPress(uint16 newKey);
 	void changeActiveItem(int16 direction);

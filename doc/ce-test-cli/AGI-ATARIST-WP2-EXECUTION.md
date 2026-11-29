@@ -1,5 +1,60 @@
 # Atari ST continuous execution checkpoint
 
+## Latest F63 inventory/status verified; commit and tracking next
+
+HEAD46776c9a72a F61/F62, GitHub301comment7247826910 +301/34 bodies exactreadback.
+F63candidate runtime/inventory-ui.exe SHA
+47de641a85a1468c4d914a66a5352fad2d1d97572dcd67e8acfe92592b95f32a
+passesempty+authoredownedSword/Trident/score17UI,Enter/F1ignored,Tabreturns,
+items/scorepreserved,save/loadguardsfalse. Screenshots00002statusand00003forest
+reviewed: allinfo visible andpriorgame restored. Original12functional cases
+R/inventory-ui-original/original.json; displayhelperstubs explicit,notpixelclaim.
+Baselinea2de screenshot00001 onlynothing/Pressanykey, no score/title;Entercloses;
+secondbaselineTabcannotclose. Actualnativeproofbothmismatches retained.
+Scopedsourceenginegraphics.h/cpp addsowneddisplaybackup/restore API;cmdStatus
+exacttarget explicitcolor9 andbackspriorgfxmode/display;inv.cpp/h exactscore/max/
+title/itemspositions/Tab-onlyUI,TTSpreserved,noitemselection;agi.cpp readonly
+st_inventory actualdrawnarray. Othereditionsunchanged. OriginalUI helper599a9
+VT52foregroundcolour; nativeactual9,0 andvisibletext. Overfullsyntheticcliprow24.
+Initialbuildbadcommon/json.h include fixedtoformats/json.h afterrootloginspection;
+buildv2terminalzeroWarnings/Errors. No build/unit sessions nowlive.
+Allsame47de nativeintro/hat/YM,bell/save2.93301426s,parser,chapel,keys/autosave/
+slot0/cold,modern,DOS11,475debug/release+4CE+62Snatcher PASS. Ledger+AGI.md updated.
+CommitownedF63 enginefiles+newinventory_ui.py+custom_prompt.py flag extension+
+docs; then301/34 GitHubmilestone exactreadbacks.
+Custom_prompt --lifecycle-only --keyboard-lifecycle onold a2de... alsoPASS:
+raw253mode1 restoredwarm/cold whileprefixcurrentACsurviveswarm/colddefaults'>'.
+Receiptkeyboard-mode-save-lifecycle; doNOTrelabela2deas47de.
+
+Next F64 show.obj38sites andtext.screen/display/clear functionalcontracts:
+Original4e->640e, nativeSpritesMgr.showObject currentlygeneric messageBox and
+spriteatcenterX/bottom167,leavesnewcacheloaded. Original640e buildsblack30x50
+panel at64,167,actualsprite centeredWITHINpanel: x64+(30-width)/2,
+y167-(50-height)/2,printsviewdescriptionvia4aaa thenfooter82c6/2798 wait,
+restorespanel andclearscacheifnewlyloaded,heapmarksreturned. Static/sourcefinding
+ONLY sofar; needactualCPU+compiledbeforeproof beforecorrection.
+40actualviewdescriptions,no '%' characters,max193/165/160bytes =>pagingmatters.
+ReuseWP5all946cels/render routinesandF18textformatter; doNOTassumegenericPC
+messageboxcorrect. Original64c8 explicitlytempidentityFFFF;flagsOR4onuninitialized
+stack shoulduse deterministicnativefixedpriority flags,safehostdifference.
+Originalgfxcanbeskippedifphysicalheap<1798; nativeheapbudgetnotrequired.
+OriginalcachepreloadingacceptedUIoracleboundary asF55, butrecordallstubs.
+
+Sourceaudit-verified JSON has sites.commands withoperands:extractactual4eIDs
+fromcachedaudit BEFORE inventingviewerresources/cases; noauditorrerunneeded.
+PotentialoriginalCPUvieweroracle setup: real16col dispatch,visual3/priority4,
+viewcachepreloadedpayload at30000, heap90fa20000/90c260000,1MBmapped. Actual640e,
+metadata/allocator/blitter/restore,character570asink,controlledlogicalwait helper
+(orBIOSboundary)forpage/footer. Capture at6578fullplanes/tempXYandfinalrestoration,
+console/keycalls/cacheownership. Nativebaselineactualauthoredlook-item UI orfixed
+owned fixture required; no PythonC++model. Checkparameter/page semantics first.
+Originaltext.screen53 calls1bc0 screenbackup +599acolor;graphics54 calls1bb8
+restore (NOTfreshredraw). clear55calls5882;display50 saves/restorescursor/color.
+Currentnativegenericpaths likelydiffer; establishfinitefunctionalcontract,not
+universalUIpixel/hardwarepermutation. PriorWP5graphicsqualified,UIisWP6.
+No enginebuildlive. WP2/WP3/WP5/WP8complete; remaining1/4/6/7/9continueautomatically.
+No ownerpathchanges/push/release/detectionpromotion/subagents.
+
 ## Latest F61/F62 verified and all regressions complete; commit next
 
 Combinedruntime/keyboard-mode.exe SHA

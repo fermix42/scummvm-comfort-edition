@@ -2393,6 +2393,52 @@
         "Existing host-normalized Home/numpad diagonals remain available; no raw physical keyboard/TOS layout equivalence. Native modal StringEdit accepts logical text/numeric input via framework adapter."
       ],
       "regressions": "Samea2dea2... customprefix6+warm/cold lifecycle,mode16,prompt8,pause10,input192,builtin active/muted sound,parser,chapel,CEkeys/autosave/slot0/coldsaves,modernchooser,DOS11,fullintro/hat/YM,bell/save2.93426047s PASS;475debug/release+4CE+62Snatcher PASS."
+    },
+    {
+      "id": "F63",
+      "contract": "Status/inventory score,maximum,carried item display and Tab-only modal return",
+      "work_package": 6,
+      "original_status": "Verified dynamic",
+      "ce_status": "Verified functional equivalence in bounded original and native UI integration",
+      "original_addresses": [
+        "67a4 status",
+        "4c52 formatting",
+        "25dc/3660 translated modal wait",
+        "6934 display restoration"
+      ],
+      "original_capture": {
+        "cases": 12,
+        "coverage": "Three-entry decoded inventory:empty or249-owned alpha/gamma with248 excluded;score0/17,max185;Tab alone or Enter/F1 thenTab",
+        "display": "Score row0,column12;maximum1,10;heading5,11;items7,0/20;empty7,16;Tab notice24,4"
+      },
+      "compiled_before": {
+        "executable_sha256": "a2dea2ed809b906439312cd5076b9078062626b3425a846742c6af20ff4c77fd",
+        "effect": "Score/max absent,invisible heading;Enter wrongly closes status;Tab cannot return",
+        "evidence": [
+          "Private inventory-ui-baseline/summary.json and screenshot00001",
+          "Private inventory-ui-tab-baseline/summary.json"
+        ]
+      },
+      "compiled_after": {
+        "executable_sha256": "47de641a85a1468c4d914a66a5352fad2d1d97572dcd67e8acfe92592b95f32a",
+        "native_phases": 2,
+        "result": "PASS",
+        "coverage": "Actual empty game inventory then authored debug acquisition of realSword/Trident andscore17; read-only actual drawn entry array,visible screenshot,Enter/F1 ignored,Tab returns,locations/score preserved; guards false whileUI"
+      },
+      "correction": "Exact-target status explicitly selects originalcolor9 instead of reading nonexistent operand; draws score/max/title/items/Tab notice; display-only inventory uses Tab-specific innerloop,not later selection or generic key wait. Prior native display and graphics/text mode backed/restored. Other editions unchanged; TTS retained.",
+      "evidence": [
+        "Private inventory-ui-original/original.json",
+        "Private inventory-ui-after/summary.json",
+        "Private inventory-ui-after/run/screenshots/scummvm-cli-game-00002.png",
+        "Private inventory-ui-after/run/screenshots/scummvm-cli-game-00003.png"
+      ],
+      "limitations": [
+        "Original content/format/iteration/key wait execute; explicit display backup/restore1bc0/1bb8,color599a,cursor58ba,character570a andconsole BIOS boundaries supplied. No original raster equality.",
+        "Synthetic three-entry original table isolates249 ownership; real85 inventory data independentlyF54. Native real names fromF54original compared after authored debug get-object commands,not arbitrary live state setters.",
+        "Native game-screen return visually verified; separate text.screen/graphics opcode lifecycle remains next UI scope.",
+        "Overfull synthetic inventories clip before reserved row24; no unsafe original offscreen text writes reproduced."
+      ],
+      "regressions": "Same47de... fullintro/hat/YM,bell/save2.93301426s,parser,chapel,CEkeys/autosave/slot0/coldsaves,modernchooser,DOS11 and475debug/release+4CE+62Snatcher PASS. F61/F62/F59/F60 core matrices retain exact precedinga2de/87b9 identities; unchanged input kernels not relabeled."
     }
   ],
   "contracts": [

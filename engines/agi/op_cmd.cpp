@@ -1900,6 +1900,22 @@ void cmdSetTextAttribute(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 
 void cmdStatus(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	TextMgr *textMgr = vm->_text;
+	if (vm->isKQ2AtariST10()) {
+		// Original $67a4 backs up the displayed screen and selects color9;
+		// status has no operand to pass to text.screen as a color argument.
+		Common::Array<byte> display;
+		vm->_gfx->saveDisplay(display);
+		const bool graphics = state->gfxMode;
+		textMgr->charAttrib_Push();
+		byte color[] = {9};
+		cmdTextScreen(state, vm, color);
+		vm->_inventory->show();
+		state->gfxMode = graphics;
+		vm->_gfx->setPalette(graphics);
+		textMgr->charAttrib_Pop();
+		vm->_gfx->restoreDisplay(display);
+		return;
+	}
 
 	textMgr->inputEditOn();
 	textMgr->charAttrib_Push();

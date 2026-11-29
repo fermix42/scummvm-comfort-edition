@@ -23,6 +23,7 @@
 #define AGI_GRAPHICS_H
 
 #include "agi/font.h"
+#include "common/array.h"
 
 namespace Agi {
 
@@ -161,6 +162,8 @@ public:
 
 	void clear(byte color, byte priority);
 	void clearDisplay(byte color, bool copyToScreen = true);
+	void saveDisplay(Common::Array<byte> &pixels) const;
+	void restoreDisplay(const Common::Array<byte> &pixels);
 	void putPixel(int16 x, int16 y, byte drawMask, byte color, byte priority);
 	void putPixelOnDisplay(int16 x, int16 y, byte color);
 	void putPixelOnDisplay(int16 x, int16 adjX, int16 y, int16 adjY, byte color);

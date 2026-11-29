@@ -43,8 +43,9 @@ InventoryMgr::~InventoryMgr() {
 void InventoryMgr::getPlayerInventory() {
 	AgiGame game = _vm->_game;
 	int16 selectedInventoryItem = _vm->getVar(VM_VAR_SELECTED_INVENTORY_ITEM);
-	int16 curRow = 2; // starting at position 2,1
-	int16 curColumn = 1;
+	const bool st10 = _vm->isKQ2AtariST10();
+	int16 curRow = st10 ? 7 : 2;
+	int16 curColumn = st10 ? 0 : 1;
 
 	_array.clear();
 	_activeItemNr = 0;
@@ -63,7 +64,9 @@ void InventoryMgr::getPlayerInventory() {
 			inventoryEntry.name = _vm->objectName(objectNr);
 			inventoryEntry.row = curRow;
 			inventoryEntry.column = curColumn;
-			if (!_vm->isLanguageRTL()) {
+			if (st10) {
+				// Original inventory has fixed columns0/20, without right alignment.
+			} else if (!_vm->isLanguageRTL()) {
 				if (inventoryEntry.column > 1) {
 					// right side, adjust column accordingly
 					inventoryEntry.column -= Common::strnlen(inventoryEntry.name, FONT_COLUMN_CHARACTERS);
@@ -81,31 +84,47 @@ void InventoryMgr::getPlayerInventory() {
 			_array.push_back(inventoryEntry);
 
 			// go to next position
-			if (curColumn == 1) {
+			if (curColumn == (st10 ? 0 : 1)) {
 				// current position is left side, go to right side
-				curColumn = 39;
+				curColumn = st10 ? 20 : 39;
 			} else {
 				// current position is right side, so go to left side again and new row
-				curColumn = 1;
+				curColumn = st10 ? 0 : 1;
 				curRow++;
 			}
 		}
 	}
 
-	if (_array.size() == 0) {
+	_empty = _array.empty();
+	if (_empty) {
 		// empty inventory
 		InventoryEntry inventoryEntry;
 
 		inventoryEntry.objectNr = 0;
 		inventoryEntry.name = _systemUI->getInventoryTextNothing();
-		inventoryEntry.row = 2;
-		inventoryEntry.column = 19 - (strlen(inventoryEntry.name) / 2);
+		inventoryEntry.row = st10 ? 7 : 2;
+		inventoryEntry.column = st10 ? 16 : 19 - (strlen(inventoryEntry.name) / 2);
 		_array.push_back(inventoryEntry);
 	}
 }
 
 void InventoryMgr::drawAll() {
 	int16 inventoryCount = _array.size();
+	if (_vm->isKQ2AtariST10()) {
+		_text->charAttrib_Set(9, 0);
+		_text->charPos_Set(0, 12);
+		_text->displayText(Common::String::format("Your score is %u", _vm->getVar(VM_VAR_SCORE)).c_str());
+		_text->charPos_Set(1, 10);
+		_text->displayText(Common::String::format("out of a possible %u", _vm->getVar(VM_VAR_MAX_SCORE)).c_str());
+		_text->charPos_Set(5, 11);
+		_text->displayText("You are carrying:");
+#ifdef USE_TTS
+		_vm->sayText(Common::String::format("Your score is %u out of a possible %u. You are carrying:",
+			_vm->getVar(VM_VAR_SCORE), _vm->getVar(VM_VAR_MAX_SCORE)).c_str(), Common::TextToSpeechManager::INTERRUPT, false);
+#endif
+		for (int16 item = 0; item < inventoryCount; ++item) drawItem(item);
+		return;
+	}
 
 	_text->charPos_Set(0, 11);
 	_text->displayText(_systemUI->getInventoryTextYouAreCarrying());
@@ -119,7 +138,13 @@ void InventoryMgr::drawAll() {
 }
 
 void InventoryMgr::drawItem(int16 itemNr) {
-	if (itemNr == _activeItemNr) {
+	if (_vm->isKQ2AtariST10()) {
+		if (_array[itemNr].row >= 24) return; // Safe clipping of overfull synthetic inventories.
+		_text->charAttrib_Set(9, 0);
+#ifdef USE_TTS
+		_vm->sayText(_array[itemNr].name, Common::TextToSpeechManager::QUEUE, false);
+#endif
+	} else if (itemNr == _activeItemNr) {
 		_text->charAttrib_Set(15, 0);
 
 #ifdef USE_TTS
@@ -155,7 +180,8 @@ void InventoryMgr::show() {
 	// figure out current inventory of the player
 	getPlayerInventory();
 
-	if (_vm->getFlag(VM_FLAG_STATUS_SELECTS_ITEMS)) {
+	const bool st10 = _vm->isKQ2AtariST10();
+	if (!st10 && _vm->getFlag(VM_FLAG_STATUS_SELECTS_ITEMS)) {
 		selectItems = true;
 	} else {
 		_activeItemNr = -1; // so that none is shown as active
@@ -166,7 +192,7 @@ void InventoryMgr::show() {
 #endif
 	drawAll();
 
-	_text->charAttrib_Set(0, 15);
+	_text->charAttrib_Set(st10 ? 9 : 0, st10 ? 0 : 15);
 	if (selectItems) {
 		_text->charPos_Set(24, 2);
 		_text->displayText(_systemUI->getInventoryTextSelectItems());
@@ -175,20 +201,22 @@ void InventoryMgr::show() {
 #endif
 	} else {
 		_text->charPos_Set(24, 4);
-		_text->displayText(_systemUI->getInventoryTextReturnToGame());
+		_text->displayText(st10 ? "Press TAB to return to the game" : _systemUI->getInventoryTextReturnToGame());
 #ifdef USE_TTS
-		_vm->sayText(_systemUI->getInventoryTextReturnToGame());
+		_vm->sayText(st10 ? "Press TAB to return to the game" : _systemUI->getInventoryTextReturnToGame());
 #endif
 	}
 
-	if (selectItems) {
+	if (selectItems || st10) {
 		_vm->cycleInnerLoopActive(CYCLE_INNERLOOP_INVENTORY);
 
 		do {
 			_vm->processAGIEvents();
 		} while (_vm->cycleInnerLoopIsActive() && !(_vm->shouldQuit() || _vm->_restartGame));
 
-		if (_activeItemNr >= 0) {
+		if (st10) {
+			// Original status only displays inventory; it does not select an item.
+		} else if (_activeItemNr >= 0) {
 			// pass selected object number
 			_vm->setVar(VM_VAR_SELECTED_INVENTORY_ITEM, _array[_activeItemNr].objectNr);
 		} else {
@@ -206,6 +234,10 @@ void InventoryMgr::show() {
 }
 
 void InventoryMgr::keyPress(uint16 newKey) {
+	if (_vm->isKQ2AtariST10()) {
+		if (newKey == 9) _vm->cycleInnerLoopInactive();
+		return;
+	}
 	switch (newKey) {
 	case AGI_KEY_ENTER: {
 		_vm->cycleInnerLoopInactive(); // exit show-loop
@@ -240,6 +272,26 @@ void InventoryMgr::keyPress(uint16 newKey) {
 	default:
 		break;
 	}
+}
+
+Common::JSONValue *InventoryMgr::testCLIState() const {
+	Common::JSONObject state;
+	Common::JSONArray entries;
+	for (const InventoryEntry &item : _array) {
+		Common::JSONObject entry;
+		entry["object"] = new Common::JSONValue((long long)item.objectNr);
+		entry["name"] = new Common::JSONValue(Common::String(item.name));
+		entry["row"] = new Common::JSONValue((long long)item.row);
+		entry["column"] = new Common::JSONValue((long long)item.column);
+		entries.push_back(new Common::JSONValue(entry));
+	}
+	state["entries"] = new Common::JSONValue(entries);
+	state["owned_count"] = new Common::JSONValue((long long)(_empty ? 0 : _array.size()));
+	state["score"] = new Common::JSONValue((long long)_vm->getVar(VM_VAR_SCORE));
+	state["maximum"] = new Common::JSONValue((long long)_vm->getVar(VM_VAR_MAX_SCORE));
+	state["foreground"] = new Common::JSONValue((long long)_text->_textAttrib.combinedForeground);
+	state["background"] = new Common::JSONValue((long long)_text->_textAttrib.combinedBackground);
+	return new Common::JSONValue(state);
 }
 
 void InventoryMgr::changeActiveItem(int16 direction) {

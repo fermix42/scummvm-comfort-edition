@@ -1021,3 +1021,40 @@ passes mode16,prefix6+warm/cold preference,prompt8,pause10,input192,F58 active/
 muted bell controls,parser,chapel,CE keys/autosave/slot0/coldsaves,modern chooser,
 DOS11,full unskipped intro/hat/YM,bell/save-load2.93426047s and475debug/release+
 4CE+62Snatcher. Inventory/status/UI reconciliation continues; WP6 remains open.
+
+
+## F63 inventory/status functional qualification
+
+`agi_atarist_inventory_ui.py` executes original67a4 content/formatting/249-owned
+iteration and25dc/3660 translated modal wait. Twelve cases use a fixed three-entry
+decoded table,empty or two owned entries,score0/17,max185 and Tab alone or Enter/
+F1 thenTab. Display backup/restore1bc0/1bb8,color599a,cursor58ba,character570a and
+console BIOS boundaries are explicit; no original raster equality is claimed.
+The original displays score/max/title/items and returns only for Tab.
+
+Nativea2de... baseline screenshots show absent score/max and invisible heading;
+Enter incorrectly returns (cycles5/4->8/8),while Tab cannot return (5/4 unchanged).
+Exact-target status now supplies explicit color9 rather than a nonexistent opcode
+operand to text.screen. It draws the original information/positions and uses a
+Tab-only inventory innerloop without later item-selection semantics. Display
+pixels and prior graphics/text mode are backed/restored; generic editions retain
+their previous path and TTS remains available. Overfull synthetic lists clip before
+reserved row24 instead of drawing offscreen. Separate text.screen/graphics command
+lifecycle remains subsequent qualification scope.
+
+Native candidate
+`47de641a85a1468c4d914a66a5352fad2d1d97572dcd67e8acfe92592b95f32a`
+passes actual empty and owned UI phases. Authored debug commands acquire real
+Sword/Trident and set score17; names are independently compared withF54original
+inventory resource data. Read-only diagnostics describe the actual drawn array;
+reviewed screenshots show visible score17,max185,heading,two items,Tab instruction
+and the restored forest scene. Enter/F1 retain the modal screen,Tab returns,
+locations/score stay unchanged and save/load guards are false while it is open.
+No arbitrary game-state setter or source-resource edit is used.
+
+Same47de... fullintro/hat/YM,bell/save2.93301426s,parser,chapel,CEkeys/autosave/
+slot0/coldsaves,modern chooser,DOS11 and475debug/release+4CE+62Snatcher PASS.
+Prior input/editor/kernel receipts keep their preceding exact hashes. The added
+custom-prompt runner --lifecycle-only --keyboard-lifecycle also confirms on a2de...
+that saved raw253 mode restores in warm/cold processes,while current-session
+prompt remains outside the saved payload. These two kinds of state stay distinct.

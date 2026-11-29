@@ -64,6 +64,7 @@ def main():
     for name in ('exe', 'extra', 'game', 'reuse-original'):
         ap.add_argument('--'+name, type=Path)
     ap.add_argument('--lifecycle-only', action='store_true')
+    ap.add_argument('--keyboard-lifecycle', action='store_true')
     a = ap.parse_args()
     prg = a.interpreter.read_bytes()
     assert hashlib.sha256(prg).hexdigest() == IDENTITY
@@ -95,26 +96,42 @@ def main():
                 c.command('advance', frames=2)
 
             change('Royal')
+            if a.keyboard_lifecycle:
+                key(c, 116, 20)
+                wait_for(c, lambda s: s['st_keyboard_debug'] == 1)
+                c.command('advance', frames=2)
             c.command('save', slot=3, description='Prompt preference outside game payload')
             change('AC')
+            if a.keyboard_lifecycle:
+                key(c, 116, 20)
+                wait_for(c, lambda s: s['st_keyboard_debug'] == 0)
+                c.command('advance', frames=2)
             c.command('load', slot=3)
             warm = state(c)
             assert warm['st_prompt'] == 'AC'
+            if a.keyboard_lifecycle:
+                assert warm['st_keyboard_debug'] == 1
             c.close()
             c = Client(a.exe.resolve(), a.artifacts/'run', a.extra.resolve(),
                        transcript=a.artifacts/'cold.jsonl')
             c.launch(a.game.resolve(), 'atari', 'kq2', 'agi')
             enter_game(c)
             assert state(c)['st_prompt'] == '>'
+            if a.keyboard_lifecycle:
+                assert state(c)['st_keyboard_debug'] == 0
             c.command('load', slot=3)
             cold = state(c)
             assert cold['st_prompt'] == '>'
+            if a.keyboard_lifecycle:
+                assert cold['st_keyboard_debug'] == 1
             c.close()
         except BaseException:
             c.abort()
             raise
         report = dict(result='PASS', exe_sha256=hashlib.sha256(a.exe.read_bytes()).hexdigest(),
                       warm_prefix=warm['st_prompt'], cold_prefix=cold['st_prompt'],
+                      keyboard_lifecycle=a.keyboard_lifecycle,
+                      warm_keyboard_mode=warm.get('st_keyboard_debug'), cold_keyboard_mode=cold.get('st_keyboard_debug'),
                       contract='Current-session prompt is outside saved game payload; new process defaults to >')
         (a.artifacts/'summary.json').write_text(json.dumps(report, indent=2)+'\n')
         print('PASS prompt preference warm/cold save lifecycle')

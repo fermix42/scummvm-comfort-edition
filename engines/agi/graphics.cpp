@@ -1452,6 +1452,17 @@ void GfxMgr::initPaletteCLUT(uint8 *destPalette, const uint16 *paletteCLUTData, 
 	}
 }
 
+void GfxMgr::saveDisplay(Common::Array<byte> &pixels) const {
+	pixels.resize(_displayPixels);
+	memcpy(pixels.data(), _displayScreen, _displayPixels);
+}
+
+void GfxMgr::restoreDisplay(const Common::Array<byte> &pixels) {
+	assert(pixels.size() == _displayPixels);
+	memcpy(_displayScreen, pixels.data(), _displayPixels);
+	copyDisplayToScreen();
+}
+
 void GfxMgr::setPalette(bool gfxModePalette) {
 	if (gfxModePalette) {
 		_vm->_system->getPaletteManager()->setPalette(_paletteGfxMode, 0, 256);
