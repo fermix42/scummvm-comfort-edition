@@ -42,7 +42,7 @@ def desktop_observation(pid):
 
 
 class Client:
-    def __init__(self, exe, root, extra, offscreen=False, transcript=None):
+    def __init__(self, exe, root, extra, offscreen=False, transcript=None, capture_audio=False):
         self.root = pathlib.Path(root).resolve()
         self.root.mkdir(parents=True, exist_ok=True)
         self.events = queue.Queue()
@@ -53,6 +53,8 @@ class Client:
         args = [str(exe), '--test-cli', f'--test-root={self.root}', f'--extrapath={extra}']
         if offscreen:
             args.append('--test-render=offscreen')
+        if capture_audio:
+            args.append('--test-audio=record')
         self.process = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                         stderr=self.errors, text=True, encoding='utf-8',
                                         creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
@@ -113,8 +115,8 @@ class Client:
             raise AssertionError(result)
         return result
 
-    def launch(self, path, platform, game='monkey4', engine='grim'):
-        return self.command('launch', path=str(path), platform=platform, game=game, engine=engine)
+    def launch(self, path, platform, game='monkey4', engine='grim', music_driver='null'):
+        return self.command('launch', path=str(path), platform=platform, game=game, engine=engine, music_driver=music_driver)
 
     def press(self, action, frames=3):
         self.command('input', kind='logical', action=action, phase='down')

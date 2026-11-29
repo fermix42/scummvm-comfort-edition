@@ -132,7 +132,7 @@ int main(int argc, char *argv[]) {
 	char **utf8Argv = Win32::getArgvUtf8(&argc);
 	argv = utf8Argv;
 #endif
-	bool testCLI = false, offscreen = false;
+	bool testCLI = false, offscreen = false, recordAudio = false;
 	Common::String root;
 	for (int i = 1; i < argc; ++i)
 		if (!strcmp(argv[i], "--test-cli"))
@@ -145,11 +145,18 @@ int main(int argc, char *argv[]) {
 		cliArgs.push_back(argv[0]);
 		for (int i = 1; i < argc; ++i) {
 			Common::String arg(argv[i]);
-			if (arg == "--test-cli") continue;
-			if (arg.hasPrefix("--test-root=")) root = arg.substr(12);
-			else if (arg == "--test-render=offscreen") offscreen = true;
-			else if (arg.hasPrefix("--extrapath=")) cliArgs.push_back(arg);
-			else return cliUsageError("unknown_test_option");
+			if (arg == "--test-cli")
+				continue;
+			if (arg.hasPrefix("--test-root="))
+				root = arg.substr(12);
+			else if (arg == "--test-render=offscreen")
+				offscreen = true;
+			else if (arg == "--test-audio=record")
+				recordAudio = true;
+			else if (arg.hasPrefix("--extrapath="))
+				cliArgs.push_back(arg);
+			else
+				return cliUsageError("unknown_test_option");
 		}
 		if (root.size() < 4 || root[1] != ':' || (root[2] != '\\' && root[2] != '/'))
 			return cliUsageError("absolute_test_root_required");
@@ -223,12 +230,22 @@ int main(int argc, char *argv[]) {
 	int res;
 	if (testCLI) {
 		Common::FSNode testRoot(Common::Path(root, Common::Path::kNativeSeparator));
+		if (recordAudio && testRoot.getChild("audio.raw").exists()) {
+			CETestCLI::fatal("audio_capture_exists");
+			return 64;
+		}
 		Common::FSList entries;
 		if (testRoot.isDirectory() && testRoot.getChildren(entries, Common::FSNode::kListAll) &&
 			(entries.empty() || testRoot.getChild("ce-test-cli.marker").exists()))
 			Win32::selectPortableTestRoot(root);
 		if (CETestCLI::prepare(cliArgs)) {
 			Win32::initializePortableStorage(root);
+			if (recordAudio) {
+				// Ownership validation has completed. SDL's disk sink receives
+				// the normal software mixer output without opening a host device.
+				SDL_setenv("SDL_DISKAUDIOFILE", (root + "/audio.raw").c_str(), 1);
+				SDL_setenv("SDL_AUDIODRIVER", "disk", 1);
+			}
 			Common::Array<const char *> args;
 			for (const auto &arg : cliArgs)
 				args.push_back(arg.c_str());
