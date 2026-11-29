@@ -34,6 +34,46 @@ The engine-data directory must include the upstream `monkey4-patch.m4b` for MI4.
 It must contain trusted engine resources, not replacement game scripts.
 DLLs must accompany the executable, as in the normal portable package.
 
+For software-audio qualification, `launch` accepts `music_driver:"adlib"`
+(the default remains `"null"`). These two in-process choices are accepted;
+SCI's existing Amiga/Macintosh selection uses its platform synthesizer for the
+AdLib choice. Add `--test-audio=record` at process startup to use SDL's disk
+audio sink and capture the normal mixer output in the fixed owned-root file
+`audio.raw`. An existing capture is rejected before startup. The SDL sink writes
+raw signed 16-bit samples using the configured mixer rate and channel count
+(normally 44100 Hz stereo); inspect the bytes and driver selection before
+claiming an audio pass. Recording does not establish original audio equivalence.
+The SCI0 Macintosh Hoyle I/II and SQ3 targets additionally accept `"auto"` to
+verify their native software-synthesizer default. Other targets cannot use the
+controller to open an external MIDI device.
+
+SCI exposes read-only version/feature selections, the complete kernel-name
+table, script/display dimensions, current room, bounded raw globals, menu
+entries and selected music type. It also reports cached feature decisions,
+room identity, control eligibility, display color count and bounded sound-track
+state. In 480x300 mode, `map_query_checks` and `map_query_mismatches` compare
+script queries with independently mapped physical visual/priority/control reads
+without modifying the maps. `text_draws` is a history of up to 32 text draws,
+not a list of currently visible dialogs. `actors` is the last completed animation cast;
+it can persist after an animation ends and does not establish actor liveness.
+Use observed script state and actual action results for gameplay assertions.
+
+The three early Macintosh SCI targets additionally expose `mac_application`:
+the surrounding surface and content origin, live application-menu item states,
+and active editor bounds/selection flags plus bounded editor text (256 bytes,
+retained only while the CLI is active). These are read-only observations for
+normal mouse/keyboard integration tests. Content coordinates remain separate
+from application chrome. `test_sci_mac_application.py` exercises the rendered
+application interface through actual input, without assigning game state.
+
+Their `save_policy` observation reports the disabled autosave slot, current
+save availability and bounded manual-slot permissions. The opt-in logical input
+`save_policy_probe` accepts operation `manual`, `automatic`, `script` or `load`
+and slot -1/0/1/99/100. It calls the production entry point to test backend
+rejection independently of the generic CLI slot filter; successful snapshot
+writes require a saveable game state. It supplies no path or memory mutation.
+See [save policy](SAVE-SLOT-POLICY.md) and `test_sci_mac_save_policy.py`.
+
 Achievement HTTP transport is blocked while this mode is active, independently
 of configuration. No test protocol operation grants achievements. Local game
 events still use the normal CE pipeline. There is no live synchronization test.

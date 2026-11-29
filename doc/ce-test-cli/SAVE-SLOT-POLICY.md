@@ -61,10 +61,39 @@ MacVenture, Gooka, Operation Stealth (Cine), and Castle Master (Freescape).
 | Castle Master / Freescape | 0 | 1–99 | Session banks, load handles and legacy .000/.999 preserved |
 | Nox Classic | Disabled | 1–2 | Original two-slot policy retained |
 | Nox Modern | Disabled | 0–999 | Slot 0 is a normal manual slot; no autosave exists |
+| Macintosh Hoyle I | Disabled | None (setup/preferences only) | Snapshot writes rejected by normal API and script backend; original setup files retained |
+| Macintosh Hoyle II | Disabled | None (setup/preferences only) | Snapshot writes rejected by normal API and script backend; original preference formats retained |
+| Macintosh SQ3 | Disabled | 0–99 | Slot 0 is manual; no fake Autosave row. Shared CE chooser with either original-dialog preference; legacy filenames and formats retained |
 
 Nox is an intentional exception, not an autosave-reservation example. Its
 engine and meta-engine both return -1 for the autosave slot. This audit does
 not enable Nox autosave or change either saved mode.
+
+The three early Macintosh SCI targets retain SCI's disabled framework autosave;
+internal dialog loops are not safe automatic-save points. They must not display
+a fabricated Autosave file. SQ3 slot 0 is an ordinary manual destination, not
+an autosave reservation. Automatic requests are rejected for every destination.
+The Hoyle collections do not provide gameplay snapshots: their existing setup
+and preference file operations remain intact. Compatible existing snapshot
+files are not deleted or renamed and retain load/delete access.
+
+The scoped policy hook and filename-based backend apply bounds before I/O;
+Hoyle snapshot writes are refused, and SQ3 manual destinations are 0–99.
+The original-dialog preference routes these targets to the shared CE chooser
+instead of enabling an unchecked write path. Other SCI platforms and generations
+keep their existing behavior. Successful SQ3 saves/loads invoke the shared CE
+ownership hooks; an untracked legacy load does not inherit another run's history.
+
+Native regression tools: `test_sci_mac_save_policy.py` exercises declared
+permissions, direct production API/script backend rejection, configured-but-
+disabled periodic autosave, occupied-slot protection, manual boundaries, cold
+restore, dialog availability and play-session ownership. The bounded
+`input/logical/save_policy_probe` adapter only accepts slots -1/0/1/99/100 and
+invokes production save/load entry points; it does not assign game state.
+`test_sci_mac_save_chooser.py` exercises list/grid mouse and keyboard saving,
+overwrite, cancel and restore with either original-dialog preference. Grid
+qualification uses the existing GUI-scale setting in an isolated profile.
+Native validation of these additions is recorded separately below.
 
 ## Findings and changes
 
