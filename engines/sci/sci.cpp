@@ -25,6 +25,7 @@
 #include "common/translation.h"
 
 #include "engines/advancedDetector.h"
+#include "engines/ce_test_cli.h"
 #include "engines/util.h"
 
 #include "sci/sci.h"
@@ -84,6 +85,73 @@
 namespace Sci {
 
 SciEngine *g_sci = nullptr;
+
+Common::JSONValue *SciEngine::testCLIState() {
+	if (!CETestCLI::active() || !_gamestate || !_kernel || !_gfxScreen ||
+			!_gamestate->variables[VAR_GLOBAL] || _gamestate->variablesMax[VAR_GLOBAL] <= kGlobalVarNewRoomNo)
+		return CETestCLI::unsupported();
+	using namespace Common;
+	JSONObject state;
+	state["ok"] = new JSONValue(true);
+	state["sci_version"] = new JSONValue((long long)getSciVersion());
+	state["sci_version_name"] = new JSONValue(getSciVersionDesc(getSciVersion()));
+	state["room"] = new JSONValue((long long)_gamestate->currentRoomNumber());
+	state["script_width"] = new JSONValue((long long)_gfxScreen->getScriptWidth());
+	state["script_height"] = new JSONValue((long long)_gfxScreen->getScriptHeight());
+	state["display_width"] = new JSONValue((long long)_gfxScreen->getDisplayWidth());
+	state["display_height"] = new JSONValue((long long)_gfxScreen->getDisplayHeight());
+	if (_soundCmd)
+		state["music_type"] = new JSONValue((long long)_soundCmd->getMusicType());
+	JSONArray actors;
+	if (_gfxAnimate) {
+		for (const auto &entry : _gfxAnimate->getTestCLICast()) {
+			if (actors.size() == 64)
+				break;
+			JSONObject actor;
+			actor["name"] = new JSONValue(_gamestate->_segMan->getObjectName(entry.object));
+			actor["view"] = new JSONValue((long long)entry.viewId);
+			actor["loop"] = new JSONValue((long long)entry.loopNo);
+			actor["cel"] = new JSONValue((long long)entry.celNo);
+			actor["x"] = new JSONValue((long long)entry.x);
+			actor["y"] = new JSONValue((long long)entry.y);
+			actors.push_back(new JSONValue(actor));
+		}
+	}
+	state["actors"] = new JSONValue(actors);
+	JSONArray menus;
+	if (_gfxMenu) {
+		for (const auto *entry : _gfxMenu->getTestCLIItems()) {
+			if (menus.size() == 64)
+				break;
+			JSONObject item;
+			item["menu"] = new JSONValue((long long)entry->menuId);
+			item["item"] = new JSONValue((long long)entry->id);
+			item["text"] = new JSONValue(entry->text);
+			item["enabled"] = new JSONValue(entry->enabled);
+			item["key"] = new JSONValue((long long)entry->keyPress);
+			item["modifiers"] = new JSONValue((long long)entry->keyModifier);
+			menus.push_back(new JSONValue(item));
+		}
+	}
+	state["menu_items"] = new JSONValue(menus);
+	JSONArray kernels;
+	for (uint i = 0; i < _kernel->getKernelNamesSize(); ++i)
+		kernels.push_back(new JSONValue(_kernel->getKernelName(i)));
+	state["kernel_names"] = new JSONValue(kernels);
+	// Raw bounded global values, never dereferenced as script pointers. These
+	// are observations, not inferred gameplay labels or writable test hooks.
+	JSONArray globals;
+	if (_gamestate->variables[0]) {
+		for (int i = 0; i < MIN(32, _gamestate->variablesMax[0]); ++i) {
+			JSONObject value;
+			value["segment"] = new JSONValue((long long)_gamestate->variables[0][i].getSegment());
+			value["offset"] = new JSONValue((long long)_gamestate->variables[0][i].getOffset());
+			globals.push_back(new JSONValue(value));
+		}
+	}
+	state["globals"] = new JSONValue(globals);
+	return new JSONValue(state);
+}
 
 SciEngine::SciEngine(OSystem *syst, const ADGameDescription *desc, SciGameId gameId) :
 	Engine(syst),

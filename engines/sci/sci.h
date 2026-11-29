@@ -137,6 +137,7 @@ class SciEngine : public Engine {
 public:
 	SciEngine(OSystem *syst, const ADGameDescription *desc, SciGameId gameId);
 	~SciEngine() override;
+	Common::JSONValue *testCLIState() override;
 
 	// Engine APIs
 	Common::Error run() override;
