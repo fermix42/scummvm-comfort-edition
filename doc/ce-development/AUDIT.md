@@ -79,6 +79,14 @@ music initialization and menu input. Storage inventory changes were reviewed:
 all 21 affected files retain identical API occurrence sequences and code tokens;
 only their recorded formatting changed. All five storage contract checks passed.
 
+Final confirmation: the exact final source built with three STL exception-support
+warnings and no errors. The final Nox native smoke also entered new-game creation.
+All five standards-checker tests passed. The post-cleanup inventory finds no
+automated issues in the non-vendored Snatcher and Nox sources. Its remaining
+file-level findings are four infrastructure files, two SCI files and 163 other
+files, including preserved imports, vendor sources, concurrent work and review
+boundaries below. Hosted CI has not been run.
+
 Builds use the active authoritative working tree, which includes pre-existing
 uncommitted Mohawk changes. Those changes were preserved and excluded from the
 cleanup commits. These are working-tree verification results, not qualification
@@ -97,6 +105,13 @@ Explicit remaining review boundaries:
   `galaxy_data.h`, tests `audio/agi_atari_sound.h`, `audio/rate.h`,
   `common/macresman.h` and `system/null_osystem.cpp`. Do not assign a license to
   generated/reference material without establishing its provenance.
+- The final scan also flags existing license-header gaps in
+  `test/backends/platform/sdl/window-layout.h` and `test/system/null_osystem.h`.
+  Its guard rule flags four AGI fixed-input program fragments and unguarded
+  CxxTest suite headers. Review those against the test generator and inclusion
+  context before adding guards; inherited test conventions are not proof that a
+  new production header may omit its guard. The legacy null-system guard spelling
+  remains unchanged.
 - A naming/ownership/architecture audit is not proven by token-equivalent
   formatting. Snatcher's standalone-core migration, remaining warning analysis,
   generated-source provenance and real cross-platform static analysis stay open.
