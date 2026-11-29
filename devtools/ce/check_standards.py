@@ -36,7 +36,7 @@ def message_errors(message):
     prefixes = {'COMMON', 'GUI', 'BACKENDS', 'BASE', 'GRAPHICS', 'AUDIO',
                 'VIDEO', 'IMAGE', 'MATH', 'DOC', 'DEVTOOLS', 'BUILD', 'CI',
                 'DISTS', 'TEST', 'ALL', 'ENGINES', 'CONFIGURE', 'WIN32',
-                'ANDROID', 'IOS', 'MACOSX', 'RELEASE'}
+                'ANDROID', 'IOS', 'MACOSX', 'RELEASE', 'SDL'}
     prefixes.update(p.parent.name.upper() for p in (ROOT / 'engines').glob('*/configure.engine'))
     if not lines:
         return ['Empty commit message']

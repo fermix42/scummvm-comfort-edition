@@ -17,6 +17,7 @@ class StandardsTests(unittest.TestCase):
         self.assertTrue(message_errors('SCI: Fix something\nMissing blank line'))
         self.assertTrue(message_errors('SCI: ' + 'x' * 60))
         self.assertEqual(message_errors('NOX: Format save policy'), [])
+        self.assertEqual(message_errors('SDL: Fix window placement'), [])
 
     def test_changed_ranges_ignore_inherited_lines(self):
         self.assertEqual(changed_ranges('old\nsame\n', 'new\nsame\n'), [(1, 1)])
