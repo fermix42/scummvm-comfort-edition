@@ -43,9 +43,15 @@ audio sink and capture the normal mixer output in the fixed owned-root file
 raw signed 16-bit samples using the configured mixer rate and channel count
 (normally 44100 Hz stereo); inspect the bytes and driver selection before
 claiming an audio pass. Recording does not establish original audio equivalence.
-The SCI0 Macintosh Hoyle I/II and SQ3 targets additionally accept `"auto"` to
-verify their native software-synthesizer default. Other targets cannot use the
-controller to open an external MIDI device.
+The Macintosh Hoyle I/II, SQ3 and Castle of Dr. Brain controls additionally
+accept `"auto"`, `"mac_sci_authentic"`, `"mac_sci_enhanced"` and
+`"mac_sci_enhanced_stereo"`. Their `"configured"` choice omits the command-line
+music override, validates the saved preference against the bounded internal
+device list, and exercises normal per-game/global configuration lookup. `"mt32"`
+selects the existing software emulator when its required ROMs are installed.
+External MIDI ports remain rejected by the controller. See
+[native Macintosh SCI audio options](../ce-development/MACINTOSH-SCI-AUDIO.md)
+for defaults, compatibility and verification boundaries.
 
 SCI exposes read-only version/feature selections, the complete kernel-name
 table, script/display dimensions, current room, bounded raw globals, menu

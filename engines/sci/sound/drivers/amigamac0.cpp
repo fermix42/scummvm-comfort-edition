@@ -920,11 +920,20 @@ bool MidiPlayer_Amiga0::loadInstruments(Common::SeekableReadStream &patch) {
 	return true;
 }
 
-MidiPlayer *MidiPlayer_AmigaMac0_create(SciVersion version, Common::Platform platform) {
-	if (platform == Common::kPlatformMacintosh)
-		return new MidiPlayer_Mac0(version, g_system->getMixer(), MidiPlayer_Mac0::kModeHq);
-	else
+MidiPlayer *MidiPlayer_AmigaMac0_create(SciVersion version, Common::Platform platform, MusicType musicType) {
+	if (platform == Common::kPlatformMacintosh) {
+		typedef Mixer_Mac<MidiPlayer_Mac0> MacMixer;
+		MacMixer::Mode mode = MacMixer::kModeHq;
+		if (musicType == MT_MAC_SCI_AUTHENTIC)
+			mode = MacMixer::kModeAuthentic;
+		else if (musicType == MT_MAC_SCI_ENHANCED)
+			mode = MacMixer::kModeHq;
+		else if (musicType == MT_MAC_SCI_STEREO)
+			mode = MacMixer::kModeHqStereo;
+		return new MidiPlayer_Mac0(version, g_system->getMixer(), mode);
+	} else {
 		return new MidiPlayer_Amiga0(version, g_system->getMixer());
+	}
 }
 
 } // End of namespace Sci

@@ -103,14 +103,15 @@ void SciMusic::init() {
 	if (platform == Common::kPlatformPC98)
 		deviceFlags |= MDT_PC98;
 
-	// Early Macintosh sound resources target the Mac0 sample synthesizer.
-	// Auto selection must not route them through General MIDI mapping merely
-	// because a MIDI device is available on the host. Keep explicit choices.
-	if (platform == Common::kPlatformMacintosh && getSciVersion() <= SCI_VERSION_0_LATE &&
-		ConfMan.get("music_driver") == "auto")
-		deviceFlags = MDT_ADLIB;
+	const bool nativeMac = platform == Common::kPlatformMacintosh && getSciVersion() <= SCI_VERSION_1_1;
+	if (nativeMac)
+		deviceFlags |= MDT_MAC_SCI;
 
 	uint32 dev = MidiDriver::detectDevice(deviceFlags);
+	// ConfMan resolves transient, per-game and global preferences in that order.
+	// Only automatic selection uses the platform's native quality default.
+	if (nativeMac && (ConfMan.get("music_driver").empty() || ConfMan.get("music_driver") == "auto"))
+		dev = MidiDriver::getDeviceHandle(getSciVersion() <= SCI_VERSION_0_LATE ? "mac_sci_enhanced" : "mac_sci_enhanced_stereo");
 	_musicType = MidiDriver::getMusicType(dev);
 
 	if (g_sci->_features->useAltWinGMSound() && _musicType != MT_GM) {
@@ -125,13 +126,16 @@ void SciMusic::init() {
 	}
 
 	switch (_musicType) {
+	case MT_MAC_SCI_AUTHENTIC:
+	case MT_MAC_SCI_ENHANCED:
+	case MT_MAC_SCI_STEREO:
 	case MT_ADLIB:
 		// FIXME: There's no Amiga sound option, so we hook it up to AdLib
 		if (platform == Common::kPlatformMacintosh || platform == Common::kPlatformAmiga) {
 			if (getSciVersion() <= SCI_VERSION_0_LATE)
-				_pMidiDrv = MidiPlayer_AmigaMac0_create(_soundVersion, platform);
+				_pMidiDrv = MidiPlayer_AmigaMac0_create(_soundVersion, platform, _musicType);
 			else
-				_pMidiDrv = MidiPlayer_AmigaMac1_create(_soundVersion, platform);
+				_pMidiDrv = MidiPlayer_AmigaMac1_create(_soundVersion, platform, _musicType);
 		} else
 			_pMidiDrv = MidiPlayer_AdLib_create(_soundVersion);
 		break;

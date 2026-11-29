@@ -107,6 +107,7 @@
 #define GUIO_MIDIMT32        "\xc2\x8a"
 #define GUIO_MIDIGM          "\xc2\x8b"
 #define GUIO_MIDIMAC         "\xc2\x8c"
+#define GUIO_MIDIMACSCI "\xc2\x8d"
 
 // Special GUIO flags for the AdvancedDetector's caching of game specific
 // options.

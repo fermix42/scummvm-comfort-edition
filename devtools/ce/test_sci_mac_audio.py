@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Bounded native SCI0 Macintosh driver/mixer test; no reference equivalence claim."""
+"""Bounded native SCI Macintosh driver/mixer test; no reference equivalence claim."""
 import argparse
 import array
 import hashlib
@@ -17,7 +17,10 @@ def main():
     p.add_argument('--exe', type=Path, required=True)
     p.add_argument('--data', type=Path, required=True)
     p.add_argument('--root', type=Path, required=True)
-    p.add_argument('--game', choices=['hoyle1', 'hoyle2', 'sq3'], required=True)
+    p.add_argument('--game', choices=['hoyle1', 'hoyle2', 'sq3', 'castlebrain'], required=True)
+    p.add_argument('--music-driver', default='auto', choices=['auto', 'adlib',
+                   'mac_sci_authentic', 'mac_sci_enhanced', 'mac_sci_enhanced_stereo', 'mt32'])
+    p.add_argument('--extra', type=Path, help='Extra assets directory, including MT-32 ROMs when selected')
     p.add_argument('--seconds', type=int, default=8)
     a = p.parse_args()
     a.exe = a.exe.resolve(strict=True)
@@ -26,16 +29,18 @@ def main():
     if not 2 <= a.seconds <= 30:
         p.error('--seconds must be between 2 and 30')
     repo = Path(__file__).resolve().parents[2]
-    c = Client(a.exe, a.root, repo / 'dists/engine-data', capture_audio=True)
+    c = Client(a.exe, a.root, a.extra or repo / 'dists/engine-data', capture_audio=True)
     try:
         # Rejection happens before launch; the same controller remains usable.
         rejected = c.command('launch', path=str(a.data), platform='macintosh',
                              game=a.game, engine='sci', music_driver='windows', check=False)
         assert not rejected['ok'] and rejected['error'] == 'invalid_music_driver', rejected
-        c.launch(a.data, 'macintosh', game=a.game, engine='sci', music_driver='auto')
+        c.launch(a.data, 'macintosh', game=a.game, engine='sci', music_driver=a.music_driver)
         time.sleep(a.seconds)
         state = c.command('inspect')['adapter']
-        assert state['music_type'] == 5 and state['sound']['ok'], state
+        expected = {'adlib': 5, 'mac_sci_authentic': 13, 'mac_sci_enhanced': 14, 'mt32': 17,
+                    'mac_sci_enhanced_stereo': 15, 'auto': 15 if a.game == 'castlebrain' else 14}
+        assert state['music_type'] == expected[a.music_driver] and state['sound']['ok'], state
         c.close()
     except BaseException:
         c.abort()

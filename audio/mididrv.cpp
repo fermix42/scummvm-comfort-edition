@@ -60,20 +60,23 @@ static const struct {
 	uint32      type;
 	const char *guio;
 } GUIOMapping[] = {
-	{ MT_PCSPK,		GUIO_MIDIPCSPK },
-	{ MT_CMS,		GUIO_MIDICMS },
-	{ MT_PCJR,		GUIO_MIDIPCJR },
-	{ MT_ADLIB,		GUIO_MIDIADLIB },
-	{ MT_C64,		GUIO_MIDIC64 },
-	{ MT_AMIGA,	    GUIO_MIDIAMIGA },
-	{ MT_APPLEIIGS,	GUIO_MIDIAPPLEIIGS },
-	{ MT_TOWNS,		GUIO_MIDITOWNS },
-	{ MT_PC98,		GUIO_MIDIPC98 },
-	{ MT_SEGACD,	GUIO_MIDISEGACD },
-	{ MT_GM,		GUIO_MIDIGM },
-	{ MT_MT32,		GUIO_MIDIMT32 },
-	{ MT_MACINTOSH,	GUIO_MIDIMAC},
-	{ 0,			nullptr },
+	{MT_PCSPK, GUIO_MIDIPCSPK},
+	{MT_CMS, GUIO_MIDICMS},
+	{MT_PCJR, GUIO_MIDIPCJR},
+	{MT_ADLIB, GUIO_MIDIADLIB},
+	{MT_C64, GUIO_MIDIC64},
+	{MT_AMIGA, GUIO_MIDIAMIGA},
+	{MT_APPLEIIGS, GUIO_MIDIAPPLEIIGS},
+	{MT_TOWNS, GUIO_MIDITOWNS},
+	{MT_PC98, GUIO_MIDIPC98},
+	{MT_SEGACD, GUIO_MIDISEGACD},
+	{MT_GM, GUIO_MIDIGM},
+	{MT_MT32, GUIO_MIDIMT32},
+	{MT_MACINTOSH, GUIO_MIDIMAC},
+	{MT_MAC_SCI_AUTHENTIC, GUIO_MIDIMACSCI},
+	{MT_MAC_SCI_ENHANCED, GUIO_MIDIMACSCI},
+	{MT_MAC_SCI_STEREO, GUIO_MIDIMACSCI},
+	{0, nullptr},
 };
 
 Common::String MidiDriver::musicType2GUIO(uint32 musicType) {
@@ -188,6 +191,13 @@ MidiDriver::DeviceHandle MidiDriver::detectDevice(int flags) {
 
 	case MT_PC98:
 		if (flags & MDT_PC98)
+			reslt = hdl;
+		break;
+
+	case MT_MAC_SCI_AUTHENTIC:
+	case MT_MAC_SCI_ENHANCED:
+	case MT_MAC_SCI_STEREO:
+		if (flags & MDT_MAC_SCI)
 			reslt = hdl;
 		break;
 
@@ -358,6 +368,9 @@ MidiDriver::DeviceHandle MidiDriver::detectDevice(int flags) {
 		} else if (flags & MDT_SEGACD) {
 			tp = MT_SEGACD;
 			flags &= ~MDT_SEGACD;
+		} else if (flags & MDT_MAC_SCI) {
+			tp = MT_MAC_SCI_ENHANCED;
+			flags &= ~MDT_MAC_SCI;
 		} else if (flags & MDT_MACINTOSH) {
 			tp = MT_MACINTOSH;
 			flags &= ~MDT_MACINTOSH;

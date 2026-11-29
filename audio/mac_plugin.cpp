@@ -54,3 +54,40 @@ MusicDevices MacintoshMusicPlugin::getDevices() const {
 //#else
 	REGISTER_PLUGIN_STATIC(MACINTOSH, PLUGIN_TYPE_MUSIC, MacintoshMusicPlugin);
 //#endif
+
+	// These devices select SCI's existing internal mixer, not an external MIDI port.
+	template<MusicType type>
+	class SciMacMusicPlugin : public MacintoshMusicPlugin {
+	public:
+		const char *getName() const override {
+			switch (type) {
+			case MT_MAC_SCI_AUTHENTIC:
+				return _s("Macintosh (Authentic)");
+			case MT_MAC_SCI_STEREO:
+				return _s("Macintosh (Enhanced Stereo)");
+			default:
+				return _s("Macintosh (Enhanced)");
+			}
+		}
+
+		const char *getId() const override {
+			switch (type) {
+			case MT_MAC_SCI_AUTHENTIC:
+				return "mac_sci_authentic";
+			case MT_MAC_SCI_STEREO:
+				return "mac_sci_enhanced_stereo";
+			default:
+				return "mac_sci_enhanced";
+			}
+		}
+
+		MusicDevices getDevices() const override {
+			MusicDevices devices;
+			devices.push_back(MusicDevice(this, "", type));
+			return devices;
+		}
+	};
+
+	REGISTER_PLUGIN_STATIC(MAC_SCI_AUTHENTIC, PLUGIN_TYPE_MUSIC, SciMacMusicPlugin<MT_MAC_SCI_AUTHENTIC>);
+	REGISTER_PLUGIN_STATIC(MAC_SCI_ENHANCED, PLUGIN_TYPE_MUSIC, SciMacMusicPlugin<MT_MAC_SCI_ENHANCED>);
+	REGISTER_PLUGIN_STATIC(MAC_SCI_STEREO, PLUGIN_TYPE_MUSIC, SciMacMusicPlugin<MT_MAC_SCI_STEREO>);

@@ -470,9 +470,13 @@ bool prepare(StringArray &arguments) {
 			musicDriver = "null";
 		// Only deterministic in-process synthesis is available to audio tests;
 		// never open an external MIDI device from the isolated controller.
-		const bool nativeMacAuto = engine == "sci" && platform == "macintosh" &&
-								   (game == "hoyle1" || game == "hoyle2" || game == "sq3");
-		if (musicDriver != "null" && musicDriver != "adlib" && !(nativeMacAuto && musicDriver == "auto")) {
+		const bool nativeMacAudio = engine == "sci" && platform == "macintosh" &&
+									(game == "hoyle1" || game == "hoyle2" || game == "sq3" || game == "castlebrain");
+		const bool macMusicDriver = musicDriver == "auto" || musicDriver == "mac_sci_authentic" ||
+									musicDriver == "mac_sci_enhanced" || musicDriver == "mac_sci_enhanced_stereo";
+		const bool configuredMusic = nativeMacAudio && musicDriver == "configured";
+		if (musicDriver != "null" && musicDriver != "adlib" &&
+			!(nativeMacAudio && (macMusicDriver || musicDriver == "mt32")) && !configuredMusic) {
 			reply(req, error("invalid_music_driver"));
 			delete req;
 			continue;
@@ -519,6 +523,17 @@ bool prepare(StringArray &arguments) {
 				continue;
 			}
 		}
+		if (configuredMusic) {
+			ConfMan.loadConfigFile(Path(config, Path::kNativeSeparator), Path());
+			const String selected = ConfMan.hasKey("music_driver", "cli-game") ? ConfMan.get("music_driver", "cli-game") : ConfMan.get("music_driver", ConfigManager::kApplicationDomain);
+			if (!selected.empty() && selected != "auto" && selected != "null" && selected != "adlib" &&
+				selected != "mac_sci_authentic" && selected != "mac_sci_enhanced" &&
+				selected != "mac_sci_enhanced_stereo" && selected != "mt32") {
+				reply(req, error("invalid_music_driver"));
+				delete req;
+				continue;
+			}
+		}
 		arguments.push_back("--config=" + config);
 		arguments.push_back("--savepath=" + s_root + "/saves");
 		arguments.push_back("--logfile=" + s_root + "/engine.log");
@@ -534,7 +549,8 @@ bool prepare(StringArray &arguments) {
 		arguments.push_back(offscreen() ? "--gfx-mode=opengl" : "--gfx-mode=surfacesdl");
 		arguments.push_back("--no-fullscreen");
 		arguments.push_back("--no-console");
-		arguments.push_back("--music-driver=" + musicDriver);
+		if (!configuredMusic)
+			arguments.push_back("--music-driver=" + musicDriver);
 		arguments.push_back("cli-game");
 		s_pending = req;
 		s_started = g_system->getMillis();

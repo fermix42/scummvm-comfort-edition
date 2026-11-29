@@ -1307,11 +1307,20 @@ const byte MidiPlayer_Amiga1::_velocityMapSci1Ega[64] = {
 	0x39, 0x39, 0x3a, 0x3a, 0x3a, 0x3b, 0x3b, 0x3b, 0x3c, 0x3d, 0x3e, 0x3e, 0x3f, 0x3f, 0x40, 0x40
 };
 
-MidiPlayer *MidiPlayer_AmigaMac1_create(SciVersion version, Common::Platform platform) {
-	if (platform == Common::kPlatformMacintosh)
-		return new MidiPlayer_Mac1(version, g_system->getMixer(), Mixer_Mac<MidiPlayer_Mac1>::kModeHqStereo);
-	else
+MidiPlayer *MidiPlayer_AmigaMac1_create(SciVersion version, Common::Platform platform, MusicType musicType) {
+	if (platform == Common::kPlatformMacintosh) {
+		typedef Mixer_Mac<MidiPlayer_Mac1> MacMixer;
+		MacMixer::Mode mode = MacMixer::kModeHqStereo;
+		if (musicType == MT_MAC_SCI_AUTHENTIC)
+			mode = MacMixer::kModeAuthentic;
+		else if (musicType == MT_MAC_SCI_ENHANCED)
+			mode = MacMixer::kModeHq;
+		else if (musicType == MT_MAC_SCI_STEREO)
+			mode = MacMixer::kModeHqStereo;
+		return new MidiPlayer_Mac1(version, g_system->getMixer(), mode);
+	} else {
 		return new MidiPlayer_Amiga1(version, g_system->getMixer());
+	}
 }
 
 } // End of namespace Sci

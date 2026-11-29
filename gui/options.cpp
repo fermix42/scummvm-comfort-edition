@@ -1775,6 +1775,9 @@ void OptionsDialog::addAudioControls(GuiObject *boss, const Common::String &pref
 		MusicDevices i = m->get<MusicPluginObject>().getDevices();
 		for (auto &d : i) {
 			Common::String deviceGuiOption = MidiDriver::musicType2GUIO(d.getMusicType());
+			if (deviceGuiOption == GUIO_MIDIMACSCI &&
+				(_domain == Common::ConfigManager::kApplicationDomain || !_guioptions.contains(GUIO_MIDIMACSCI)))
+				continue;
 
 			if ((_domain == Common::ConfigManager::kApplicationDomain && d.getMusicType() != MT_TOWNS  // global dialog - skip useless FM-Towns, C64, Amiga, AppleIIGS, Macintosh and SegaCD options there
 				 && d.getMusicType() != MT_C64 && d.getMusicType() != MT_AMIGA && d.getMusicType() != MT_APPLEIIGS && d.getMusicType() != MT_PC98 && d.getMusicType() != MT_MACINTOSH && d.getMusicType() != MT_SEGACD)
