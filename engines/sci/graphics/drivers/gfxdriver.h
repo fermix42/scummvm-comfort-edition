@@ -50,6 +50,7 @@ public:
 	virtual void copyRectToScreen(const byte *src, int srcX, int srcY, int pitch, int destX, int destY, int w, int h, const PaletteMod *palMods, const byte *palModMapping) = 0;
 	virtual void replaceCursor(const void *cursor, uint w, uint h, int hotspotX, int hotspotY, uint32 keycolor) = 0;
 	virtual void replaceMacCursor(const Graphics::Cursor *cursor) = 0;
+	virtual byte convertMacSci0HiresPixel(byte color, int x, int y) const { return color; }
 	virtual Common::Point getMousePos() const;
 	virtual void setMousePos(const Common::Point &pos) const;
 	virtual void setShakePos(int shakeXOffset, int shakeYOffset) const;

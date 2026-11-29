@@ -21,11 +21,14 @@
 
 
 #include "common/system.h"
+#include "common/macresman.h"
+#include "common/array.h"
 #include "engines/util.h"
 #include "graphics/cursorman.h"
 #include "graphics/paletteman.h"
 #include "sci/graphics/drivers/gfxdriver_intern.h"
 #include "sci/resource/resource.h"
+#include "sci/graphics/macmono.h"
 
 namespace Sci {
 
@@ -269,6 +272,70 @@ void GfxDefaultDriver::generateOutput(byte *dst, const byte *src, int pitch, int
 		_colorConvMod(dst, src, pitch, w, h, _currentPalette, _internalPalette, _format, palMods, palModMapping);
 	else
 		_colorConv(dst, src, pitch, w, h, _internalPalette);
+}
+
+class MacSci0MonoDriver : public GfxDefaultDriver {
+public:
+	MacSci0MonoDriver() : GfxDefaultDriver(480, 300, true, false), _output(480 * 300) {
+		Common::MacResManager executable;
+		if (!executable.open(g_sci->getResMan()->getMacExecutableName()))
+			error("Macintosh monochrome mode requires the game's executable resource fork");
+		Common::SeekableReadStream *data = executable.getResource(MKTAG('C', 'O', 'D', 'E'), 256);
+		if (!data || data->size() < 256 || data->size() > 1024 * 1024) {
+			delete data;
+			error("Macintosh monochrome patterns are unavailable");
+		}
+		Common::Array<byte> bytes(data->size());
+		const uint32 count = data->read(bytes.data(), bytes.size());
+		delete data;
+		const int offset = count == bytes.size() ? findMacSci0Patterns(bytes.data(), bytes.size()) : -1;
+		if (offset < 0)
+			error("Macintosh monochrome pattern resource is unsupported");
+		for (uint i = 0; i < ARRAYSIZE(_patterns); ++i)
+			_patterns[i] = (bytes[offset + 2 * i] << 8) | bytes[offset + 2 * i + 1];
+		_numColors = 2;
+	}
+	bool initScreen(const Graphics::PixelFormat *format) override {
+		if (!GfxDefaultDriver::initScreen(format))
+			return false;
+		setPalette(nullptr, 0, 0, false, nullptr, nullptr);
+		return true;
+	}
+	void setPalette(const byte *, uint, uint, bool, const PaletteMod *, const byte *) override {
+		static const byte palette[] = { 0, 0, 0, 255, 255, 255 };
+		g_system->getPaletteManager()->setPalette(palette, 0, 2);
+		CursorMan.replaceCursorPalette(palette, 0, 2);
+	}
+	void copyRectToScreen(const byte *src, int srcX, int srcY, int pitch, int destX, int destY, int w, int h, const PaletteMod *, const byte *) override {
+		assert(destX >= 0 && destY >= 0 && w >= 0 && h >= 0 && destX + w <= 480 && destY + h <= 300);
+		src += srcY * pitch + srcX;
+		for (int y = 0; y < h; ++y)
+			for (int x = 0; x < w; ++x)
+				_output[y * w + x] = macSci0MonoPixel(_patterns, src[y * pitch + x], destX + x, destY + y);
+		g_system->copyRectToScreen(_output.data(), w, destX, destY, w, h);
+	}
+	void replaceCursor(const void *cursor, uint w, uint h, int hotspotX, int hotspotY, uint32 keycolor) override {
+		Common::Array<byte> pixels(w * h);
+		const byte *src = static_cast<const byte *>(cursor);
+		for (uint i = 0; i < pixels.size(); ++i)
+			pixels[i] = src[i] == keycolor ? 255 : macSci0MonoPixel(_patterns, src[i], i % w, i / w);
+		CursorMan.replaceCursor(pixels.data(), w, h, hotspotX, hotspotY, 255);
+	}
+	byte convertMacSci0HiresPixel(byte color, int x, int y) const override {
+		return macSci0MonoCelPixel(_patterns, color, x, y);
+	}
+private:
+	uint16 _patterns[128];
+	Common::Array<byte> _output;
+};
+
+bool MacSci0MonoDriver_validateMode(Common::Platform platform) {
+	const SciGameId game = g_sci->getGameId();
+	return platform == Common::kPlatformMacintosh && (game == GID_HOYLE1 || game == GID_HOYLE2 || game == GID_SQ3);
+}
+
+GfxDriver *MacSci0MonoDriver_create(int, ...) {
+	return new MacSci0MonoDriver();
 }
 
 GfxDriver *GfxDefaultDriver_create(int rgbRendering, ...) {
