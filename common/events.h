@@ -71,7 +71,7 @@ enum EventType {
 	EVENT_SCREEN_CHANGED = 11,
 
 	/** The input devices have changed, input-related configuration must be reapplied. */
-	EVENT_INPUT_CHANGED  = 35,
+	EVENT_INPUT_CHANGED = 35,
 
 	/**
 	 * The backend requests the AGI engine's predictive dialog to be shown.
@@ -84,12 +84,12 @@ enum EventType {
 	EVENT_PREDICTIVE_DIALOG = 12,
 
 	EVENT_CUSTOM_BACKEND_ACTION_START = 18,
-	EVENT_CUSTOM_BACKEND_ACTION_END   = 19,
-	EVENT_CUSTOM_BACKEND_ACTION_AXIS  = 34,
-	EVENT_CUSTOM_ENGINE_ACTION_START  = 20,
-	EVENT_CUSTOM_ENGINE_ACTION_END    = 21,
+	EVENT_CUSTOM_BACKEND_ACTION_END = 19,
+	EVENT_CUSTOM_BACKEND_ACTION_AXIS = 34,
+	EVENT_CUSTOM_ENGINE_ACTION_START = 20,
+	EVENT_CUSTOM_ENGINE_ACTION_END = 21,
 	/** Remappable engine axis action; magnitude is in Event::joystick.position. */
-	EVENT_CUSTOM_ENGINE_ACTION_AXIS   = 40,
+	EVENT_CUSTOM_ENGINE_ACTION_AXIS = 40,
 
 	EVENT_VIRTUAL_KEYBOARD = 22,
 
@@ -129,7 +129,7 @@ enum EventType {
 
 	/**
 	 * We reserve some event ids for custom events.
-	 * 
+	 *
 	 * This is used for example by Asylum and Bagel engines.
 	 * Your custom event ids must be in this range.
 	 * This also prevents compiler from using a too short datatype
