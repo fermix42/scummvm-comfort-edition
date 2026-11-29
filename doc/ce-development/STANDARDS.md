@@ -128,8 +128,9 @@ object configurations. Generated engine and detector projects must pass
 Upstream `test/audio/rate.h` and `test/system/null_osystem.{cpp,h}` inherit the
 repository GPL without individual notices. The checker recognizes these exact
 inherited paths and still rejects removal of any explicit notice. Preserve vendor
-licenses and Gooka's import manifest. Generated SCI data needs provenance review
-rather than invented attribution.
+licenses and Gooka's import manifest. The existing TTE-generated SCI tables have
+verified project provenance; future generated imports still require source and
+license review rather than invented attribution.
 
 The clean-environment script supports `-AnalyzeSnatcher` for MSVC analysis with
 actual Release settings. The workspace wrapper accepts `-VerificationWorktree`

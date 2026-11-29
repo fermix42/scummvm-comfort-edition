@@ -13,13 +13,13 @@ The initial upstream-release delta inventory remains the scope reference.
 | Snatcher architecture and naming review | Complete with reviewed boundaries | All 199 non-vendored C/C++ files inventoried; standalone core retained, host ownership migrated |
 | Nox review | Complete with legacy boundary | Native production uses Common; historical reference-host interfaces preserved |
 | Common/backend/GUI review | Complete for this pass | Portable storage, shared save policy and existing Common interfaces retained |
-| Macintosh SCI review | Complete except generated-data provenance | Two helper headers now declare their own dependencies |
+| Macintosh SCI review | Complete with reviewed boundaries | Helper dependencies declared; generated-table provenance traced to the TTE project |
 | Atari ST SCI and remaining CE integration review | Complete for this pass | Review shared SCI/platform paths; do not conflate AGI reconstruction or claim interpreter qualification |
 | Gooka and vendor integration boundaries | Reviewed and preserved | Gooka manifest verified; no import or vendor source changed |
 | Concurrent Mohawk development | Excluded from cleanup | Existing edits retained; owning task must run changed-code checks when committing |
 | Automated enforcement | Operational locally | Six checker tests, generated Windows policy checks and source/commit gates pass |
 | Translation-unit analysis | Completed | Full MSVC analyzer rebuild with actual Release settings; findings dispositioned |
-| Generated SCI content rights | Owner confirmation required | Two imported tables lack a tracked generator/content-rights record |
+| Generated SCI table provenance | Resolved | Headers match the GPL TTE release source, apart from indentation; project notices added |
 | Hosted CI and public tracking issue | Authorization pending | No push, hosted run or issue-creation retry performed |
 
 Completion here means a systematic engineering review with scoped, justified
@@ -72,9 +72,11 @@ See [STANDARDS.md](STANDARDS.md) for the permanent dependency boundaries.
   notices. Their exact-path exception cannot authorize removal of an explicit
   notice. CxxTest suite inputs follow established generator conventions.
 - SCI `recorded_mouth_profiles.h` and `galaxy_data.h` entered in import 790655ad631.
-  Import lineage is established, but a tracked generator/rights record for all
-  underlying content was not located. Keep both unchanged; do not invent GPL
-  notices or authorship. Owner provenance confirmation remains required.
+  Further tracing confirms both match the SQ5 Trash Talkin Edition 0.2.12 GPL
+  release source patch, apart from indentation. The project-generated Voice Studio
+  data/settings provenance is resolved. Project SPDX notices were added without
+  changing table contents or inventing individual authorship. The earlier open
+  item resulted from stopping the trace at the CE import.
 
 Detailed source inventories, diagnostic dispositions, provenance evidence and
 validation receipts are retained privately. Public updates must be independent,
@@ -98,14 +100,16 @@ concise development summaries under the standing publication policy.
   evidence, not full campaign or original-interpreter qualification.
 - Isolated qualification contains committed source only, without the unrelated
   Mohawk edits. Existing acceptance installations were preserved.
+- The subsequent generated-header changes add license comments only. Existing
+  isolated build/runtime evidence remains applicable; no fresh gameplay pass is
+  claimed for these comment-only changes.
 - Hosted CI has not run. It needs an authorized push; the previous issue creation
   was rejected by automatic approval review and was not retried.
 
 ## Remaining blockers
 
-1. Obtain owner provenance/content-rights records for the two SCI generated tables.
-2. Authorize a reviewed source push and observe hosted CI.
-3. Approve the prepared concise GitHub project-management issue before publication.
+1. Authorize a reviewed source push and observe hosted CI.
+2. Approve the prepared concise GitHub project-management issue before publication.
 
 All independent local implementation, source review and verification in this
 engineering pass is complete. Keep these external requirements open until the
