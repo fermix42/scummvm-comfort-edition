@@ -84,9 +84,11 @@ python -B devtools/ce/check_standards.py --message-file COMMIT_MESSAGE_FILE
 ```
 
 Use clang-format 18.1.8 (CI uses clang-format-18). The checker formats changed
-line ranges, compares proposed replacements, checks whitespace and license headers
+line ranges with `--sort-includes=false`, compares proposed replacements, checks whitespace and license headers
 and flags selected portability hazards on added C++ lines. It never edits files.
-Naming and semantic portability remain mandatory review checks. Full-tree audit
+Include order remains a review requirement: automatic sorting can violate existing
+header dependencies and forbidden-symbol boundaries. Naming and semantic portability
+remain mandatory review checks. Full-tree audit
 is separate from the new-change gate; inherited debt is not silently waived for
 new additions. Generated/vendor files need explicit review rather than mass edits.
 

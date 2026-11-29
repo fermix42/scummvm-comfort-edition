@@ -73,7 +73,7 @@ def source_errors(path, before, after, formatter):
             if hazard.search(lines[index]) and path.parts[0] == 'engines':
                 errors.append(f'{index + 1}: use project portability abstractions')
     if formatter:
-        command = [formatter, '--style=file', '--output-replacements-xml',
+        command = [formatter, '--style=file', '--sort-includes=false', '--output-replacements-xml',
                    '--assume-filename=' + str(ROOT / path)]
         command.extend(f'--lines={first}:{last}' for first, last in ranges)
         result = subprocess.run(command, input=after, text=True, encoding='utf-8', capture_output=True,
