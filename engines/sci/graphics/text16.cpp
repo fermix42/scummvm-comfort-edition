@@ -32,6 +32,7 @@
 #include "sci/graphics/cache.h"
 #include "sci/graphics/coordadjuster.h"
 #include "sci/graphics/macfont.h"
+#include "sci/graphics/macgui.h"
 #include "sci/graphics/ports.h"
 #include "sci/graphics/paint16.h"
 #include "sci/graphics/scifont.h"
@@ -857,7 +858,8 @@ void GfxText16::macTextSize(const Common::String &text, GuiResourceId sciFontId,
 	}
 
 	// Always use the small font for calculating text size
-	const Graphics::Font *font = _macFontManager->getSmallFont(sciFontId);
+	const bool earlyMac = getMacSci0Gui() != nullptr;
+	const Graphics::Font *font = earlyMac ? _macFontManager->getLargeFont(sciFontId) : _macFontManager->getSmallFont(sciFontId);
 
 	// If maxWidth is negative then return the size of all characters on the same line
 	if (maxWidth < 0) {
@@ -866,11 +868,17 @@ void GfxText16::macTextSize(const Common::String &text, GuiResourceId sciFontId,
 			*textWidth += font->getCharWidth(text[i]);
 		}
 		*textHeight = font->getFontAscent();
+		if (earlyMac) {
+			*textWidth = (*textWidth * 2 + 2) / 3;
+			*textHeight = (*textHeight * 2 + 2) / 3;
+		}
 		return;
 	}
 
 	// Default max width is 193, otherwise increment the specified max
 	maxWidth = (maxWidth == 0) ? 193 : (maxWidth + 1);
+	if (earlyMac)
+		maxWidth = maxWidth * 3 / 2;
 
 	// Build lists of lines and widths and calculate the largest line width.
 	// The Mac interpreter did this by creating a hidden TEdit, settings its width
@@ -922,6 +930,10 @@ void GfxText16::macTextSize(const Common::String &text, GuiResourceId sciFontId,
 	// Mac TEdit height is the sum of font height and leading, which is space between lines.
 	// Leading can be zero for fonts that have spacing embedded in their glyphs.
 	*textHeight = lineCount * (font->getFontHeight() + font->getFontLeading());
+	if (earlyMac) {
+		*textWidth = (*textWidth * 2 + 2) / 3;
+		*textHeight = (*textHeight * 2 + 2) / 3;
+	}
 
 	if (_macFontManager->usesSystemFonts() &&
 		_screen->getUpscaledHires() == GFX_SCREEN_UPSCALED_640x400) {
@@ -936,6 +948,11 @@ void GfxText16::macTextSize(const Common::String &text, GuiResourceId sciFontId,
 // RTextBoxMac just created a TEdit with a transparent background, set its
 // properties, and then had Mac render it on the window.
 void GfxText16::macDraw(const Common::String &text, Common::Rect rect, TextAlignment alignment, GuiResourceId sciFontId, GuiResourceId origSciFontId, int16 color) {
+	if (CETestCLI::active() && !text.empty()) {
+		if (_testCLIText.size() == 32)
+			_testCLIText.remove_at(0);
+		_testCLIText.push_back(text.substr(0, 1024));
+	}
 	if (sciFontId == -1) {
 		sciFontId = origSciFontId;
 	}
@@ -943,7 +960,8 @@ void GfxText16::macDraw(const Common::String &text, Common::Rect rect, TextAlign
 	// Use the large font in hires mode, otherwise use the small font
 	const Graphics::Font *font;
 	uint16 scale;
-	if (_screen->getUpscaledHires() == GFX_SCREEN_UPSCALED_640x400) {
+	const bool earlyMac = getMacSci0Gui() != nullptr;
+	if (_screen->getUpscaledHires() == GFX_SCREEN_UPSCALED_640x400 || earlyMac) {
 		font = _macFontManager->getLargeFont(sciFontId);
 		scale = 2;
 	} else {
@@ -954,15 +972,41 @@ void GfxText16::macDraw(const Common::String &text, Common::Rect rect, TextAlign
 	if (color == -1) {
 		color = _ports->_curPort->penClr;
 	}
+	if (earlyMac && color == 255)
+		color = _screen->getColorWhite();
+	if (earlyMac) {
+		// The early Macintosh content area is 150% of script coordinates.
+		rect.left = rect.left * 3 / 2;
+		rect.top = rect.top * 3 / 2;
+		rect.right = rect.right * 3 / 2;
+		rect.bottom = rect.bottom * 3 / 2;
+		scale = 1;
+	}
 
 	rect.left *= scale;
 	rect.top *= scale;
 	rect.right *= scale;
 	rect.bottom *= scale;
+	if (earlyMac) {
+		// Some script dialogs have fixed-size text controls. Keep their native
+		// fonts, but use the smaller system face when the medium face would
+		// wrap beyond the allotted control instead of painting over buttons.
+		int lines = 0;
+		for (uint i = 0; i < text.size();) {
+			int16 width = 0;
+			const int count = macGetLongest(text, i, font, rect.width(), &width);
+			if (count <= 0) break;
+			i += count;
+			++lines;
+		}
+		const int height = lines ? (lines - 1) * (font->getFontHeight() + font->getFontLeading()) + font->getFontAscent() : 0;
+		if (height > rect.height())
+			font = _macFontManager->getSmallFont(sciFontId);
+	}
 
 	// Draw each line of text
 	int16 maxWidth = rect.width();
-	int16 y = (_ports->_curPort->top * scale) + rect.top;
+	int16 y = (earlyMac ? _ports->_curPort->top * 3 / 2 : _ports->_curPort->top * scale) + rect.top;
 	for (uint i = 0; i < text.size(); ++i) {
 		int16 lineWidth;
 		int16 lineCharCount = macGetLongest(text, i, font, maxWidth, &lineWidth);
@@ -978,7 +1022,7 @@ void GfxText16::macDraw(const Common::String &text, Common::Rect rect, TextAlign
 		}
 
 		// Draw each character in the line
-		int16 x = (_ports->_curPort->left * scale) + rect.left + offset;
+		int16 x = (earlyMac ? _ports->_curPort->left * 3 / 2 : _ports->_curPort->left * scale) + rect.left + offset;
 		for (int16 j = 0; j < lineCharCount; ++j) {
 			char ch = text[i + j];
 			_screen->putMacChar(font, x, y, ch, color);

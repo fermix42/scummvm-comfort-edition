@@ -84,6 +84,7 @@ public:
 
 	void reset();
 	const GuiMenuItemList &getTestCLIItems() const { return _itemList; }
+	const GuiMenuList &getMenus() const { return _list; }
 	const Common::String &getTestCLIStatus() const { return _testCLIStatus; }
 	void kernelAddEntry(const Common::String &title, Common::String content, reg_t contentVmPtr);
 	void kernelSetAttribute(uint16 menuId, uint16 itemId, uint16 attributeId, reg_t value);

@@ -37,6 +37,7 @@
 #include "sci/graphics/text16.h"
 #include "sci/graphics/screen.h"
 #include "sci/graphics/menu.h"
+#include "sci/graphics/macgui.h"
 
 namespace Sci {
 
@@ -277,6 +278,8 @@ void GfxMenu::kernelAddEntry(const Common::String &title, Common::String content
 
 		_itemList.push_back(itemEntry);
 	} while (curPos < contentSize);
+	if (getMacSci0Gui())
+		getMacSci0Gui()->syncMenus(*this);
 }
 
 GuiMenuItemEntry *GfxMenu::findItem(uint16 menuId, uint16 itemId) {
@@ -330,6 +333,8 @@ void GfxMenu::kernelSetAttribute(uint16 menuId, uint16 itemId, uint16 attributeI
 		// Happens when loading a game in LSL3 - attribute 1A
 		warning("setAttribute() called with unsupported attributeId %X", attributeId);
 	}
+	if (getMacSci0Gui())
+		getMacSci0Gui()->syncMenus(*this);
 }
 
 reg_t GfxMenu::kernelGetAttribute(uint16 menuId, uint16 itemId, uint16 attributeId) {
@@ -424,6 +429,16 @@ void GfxMenu::calculateMenuAndItemWidth() {
 }
 
 reg_t GfxMenu::kernelSelect(reg_t eventObject, bool pauseSound) {
+	if (getMacSci0Gui()) {
+		const uint16 command = getMacSci0Gui()->takeCommand();
+		if (command) {
+			GuiMenuItemEntry *item = findItem(command >> 8, command & 0xff);
+			if (item && item->enabled) {
+				writeSelector(_segMan, eventObject, SELECTOR(claimed), make_reg(0, 1));
+				return make_reg(0, command);
+			}
+		}
+	}
 	int16 eventType = readSelectorValue(_segMan, eventObject, SELECTOR(type));
 	int16 keyPress, keyModifier;
 	GuiMenuItemList::iterator itemIterator = _itemList.begin();
@@ -1022,6 +1037,8 @@ GuiMenuItemEntry *GfxMenu::interactiveWithMouse() {
 }
 
 void GfxMenu::kernelDrawStatus(const char *text, int16 colorPen, int16 colorBack) {
+	if (getMacSci0Gui())
+		getMacSci0Gui()->setStatus(text);
 	if (CETestCLI::active())
 		_testCLIStatus = Common::String(text, MIN<uint>(strlen(text), 512));
 	Port *oldPort = _ports->setPort(_ports->_menuPort);
@@ -1049,6 +1066,10 @@ void GfxMenu::kernelDrawStatus(const char *text, int16 colorPen, int16 colorBack
 }
 
 void GfxMenu::kernelDrawMenuBar(bool clear) {
+	if (getMacSci0Gui()) {
+		getMacSci0Gui()->syncMenus(*this);
+		return;
+	}
 	if (!clear) {
 		Port *oldPort = _ports->setPort(_ports->_menuPort);
 		calculateMenuWidth();

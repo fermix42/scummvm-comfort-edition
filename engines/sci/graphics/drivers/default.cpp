@@ -29,11 +29,12 @@
 #include "sci/graphics/drivers/gfxdriver_intern.h"
 #include "sci/resource/resource.h"
 #include "sci/graphics/macmono.h"
+#include "sci/graphics/macgui.h"
 
 namespace Sci {
 
 GfxDefaultDriver::GfxDefaultDriver(uint16 screenWidth, uint16 screenHeight, bool isSCI0, bool rgbRendering) : GfxDriver(screenWidth, screenHeight, 0), _cursorUsesScreenPalette(true),  _colorConv(nullptr), _colorConvMod(nullptr),
-	_srcPixelSize(1), _requestRGBMode(rgbRendering), _compositeBuffer(nullptr), _currentBitmap(nullptr), _internalPalette(nullptr), _currentPalette(nullptr), _virtualW(screenWidth), _virtualH(screenHeight), _alwaysCreateBmpBuffer(!isSCI0) {
+	_srcPixelSize(1), _requestRGBMode(rgbRendering), _compositeBuffer(nullptr), _currentBitmap(nullptr), _internalPalette(nullptr), _currentPalette(nullptr), _virtualW(screenWidth), _virtualH(screenHeight), _alwaysCreateBmpBuffer(!isSCI0), _macGui(nullptr) {
 	switch (g_sci->getResMan()->getViewType()) {
 	case kViewEga:
 		_numColors = 16;	// QFG PC-98 with 8 colors also reports 16 here
@@ -57,6 +58,7 @@ GfxDefaultDriver::GfxDefaultDriver(uint16 screenWidth, uint16 screenHeight, bool
 }
 
 GfxDefaultDriver::~GfxDefaultDriver() {
+	delete _macGui;
 	delete[] _compositeBuffer;
 	delete[] _currentBitmap;
 	delete[] _internalPalette;
@@ -102,15 +104,26 @@ template <typename T> void colorConvertMod(byte *dst, const byte *src, int pitch
 
 bool GfxDefaultDriver::initScreen(const Graphics::PixelFormat *srcRGBFormat) {
 	Graphics::PixelFormat format8bt(Graphics::PixelFormat::createFormatCLUT8());
+	const bool macApplication = _screenW == 480 && _screenH == 300 && MacSci0Gui::applies();
+	const int outputW = macApplication ? MacSci0Gui::kWidth : _screenW;
+	const int outputH = macApplication ? MacSci0Gui::kHeight : _screenH;
 
 	if (srcRGBFormat && !srcRGBFormat->isCLUT8()) {
 		// Also try CLUT8 as a fallback to prevent error dialogs
 		Common::List<Graphics::PixelFormat> formatList;
 		formatList.push_back(*srcRGBFormat);
 		formatList.push_back(format8bt);
-		initGraphics(_screenW, _screenH, formatList);
+		initGraphics(outputW, outputH, formatList);
+	} else if (macApplication && _numColors != 2) {
+		// Shared MacGUI uses zero for transparent RGB border/menu pixels.
+		// An alpha channel keeps opaque black distinct from that key, while
+		// keeping chrome independent of optional undithered game colors.
+		Common::List<Graphics::PixelFormat> formats;
+		formats.push_back(Graphics::PixelFormat::createFormatRGBA32());
+		formats.push_back(format8bt);
+		initGraphics(outputW, outputH, formats);
 	} else {
-		initGraphics(_screenW, _screenH, srcRGBFormat ? srcRGBFormat : (_requestRGBMode ? nullptr : &format8bt));
+		initGraphics(outputW, outputH, srcRGBFormat ? srcRGBFormat : (_requestRGBMode ? nullptr : &format8bt));
 	}
 
 	Graphics::PixelFormat format = g_system->getScreenFormat();
@@ -174,6 +187,10 @@ bool GfxDefaultDriver::initScreen(const Graphics::PixelFormat *srcRGBFormat) {
 	_colorConvMod = colorConvModProcs[_pixelSize >> 1];
 
 	_ready = true;
+	if (macApplication) {
+		delete _macGui;
+		_macGui = new MacSci0Gui(_format, _numColors == 2);
+	}
 
 	return true;
 }
@@ -189,6 +206,8 @@ void GfxDefaultDriver::setPalette(const byte *colors, uint start, uint num, bool
 	} else {
 		g_system->getPaletteManager()->setPalette(colors, start, num);
 	}
+	if (_macGui)
+		_macGui->setPalette(colors, start, num);
 }
 
 void GfxDefaultDriver::copyRectToScreen(const byte *src, int srcX, int srcY, int pitch, int destX, int destY, int w, int h, const PaletteMod *palMods, const byte *palModMapping) {
@@ -205,7 +224,28 @@ void GfxDefaultDriver::copyRectToScreen(const byte *src, int srcX, int srcY, int
 		pitch = w * _pixelSize;
 	}
 
-	g_system->copyRectToScreen(src, pitch, destX, destY, w, h);
+	if (_macGui)
+		_macGui->copyRect(src, pitch, destX, destY, w, h);
+	else
+		g_system->copyRectToScreen(src, pitch, destX, destY, w, h);
+}
+
+Common::Point GfxDefaultDriver::getMousePos() const {
+	const Common::Point pos = GfxDriver::getMousePos();
+	return _macGui ? _macGui->mouseToContent(pos) : pos;
+}
+
+void GfxDefaultDriver::setMousePos(const Common::Point &pos) const {
+	GfxDriver::setMousePos(_macGui ? pos + _macGui->contentOrigin() : pos);
+}
+
+void GfxDefaultDriver::clearRect(const Common::Rect &r) const {
+	if (!_macGui) {
+		GfxDriver::clearRect(r);
+		return;
+	}
+	Common::Array<byte> black(r.width() * r.height() * _pixelSize, 0);
+	_macGui->copyRect(black.data(), r.width() * _pixelSize, r.left, r.top, r.width(), r.height());
 }
 
 void GfxDefaultDriver::replaceCursor(const void *cursor, uint w, uint h, int hotspotX, int hotspotY, uint32 keycolor) {
@@ -305,6 +345,8 @@ public:
 		static const byte palette[] = { 0, 0, 0, 255, 255, 255 };
 		g_system->getPaletteManager()->setPalette(palette, 0, 2);
 		CursorMan.replaceCursorPalette(palette, 0, 2);
+		if (_macGui)
+			_macGui->setPalette(palette, 0, 2);
 	}
 	void copyRectToScreen(const byte *src, int srcX, int srcY, int pitch, int destX, int destY, int w, int h, const PaletteMod *, const byte *) override {
 		assert(destX >= 0 && destY >= 0 && w >= 0 && h >= 0 && destX + w <= 480 && destY + h <= 300);
@@ -312,7 +354,10 @@ public:
 		for (int y = 0; y < h; ++y)
 			for (int x = 0; x < w; ++x)
 				_output[y * w + x] = macSci0MonoPixel(_patterns, src[y * pitch + x], destX + x, destY + y);
-		g_system->copyRectToScreen(_output.data(), w, destX, destY, w, h);
+		if (_macGui)
+			_macGui->copyRect(_output.data(), w, destX, destY, w, h);
+		else
+			g_system->copyRectToScreen(_output.data(), w, destX, destY, w, h);
 	}
 	void replaceCursor(const void *cursor, uint w, uint h, int hotspotX, int hotspotY, uint32 keycolor) override {
 		Common::Array<byte> pixels(w * h);

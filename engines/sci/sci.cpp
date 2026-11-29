@@ -59,6 +59,7 @@
 #include "sci/graphics/macfont.h"
 #include "sci/graphics/maciconbar.h"
 #include "sci/graphics/menu.h"
+#include "sci/graphics/macgui.h"
 #include "sci/graphics/paint16.h"
 #include "sci/graphics/paint32.h"
 #include "sci/graphics/picture.h"
@@ -112,6 +113,8 @@ Common::JSONValue *SciEngine::testCLIState() {
 	state["display_width"] = new JSONValue((long long)_gfxScreen->getDisplayWidth());
 	state["color_count"] = new JSONValue((long long)_gfxScreen->gfxDriver()->numColors());
 	state["display_height"] = new JSONValue((long long)_gfxScreen->getDisplayHeight());
+	if (getMacSci0Gui())
+		state["mac_application"] = getMacSci0Gui()->testCLIState();
 	if (_gfxScreen->getUpscaledHires() == GFX_SCREEN_UPSCALED_480x300) {
 		uint32 mismatches = 0;
 		// Exercise script queries against the independently mapped physical
@@ -731,6 +734,8 @@ void SciEngine::initGraphics() {
 		_gfxMenu = new GfxMenu(_eventMan, _gamestate->_segMan, _gfxPorts, _gfxPaint16, _gfxText16, _gfxScreen, _gfxCursor);
 
 		_gfxMenu->reset();
+		if (getMacSci0Gui())
+			getMacSci0Gui()->clearDialogs();
 
 		_gfxPorts->init(_features->usesOldGfxFunctions(), _gfxPaint16, _gfxText16);
 		_gfxPaint16->init(_gfxAnimate, _gfxText16);
@@ -809,6 +814,8 @@ void SciEngine::runGame() {
 			_gamestate->_throttleLastTime = 0;
 			if (_gfxMenu)
 				_gfxMenu->reset();
+				if (getMacSci0Gui())
+					getMacSci0Gui()->clearDialogs();
 			_gamestate->abortScriptProcessing = kAbortNone;
 			_guestAdditions->reset();
 		} else if (_gamestate->abortScriptProcessing == kAbortLoadGame) {
@@ -1167,6 +1174,15 @@ void SciEngine::loadMacFonts() {
 	// Mac font support was added after these games were supported, so it's
 	// important to not require that fonts be present.
 	switch (getGameId()) {
+	case GID_HOYLE1:
+	case GID_HOYLE2:
+	case GID_SQ3:
+		_gfxMacFontManager = new GfxMacFontManager(nullptr, true);
+		if (!_gfxMacFontManager->hasFonts()) {
+			delete _gfxMacFontManager;
+			_gfxMacFontManager = nullptr;
+		}
+		break;
 	case GID_CASTLEBRAIN:
 	case GID_FREDDYPHARKAS:
 	// case GID_KQ5: // not supported yet

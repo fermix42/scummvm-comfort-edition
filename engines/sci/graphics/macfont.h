@@ -77,7 +77,7 @@ namespace Sci {
  */
 class GfxMacFontManager {
 public:
-	GfxMacFontManager(Common::MacResManager *macExecutable = nullptr);
+	GfxMacFontManager(Common::MacResManager *macExecutable = nullptr, bool earlyMac = false);
 	~GfxMacFontManager();
 
 	bool hasFonts();
@@ -87,6 +87,7 @@ public:
 
 private:
 	bool initFromFontTable(Common::MacResManager *macExecutable);
+	void ensureEarlyFont(GuiResourceId sciFontId);
 	const Graphics::Font *getMacFont(int macFontId, int size);
 
 	struct MacFontItem {
@@ -95,6 +96,8 @@ private:
 	};
 
 	bool _usesSystemFonts;
+	bool _earlyMac;
+	Common::Array<Graphics::Font *> _resourceFonts;
 	Graphics::MacFontManager *_macFontManager;
 	Common::HashMap<GuiResourceId, MacFontItem *> _macFonts;
 	MacFontItem *_defaultFont;

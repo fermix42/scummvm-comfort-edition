@@ -1,6 +1,7 @@
 MODULE := engines/sci
 
 MODULE_OBJS := \
+	graphics/macgui.o \
 	console.o \
 	detection_internal.o \
 	dialogs.o \

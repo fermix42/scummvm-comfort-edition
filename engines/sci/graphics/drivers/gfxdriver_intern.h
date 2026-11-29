@@ -30,6 +30,10 @@ namespace Sci {
 
 class GfxDefaultDriver : public GfxDriver {
 public:
+	MacSci0Gui *macGui() const override { return _macGui; }
+	Common::Point getMousePos() const override;
+	void setMousePos(const Common::Point &pos) const override;
+	void clearRect(const Common::Rect &r) const override;
 	GfxDefaultDriver(uint16 screenWidth, uint16 screenHeight, bool isSCI0, bool rgbRendering);
 	~GfxDefaultDriver() override;
 	bool initScreen(const Graphics::PixelFormat *srcRGBFormat) override; // srcRGBFormat: expect incoming data to have the specified rgb pixel format (used for Mac hicolor videos)
@@ -44,6 +48,7 @@ public:
 	bool supportsHiResGraphics() const override { return false; }
 	bool driverBasedTextRendering() const override { return false; }
 protected:
+	MacSci0Gui *_macGui;
 	void updatePalette(const byte *colors, uint start, uint num);
 	byte *_compositeBuffer;
 	byte *_currentBitmap;
