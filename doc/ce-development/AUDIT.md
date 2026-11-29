@@ -1,139 +1,112 @@
-# Engineering audit status
+# CE engineering compliance ledger
 
-Initial audit: November 29, 2026. This is an open cleanup ledger, not a claim
-that the fork is fully compliant.
+Updated November 29, 2026. Continuation baseline: f54d30daf91. The accepted
+formatting, permanent instructions and contributor-policy foundation was reused;
+no second formatting sweep or repository-wide preliminary audit was performed.
+The initial upstream-release delta inventory remains the scope reference.
 
-The reproducible source-delta inventory uses upstream v2026.4.0 and committed
-CE HEAD ae50611184b. It covers 1,105 changed C/C++ files. A delta from an
-upstream tag can contain subsequent upstream imports; findings must be checked
-against history before attributing them to CE. Local unfinished changes are
-excluded. Run `devtools/ce/audit_standards.py --help` to reproduce the inventory.
+## Work package status
 
-| Area | Files scanned | Files with automated findings | Status |
-| --- | ---: | ---: | --- |
-| Snatcher | 245 | 198 | All 199 non-vendored files formatted; architecture exceptions below |
-| Nox | 383 | 383 | All 383 files formatted; legacy interfaces retained |
-| Common/backend/GUI infrastructure | 73 | 36 | 30 files cleaned in changed ranges, plus mouse bounds |
-| SCI | 66 | 44 | 38 changed-range cleanups; generated data exceptions below |
-| Remaining deltas | 338 | 252 | 93 changed-range cleanups; imports, vendor and concurrent work excluded |
+| Work package | Status | Disposition |
+| --- | --- | --- |
+| Permanent instructions and CE contribution policy | Complete | AGENTS.md and STANDARDS.md remain mandatory; CE permits AI assistance |
+| Snatcher architecture and naming review | Complete with reviewed boundaries | All 199 non-vendored C/C++ files inventoried; standalone core retained, host ownership migrated |
+| Nox review | Complete with legacy boundary | Native production uses Common; historical reference-host interfaces preserved |
+| Common/backend/GUI review | Complete for this pass | Portable storage, shared save policy and existing Common interfaces retained |
+| Macintosh SCI review | Complete except generated-data provenance | Two helper headers now declare their own dependencies |
+| Atari ST SCI and remaining CE integration review | Complete for this pass | Review shared SCI/platform paths; do not conflate AGI reconstruction or claim interpreter qualification |
+| Gooka and vendor integration boundaries | Reviewed and preserved | Gooka manifest verified; no import or vendor source changed |
+| Concurrent Mohawk development | Excluded from cleanup | Existing edits retained; owning task must run changed-code checks when committing |
+| Automated enforcement | Operational locally | Six checker tests, generated Windows policy checks and source/commit gates pass |
+| Translation-unit analysis | Completed | Full MSVC analyzer rebuild with actual Release settings; findings dispositioned |
+| Generated SCI content rights | Owner confirmation required | Two imported tables lack a tracked generator/content-rights record |
+| Hosted CI and public tracking issue | Authorization pending | No push, hosted run or issue-creation retry performed |
 
-Counts precede cleanup. Formatter differences are candidates for review, not
-proof of functional defects. Whole upstream AGI, SCI and AGOS sample headers
-also produce replacements (363, 147 and 310 unified-diff lines respectively),
-so only changed ranges are gated. No inherited source was globally reformatted.
+Completion here means a systematic engineering review with scoped, justified
+exceptions. It is not a claim that formatting proves correctness, every port has
+been executed, or every game/interpreter behavior has been requalified.
 
-## Confirmed findings and required follow-up
+## Confirmed corrections
 
-- Snatcher timing codec and Nox save policy: compressed declarations/control
-  flow, left-bound references and mixed indentation. First batch applies the
-  repository formatter without changing executable tokens, except include order
-  and namespace comments. Save identifiers, payload layout and slot values stay
-  unchanged.
-- Snatcher uses extensive STL and fixed-width `_t` types in its standalone
-  engine core. Replacing these across module boundaries requires dependency,
-  serialization and focused-test review; it is not a mechanical formatting edit.
-  Existing use is recorded technical debt, not permission for new parallel
-  infrastructure. Audit ownership and Common integration before conversion.
-- Nox already uses Common containers and streams; the scan found no
-  `std::vector`, `std::string`, `std::map`, `std::unordered_map` or `std::deque`
-  uses there. Audio buffers explicitly transfer malloc ownership to the mixer
-  with DisposeAfterUse::YES. Legacy reference rendering still has three
-  `uint32_t` locals and legacy field names; keep the historical interfaces stable
-  until their reference-host boundary is reviewed.
-- Shared mouse bounds: compact control flow obscures finite/range guards. Expand
-  formatting while preserving float rounding and all comparisons.
-- Macintosh SCI save policy uses ScummVM types and namespace conventions.
-  Formatting covers CE changed ranges in 38 SCI files without changing code
-  tokens. This does not requalify interpreter behavior or replace its own
-  gameplay acceptance work packages.
-- Review class-member names, ownership, error handling and comments manually in
-  every remaining file. Automated formatting and portability patterns cannot
-  certify architecture or detect all compatibility-sensitive names.
-- Vendored libchdr, Nuked OPN2 and GENS code retain third-party conventions and
-  licenses. Review integration boundaries; do not overwrite their attribution.
-- No compilation database was available for a defensible clang-tidy run. Existing
-  analyzer/portability configuration is retained. Real translation-unit static
-  analysis and cross-platform qualification remain open.
+- Configure MSVC's STL no-exception implementation only for production Snatcher
+  translation units in engine and detector projects. The prior C4530 warnings
+  came from vector/ostream internal handlers with production unwinding disabled.
+  No warning is suppressed; standalone assertions and allocation-failure tests
+  retain exception support. Correct the meta-engine include dependency exposed
+  by that configuration. CI verifies generated project scope.
+- Use Common arrays, scoped candidate/CUE owners and a noncopyable stream owner
+  in the filesystem adapter. Preserve core byte-buffer interfaces and source
+  lifetime ordering. Failed candidates and duplicate sources dispose correctly.
+- Initialize inactive environment/encounter fixed arrays before scene staging
+  copies them. Keep readiness flags false and parsed data/layouts unchanged.
+- Add direct Common type includes to Macintosh SCI helper headers.
+- Restore the adapted Cine unpacker's collective GPL notice and mark three
+  verified CE-authored regression headers without inventing author metadata.
+- Add guards to four AGI fixed-input headers after checking their sole inclusion
+  context. Recognize actual CxxTest suite inputs and three exact inherited
+  upstream license-notice conventions in the checker.
+- Add supported analyzer and detached-worktree verification modes to the existing
+  clean-environment script; retain its default authoritative checkout/build.
 
-## Cleanup verification and exceptions
+## Reviewed exceptions
 
-Both engine sweeps preserve executable tokens, include order, identifiers and
-payload constants (comments and macro continuation formatting may change).
-Twelve CE-authored Snatcher files lacked license notices; they now have SPDX
-GPL-3.0-or-later notices without fabricated authorship. The first small timing
-header batch also sorted includes; the larger sweep retains existing order.
-Automatic include sorting was disabled after a real build exposed dependency
-and forbidden-symbol ordering requirements. Source include ordering still needs
-review; do not suppress dependency failures by adding forbidden-symbol bypasses.
+See [STANDARDS.md](STANDARDS.md) for the permanent dependency boundaries.
 
-The expanded engine build passed with 65 warnings and no errors. The warnings
-included a class/struct forward-declaration mismatch, shadowed archive parameters,
-signedness, disabled STL exception support and vendor shifts. The declaration
-and shadowing issues were corrected separately, along with explicit unsigned
-comparisons that retain the existing integral-conversion behavior. Do not hide the remaining
-warnings with global warning suppression or change serialized layouts to fix them.
+- The standalone Snatcher semantic core keeps STL containers, exact-width types,
+  byte codecs, shared/weak feed ownership and synchronization. Core contracts
+  remain independent of a ScummVM system instance. Common integration is used
+  at the host boundary; this is not permission for new parallel frameworks.
+- Common shared-pointer counts are non-atomic. Replacing cross-thread audio
+  owners is not equivalent. The patch cache's constant-time map swap preserves
+  transactional publication and allocation budget; copying replacement is not a
+  cosmetic cleanup.
+- Analyzer parser/output-record initialization suggestions, masked CRC indexing,
+  exact command comparisons and bounded scene staging were investigated.
+  Two inactive-record defects were fixed. Generic advice on inherited APIs and
+  vendor internals is not treated as proof of an engine defect. Smaller-stack
+  ports need an explicit budget for transactional scene copies.
+- Vendor licenses/conventions and Gooka's synchronized source/manifest remain
+  intact. Historical Nox reference-host names and types are retained outside its
+  native production module rather than renamed without a compatibility design.
+- Upstream rate/null-system tests inherit repository GPL without individual
+  notices. Their exact-path exception cannot authorize removal of an explicit
+  notice. CxxTest suite inputs follow established generator conventions.
+- SCI `recorded_mouth_profiles.h` and `galaxy_data.h` entered in import 790655ad631.
+  Import lineage is established, but a tracked generator/rights record for all
+  underlying content was not located. Keep both unchanged; do not invent GPL
+  notices or authorship. Owner provenance confirmation remains required.
 
-The engine sweep passed 475 upstream unit tests, four CE contracts and all
-62 Snatcher contracts. A fresh isolated native Nox smoke test passed title,
-music initialization and menu input. Storage inventory changes were reviewed:
-all 21 affected files retain identical API occurrence sequences and code tokens;
-only their recorded formatting changed. All five storage contract checks passed.
+Detailed source inventories, diagnostic dispositions, provenance evidence and
+validation receipts are retained privately. Public updates must be independent,
+concise development summaries under the standing publication policy.
 
-Final confirmation: the exact final source built with three STL exception-support
-warnings and no errors. The final Nox native smoke also entered new-game creation.
-All five standards-checker tests passed. The post-cleanup inventory finds no
-automated issues in the non-vendored Snatcher and Nox sources. Its remaining
-file-level findings are four infrastructure files, two SCI files and 163 other
-files, including preserved imports, vendor sources, concurrent work and review
-boundaries below. Hosted CI has not been run.
+## Verification
 
-Builds use the active authoritative working tree, which includes pre-existing
-uncommitted Mohawk changes. Those changes were preserved and excluded from the
-cleanup commits. These are working-tree verification results, not qualification
-of an isolated release candidate; accepted installations were not refreshed.
+- Working-tree Release build passed after the substantive Snatcher changes.
+- 475 upstream unit tests, four CE contracts and all 62 Snatcher contracts passed.
+- Five strict-storage tests, five Gooka importer tests, six standards-checker
+  tests and real generated engine/detector policy checks passed.
+- Complete MSVC analyzer rebuild: zero errors; initial 109 diagnostics reduced
+  to 95 after correcting inactive arrays. Remaining categories were reviewed,
+  not globally suppressed. The production C4530 mismatch is resolved.
+- Clean detached code checkpoint 7a678b8af78 built Snatcher, Nox, SCI, AGI and
+  shared infrastructure through the checked-in clean-environment script. The
+  initial cold build had six vendor/compiler warnings and no errors; final
+  rebuild passed with zero warnings and zero errors.
+- Native isolated Snatcher startup/frame smoke and Nox title/music/menu/new-game
+  creation smoke passed against that executable. This is engineering regression
+  evidence, not full campaign or original-interpreter qualification.
+- Isolated qualification contains committed source only, without the unrelated
+  Mohawk edits. Existing acceptance installations were preserved.
+- Hosted CI has not run. It needs an authorized push; the previous issue creation
+  was rejected by automatic approval review and was not retried.
 
-Explicit remaining review boundaries:
+## Remaining blockers
 
-- Gooka's 150 delta files are a synchronized import; preserve its source manifest
-  and import verification rather than silently creating an untracked local fork.
-- Preserve concurrent uncommitted Mohawk work. It was excluded from cleanup and
-  must pass the standards checks when its owning task commits it.
-- Preserve vendor Lua, Squirrel, TinyXML, ImGui, libchdr, GENS and Nuked OPN2
-  licenses and conventions. Local adaptation boundaries require normal review.
-- Seven formatting candidates were left untouched for license/provenance review:
-  `devtools/cine_unpack_probe.cpp`, SCI `recorded_mouth_profiles.h` and
-  `galaxy_data.h`, tests `audio/agi_atari_sound.h`, `audio/rate.h`,
-  `common/macresman.h` and `system/null_osystem.cpp`. Do not assign a license to
-  generated/reference material without establishing its provenance.
-- The final scan also flags existing license-header gaps in
-  `test/backends/platform/sdl/window-layout.h` and `test/system/null_osystem.h`.
-  Its guard rule flags four AGI fixed-input program fragments and unguarded
-  CxxTest suite headers. Review those against the test generator and inclusion
-  context before adding guards; inherited test conventions are not proof that a
-  new production header may omit its guard. The legacy null-system guard spelling
-  remains unchanged.
-- A naming/ownership/architecture audit is not proven by token-equivalent
-  formatting. Snatcher's standalone-core migration, remaining warning analysis,
-  generated-source provenance and real cross-platform static analysis stay open.
+1. Obtain owner provenance/content-rights records for the two SCI generated tables.
+2. Authorize a reviewed source push and observe hosted CI.
+3. Approve the prepared concise GitHub project-management issue before publication.
 
-## Tracking and completion
-
-Permanent instructions, CE contribution policy and a changed-code CI workflow
-are implemented locally. The inherited AI-based PR closer was removed from
-CE's workflow files; upstream policy documents remain unchanged.
-
-GitHub issue creation was rejected by automatic approval review. The requested
-tracking checklist remains here pending publication approval:
-
-- [x] Permanent instructions and standards
-- [x] CE contributor documentation and PR template
-- [x] Local automated checks and CI workflow implementation
-- [ ] Hosted CI execution after an authorized push
-- [ ] Full Snatcher compliance
-- [ ] Full Nox compliance
-- [ ] Full CE infrastructure compliance
-- [ ] Full Macintosh and Atari ST SCI compliance
-- [ ] Remaining CE enhancements
-- [ ] Full manual audit, cleanup regressions and final qualification
-
-Do not close the engineering assignment until the remaining work is completed.
+All independent local implementation, source review and verification in this
+engineering pass is complete. Keep these external requirements open until the
+corresponding evidence or authorization is supplied.
