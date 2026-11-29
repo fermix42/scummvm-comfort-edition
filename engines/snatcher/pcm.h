@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Independently reconstructed Snatcher data formats. */
 #ifndef SNATCHER_PCM_H
 #define SNATCHER_PCM_H
@@ -28,21 +29,21 @@ struct PcmPlaybackParameters {
 	bool rateKnown, polarityKnown, gainKnown, loopKnown;
 	uint32_t sourceRate;
 	PcmPlaybackParameters() : rateKnown(false), polarityKnown(false),
-		gainKnown(false), loopKnown(false), sourceRate(0) {}
+							  gainKnown(false), loopKnown(false), sourceRate(0) {}
 };
 
 bool parsePcmCatalog(const uint8_t *index, size_t size, size_t bankSize,
-	std::vector<PcmCatalogEntry> &entries, std::string &error);
+					 std::vector<PcmCatalogEntry> &entries, std::string &error);
 const PcmCatalogEntry *findPcmEntry(const std::vector<PcmCatalogEntry> &entries, uint16_t id);
 bool parsePcmSamples(const uint8_t *data, size_t size, bool bankPadding,
-	std::vector<PcmSample> &samples, size_t &tailOffset, std::string &error);
+					 std::vector<PcmSample> &samples, size_t &tailOffset, std::string &error);
 bool parsePcmStream(const uint8_t *data, size_t size, PcmSample &sample,
-	size_t &paddingBytes, std::string &error);
+					size_t &paddingBytes, std::string &error);
 
 // Explicit research/sample-domain conversion. No sample clock, gain, loop or
 // output device is selected here. FF is a boundary marker and is rejected.
 bool decodePcmCandidate(const uint8_t *data, size_t size,
-	std::vector<int16_t> &samples, std::string &error);
+						std::vector<int16_t> &samples, std::string &error);
 
 } // namespace Snatcher
 #endif

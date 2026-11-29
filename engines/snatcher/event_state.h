@@ -6,7 +6,7 @@
 namespace Snatcher {
 // Native scheduler-owned SNSV payload only. A full gameplay save additionally
 // needs every owner snapshot and an established permitted save boundary.
-bool encodeEventState(const EventSnapshot& state,NativeSaveSection& section,std::string& error);
-bool decodeEventState(const NativeSaveSection& section,EventSnapshot& state,std::string& error);
-}
+bool encodeEventState(const EventSnapshot &state, NativeSaveSection &section, std::string &error);
+bool decodeEventState(const NativeSaveSection &section, EventSnapshot &state, std::string &error);
+} // namespace Snatcher
 #endif
