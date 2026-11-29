@@ -62,6 +62,17 @@ def changed_ranges(before, after):
             if tag != 'equal' and j2 > j1]
 
 
+def formatter_errors(formatter):
+    try:
+        result = subprocess.run([formatter, '--version'], capture_output=True,
+                                text=True, check=True)
+    except (OSError, subprocess.CalledProcessError) as error:
+        return [f'Cannot execute clang-format: {error}']
+    if not re.search(r'\bclang-format version 18\.1\.8\b', result.stdout):
+        return ['clang-format 18.1.8 is required for changed C/C++ files']
+    return []
+
+
 def source_errors(path, before, after, formatter):
     errors = []
     ranges = changed_ranges(before, after)
@@ -123,6 +134,7 @@ def main():
             errors.append(check.stdout + check.stderr)
         names = git('diff', '--name-only', '-z', '--diff-filter=ACMR', *diff_args).split('\0')
         formatter = args.clang_format or shutil.which('clang-format-18') or shutil.which('clang-format')
+        formatter_checked = False
         for name in filter(None, names):
             path = Path(name)
             if path.suffix not in CPP:
@@ -130,6 +142,12 @@ def main():
             if not formatter:
                 errors.append('clang-format 18.1.8 is required for changed C/C++ files')
                 break
+            if not formatter_checked:
+                version_errors = formatter_errors(formatter)
+                if version_errors:
+                    errors.extend(version_errors)
+                    break
+                formatter_checked = True
             old_ref = 'HEAD' if args.staged else args.base
             old = subprocess.run(['git', 'show', f'{old_ref}:{name}'], cwd=ROOT,
                                  capture_output=True, text=True, encoding='utf-8')

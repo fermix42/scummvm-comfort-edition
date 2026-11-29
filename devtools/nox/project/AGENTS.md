@@ -1,3 +1,11 @@
+> HISTORICAL RECORD — retained for source/candidate evidence. Its commands,
+> branch/checkout names, completed milestone gates, commit authorizations and
+> installation restrictions are not current operational instructions. Repository
+> AGENTS.md governs workflow and current owner approval; STANDARDS.md governs
+> quality; PUBLICATION.md and DEPLOYMENT.md govern releases/deployment.
+> Preserve applicable subsystem fidelity/compatibility criteria and honest
+> coverage limits. Do not rerun historical blob audits as universal change gates.
+
 # Official Nox integration handoff
 
 The consolidated CE repository owns all production Nox development. Follow
@@ -46,8 +54,8 @@ and no speculative instruction-address conversion queues.
 
 ## Workspaces
 
-- Nox source and canonical tracking: `D:\Codex Projects\Nox Archaist`.
-- CE production checkout: `D:\Codex Projects\scummvm-private\scummvm-ce-2026.4.0-consolidated` (workspace default since the owner's November 12, 2026 cleanup).
+- Nox source and canonical tracking: `<private-Nox-research>`.
+- CE production checkout: `<checkout>` (workspace default since the owner's November 12, 2026 cleanup).
 - Read CE's AGENTS.md before editing/building there; use its clean-environment build script.
 - The Nox source directory initially has no Git repository. Do not claim it is a
   clean/versioned tree. Mirror the three canonical migration documents and this

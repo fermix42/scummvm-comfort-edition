@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Historical baseline audit, not a universal development or commit gate.
+# Repository AGENTS.md governs current approval, testing and deployment.
 """Audit both integration parents and the generated Release x64 engine coverage.
 
 Run from any directory after generating build-scummvm. These checks compare Git

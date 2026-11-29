@@ -71,13 +71,23 @@ four-space indentation); licensing, review and commit requirements still apply.
   its naming options alone do not enable readability-identifier-naming. Run it
   with a real compilation database for affected translation units when available.
 
+## Scope and authority
+
+This document governs engineering quality. Repository AGENTS.md is authoritative
+for development workflow, approval and release initiation. PUBLICATION.md governs
+release mechanics. Historical audits are evidence, not universal iteration gates.
+
 ## Commits and verification
 
 Use `SUBSYSTEM: Add concise present-tense description`, aiming for at most
-50 characters in the entire subject; wrap prose near 72 characters after a
-blank line. Valid examples include SNATCHER, NOX, SCI, AGI, AGS, COMMON, GUI,
+50 characters in the entire subject (a strict checker maximum); wrap prose near
+72 characters after a blank line. Valid examples include SNATCHER, NOX, SCI, AGI, AGS, COMMON, GUI,
 BACKENDS, DEVTOOLS and DOC. Verify engine prefixes against configure.engine
-and upstream history. New subsystem prefixes require review. Use one coherent
+and upstream history. The checker accepts its explicit infrastructure prefix set
+and engine directory names containing configure.engine. A nested label such as
+`SCI: MAC: Fix resource bounds` belongs inside the description after the first
+recognized prefix; it does not create another accepted top-level prefix.
+New subsystem prefixes require review. Use one coherent
 change per commit, separate formatting from behavior, and prefer linear history
 within CE's integration workflow. Never rewrite published history or attribution
 to satisfy these rules. Preserve truthful assistance trailers.
@@ -99,9 +109,14 @@ is separate from the new-change gate; inherited debt is not silently waived for
 new additions. Generated/vendor files need explicit review rather than mass edits.
 
 Review the actual diff after every cleanup batch, run focused regressions and
-the mandatory clean-environment build for source changes. Keep serialization,
+the canonical workspace clean-environment build for source changes. Incremental
+compilation is normal; `-Clean` is a full rebuild for technical reasons or release
+validation. Documentation-only changes need focused checks, not a ScummVM rebuild. Keep serialization,
 configuration keys, resource identifiers, saves and settings compatible. Existing
-storage, research, publication and installation instructions continue to apply.
+storage, research and compatibility requirements continue to apply under the
+current repository AGENTS.md workflow. Changed C/C++ checks require formatter
+18.1.8; message-only and non-C/C++ checks need no formatter. The CLI validates
+the formatter version rather than trusting its executable name.
 
 ## Reviewed dependency boundaries
 
@@ -137,5 +152,11 @@ actual Release settings. The workspace wrapper accepts `-VerificationWorktree`
 for a detached worktree beneath the existing validation directory.
 `-EngineeringVerification` builds Snatcher, Nox, SCI and AGI with the shared
 infrastructure; the normal build remains the default. Keep detailed analysis
-and research private. Record hosted CI as passed only after an authorized push
-and an observed successful run.
+and research private. Record hosted CI as passed only after observing a
+successful run for the intended source revision. A push alone does not authorize full hosted CI.
+
+When first integrating the checker onto a branch that predates it, automatic CI
+starts at the checker-introduction commit rather than imposing new conventions
+on inherited upstream history. Subsequent pushes and pull requests check the
+normal complete new-change range. This does not waive current checks or authorize
+history rewriting, broad cleanup or a full-tree audit.

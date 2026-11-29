@@ -9,13 +9,14 @@ acceptance evidence.
 ## Build and launch
 
 The standard Windows x64 Release build includes Nox, alongside the existing CE
-engines. From the consolidated checkout run:
+engines. Use the canonical workspace wrapper:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\run-build-release-cleanenv.ps1 -Clean
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:CE_WORKSPACE\run-build-release-cleanenv.ps1"
 ```
 
-Omit `-Clean` for an incremental build. The executable and required DLLs are
+Incremental compilation is the default. The wrapper isolates the toolchain;
+`-Clean` requests a complete rebuild only for technical reasons or release validation. The executable and required DLLs are
 in `build-scummvm/Releasex64`. The explicitly selected `-WithoutNox` package
 configuration remains available for the existing v0.1.7 release recipe.
 

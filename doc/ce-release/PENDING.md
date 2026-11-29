@@ -1,0 +1,143 @@
+# Pending CE release notes
+
+This is the authoritative ledger of approved, committed unreleased changes.
+Each authorized feature/fix commit includes a corresponding ledger update;
+related commits may update one coherent entry. Classify purely internal changes
+explicitly where no user-facing note is warranted. No development version bump.
+Reconcile against the actual source at official release preparation; prepare
+numbered notes and matching CE-RELEASE.json. Clear only entries actually
+published, only after successful publication. Preserve historical final notes.
+
+## Published baseline
+
+Latest official release verified read-only on November 29, 2026:
+[v0.1.11](https://github.com/fermix42/scummvm-comfort-edition/releases/tag/v0.1.11),
+published 2026-11-29 05:55:05 UTC (November 28, 22:55:05 America/Phoenix).
+Annotated tag object: `4cbc92f268545002fb0cbec10089c31ffbdbd831`.
+Peeled source: `5fde0ef659f2daea49eded50b94bdc4a4a504645`.
+Reconciled committed range: v0.1.11..ee11356b40366a20d88f48fce2bf6ce44628f231.
+Entries below record the committed integration scope, not a new release request
+or a claim of exhaustive platform/title compatibility. Recheck approval and
+source scope if the intended release source differs.
+
+## Player-visible changes
+
+Release source must contain each entry's implementation before publishing it.
+The Macintosh SCI and SQ5 recovery changes below are recorded from the approved
+implementation range above; integrating the public engineering/policy baseline
+alone does not merge those separate feature commits. Retain unmerged entries
+when releasing another source, rather than claiming they shipped.
+
+
+- Early Macintosh SCI: restore coherent Hoyle I interpreter selection, physical
+  cel/saved-map coordinates, bounded vector lines and monochrome resources;
+  expose color/monochrome game options and restore application frame, menus,
+  commands, editing, inventory layering and native Mac0 music selection. Preserve
+  the exercised Hoyle I/II and Space Quest III functional scope and documented
+  compatibility limits rather than claiming every Macintosh title is qualified.
+- Macintosh SCI16 music options: expose Authentic, Enhanced and Enhanced Stereo
+  native modes, preserving automatic defaults and existing configuration behavior.
+- Macintosh SCI save/restore: apply CE's reserved-autosave/manual-slot contract,
+  improve the native save chooser and retain non-destructive cold restores.
+- Macintosh resource handling: clarify ownership and bound monochrome resource
+  reads to reject malformed/truncated input safely.
+- Space Quest V: guard Battle Cruiser probe recovery by the current turn so stale
+  recovery input cannot affect later probe interactions.
+- Snatcher: clarify resource lifetime through scoped ownership and initialize
+  inactive scene/encounter storage while retaining save and timing compatibility.
+
+## Meaningful engineering improvements
+
+- Establish permanent CE contributor, code-quality, portability, licensing and
+  truthful-assistance conventions with focused changed-line/commit checks.
+- Retain lightweight automatic standards/storage CI; full Windows compilation
+  becomes manual-only, independent of ordinary test-build updates.
+- Validate generated Snatcher STL exception policy, support isolated verification
+  and analysis, and document reviewed dependency/concurrency boundaries.
+
+## Accepted policy reconciliation
+
+- Preserve the owner test-build iteration workflow, require approval for ordinary
+  commits and keep official-release initiation explicit; maintain this unreleased
+  ledger and synchronize both installations after official publication.
+- Keep historical records as evidence under current authority and use private
+  workspace settings for machine-specific build/deployment locations.
+- Verify program deployment against real published package manifests while
+  preserving independent personal state; validate the required formatter version
+  and retain immutable release artifact checks.
+
+## Internal-only classification (no separate player release-note bullet)
+
+The remaining committed changes in the range below are formatting/readability,
+explicit unsigned comparisons, include/header hygiene, verified license/provenance
+notices, Gooka manifest reconciliation, native diagnostic/validation hooks,
+formatter pin/checker fixes, regression fixtures and evidence documentation.
+They are covered by the engineering entries where meaningful and do not imply
+new gameplay behavior or new platform qualification.
+
+## Reconciliation inventory
+
+All committed subjects in the baseline range are retained here to make grouped
+coverage inspectable. A commit records integration, not a substitute for owner
+release authorization. Uncommitted Mohawk/ThinkQuick development and this pending
+unfinished work are excluded from release entries. The accepted policy/tooling
+correction is covered by the engineering entries below as its commits are made. No unfinished feature is promoted by this ledger repair.
+
+```text
+d652119508a Reconcile Gooka import manifest with CE save policy
+9379ff94638 SCI: select coherent SCI0 profile for Macintosh Hoyle I
+3f4e4fd91e3 SCI: keep early Macintosh cels and saved maps in physical coordinates
+7740482f145 CE: add bounded SCI gameplay and mixer qualification hooks
+6ce3b2652aa SCI: prefer the Mac0 synthesizer for early Macintosh auto audio
+019726c5e35 SCI: add resource-backed early Macintosh monochrome rendering
+e8d156a6cad SCI: bound early Macintosh vector line footprints
+1f3b54c7ebb DOC: summarize bounded Macintosh SCI candidate qualification
+8a074dfd6e8 SCI: complete Macintosh functional qualification and integration handoff
+1bbf033f46c SCI: expose early Macintosh monochrome in game options
+b6b78313ca3 SCI: restore early Macintosh application presentation and commands
+04a30d46bfc SCI: qualify Macintosh application UI and document owner review
+c1904d14d2c SCI: keep Macintosh inventory decorations below foreground windows
+ae50611184b SCI: enforce Macintosh SCI0 save policy and verify native persistence
+84f1146df26 DEVTOOLS: Adopt CE engineering standards
+dfcb3691e35 DEVTOOLS: Check new header guards
+778e4ee7ca7 SNATCHER: Format timing state codec
+70bfa977d5e NOX: Format save slot policy
+161f35a9240 BACKENDS: Format mouse bounds checks
+26187a747e1 DEVTOOLS: Preserve formatter include order
+f0a0b6c7339 SNATCHER: Apply upstream source formatting
+00823840a39 NOX: Apply upstream source formatting
+633ee676fac SNATCHER: Clarify archive declarations
+def097d5256 SNATCHER: Make unsigned comparisons explicit
+d33da1034f8 BACKENDS: Format CE changed ranges
+c2eed52e37f COMMON: Format CE changed ranges
+fd47894f72e GUI: Format CE changed ranges
+ab4759a78f1 SCI: Format CE changed ranges
+578f37491c4 AGI: Format CE changed ranges
+a8dda1960ec ENGINES: Format CE changed ranges
+a5befcf2747 GRAPHICS: Format CE changed ranges
+6d2f0e0de05 DEVTOOLS: Format CE changed ranges
+f8cdc6abc47 TEST: Format CE changed ranges
+82e720d46ee BASE: Format CE changed ranges
+a90df63c55b DOC: Record CE engineering audit results
+f54d30daf91 DOC: Record final standards verification
+6c973e116d6 DEVTOOLS: Configure Snatcher STL exception mode
+bfdf4baa54b SNATCHER: Adopt scoped resource ownership
+318790c9d2a SNATCHER: Initialize inactive table storage
+bdff2d574dd ALL: Restore verified license notices
+f6adaaae20f AGI: Guard native fidelity fixture headers
+0f00fb3c785 DEVTOOLS: Respect upstream test conventions
+c75c7ddc6b2 BUILD: Add isolated compliance verification
+cab3cfa53c0 DOC: Record reviewed dependency boundaries
+cb037aa8c86 SCI: Declare Macintosh helper dependencies
+7a678b8af78 BUILD: Validate existing verification mapping
+609fbcdc2fb DEVTOOLS: Accept the established SDL prefix
+10409343e69 DOC: Reconcile engineering compliance review
+414a001ad25 SCI: Record generated TTE table provenance
+e3d15dcdc1d CI: Pin the adopted formatter version
+4237bd818d8 DOC: Complete engineering standards integration
+d4f89a6ea7e SCI: Clarify Macintosh resource ownership
+845ef6cfffa SCI: Bound Macintosh monochrome resource reads
+c6d0f92722a SCI: Guard SQ5 probe recovery by turn
+eabbc1a3c64 SCI: Expose native Macintosh music modes
+ee11356b403 CI: Make full Windows builds opt-in
+```

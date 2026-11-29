@@ -1,3 +1,11 @@
+> HISTORICAL RECORD — retained for source/candidate evidence. Its commands,
+> branch/checkout names, completed milestone gates, commit authorizations and
+> installation restrictions are not current operational instructions. Repository
+> AGENTS.md governs workflow and current owner approval; STANDARDS.md governs
+> quality; PUBLICATION.md and DEPLOYMENT.md govern releases/deployment.
+> Preserve applicable subsystem fidelity/compatibility criteria and honest
+> coverage limits. Do not rerun historical blob audits as universal change gates.
+
 # CE v0.1.5 release-readiness checkpoint
 
 Prepared November 8, 2026. This is a complete CE candidate on upstream ScummVM
@@ -17,7 +25,7 @@ version-tag creation/push and merging remain pending owner acceptance.
 - ZIP SHA256: `2eb43ca7eb62d49657f844093a0d2f20208d85bb78a793db3361a57afac47336`.
 - Executable SHA256: `cf25c0876d336f3012a27604a7e89167ae7bb9b4be395f3eb5abd5c30fdb6a97`.
 - Candidate directory:
-  `D:\Codex Projects\scummvm-private\release-validation-local\ce-0.1.5\candidate\`.
+  `<workspace>\release-validation-local\ce-0.1.5\candidate\`.
 - Complete candidate manifest: `release-artifacts.json`; per-file hashes:
   distribution `BUILD-MANIFEST.json` and `SHA256SUMS.txt`; external ZIP sidecar:
   `scummvm-comfort-edition-0.1.5-windows-x64.zip.sha256`.

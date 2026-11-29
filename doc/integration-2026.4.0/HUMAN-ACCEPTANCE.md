@@ -1,8 +1,16 @@
+> HISTORICAL RECORD — retained for source/candidate evidence. Its commands,
+> branch/checkout names, completed milestone gates, commit authorizations and
+> installation restrictions are not current operational instructions. Repository
+> AGENTS.md governs workflow and current owner approval; STANDARDS.md governs
+> quality; PUBLICATION.md and DEPLOYMENT.md govern releases/deployment.
+> Preserve applicable subsystem fidelity/compatibility criteria and honest
+> coverage limits. Do not rerun historical blob audits as universal change gates.
+
 # Human acceptance checklist
 
 Use this exact local portable candidate:
 
-`D:\Codex Projects\scummvm-private\acceptance-validation-local\package\scummvm-comfort-edition-windows-x64\scummvm.exe`
+`<workspace>\acceptance-validation-local\package\scummvm-comfort-edition-windows-x64\scummvm.exe`
 
 Keep the entire 182-file package together. Its executable SHA256 is
 `7ed5bee7b1f415655930c9054a7974b74d7a2055311239d320be2181952e8d2f`.
@@ -17,8 +25,8 @@ Add games normally through the launcher so detection supplies their GUI options.
 Use copies of saves and configuration; do not point this candidate at normal saves.
 
 ```powershell
-$exe = 'D:\Codex Projects\scummvm-private\acceptance-validation-local\package\scummvm-comfort-edition-windows-x64\scummvm.exe'
-$case = 'D:\Codex Projects\scummvm-private\acceptance-validation-local\human'
+$exe = '<workspace>\acceptance-validation-local\package\scummvm-comfort-edition-windows-x64\scummvm.exe'
+$case = '<workspace>\acceptance-validation-local\human'
 New-Item -ItemType Directory -Path "$case\saves" -Force | Out-Null
 & $exe "--config=$case\manual.ini" "--savepath=$case\saves" "--extrapath=$(Split-Path $exe)"
 ```
@@ -87,8 +95,8 @@ in `doc/ce-monkey4-ps2.md`; the older shader-driver crash workaround remains rel
 6. Run the existing edition-specific runner using a legitimate compatible seed:
 
 ```powershell
-$python = 'C:\Users\aaron\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe'
-$repo = 'D:\Codex Projects\scummvm-private\scummvm-2026.4.0-integration'
+$python = '<private-python>'
+$repo = '<workspace>\scummvm-2026.4.0-integration'
 & $python "$repo\devtools\ce\test_mi4_windows_save_banks.py" --exe $exe --game '<Windows game directory>' --save '<original Windows .gsv>'
 & $python "$repo\devtools\ce\test_mi4_save_banks.py" --exe $exe --game '<PS2 game directory>' --save '<original PS2 .ps2>'
 ```

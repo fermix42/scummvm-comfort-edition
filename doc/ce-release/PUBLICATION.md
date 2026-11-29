@@ -1,107 +1,123 @@
-# Publishing an accepted CE candidate
+# Official CE release mechanics
 
-Preparation, acceptance and publication are separate operations. Build and seal
-the candidate with the existing tooling, then obtain owner acceptance of the
-source commit, ZIP SHA256 and archived executable SHA256. Publication never
-compiles, repackages or repeats gameplay acceptance. Retain the approved ZIP,
-its `.sha256`, `release-artifacts.json`, acceptance evidence and final notes.
+Repository AGENTS.md governs authorization and release initiation. An explicit
+owner official-release request authorizes the normal metadata commits,
+release-related pushes, tagging, validation, publication and both local updates
+for approved accumulated changes. Do not request separate source/ZIP/executable
+hash approval. Compute, record and verify these automatically. Stop for genuine
+material discrepancies, failed required validation, conflicting identities,
+unauthorized scope, privacy concerns or potential charges. Ordinary development
+and authorized local commits do not require hosted CI or these release steps.
 
-## One-time retirement of the legacy publisher
+## Source, notes and validation
 
-The old `.github/workflows/windows-release.yml` runs on `push.tags: v*` and
-independently builds and publishes. Its definition remains in historical source
-commits, including the approved v0.1.4 source. Editing a newer branch alone does
-not prevent that old definition from running on a tag push.
+1. Read the actual latest non-draft official GitHub release and peel its annotated
+   tag to the source commit. Reconcile approved accumulated commits with
+   `PENDING.md`. Prepare the next numbered final notes and update CE-RELEASE.json
+   and base/ce_version.h consistently. Do not alter published historical notes.
+   Include necessary metadata commits within the explicit release request.
+   Leave unrelated/unapproved work in its existing checkout; use a clean isolated
+   release worktree under existing validation locations when needed.
+2. Verify public repository visibility and free infrastructure as described below.
+   Read the live legacy workflow state BEFORE pushing any release tag:
 
-Before pushing **any release tag**, an authorized repository administrator must
-permanently disable the legacy workflow ID **374228258** in
-`fermix42/scummvm-comfort-edition`. Use GitHub Actions → Windows x64 release →
-Disable workflow, or:
+   ```powershell
+   gh api repos/fermix42/scummvm-comfort-edition/actions/workflows/374228258 --jq '{id,path,state}'
+   ```
 
-```powershell
-gh api --method PUT repos/fermix42/scummvm-comfort-edition/actions/workflows/374228258/disable
-gh api repos/fermix42/scummvm-comfort-edition/actions/workflows/374228258 --jq '{id,path,state}'
-```
+   Require `.github/workflows/windows-release.yml` and `disabled_manually`.
+   Never re-enable it. Old tags still contain its automatic publisher. If the
+   state is unexpected, stop and resolve the material configuration discrepancy;
+   do not use skip-CI tricks or token suppression. Historical retirement commands
+   and evidence are not repeatable release tasks.
+3. Run appropriate final local standards/storage/focused checks and release
+   clean-build validation through the canonical workspace wrapper. Release builds
+   use a complete rebuild (`-Clean`); ordinary iterations use incremental builds.
+   Push the in-scope release source normally, without force. Dispatch ONLY
+   `.github/workflows/windows-candidate.yml` with `source_commit` equal to that
+   full immutable commit SHA. The workflow must be available on the dispatch ref;
+   if not yet on the default branch, integrate the authorized release workflow
+   configuration before dispatch. Never substitute a moving branch checkout.
+4. This is the canonical normal Windows x64 Release workflow. It retains all
+   default enabled engines/features and explicitly enables monkey4, nox, gooka,
+   snatcher and GIF, matching the normal local distribution generation command.
+   Check the generated engine/features and package engine-registration results;
+   do not substitute a reduced investigation configuration. The all-engine Debug
+   ci.yml and specialized windows-layout-test.yml are only for relevant
+   investigations/explicit requests, not additional mandatory release builds.
+5. Observe successful CI for the intended source. Download its candidate ZIP,
+   checksum, release-artifacts.json, CI-VALIDATION.json and draft notes before the
+   temporary artifacts expire. Verify ZIP/executable/source identities and
+   packaged required data/runtime files. Keep private acceptance data outside
+   the distribution. The workflow records packaged smoke/import/storage checks
+   against its exact executable; it does not claim private gameplay qualification.
+   Run any additional required focused/native/owner acceptance on an extracted
+   disposable copy of THAT candidate executable. Record exact source, ZIP and
+   executable hashes with the results. A local executable built from the same
+   source is a different artifact unless its hash matches; its runtime results
+   cannot qualify the hosted executable. Failed validation stops release. If a
+   rebuild is needed, create a new candidate and validate that candidate.
+6. Retain the sealed candidate, checksum, manifest, identity-bound validation and
+   final notes in existing local validation storage. `prepare_ce_release.py`
+   prepares/seals clean committed candidates and refuses changed source/data.
+   Its optional --validation record must match the source/executable. Never
+   rebuild or repackage the validated ZIP during publication. Additional test
+   records can remain outside the immutable ZIP. Create an annotated version tag
+   at exactly the candidate source and push normally after the retirement check.
+   Verify an existing tag rather than replacing it.
 
-Require path `.github/workflows/windows-release.yml` and state
-`disabled_manually`. **Never restore/re-enable this retired workflow.** This is
-a permanent migration, not a temporary publication workaround. Do not use a
-skip-CI annotation or token-event suppression as the safety mechanism. Before
-disabling, inspect for any already-running legacy publisher; cancel it with
-explicit authorization before proceeding. No retirement, cancellation or remote
-mutation was performed by the local infrastructure-fix task.
+## Publish and synchronize
 
-The old workflow file remains as a harmless manual retirement notice. The
-replacement `.github/workflows/windows-candidate.yml` has a distinct path,
-manual `workflow_dispatch` only, read-only contents permission and artifact
-upload for review; it has no release-publication step. Install these changes on
-the development branch when separately authorized. GitHub normally exposes manual
-dispatch after the workflow reaches the default branch; no merge is authorized
-implicitly. Local candidate preparation remains available regardless.
+Use `devtools/ce/publish-approved-release.ps1` with -Candidate, -SourceCommit,
+-Tag, -ZipSha256, -ExeSha256 and -Notes populated from the verified candidate
+metadata, not a redundant owner approval. -DescriptionNotes remains available
+for a distinct public description. Without -Publish it checks local integrity;
+with -Publish it verifies retirement and the annotated remote tag, creates/reuses
+one draft, uploads only missing matching assets, compares downloaded assets,
+publishes and verifies the public ZIP checksum. Preserve its no-overwrite,
+no-clobber and no-conflicting-tag guarantees. The three assets are the sealed ZIP,
+its original checksum and final identity-bearing notes; GitHub supplies source
+archives. Never print credentials or publish private evidence/local paths.
 
-## Authorized publication
+After publication, download/verify the public ZIP and follow
+[DEPLOYMENT.md](../ce-development/DEPLOYMENT.md) to synchronize both fixed owner
+installations to that exact package. Preserve independent configuration, saves,
+achievements, sessions and other personal state. Verify all deployed program
+files and record both executable hashes/version metadata. Only AFTER successful
+publication, clear the PENDING entries actually published, retaining any remaining
+entries, in a normal release bookkeeping commit authorized by the release request.
+Do not rewrite the release tag or source to include that post-publication commit.
 
-1. Obtain explicit owner publication authorization. Confirm the repository,
-   clean branch, source ancestry, candidate hashes and documentation-only changes.
-2. Complete and verify the permanent legacy retirement above **before tag push**.
-   Push the completed development branch normally; do not force-push.
-3. Create an annotated version tag at the accepted source commit, not the later
-   infrastructure/documentation HEAD. Push that tag normally. If it already
-   exists, verify its peeled commit and annotation; never replace it. For v0.1.4
-   the accepted target is `3a6a4412ed2d728b4e4f88b52f2a97d0b259ba1f`.
-4. Prepare final publication notes from the approved draft outside the immutable
-   ZIP. Replace candidate/authorization-pending wording; retain limitations,
-   source and both hashes. Include tested behavior, official-install isolation,
-   installation-directory preservation on upgrade and short writable paths.
-5. With authenticated `gh` on PATH (existing GitHub CLI; repository contents write
-   access required), invoke `devtools/ce/publish-approved-release.ps1`. Supply
-   `-Candidate`, `-SourceCommit`, `-Tag`, `-ZipSha256`, `-ExeSha256`, and `-Notes`.
-   Without `-Publish`, it performs local identity/integrity checks only. With
-   `-Publish`, it verifies permanent retirement and the existing remote annotated
-   tag, creates/reuses a draft, uploads only missing matching assets, downloads
-   and compares all three assets, checks notes, then publishes and downloads the
-   public ZIP to verify the approved checksum. GitHub supplies source archives
-   automatically from the tag; do not upload substitute source archives.
-6. Record the public URL, source/tag, branch HEAD, asset names/sizes, downloaded
-   SHA256 and Actions state. No compilation or ZIP generation is involved.
+## Free infrastructure and retention
 
-The three assets are the unchanged ZIP, its original checksum sidecar and final
-release-notes Markdown file. No overwriting flags, asset deletion, tag replacement
-or automatic notes edits are used. On interruption, rerun with exactly the same
-inputs: matching assets are downloaded and checked, absent draft assets are
-uploaded, and a complete already-public release is verified without mutation.
-Conflicting notes/assets/tags or an incomplete public release cause a hard stop.
-Publication requires repository contents write access; legacy retirement requires
-Actions workflow-management access. Never print authentication tokens.
+Use only this public repository and standard ubuntu-24.04/ubuntu-latest/
+windows-latest runners. Never enable larger runners, paid storage, custom runner
+images, paid services, extra cache allowance or spending. Full jobs refuse private
+repository execution. Temporary candidate/layout artifacts retain for 3 days;
+save reviewed candidates locally. Cache keys depend on pinned vcpkg, manifest
+and overlays, never run ID or mutable generated compiler/status files. Candidate
+and layout jobs share compatible Release cache keys and save only on exact cache
+misses. Existing obsolete caches need not be deleted for routine development;
+review usage before release rather than creating a new cleanup campaign.
 
-## v0.1.4 identity
+Before dispatch, inspect repository visibility, runner labels, Actions artifact/
+cache usage and applicable billing controls. Standard runner compute in public
+repositories is free; storage controls must also be checked. See
+[GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
+and [budgets](https://docs.github.com/en/billing/how-tos/set-up-budgets).
+If account-level billing is inaccessible, state exactly what is unknown. The
+owner should verify GitHub Settings > Billing and licensing > Budgets and alerts:
+a zero paid-spend allowance for Actions with "Stop usage when budget limit is
+reached" enabled (alerts alone are insufficient), and Usage for Actions/storage.
+In repository Settings > Actions > General, verify artifact/log retention and
+that cache storage allowance has not been raised beyond the included amount;
+Settings > Actions > Runners must not select paid/larger runners. Do not change
+account-level controls without authorization. If a run might incur charges,
+stop that run; this does not block unrelated local development or test updates.
 
-- ZIP `scummvm-comfort-edition-0.1.4-windows-x64.zip`:
-  `9993dcc02e43dd9c4bb4231c933d4d0c4d9a574a6340704ccaf5649525af494d`.
-- Archived executable:
-  `9600932ff4da2e490b3ae62e904909da9075f45405bb26b73315c88dfa159850`.
-- Accepted source `3a6a4412ed2d728b4e4f88b52f2a97d0b259ba1f`;
-  readiness documentation `a935413668fd07b00885745e5e6b6430ce8c773c`.
+## Historical evidence
 
-Acceptance remains final. Gooka is experimental; full completion, intro/audio
-and save-dialog navigation remain incompletely verified. Preserve the complete
-writable installation directory when upgrading. Independent bit-identical
-executable rebuilding remains unverified. Infrastructure corrections do not
-change any of these acceptance boundaries or the approved artifact.
-
-## Local infrastructure verification (November 8, 2026)
-
-PowerShell parsing and the check-only publisher passed against the approved
-candidate, including hashing its archived executable. An incorrect approved hash
-was rejected before network use. Four release-mechanics tests passed, covering
-fixture archive determinism/non-overwrite, CE version identity and static
-publication/workflow guards. The first sandboxed run could not access its
-temporary fixture directories; the same four tests passed with normal temporary
-directory access. No compilation, gameplay/storage acceptance, candidate rebuild,
-network publication or workflow-configuration mutation occurred. Draft resumption
-and remote upload verification are implemented and inspected; live publication
-remains for the separately authorized operation.
-
-The release is prepared locally, but **not safe to tag yet**: permanent remote
-retirement of workflow 374228258 remains an explicit prerequisite. This task did
-not change GitHub configuration or push the local corrections.
+Older publication identity/acceptance records are retained in
+HISTORICAL-PUBLICATION-0.1.4.md. They neither select the current release source nor
+add approval gates. The disabled legacy publisher must still be checked live
+before every future release-tag push.
