@@ -21,6 +21,7 @@
 
 #include "common/util.h"
 #include "common/stack.h"
+#include "engines/ce_test_cli.h"
 #include "graphics/primitives.h"
 
 #include "sci/sci.h"
@@ -1021,6 +1022,8 @@ GuiMenuItemEntry *GfxMenu::interactiveWithMouse() {
 }
 
 void GfxMenu::kernelDrawStatus(const char *text, int16 colorPen, int16 colorBack) {
+	if (CETestCLI::active())
+		_testCLIStatus = Common::String(text, MIN<uint>(strlen(text), 512));
 	Port *oldPort = _ports->setPort(_ports->_menuPort);
 
 	_paint16->fillRect(_ports->_menuBarRect, 1, colorBack);

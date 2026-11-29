@@ -26,6 +26,7 @@
 #include "graphics/primitives.h"
 
 #include "sci/sci.h"
+#include "engines/ce_test_cli.h"
 #include "sci/engine/features.h"
 #include "sci/engine/state.h"
 #include "sci/graphics/cache.h"
@@ -502,6 +503,11 @@ int16 GfxText16::Size(Common::Rect &rect, const char *text, uint16 languageSplit
 
 // returns maximum font height used
 void GfxText16::Draw(const char *text, int16 from, int16 len, GuiResourceId orgFontId, int16 orgPenColor) {
+	if (CETestCLI::active() && len > 0) {
+		if (_testCLIText.size() == 32)
+			_testCLIText.remove_at(0);
+		_testCLIText.push_back(Common::String(text + from, MIN<int>(len, 1024)));
+	}
 	GetFont();
 	if (!_font)
 		return;
@@ -566,6 +572,11 @@ void GfxText16::Show(const char *text, int16 from, int16 len, GuiResourceId orgF
 
 // Draws a text in rect.
 void GfxText16::Box(const char *text, uint16 languageSplitter, bool show, const Common::Rect &rect, TextAlignment alignment, GuiResourceId fontId) {
+	if (CETestCLI::active()) {
+		if (_testCLIText.size() == 32)
+			_testCLIText.remove_at(0);
+		_testCLIText.push_back(Common::String(text, MIN<uint>(strlen(text), 1024)));
+	}
 	int16 textWidth, maxTextWidth, textHeight;
 	int16 offset = 0;
 	int16 hline = 0;

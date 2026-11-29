@@ -26,6 +26,10 @@
 #include "audio/mididrv.h"	// for MusicType
 #include "sci/engine/state.h"
 
+namespace Common {
+class JSONValue;
+}
+
 namespace Sci {
 
 class Console;
@@ -65,6 +69,7 @@ public:
 	void initSoundResource(MusicEntry *newSound);
 
 	MusicType getMusicType() const;
+	Common::JSONValue *testCLIState() const;
 
 	ResourceType getSoundResourceType(const uint16 resourceNo) const {
 		if (_useDigitalSFX && _resMan->testResource(ResourceId(kResourceTypeAudio, resourceNo)))

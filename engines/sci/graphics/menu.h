@@ -84,6 +84,7 @@ public:
 
 	void reset();
 	const GuiMenuItemList &getTestCLIItems() const { return _itemList; }
+	const Common::String &getTestCLIStatus() const { return _testCLIStatus; }
 	void kernelAddEntry(const Common::String &title, Common::String content, reg_t contentVmPtr);
 	void kernelSetAttribute(uint16 menuId, uint16 itemId, uint16 attributeId, reg_t value);
 	reg_t kernelGetAttribute(uint16 menuId, uint16 itemId, uint16 attributeId);
@@ -128,6 +129,7 @@ private:
 	Common::Rect _menuRect;
 
 	bool _mouseOldState;
+	Common::String _testCLIStatus;
 };
 
 } // End of namespace Sci

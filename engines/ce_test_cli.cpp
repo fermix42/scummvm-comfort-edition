@@ -327,6 +327,15 @@ bool prepare(StringArray &arguments) {
 		if (stringField(*req, "cmd") != "launch") { reply(req, dispatch(*req)); delete req; continue; }
 		String path = stringField(*req, "path"), game = stringField(*req, "game");
 		String platform = stringField(*req, "platform"), engine = stringField(*req, "engine");
+		String musicDriver = stringField(*req, "music_driver");
+		if (musicDriver.empty()) musicDriver = "null";
+		// Only deterministic in-process synthesis is available to audio tests;
+		// never open an external MIDI device from the isolated controller.
+		const bool nativeMacAuto = engine == "sci" && platform == "macintosh" &&
+			(game == "hoyle1" || game == "hoyle2" || game == "sq3");
+		if (musicDriver != "null" && musicDriver != "adlib" && !(nativeMacAuto && musicDriver == "auto")) {
+			reply(req, error("invalid_music_driver")); delete req; continue;
+		}
 		bool safe = !path.empty() && path.findFirstOf("\r\n") == String::npos;
 		// Canonicalize caller-relative assets before the entry point anchors
 		// diagnostic output to the owned root. Absolute identities stay intact.
@@ -363,7 +372,7 @@ bool prepare(StringArray &arguments) {
 			// headless 2D rendering without an unavailable 3D renderer option.
 		}
 		arguments.push_back(offscreen() ? "--gfx-mode=opengl" : "--gfx-mode=surfacesdl"); arguments.push_back("--no-fullscreen");
-		arguments.push_back("--no-console"); arguments.push_back("--music-driver=null");
+		arguments.push_back("--no-console"); arguments.push_back("--music-driver=" + musicDriver);
 		arguments.push_back("cli-game");
 		s_pending = req; s_started = g_system->getMillis(); s_deadline = s_started + 120000; s_launched = true;
 		return true;

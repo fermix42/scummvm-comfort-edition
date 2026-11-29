@@ -96,12 +96,42 @@ Common::JSONValue *SciEngine::testCLIState() {
 	state["sci_version"] = new JSONValue((long long)getSciVersion());
 	state["sci_version_name"] = new JSONValue(getSciVersionDesc(getSciVersion()));
 	state["room"] = new JSONValue((long long)_gamestate->currentRoomNumber());
+	state["room_object"] = new JSONValue(_gamestate->_segMan->getObjectName(_gamestate->variables[VAR_GLOBAL][kGlobalVarCurrentRoom]));
+	state["can_save_from_gmm"] = new JSONValue(canSaveGameStateCurrently());
+	state["can_load"] = new JSONValue(canLoadGameStateCurrently());
+	state["user_has_control"] = new JSONValue(_guestAdditions && _guestAdditions->userHasControl());
+	if (_features) {
+		JSONObject features;
+		features["do_sound"] = new JSONValue((long long)_features->detectedDoSoundType());
+		features["lofs"] = new JSONValue((long long)_features->detectedLofsType());
+		features["graphics"] = new JSONValue((long long)_features->detectedGfxFunctionsType());
+		state["features"] = new JSONValue(features);
+	}
 	state["script_width"] = new JSONValue((long long)_gfxScreen->getScriptWidth());
 	state["script_height"] = new JSONValue((long long)_gfxScreen->getScriptHeight());
 	state["display_width"] = new JSONValue((long long)_gfxScreen->getDisplayWidth());
+	state["color_count"] = new JSONValue((long long)_gfxScreen->gfxDriver()->numColors());
 	state["display_height"] = new JSONValue((long long)_gfxScreen->getDisplayHeight());
+	if (_gfxScreen->getUpscaledHires() == GFX_SCREEN_UPSCALED_480x300) {
+		uint32 mismatches = 0;
+		// Exercise script queries against the independently mapped physical
+		// coordinates on the real engine maps. No pixels or scripts are changed.
+		for (int16 y = 0; y < _gfxScreen->getScriptHeight(); ++y) {
+			for (int16 x = 0; x < _gfxScreen->getScriptWidth(); ++x) {
+				int16 px = x, py = y;
+				_gfxScreen->adjustToUpscaledCoordinates(py, px);
+				mismatches += _gfxScreen->getVisual(x, y) != _gfxScreen->vectorGetVisual(px, py);
+				mismatches += _gfxScreen->getPriority(x, y) != _gfxScreen->vectorGetPriority(px, py);
+				mismatches += _gfxScreen->getControl(x, y) != _gfxScreen->vectorGetControl(px, py);
+			}
+		}
+		state["map_query_checks"] = new JSONValue((long long)_gfxScreen->getScriptWidth() * _gfxScreen->getScriptHeight() * 3);
+		state["map_query_mismatches"] = new JSONValue((long long)mismatches);
+	}
 	if (_soundCmd)
 		state["music_type"] = new JSONValue((long long)_soundCmd->getMusicType());
+	if (_soundCmd)
+		state["sound"] = _soundCmd->testCLIState();
 	JSONArray actors;
 	if (_gfxAnimate) {
 		for (const auto &entry : _gfxAnimate->getTestCLICast()) {
@@ -118,6 +148,7 @@ Common::JSONValue *SciEngine::testCLIState() {
 		}
 	}
 	state["actors"] = new JSONValue(actors);
+	state["actors_source"] = new JSONValue("last completed animation cast; may persist after animation ends");
 	JSONArray menus;
 	if (_gfxMenu) {
 		for (const auto *entry : _gfxMenu->getTestCLIItems()) {
@@ -134,6 +165,14 @@ Common::JSONValue *SciEngine::testCLIState() {
 		}
 	}
 	state["menu_items"] = new JSONValue(menus);
+	if (_gfxMenu)
+		state["status_text"] = new JSONValue(_gfxMenu->getTestCLIStatus());
+	JSONArray texts;
+	if (_gfxText16) {
+		for (const auto &text : _gfxText16->getTestCLIText())
+			texts.push_back(new JSONValue(text));
+	}
+	state["text_draws"] = new JSONValue(texts);
 	JSONArray kernels;
 	for (uint i = 0; i < _kernel->getKernelNamesSize(); ++i)
 		kernels.push_back(new JSONValue(_kernel->getKernelName(i)));

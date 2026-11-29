@@ -46,6 +46,7 @@ class GfxText16 {
 public:
 	GfxText16(GfxCache *fonts, GfxPorts *ports, GfxPaint16 *paint16, GfxScreen *screen, GfxMacFontManager *macFontManager);
 	~GfxText16();
+	const Common::Array<Common::String> &getTestCLIText() const { return _testCLIText; }
 
 	GuiResourceId GetFontId();
 	GfxFont *GetFont();
@@ -108,6 +109,7 @@ private:
 
 	Common::Rect _codeRefTempRect;
 	CodeRefRectArray _codeRefRects;
+	Common::Array<Common::String> _testCLIText;
 };
 
 } // End of namespace Sci
