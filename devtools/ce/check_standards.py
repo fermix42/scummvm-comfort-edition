@@ -62,6 +62,10 @@ def source_errors(path, before, after, formatter):
     if not ('SPDX-License-Identifier: GPL-3.0-or-later' in header or
             ('GNU General Public License' in header and 'any later version' in header)):
         errors.append('Review missing GPLv3+ license header')
+    if path.suffix in {'.h', '.hpp'} and not before:
+        guard = re.search(r'^#ifndef ([A-Z][A-Z0-9_]*_H)\s*\n#define \1\b', after, re.M)
+        if not guard:
+            errors.append('New header needs a unique uppercase subsystem/file guard')
     # A small, unambiguous subset; architectural portability still needs review.
     hazard = re.compile(r'\b(?:windows\.h|fopen|CreateFileA|CreateFileW|strdup)\b')
     for first, last in ranges:

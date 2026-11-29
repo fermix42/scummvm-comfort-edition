@@ -3,6 +3,8 @@
 """Regression checks for the CE standards gate."""
 import unittest
 from pathlib import Path
+import os
+import shutil
 
 from check_standards import changed_ranges, message_errors, source_errors
 
@@ -26,6 +28,20 @@ class StandardsTests(unittest.TestCase):
         self.assertTrue(source_errors(Path('engines/nox/test.cpp'), '', 'void f() {}', None))
         self.assertTrue(source_errors(Path('engines/nox/test.cpp'), '', code + 'fopen("x", "w");', None))
         self.assertEqual(source_errors(Path('engines/nox/test.cpp'), code + 'fopen("x", "w");\n', code + 'fopen("x", "w");\n// new comment\n', None), [])
+
+    def test_new_header_guard(self):
+        code = '// SPDX-License-Identifier: GPL-3.0-or-later\n'
+        self.assertTrue(source_errors(Path('engines/nox/example.h'), '', code, None))
+        code += '#ifndef NOX_EXAMPLE_H\n#define NOX_EXAMPLE_H\n#endif\n'
+        self.assertEqual(source_errors(Path('engines/nox/example.h'), '', code, None), [])
+
+    def test_real_formatter(self):
+        formatter = os.environ.get('CLANG_FORMAT') or shutil.which('clang-format-18')
+        if not formatter:
+            self.skipTest('Set CLANG_FORMAT to run formatter integration')
+        code = '// SPDX-License-Identifier: GPL-3.0-or-later\nvoid f(){int café=0;}\n'
+        self.assertIn('Changed ranges differ from .clang-format',
+                      source_errors(Path('engines/nox/test.cpp'), '', code, formatter))
 
 
 if __name__ == '__main__':
