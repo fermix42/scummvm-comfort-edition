@@ -1,13 +1,21 @@
-param([switch]$SnatcherPresentationOnly, [switch]$NoxNativeOnly, [switch]$NoxFocused, [switch]$WithoutNox, [switch]$UnitTests, [switch]$WarningAudit, [switch]$GenerateOnly, [switch]$Clean)
+param([switch]$SnatcherPresentationOnly, [switch]$NoxNativeOnly, [switch]$NoxFocused, [switch]$WithoutNox, [switch]$UnitTests, [switch]$WarningAudit, [switch]$GenerateOnly, [switch]$Clean, [switch]$AnalyzeSnatcher, [string]$VerificationWorkspaceRoot, [switch]$EngineeringVerification)
 
 $ErrorActionPreference = 'Stop'
-if ($WithoutNox -and ($NoxNativeOnly -or $NoxFocused -or $UnitTests -or $WarningAudit)) { throw 'Use -WithoutNox with the standard Release build.' }
+if ($WithoutNox -and ($NoxNativeOnly -or $NoxFocused -or $UnitTests -or $WarningAudit -or $EngineeringVerification)) { throw 'Use -WithoutNox with the standard Release build.' }
+if ($EngineeringVerification -and ($NoxFocused -or $UnitTests -or $SnatcherPresentationOnly)) { throw 'EngineeringVerification selects its own Release solution.' }
+$focusedBuild = $NoxFocused -or $EngineeringVerification
 # -NoxNativeOnly remains accepted for historical callers. Every Nox build is native.
-$buildDirectory = if ($UnitTests) { 'build-tests' } elseif ($NoxFocused) { 'build-nox-focused' } elseif ($WithoutNox) { 'build-scummvm-no-nox' } else { 'build-scummvm' }
-$buildLogName = if ($UnitTests) { 'msbuild-tests.log' } elseif ($NoxFocused) { 'msbuild-nox-focused.log' } elseif ($WithoutNox) { 'msbuild-release-no-nox.log' } else { 'msbuild-release.log' }
+$buildDirectory = if ($UnitTests) { 'build-tests' } elseif ($EngineeringVerification) { 'build-engineering' } elseif ($NoxFocused) { 'build-nox-focused' } elseif ($WithoutNox) { 'build-scummvm-no-nox' } else { 'build-scummvm' }
+$buildLogName = if ($UnitTests) { 'msbuild-tests.log' } elseif ($EngineeringVerification) { 'msbuild-engineering.log' } elseif ($NoxFocused) { 'msbuild-nox-focused.log' } elseif ($WithoutNox) { 'msbuild-release-no-nox.log' } else { 'msbuild-release.log' }
 
 $repoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $workspaceRoot = Split-Path -Parent $repoRoot
+if ($VerificationWorkspaceRoot) {
+    $workspaceRoot = (Resolve-Path -LiteralPath $VerificationWorkspaceRoot).Path
+    if (-not $repoRoot.StartsWith($workspaceRoot + '\', [StringComparison]::OrdinalIgnoreCase)) {
+        throw 'Verification checkout must be beneath its workspace root.'
+    }
+}
 $repoName = Split-Path -Leaf $repoRoot
 $localVcpkgInstalled = Join-Path $repoRoot 'vcpkg_installed'
 
@@ -15,7 +23,22 @@ if (-not (Test-Path 'S:\')) {
     cmd /c "subst S: `"$workspaceRoot`""
 }
 
-$substRepoRoot = "S:\$repoName"
+$repoRelativePath = $repoRoot.Substring($workspaceRoot.Length).TrimStart('\')
+$substRepoRoot = "S:\$repoRelativePath"
+if ($VerificationWorkspaceRoot) {
+    $substTool = Join-Path $env:SystemRoot 'System32\subst.exe'
+    if (Test-Path 'V:\') {
+        $mapping = @(& $substTool) | Where-Object { $_ -match '^V:\\: => ' } | Select-Object -First 1
+        $mappedPath = if ($mapping) { [regex]::Match($mapping, '^V:\\: => (.+)$').Groups[1].Value } else { '' }
+        if (-not $mappedPath.Equals($repoRoot, [StringComparison]::OrdinalIgnoreCase)) {
+            throw 'V: is already used by a different verification checkout.'
+        }
+    } else {
+        & $substTool V: $repoRoot
+        if ($LASTEXITCODE -ne 0) { throw 'Cannot create verification drive mapping.' }
+    }
+    $substRepoRoot = 'V:\'
+}
 $substVcpkgInstalled = if (Test-Path $localVcpkgInstalled) {
     "$substRepoRoot\vcpkg_installed"
 } else {
@@ -76,7 +99,7 @@ if (-not $projectNeedsRefresh) {
     $projectNeedsRefresh = -not (Test-Path $globalPropsPath)
     if (-not $projectNeedsRefresh) {
         $globalPropsContent = Get-Content -LiteralPath $globalPropsPath -Raw
-        $projectNeedsRefresh = (-not $NoxFocused -and -not $globalPropsContent.Contains('ENABLE_MONKEY4')) -or ($globalPropsContent.Contains('ENABLE_NOX') -eq $WithoutNox.IsPresent) -or (-not $NoxFocused -and -not $globalPropsContent.Contains('ENABLE_PHOENIXVR')) -or (-not $NoxFocused -and -not $globalPropsContent.Contains('ENABLE_GOOKA'))
+        $projectNeedsRefresh = (-not $focusedBuild -and -not $globalPropsContent.Contains('ENABLE_MONKEY4')) -or ($globalPropsContent.Contains('ENABLE_NOX') -eq $WithoutNox.IsPresent) -or (-not $focusedBuild -and -not $globalPropsContent.Contains('ENABLE_PHOENIXVR')) -or (-not $focusedBuild -and -not $globalPropsContent.Contains('ENABLE_GOOKA'))
 		$projectNeedsRefresh = $projectNeedsRefresh -or (-not $NoxFocused -and -not $UnitTests -and -not $globalPropsContent.Contains('ENABLE_SNATCHER'))
     }
 }
@@ -88,7 +111,7 @@ if (-not $projectNeedsRefresh -and (Test-Path "$buildDirectory\cine.vcxproj")) {
     $cineProjectContent = Get-Content -LiteralPath "$buildDirectory\cine.vcxproj" -Raw
     $projectNeedsRefresh = -not $cineProjectContent.Contains('..\engines\cine\achievements.cpp')
 }
-if (-not $projectNeedsRefresh -and -not $NoxFocused -and -not $UnitTests) {
+if (-not $projectNeedsRefresh -and -not $focusedBuild -and -not $UnitTests) {
     $gookaProjectPath = "$buildDirectory\gooka.vcxproj"
     $projectNeedsRefresh = -not (Test-Path $gookaProjectPath)
     if (-not $projectNeedsRefresh) {
@@ -127,6 +150,8 @@ if ($projectNeedsRefresh -or $UnitTests -or $GenerateOnly) {
     try {
         if ($UnitTests) {
             ..\build-create-project\Release\create_project.exe .. --msvc --vcpkg --msvc-version 17 --use-windows-unicode --tests
+        } elseif ($EngineeringVerification) {
+            ..\build-create-project\Release\create_project.exe .. --msvc --vcpkg --msvc-version 17 --use-windows-unicode --disable-all-engines --enable-gif --enable-engine=snatcher,nox,sci,agi
         } elseif ($NoxFocused) {
             ..\build-create-project\Release\create_project.exe .. --msvc --vcpkg --msvc-version 17 --use-windows-unicode --disable-all-engines --enable-engine=nox
         } elseif ($WithoutNox) {
@@ -183,6 +208,12 @@ foreach ($propsFile in $propsFiles) {
 }
 
 if ($GenerateOnly) { exit 0 }
+
+if ($AnalyzeSnatcher) {
+    if ($UnitTests -or $NoxFocused -or $WithoutNox) { throw 'AnalyzeSnatcher requires the standard Release configuration.' }
+    & 'C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\amd64\MSBuild.exe' "$buildDirectory\snatcher.vcxproj" /t:Rebuild /p:RunCodeAnalysis=true /p:EnableMicrosoftCodeAnalysis=true /p:Configuration=Release /p:Platform=x64 /p:VcpkgEnabled=false /p:VcpkgEnableManifest=false /p:VcpkgManifestInstall=false /v:normal "/flp:logfile=$repoRoot\msbuild-snatcher-analysis.log;verbosity=detailed"
+    exit $LASTEXITCODE
+}
 
 $buildTarget = if ($Clean) { '/t:Rebuild' } else { '/t:Build' }
 & 'C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\amd64\MSBuild.exe' "$buildDirectory\$solutionName.sln" $buildTarget /m:1 /p:Configuration=Release /p:Platform=x64 /p:VcpkgEnabled=false /p:VcpkgEnableManifest=false /p:VcpkgManifestInstall=false /p:VcpkgRoot=S:\vcpkg\ /p:VcpkgTriplet=x64-windows /p:VcpkgInstalledDir="$substVcpkgInstalled" /p:PreferredToolArchitecture=x64 /v:normal "/flp:logfile=$repoRoot\$buildLogName;verbosity=detailed"

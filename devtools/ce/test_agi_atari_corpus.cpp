@@ -19,7 +19,9 @@ static uint32 read32(FILE *file) {
 
 class Driver : public Agi::AtariSTSoundDriver {
 public:
-	struct Write { uint32 tick, reg, value; };
+	struct Write {
+		uint32 tick, reg, value;
+	};
 	std::vector<Write> trace;
 	void writeRegister(byte reg, byte value) override {
 		trace.push_back({_ticks, reg, value});
@@ -44,7 +46,8 @@ int main(int argc, char **argv) {
 		driver.start(data.data(), size);
 		uint32 actualCompletion = 0;
 		for (uint32 tick = 1; tick < 30000 && driver._state; ++tick)
-			if (driver.tick(true)) actualCompletion = tick;
+			if (driver.tick(true))
+				actualCompletion = tick;
 		assert(actualCompletion == completion);
 		assert(driver._ticks == silence);
 		assert(driver.trace.size() == writes);
@@ -54,7 +57,7 @@ int main(int argc, char **argv) {
 			assert(driver.trace[i].value == read32(file));
 		}
 		std::printf("Sound %u: %u register writes, completion %u, silence %u PASS\n",
-			resource, writes, completion, silence);
+					resource, writes, completion, silence);
 	}
 	assert(std::fgetc(file) == EOF);
 	std::fclose(file);

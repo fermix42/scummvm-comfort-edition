@@ -160,6 +160,16 @@ void MSBuildProvider::createProjectFile(const std::string &name, const std::stri
 	else
 		addFilesToProject(moduleDir, project, includeList, excludeList, pchIncludeRoot, pchDirs, pchExclude, setup.filePrefix);
 
+	if (!setup.devTools && !setup.tests) {
+		// The standalone core retains STL, but production has no exception recovery.
+		// Configure MSVC's STL consistently in both engine and detector objects.
+		project << "\t<ItemGroup>\n"
+				<< "\t\t<ClCompile Update=\"" << convertPathToWin(setup.filePrefix + "/engines/snatcher/*.cpp") << "\">\n"
+				<< "\t\t\t<PreprocessorDefinitions>_HAS_EXCEPTIONS=0;%(PreprocessorDefinitions)</PreprocessorDefinitions>\n"
+				<< "\t\t</ClCompile>\n"
+				<< "\t</ItemGroup>\n";
+	}
+
 	// Output references for the main project
 	if (name == setup.projectName)
 		writeReferences(setup, project);

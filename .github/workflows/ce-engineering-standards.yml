@@ -1,0 +1,35 @@
+name: CE engineering standards
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  changed-code:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install formatter
+        run: sudo apt-get update && sudo apt-get install -y clang-format-18
+      - name: Test standards checker
+        run: python3 -B devtools/ce/test_standards.py
+      - name: Verify generated Windows STL policy
+        run: |
+          cmake -S devtools/create_project/cmake -B build-create-project
+          cmake --build build-create-project -j2
+          mkdir build-msvc-policy
+          cd build-msvc-policy
+          ../build-create-project/create_project .. --msvc --msvc-version 17 --disable-all-engines --enable-engine=snatcher
+          cd ..
+          python3 -B devtools/ce/test_snatcher_build_policy.py --project-dir build-msvc-policy
+      - name: Check changes and commit messages
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BASE: ${{ github.event.before }}
+        shell: bash
+        run: |
+          base="$PUSH_BASE"
+          if [ "$EVENT_NAME" = pull_request ]; then base="$PR_BASE"; fi
+          if [ -z "$base" ] || [[ "$base" =~ ^0+$ ]]; then base="HEAD^"; fi
+          python3 -B devtools/ce/check_standards.py --base "$base" --commits "$base..HEAD" --clang-format clang-format-18
