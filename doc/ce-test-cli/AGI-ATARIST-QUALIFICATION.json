@@ -21,8 +21,8 @@
     {
       "id": 1,
       "issue": 296,
-      "status": "In progress",
-      "remaining": "All issue scope not explicitly qualified remains outstanding"
+      "status": "Qualified",
+      "remaining": "Shared infrastructure responsibilities satisfied;14-row WP1 acceptance and final receipt-binding tool. Finite target/hardware boundaries explicit;parent/final owner acceptance remains open."
     },
     {
       "id": 2,
@@ -6340,9 +6340,8 @@
         "F28:1440 relocation comparisons, no original helper stubs; horizon pre-clamp removed and ego lateral probes restored for exact edition.",
         "All21 WP2 requirements reconciled;297 completed,4d59756e42f; F45 alias notifications additionally qualified."
       ],
-      "remaining_qualification": [
-        "No known unresolved WP2 contract; input cadence,loader errors,full text/video/audio and full-game scenarios remain their packages."
-      ]
+      "remaining_qualification": [],
+      "current_acceptance": "Current completed WP2/WP3/WP5/WP6/WP7/WP8 matrices supersede historical cross-package remaining notes;finite evidence limits retained"
     },
     {
       "name": "parser/dictionary/said",
@@ -6359,9 +6358,8 @@
         "F16 preserved word spelling/unknown token matrix3342; 4309a3c3b53",
         "Qualified WP3 acceptance matrix; original/compiled corpus,authored prompt recovery and original79-byte editor boundary; F46 finalfcd5824f."
       ],
-      "remaining_qualification": [
-        "Physical input/controller/editor cadence and alternative command-window UI are WP6; generalized text/font/raster behavior is WP5/WP6."
-      ]
+      "remaining_qualification": [],
+      "current_acceptance": "Current completed WP2/WP3/WP5/WP6/WP7/WP8 matrices supersede historical cross-package remaining notes;finite evidence limits retained"
     },
     {
       "name": "keyboard/controllers/joystick",

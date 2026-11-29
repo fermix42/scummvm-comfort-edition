@@ -1,0 +1,98 @@
+{
+  "schema": "ce-agi-atarist-wp1-acceptance/1",
+  "issue": 296,
+  "parent": 34,
+  "status": "Qualified",
+  "scope": "Shared original-versus-compiled differential infrastructure for audited ST1.0",
+  "contracts": [
+    {
+      "id": "WP1-01",
+      "requirement": "Pinned original identity",
+      "status": "Qualified",
+      "evidence": "PRG7b39211f...;immutable disk/STX/font/resource evidence and exact per-receipt executable hashes"
+    },
+    {
+      "id": "WP1-02",
+      "requirement": "Original CPU execution",
+      "status": "Qualified",
+      "evidence": "Unicorn M68000 executes original command/condition,VM,motion,graphics,text,loader,sound/timer routines;addresses and helper boundaries recorded per finding"
+    },
+    {
+      "id": "WP1-03",
+      "requirement": "Independent static analysis",
+      "status": "Qualified",
+      "evidence": "Capstone disassembly and audited87commands/15conditions,123logics,static sites distinct from runtime reachability"
+    },
+    {
+      "id": "WP1-04",
+      "requirement": "Full-system original adapter",
+      "status": "Qualified",
+      "evidence": "Custom hidden Hatari CLI/protected original disks establishes intro,room route,restart,restore,UI raster and clock reference;no desktop automation"
+    },
+    {
+      "id": "WP1-05",
+      "requirement": "Actual compiled implementation",
+      "status": "Qualified",
+      "evidence": "Native agi_fixtures fixed bounded suites invoke production handlers/driver/VM;authored input integration independently exercises same implementation"
+    },
+    {
+      "id": "WP1-06",
+      "requirement": "Controlled equivalent setup",
+      "status": "Qualified",
+      "evidence": "Explicit variables/objects/planes/queues/seeds and fixed programs;RAII restores ownership,state,RNG;no arbitrary live-state/script upload API"
+    },
+    {
+      "id": "WP1-07",
+      "requirement": "Normalized results",
+      "status": "Qualified",
+      "evidence": "JSON cases/results and original/ce/equal comparisons;raw bytes,logical RLE planes,event ticks,next-PC/state/drawcounts per contract"
+    },
+    {
+      "id": "WP1-08",
+      "requirement": "First divergence diagnostics",
+      "status": "Qualified",
+      "evidence": "Preserved measured baseline mismatches,first-divergence records and intermediate rejection receipts;no compile/source-model equivalence inference"
+    },
+    {
+      "id": "WP1-09",
+      "requirement": "Reusable original captures",
+      "status": "Qualified",
+      "evidence": "Pinned identities,case schema/count/program hashes and binary hashes checked before cache reuse;old incomplete/mismatched schemas excluded"
+    },
+    {
+      "id": "WP1-10",
+      "requirement": "Finite corpus and scope",
+      "status": "Qualified",
+      "evidence": "WP2-WP8 acceptance matrices and102-row dispatch dispositions;bounded helpers and unsafe/hardware host differences retained"
+    },
+    {
+      "id": "WP1-11",
+      "requirement": "Isolation and privacy",
+      "status": "Qualified",
+      "evidence": "Native owned disposable roots,portable profiles/saves,hidden CLI,original assets unchanged;raw screenshots/audio/traces private;owner paths untouched"
+    },
+    {
+      "id": "WP1-12",
+      "requirement": "Regression reproducibility",
+      "status": "Qualified",
+      "evidence": "Required clean build script;475debug/release+4CE+62Snatcher;DOS11/native saves/chooser/intro/YM/bell/console receipts retain exact executable identities"
+    },
+    {
+      "id": "WP1-13",
+      "requirement": "Final receipt binding",
+      "status": "Qualified",
+      "evidence": "agi_atarist_qualification_report.py validates current executable receipts,102dispositions,WP1-WP8 matrices,unit logs and committed AGI source without claiming pristine unrelated working tree"
+    },
+    {
+      "id": "WP1-14",
+      "requirement": "Tracking and invalid attempts",
+      "status": "Qualified",
+      "evidence": "Incremental local commits,read-back GitHub writes,completed child closure;invalid oracle/setup/guard/import attempts retained and excluded"
+    }
+  ],
+  "limitations": [
+    "Different suites retain contract-specific JSON payloads;not a general emulator or unrestricted script runner",
+    "Stubbed hardware/OS boundaries explicitly recorded;full-system snapshots and component fixtures serve distinct purposes",
+    "Final technical qualification is finite;parent34 retains owner acceptance and experimental detection promotion"
+  ]
+}

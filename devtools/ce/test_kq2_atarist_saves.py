@@ -34,6 +34,16 @@ def main():
         while not auto.exists() and time.monotonic() < deadline:
             time.sleep(.1)
         assert auto.exists(), 'Periodic autosave did not create slot 0'
+        # Finish the real periodic writer before comparing immutable bytes.
+        # Otherwise a legitimate two-second autosave can change the hash
+        # between the read and a rejected manual request. Keep the same owned
+        # profile/saves and disable only the periodic writer for this phase.
+        c.close()
+        (run / 'profile.ini').write_text(profile.format(period=0))
+        c = Client(args.exe, run, args.extra, transcript=args.artifacts / 'protection.jsonl')
+        c.launch(args.game, 'atari', 'kq2', 'agi')
+        enter_game(c)
+        wait_for(c, lambda s: s['can_save'] and s['can_load'])
         before = hashlib.sha256(auto.read_bytes()).hexdigest()
         assert not c.command('save', slot=0, description='Manual overwrite', check=False)['ok']
         assert hashlib.sha256(auto.read_bytes()).hexdigest() == before

@@ -1229,3 +1229,54 @@ acceptancematrix. WP2/WP3/WP5/WP6/WP8qualified;remainingWP1/WP4/WP7/WP9 continue
 Parent34openforowneracceptance,detectionexperimental,rawresources/screensprivate,
 ownerpathsunchanged,no push/release. CommitF69 ownedsource/tools/docs,thenclose301
 andupdate34withreadback;continueVM/timing/infrastructure/finalintegration.
+
+
+### Final VM and infrastructure qualification (F70-F74)
+
+The finite acceptance matrices `AGI-ATARIST-WP1-ACCEPTANCE.json` through
+`AGI-ATARIST-WP8-ACCEPTANCE.json` and the 102-row
+`AGI-ATARIST-DISPATCH-ACCEPTANCE.json` are the current scope dispositions.
+Historical checkpoints retain their own hashes and superseded gaps. They must
+not be relabeled as fresh executions of another binary.
+
+New reusable tools follow the existing native CLI isolation contract:
+
+- `agi_atarist_clock.py`: actual original divider/counters plus existing
+  protected-original clock reference; native mixer ticks/VM cycles/elapsed time.
+- `agi_atarist_sound_pause.py`: real original sound IRQ across pause; native
+  authored bell completion while VM cycles remain stopped.
+- `agi_atarist_vm_readback.py`: 1024 object readback cases and five actual
+  original resource command sequences/native cache lifecycle boundaries.
+- `agi_atarist_object_flags.py`: 1350 states across fifteen actual commands.
+- `agi_atarist_shutdown.py`: original silent/pending-sound TOS termination and
+  native authored logic99 quit with clean host exit.
+
+Use `--help` for exact arguments. Supply the immutable private PRG/raw images,
+the private candidate executable, engine-data path and a new artifact directory.
+Unicorn/Capstone are required for original CPU research; Pillow is required by
+raster tools. Set PYTHONPATH to the existing private dependency installation when
+those modules are not in the selected Python environment. `--reuse-original`
+uses each tool's pinned identity/schema checks; never point it at an incomplete
+or differently shaped capture. View/picture native cache ownership deliberately
+differs from original arena tail invalidation. Original unsafe signed object
+indices and stale numeric Escape stack bytes are not reproduced.
+
+After native runs, bind final receipts without rerunning original corpora:
+
+```powershell
+python devtools/ce/agi_atarist_qualification_report.py --repo . --exe CANDIDATE --artifacts NEW_DIRECTORY --unit-log PRIVATE_UNIT_LOG --receipt PRIVATE_RUN/summary.json
+```
+
+Repeat `--receipt` for each current candidate run. The tool verifies PASS,
+exact binary identity (including the native transcript when the old summary
+omits it), rejected-attempt markers, all WP1-WP8 matrices and dispatch rows,
+unit totals and committed AGI source. Its JSON is a private identity audit, not
+another gameplay test. A shared working tree can contain unrelated owner edits;
+the recorded source commit identifies committed AGI code, not a pristine entire
+binary source tree.
+
+The saves regression first proves real periodic autosave creation, then closes
+that writer and reopens the same owned profile with period0 before comparing
+hashes around rejected manual slot0 writes. This isolates the manual-write
+contract from a legitimate concurrent periodic save. It preserves the original
+save and uses the normal native owned-root preflight.
