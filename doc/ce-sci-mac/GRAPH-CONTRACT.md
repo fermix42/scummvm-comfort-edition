@@ -1,6 +1,7 @@
 # Original kernel 0x70: operation contracts and verification limits
 
-Both supplied original interpreter tables place kernel 0x70 at CODE1:809a.
+The initial Hoyle 1 and SQ3 originals place kernel 0x70 at CODE1:809a.
+The subsequently supplied Hoyle 2 0.021 table places it at CODE1:8092.
 Its branch structure matches Graph, not MemorySegment. This table records all
 operations identified in that routine. A branch/target match is static evidence,
 not proof that each native suboperation already matches the original.
@@ -32,8 +33,8 @@ do not contain the original machine-code bytes.
 For operation 2, normal return, argument consumption, accumulator result and
 memory effects were observed by executing original code in a bounded Unicorn
 68000 environment. Word values 0, 1, 2 and 65535 were supplied to the
-display-mode global, with only operation 2 in the argument frame. All eight
-probes returned. No non-stack memory changed except the accumulator, so there
+display-mode global, with only operation 2 in the argument frame. All twelve
+probes across the three originals returned. No non-stack memory changed except the accumulator, so there
 is no allocated block, ownership transfer or persistent buffer for this query.
 This does not claim instruction-for-instruction production equivalence or
 Macintosh OS execution.

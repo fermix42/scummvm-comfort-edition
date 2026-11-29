@@ -26,8 +26,8 @@ from a partially corrected engine. No numerical completion estimates are used.
 
 **Complexity:** moderate research; already partly completed by the audit.
 **Scope/files:** `devtools/ce/audit_sci_mac.py`, this audit, optional diagnostic
-fixtures outside source. Obtain the missing Hoyle 2 Macintosh data and the
-other SQ3 variant when legitimately available. Preserve original files and
+fixtures outside source. The supplied Hoyle 2 Macintosh data now provides the 0.021 reference; see
+[HOYLE2.md](HOYLE2.md). Obtain the other SQ3 variant when legitimately available. Preserve original files and
 use hashes to identify versions. Extend original-code probes to the actual
 used kernel/subop contracts, especially Random, text metrics, priority queries,
 settings, and native audio controller allocation. Keep reference executables,
@@ -42,7 +42,7 @@ interpreter 0.024; treating static code as reachable or models as execution.
 **Tests/acceptance:** all recovered dispatch slots resolve with checked
 relocations; each new original probe has a pinned identity and normal return;
 read/write/argument bounds are recorded. Missing data or OS execution stays an
-explicit qualification gap. Maintain the existing eight Graph(2) passes and
+explicit qualification gap. Maintain the twelve Graph(2) passes across three original interpreters and
 all resource/script diagnostic checks.
 
 ## WP1 — Correct interpreter identification and kernel selection
@@ -124,7 +124,7 @@ breaking SCI1 hi-res fonts/cursors/icon bars.
 **Tests/acceptance:** original-vs-CE glyph/line-wrap/button-size fixtures;
 visible text, status and menus in representative Hoyle/SQ3 screens; clear and
 redraw text without damage; Graph(2) agrees with each supported mode;
-document unsupported modes explicitly. Qualify both early Mac interpreters
+document unsupported modes explicitly. Qualify all available early Mac interpreters
 and Hoyle 2 before claiming a shared implementation complete.
 
 ## WP4 — Menu, input and preferences integration

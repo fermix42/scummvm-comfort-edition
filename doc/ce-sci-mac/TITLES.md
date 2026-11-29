@@ -26,7 +26,7 @@ other locations may contain more data. Later data were indexed, not tested.
 | `gk1` | SCI2.1 early Mac (not DOS SCI2); not established (E32) | `ADGF_MACRESFORK` | [listed supported](https://www.scummvm.org/compatibility/2026.4.0/sci:gk1/) | Macintosh members indexed; exact detector match unverified; not executed in this audit |
 | `gk2` | SCI2.1 family; precise revision unverified here; not established (E32) | `ADGF_MACRESFORK | ADGF_UNSTABLE` | [explicitly unsupported](https://www.scummvm.org/compatibility/2026.4.0/sci:gk2/) | not located in checked packages; not executed in this audit |
 | `hoyle1` | Early Mac SCI0-derived; 480x300; 0.022, original Hyl1 resource (E0) | `ADGF_NO_FLAGS` | [omitted from supported platforms](https://www.scummvm.org/compatibility/2026.4.0/sci:hoyle1/) | supplied SIT verified; graphics failure and wrong dispatch reproduced; original leaf probed |
-| `hoyle2` | Early Mac SCI0-derived; 480x300; not established (E0) | `ADGF_NO_FLAGS` | [listed supported](https://www.scummvm.org/compatibility/2026.4.0/sci:hoyle2/) | not in checked Hoyle 2 package; not executed; supported status is documentary only |
+| `hoyle2` | Early Mac SCI0-derived; 480x300; 0.021, original Hyl2 resource (E0) | `ADGF_NO_FLAGS` | [listed supported](https://www.scummvm.org/compatibility/2026.4.0/sci:hoyle2/) | Supplied SIT exact detection match; original leaf probes; native SCI0-late enum, title/input/quit tested; presentation unqualified ([addendum](HOYLE2.md)) |
 | `hoyle4` | SCI1.1 Mac-fork family; not established (E11) | `ADGF_MACRESFORK` | [listed supported](https://www.scummvm.org/compatibility/2026.4.0/sci:hoyle4/) | Macintosh members indexed; exact detector match unverified; not executed in this audit |
 | `hoyle5` | SCI2.1 family; precise revision unverified here; not established (E32) | `ADGF_MACRESFORK | ADGF_UNSTABLE` | [explicitly unsupported](https://www.scummvm.org/compatibility/2026.4.0/sci:hoyle5/) | not located in checked packages; not executed in this audit |
 | `hoyle5solitaire` | SCI2.1 family; precise revision unverified here; not established (E32) | `ADGF_MACRESFORK | ADGF_UNSTABLE` | [omitted from supported platforms](https://www.scummvm.org/compatibility/2026.4.0/sci:hoyle5solitaire/) | not located in checked packages; not executed in this audit |
@@ -58,7 +58,7 @@ other locations may contain more data. Later data were indexed, not tested.
 ## Interpretation limits
 
 Hoyle 1 has no unstable/unsupported flag, while the official page omits Mac.
-Hoyle 2 is listed supported but has no local test receipt here. SQ3 is both
+Hoyle 2 is listed supported; the new bounded local comparison is in HOYLE2.md. SQ3 is both
 flagged unstable and explicitly unsupported. These differences must survive
 any support-flag cleanup. Detection status, public compatibility and measured
 behavior are separate facts.

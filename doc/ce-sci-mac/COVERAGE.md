@@ -61,3 +61,7 @@ Unresolved areas include early-Mac Random, audio controller allocation,
 view-copy selection, optional Graph arguments/handle ownership, menu-state
 lifetime and precise raster/font behavior. These have explicit reference
 and acceptance tasks rather than speculative production changes.
+
+The November 29 [Hoyle 2 comparison](HOYLE2.md) supersedes its earlier
+local-data limit. It confirms a correctly selected SCI0-late comparison and
+adds four original Graph(2) probes, without clearing shared rendering gaps.

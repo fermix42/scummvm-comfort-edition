@@ -112,14 +112,14 @@
       "Executable scanning reports \"x.yyy.zzz\""
     ],
     "family": "Early Mac SCI0-derived; 480x300",
-    "interpreter_revision": "not established",
+    "interpreter_revision": "0.021, original Hyl2 resource, April 24 1991",
     "shared_requirements": "E0",
     "official_status": "listed supported",
     "official_url": "https://www.scummvm.org/compatibility/2026.4.0/sci:hoyle2/",
     "official_notes": "Additional Notes Music in the Amiga version may have glitches",
-    "local_availability": "not in checked Hoyle 2 package",
-    "verification": "not executed; supported status is documentary only",
-    "known_defects_or_limits": "F2-F5 source path shared; runtime applicability unverified"
+    "local_availability": "supplied SIT verified; exact detection match",
+    "verification": "resource/script scan, four original Graph(2) probes, native SCI0-late enum, title/input/quit; menu presentation unqualified",
+    "known_defects_or_limits": "Shared 480x300 path; overlapping title/selection text observed; no full gameplay/audio/lifecycle qualification"
   },
   {
     "game": "hoyle4",

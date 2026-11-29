@@ -143,6 +143,66 @@
           "instructions_limit": 1000
         }
       ]
+    },
+    {
+      "reference": "hoyle2-mac-0.021",
+      "resource_entries": 287,
+      "resource_identities": 287,
+      "methods": {
+        "1": 255,
+        "0": 15,
+        "2": 17
+      },
+      "all_entries_decoded": true,
+      "scripts": 45,
+      "code_blocks": 139,
+      "static_kernel_calls": 346,
+      "decode_errors": [],
+      "vocab999_present": true,
+      "hasSci1Voc900": false,
+      "code1_sha256": "d6cec856a60eb71be617a64cc21fd8d4210328c3ab41a4828c16d4f57bcd20b2",
+      "original_graph2_probes": [
+        {
+          "mode_word": 0,
+          "result": 16,
+          "changed_addresses": [
+            324396,
+            324397
+          ],
+          "returned": true,
+          "instructions_limit": 1000
+        },
+        {
+          "mode_word": 1,
+          "result": 2,
+          "changed_addresses": [
+            324396,
+            324397
+          ],
+          "returned": true,
+          "instructions_limit": 1000
+        },
+        {
+          "mode_word": 2,
+          "result": 2,
+          "changed_addresses": [
+            324396,
+            324397
+          ],
+          "returned": true,
+          "instructions_limit": 1000
+        },
+        {
+          "mode_word": 65535,
+          "result": 2,
+          "changed_addresses": [
+            324396,
+            324397
+          ],
+          "returned": true,
+          "instructions_limit": 1000
+        }
+      ]
     }
   ],
   "upstream_comparison": [
@@ -206,7 +266,8 @@
     "candidate_hoyle": "wrong-kernel signature failure with and without external patches",
     "dos_hoyle": "preserved eight inspections, title screenshot reviewed, clean exit 0",
     "candidate_sq3_mac": "fresh eight inspections, intro screenshot reviewed, clean exit 0",
-    "limitations": "SCI semantic adapter unsupported; no Macintosh gameplay/save/audio qualification"
+    "limitations": "SCI semantic adapter unsupported; no Macintosh gameplay/save/audio qualification",
+    "candidate_hoyle2_mac": "SCI0 late enum 2 observed, title/ordinary Return input/quit exit0; overlapping selection/menu text observed; no full rendering qualification"
   },
   "ownership": {
     "game_data_modified": false,
@@ -224,5 +285,6 @@
     "decode_errors": [],
     "hasSci1Voc900": false,
     "runtime_qualification": false
-  }
+  },
+  "hoyle2_addendum_date": "2026-11-29 America/Phoenix"
 }

@@ -11,7 +11,8 @@
     ],
     "supporting_evidence": [
       "E1",
-      "E6"
+      "E6",
+      "HOYLE2.md comparison addendum"
     ],
     "affected_games_and_variants": "Hoyle 1 supplied release",
     "implementation_coverage": "All three resource hashes/sizes match the explicit Macintosh entry. No unsupported/testing flag; this is recognition, not qualification.",
@@ -36,9 +37,10 @@
       "E2",
       "E4",
       "E5",
-      "E6"
+      "E6",
+      "HOYLE2.md comparison addendum"
     ],
-    "affected_games_and_variants": "Confirmed Hoyle 1; Hoyle 2 unknown; SQ3 has vocab999 and differs",
+    "affected_games_and_variants": "Confirmed Hoyle 1 wrong classification; Hoyle 2 observed SCI0 late with vocab999; SQ3 also has vocab999",
     "implementation_coverage": "Original old-kernel layout conflicts with runtime SCI01 enum 3; no vocab999 plus SCI1-style vocab900 triggers the heuristic.",
     "required_corrective_work": "WP0/WP1: coherent feature profile; do not force all Macintosh or alter SCI01 globally.",
     "dependencies": [
@@ -60,7 +62,8 @@
     "supporting_evidence": [
       "E1",
       "E4",
-      "E8"
+      "E8",
+      "HOYLE2.md comparison addendum"
     ],
     "affected_games_and_variants": "Early Mac originals; later Mac-fork data use additional paths",
     "implementation_coverage": "Common MacResManager support exists; scanner reads raw/AppleDouble/APPL MacBinary references. Native early-Mac executable loading is not fully qualified by the reference parser.",
@@ -83,7 +86,8 @@
     "supporting_evidence": [
       "E1",
       "E3",
-      "E5"
+      "E5",
+      "HOYLE2.md comparison addendum"
     ],
     "affected_games_and_variants": "Hoyle 1 two volumes; SQ3 four-volume variant; other early data unavailable",
     "implementation_coverage": "Native loader reaches script0; all map entries decode independently. First-entry selection is explicit; 62 duplicate Hoyle view entries differ. External patch removal does not change wrong-dispatch failure, but audio precedence remains unverified.",
@@ -108,7 +112,8 @@
     "supporting_evidence": [
       "E4",
       "E5",
-      "E8"
+      "E8",
+      "HOYLE2.md comparison addendum"
     ],
     "affected_games_and_variants": "Hoyle 1 0.022 and SQ3 0.024; later Mac compression excluded",
     "implementation_coverage": "Existing native LZW/Huffman implementations and endian macros exist. Independent scanner decoded every supplied entry using methods 0/1/2, with correct headers/sizes. No full native resource-byte equivalence test was run.",
@@ -133,7 +138,8 @@
       "E2",
       "E3",
       "E5",
-      "E7"
+      "E7",
+      "HOYLE2.md comparison addendum"
     ],
     "affected_games_and_variants": "Both supplied early interpreters",
     "implementation_coverage": "80 Hoyle and 123 SQ3 scripts decode; actual Hoyle reaches cardGames::init and SQ3 runs its intro. Native loader/relocator exists, but full object/lifecycle equivalence is unverified.",
@@ -158,7 +164,8 @@
     "supporting_evidence": [
       "E5",
       "E6",
-      "E8"
+      "E8",
+      "HOYLE2.md comparison addendum"
     ],
     "affected_games_and_variants": "Early Mac 0.022/0.024; DOS/Amiga/ST controls required",
     "implementation_coverage": "Shared SCI16 VM and independent feature detectors exist; diagnostic instruction walking has no boundary errors. This is not a differential execution test of every opcode. CE adds guarded SQ5 and legacy-jump logic.",
@@ -182,7 +189,8 @@
     "supporting_evidence": [
       "E2",
       "E4",
-      "E5"
+      "E5",
+      "HOYLE2.md comparison addendum"
     ],
     "affected_games_and_variants": "Confirmed Hoyle 1; original SQ3 layout comparable",
     "implementation_coverage": "All 114 reference targets recovered per original; selected SCI01 table differs at 73 slots, of which 45 are used at 524 Hoyle static sites. Most original function semantics remain unexecuted.",
@@ -207,9 +215,10 @@
     "supporting_evidence": [
       "E2",
       "E3",
-      "E4"
+      "E4",
+      "HOYLE2.md comparison addendum"
     ],
-    "affected_games_and_variants": "Hoyle 1 0.022; shared original Graph branch in SQ3 0.024",
+    "affected_games_and_variants": "Original Graph(2) probed in Hoyle 2 0.021, Hoyle 1 0.022 and SQ3 0.024; Hoyle 1 routing remains incorrect",
     "implementation_coverage": "Existing GraphGetColorCount is available but the actual call is routed to MemorySegment. Eight original leaf executions return as expected, with accumulator-only non-stack changes.",
     "required_corrective_work": "WP1 route to Graph; WP3 make reported color count agree with supported rendering mode.",
     "dependencies": [
@@ -233,7 +242,8 @@
     "supporting_evidence": [
       "E4",
       "E5",
-      "E8"
+      "E8",
+      "HOYLE2.md comparison addendum"
     ],
     "affected_games_and_variants": "Both original early Mac routines; actual reachability varies",
     "implementation_coverage": "Shared drawing/saved-bits implementations exist; omitted no-op registrations and Mac optional arguments are not fully qualified. See GRAPH-CONTRACT.md for every identified branch.",
@@ -280,7 +290,8 @@
     "supporting_evidence": [
       "E3",
       "E4",
-      "E8"
+      "E8",
+      "HOYLE2.md comparison addendum"
     ],
     "affected_games_and_variants": "Early Mac shared path; potentially other SCI16 games",
     "implementation_coverage": "SCI16 segments/hunks/garbage collection exist and load real scripts; original saved-bits/invalid-reference edge cases and lifecycle are not fully verified.",
@@ -306,7 +317,8 @@
     "supporting_evidence": [
       "E6",
       "E7",
-      "E8"
+      "E8",
+      "HOYLE2.md comparison addendum"
     ],
     "affected_games_and_variants": "Hoyle 1/2 and both SQ3 entries share the mode",
     "implementation_coverage": "Dedicated vector and pixel code exists; original 2014 scaling work and a current fidelity TODO show incomplete qualification. SQ3 intro renders but not equivalent rendering of all scenes.",
@@ -331,7 +343,8 @@
     ],
     "supporting_evidence": [
       "E6",
-      "E8"
+      "E8",
+      "HOYLE2.md comparison addendum"
     ],
     "affected_games_and_variants": "All early Mac games using the 480x300 path",
     "implementation_coverage": "getPixel uses y in the horizontal term for 480x300. getVisual/getPriority/getControl feed drawing, comparison and OnControl. Source defect exists in CE/base/current master; no scene impact quantified.",
@@ -356,7 +369,8 @@
     "supporting_evidence": [
       "E2",
       "E3",
-      "E6"
+      "E6",
+      "HOYLE2.md comparison addendum"
     ],
     "affected_games_and_variants": "Confirmed Hoyle 1; same source shared by early Mac",
     "implementation_coverage": "Baseline physical 300-row window-manager bound yields script row210 beyond map table. Preserved getScriptHeight correction advances Hoyle startup. Other window paths are unqualified.",
@@ -379,7 +393,8 @@
     ],
     "supporting_evidence": [
       "E6",
-      "E8"
+      "E8",
+      "HOYLE2.md comparison addendum"
     ],
     "affected_games_and_variants": "Early 480x300 and other scaled modes; not every transition used by every title",
     "implementation_coverage": "The code computes upscaledRect but passes rect to clearRect, whose backend uses physical coordinates. Source-confirmed; per-game transition reachability/impact not qualified.",
@@ -404,7 +419,8 @@
     "supporting_evidence": [
       "E6",
       "E7",
-      "E8"
+      "E8",
+      "HOYLE2.md comparison addendum"
     ],
     "affected_games_and_variants": "Both detected SQ3 Mac variants; applicability to Hoyle display choices needs reference tests",
     "implementation_coverage": "Upstream explicitly marks SQ3 unstable for unimplemented display mode/no text; generic 480x300 rendering and font functions alone do not fill that contract.",
@@ -431,7 +447,8 @@
     "supporting_evidence": [
       "E4",
       "E6",
-      "E8"
+      "E8",
+      "HOYLE2.md comparison addendum"
     ],
     "affected_games_and_variants": "Early Mac; later Mac fonts are comparison/regression controls only",
     "implementation_coverage": "SCI resource fonts and 480x300 putFontPixel exist. Their complete equivalence is unverified; SQ3 display path remains incomplete. Later native Mac font support is a separate implemented family.",
@@ -458,7 +475,8 @@
       "E4",
       "E5",
       "E6",
-      "E8"
+      "E8",
+      "HOYLE2.md comparison addendum"
     ],
     "affected_games_and_variants": "Hoyle selection/settings menus and SQ3 menus",
     "implementation_coverage": "Shared SCI menus/controls exist. Original early-Mac menu argument/state parity and lifetime unverified. Later LSL6 native-menu limitation is not automatically a Hoyle failure.",
@@ -487,7 +505,8 @@
     "supporting_evidence": [
       "E5",
       "E7",
-      "E8"
+      "E8",
+      "HOYLE2.md comparison addendum"
     ],
     "affected_games_and_variants": "Early Mac; later cursors protected separately",
     "implementation_coverage": "Coordinate conversion and SCI0 cursor resources exist. Native semantic adapter is unsupported; no game-specific input acceptance has passed. Keyup TODO is generic; later Mac native cursor stub not proven reachable here.",
@@ -517,7 +536,8 @@
       "E4",
       "E5",
       "E6",
-      "E8"
+      "E8",
+      "HOYLE2.md comparison addendum"
     ],
     "affected_games_and_variants": "Hoyle/SQ3 early Mac; Amiga/DOS controls required",
     "implementation_coverage": "Dedicated Mac0/Mac1 synthesizers and sample mixer exist. Global version affects driver selection. Controller0x4d TODO has no established game-use evidence; nearby patch FIXME is Amiga-specific. GM fallback startup is not audio qualification.",
@@ -543,7 +563,8 @@
     "supporting_evidence": [
       "E4",
       "E7",
-      "E8"
+      "E8",
+      "HOYLE2.md comparison addendum"
     ],
     "affected_games_and_variants": "Early Mac scripts; shared SCI scheduling",
     "implementation_coverage": "kWait/kGetTime, event update throttling and audio timers exist. Native runs respond/quit; exact original scheduling and pause behavior not compared.",
@@ -568,7 +589,8 @@
     "supporting_evidence": [
       "E4",
       "E5",
-      "E8"
+      "E8",
+      "HOYLE2.md comparison addendum"
     ],
     "affected_games_and_variants": "Confirmed static Hoyle usage; other early Mac possible",
     "implementation_coverage": "Shared kRandom documents incomplete early-DOS behavior. Hoyle has 76 two-argument sites and one one-argument site. Original Mac contract at that site has not been executed.",
@@ -594,7 +616,8 @@
       "E3",
       "E5",
       "E6",
-      "E8"
+      "E8",
+      "HOYLE2.md comparison addendum"
     ],
     "affected_games_and_variants": "Hoyle1 full release versus demo; SQ3 variants",
     "implementation_coverage": "Hoyle1 patch table is a demo event patch, not Mac platform completion. SQ3 intro Display workaround exists. Other source TODOs are not evidence of missing Mac0 implementation.",
@@ -622,7 +645,8 @@
       "E1",
       "E4",
       "E5",
-      "E8"
+      "E8",
+      "HOYLE2.md comparison addendum"
     ],
     "affected_games_and_variants": "Hoyle1; related Hoyle2 behavior unknown",
     "implementation_coverage": "General native file functions exist but supplied scripts select them via SCI0 slots that CE currently misnames. Startup never qualifies preference I/O.",
@@ -646,7 +670,8 @@
     ],
     "supporting_evidence": [
       "E5",
-      "E8"
+      "E8",
+      "HOYLE2.md comparison addendum"
     ],
     "affected_games_and_variants": "Hoyle1/2 normal in-game saving; not a statement about SQ3",
     "implementation_coverage": "GuestAdditions deliberately excludes Hoyle1/2 save/restore patching; supplied Hoyle scripts have no direct SCI0 SaveGame/RestoreGame sites.",
@@ -672,7 +697,8 @@
     "supporting_evidence": [
       "E5",
       "E7",
-      "E8"
+      "E8",
+      "HOYLE2.md comparison addendum"
     ],
     "affected_games_and_variants": "SQ3 Mac; supported later Mac controls",
     "implementation_coverage": "Common SCI16 serialization and native save/restore APIs exist; generic full-menu-state TODO remains. No actual SQ3 save/cold restore was qualified here.",
@@ -702,7 +728,8 @@
     "supporting_evidence": [
       "E3",
       "E7",
-      "E8"
+      "E8",
+      "HOYLE2.md comparison addendum"
     ],
     "affected_games_and_variants": "All early Mac; repeated native runs required",
     "implementation_coverage": "Native SQ3 and DOS quits complete with exit0. Hoyle candidate fails before normal gameplay; cold restart and callback/segment lifetime have no equivalence pass.",

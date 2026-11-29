@@ -225,12 +225,13 @@ def original_dispatch(fork, probe):
     resources = resource_fork(fork)
     code1 = resources['CODE', 1]
     profiles = {
-        '782ffd8ecffd784e2794058fb609c24f2091796a3ce5c4590f6ff52917190333': (0x3818, 0x36b0, 0xcd4),
-        '27207ade1e8badb7ea68151d527a38bfbc14a97464615f3bf5e05a1b229b6a87': (0x381c, 0x36b4, 0xcd8),
+        '782ffd8ecffd784e2794058fb609c24f2091796a3ce5c4590f6ff52917190333': (0x3818, 0x36b0, 0xcd4, 0x809a),
+        '27207ade1e8badb7ea68151d527a38bfbc14a97464615f3bf5e05a1b229b6a87': (0x381c, 0x36b4, 0xcd8, 0x809a),
+        'd6cec856a60eb71be617a64cc21fd8d4210328c3ab41a4828c16d4f57bcd20b2': (0x3818, 0x36b0, 0xcd4, 0x8092),
     }
     if sha(code1) not in profiles:
         raise ValueError('Unrecognized original CODE1: offset tables must not be reused')
-    expected_below, display_mode, accumulator = profiles[sha(code1)]
+    expected_below, display_mode, accumulator, graph_entry = profiles[sha(code1)]
     code0, data = resources['CODE', 0], resources['CODE', 256]
     above, below, jump_size, jump_offset = struct.unpack_from('>4I', code0)
     assert below == expected_below and jump_offset == 0x20
@@ -253,7 +254,7 @@ def original_dispatch(fork, probe):
             segment, offset = 1, target + 4
         table.append(dict(kernel=kernel, segment=segment, offset=offset,
                           pointer=target, relocation='A5' if relative in a5_relocations else 'CODE1'))
-    assert table[0x70]['segment'] == 1 and table[0x70]['offset'] == 0x809a
+    assert table[0x70]['segment'] == 1 and table[0x70]['offset'] == graph_entry
     result = dict(code1_sha256=sha(code1), resources=[dict(type=k[0], id=k[1], size=len(v), sha256=sha(v)) for k,v in resources.items()],
                   kernel_table=table, graph2=[])
     if probe:
@@ -272,7 +273,7 @@ def original_dispatch(fork, probe):
             u.mem_write(a5 - display_mode, struct.pack('>H', mode))
             u.mem_write(a5 - accumulator, b'\x12\x34')
             before = bytes(u.mem_read(0x1000, 0xff000))
-            u.emu_start(base + 0x809a, end, count=1000)
+            u.emu_start(base + graph_entry, end, count=1000)
             after = bytes(u.mem_read(0x1000, 0xff000))
             changed = [p + 0x1000 for p, (a, b) in enumerate(zip(before, after)) if a != b]
             acc = struct.unpack('>H', u.mem_read(a5 - accumulator, 2))[0]

@@ -125,3 +125,7 @@ Call counts are static sites in first-map-entry Hoyle scripts, not runtime count
 
 See [GRAPH-CONTRACT.md](GRAPH-CONTRACT.md) for every identified original
 Graph branch, native signatures, return/lifetime evidence and remaining gaps.
+
+The Hoyle 2 0.021 comparison now recovers all 114 targets as well; these are
+recorded as `original_021_target` in [kernels.json](kernels.json). Its Graph
+entry is CODE1:8092. See [HOYLE2.md](HOYLE2.md) for native and reference results.

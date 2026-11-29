@@ -5,6 +5,10 @@ assessment, not a compatibility announcement or an implementation approval.
 [Issue #39](https://github.com/fermix42/scummvm-comfort-edition/issues/39)
 must remain open.
 
+[Hoyle 2 comparison addendum](HOYLE2.md), November 29: the supplied volume 2
+now fills the local-data gap and provides a correctly classified SCI0-late
+comparison. Its interpreter is 0.021; startup is not a rendering qualification.
+
 ## Decision
 
 **D + B: an interpreter-identification/dispatch defect in Hoyle 1, together
@@ -75,7 +79,7 @@ Those proprietary files and native disassembly are not committed here.
 | E1 | Original Hoyle SIT extraction, sizes and detection hashes | Identity of the supplied recognized Macintosh release | Whole-game playability or disk provenance beyond this supplied copy |
 | E2 | Baseline native process, isolated log, call stack and read-only PDB global inspection | Graphics startup assertion; `Sci::g_sciVersion == 3` (`SCI_VERSION_01`) | A run of the upstream executable |
 | E3 | Coordinate-corrected native run, with and without external patches | Gets beyond graphics initialization; same wrong-dispatch fatal at `cardGames::init` offset `0023` | Macintosh gameplay, save, sound or input qualification |
-| E4 | Original resource-fork CODE0/1/256/257 analysis and eight bounded 68000 probes | Original table targets and Graph(2) behavior in interpreters 0.022 and 0.024 | Macintosh OS execution or complete native-engine equivalence |
+| E4 | Original resource-fork CODE0/1/256/257 analysis and twelve bounded 68000 probes | Original table targets and Graph(2) behavior in interpreters 0.021, 0.022 and 0.024 | Macintosh OS execution or complete native-engine equivalence |
 | E5 | Read-only resource/script scanner | All supplied SCI0 resource entries decoded; script boundaries/call-site inventories | Every branch is reachable; every VM instruction has original-equivalent semantics |
 | E6 | Upstream source/history/PR/bug/compatibility review | Inherited code, support boundaries and historical qualification evidence | Absence of undiscovered bugs or exhaustive historical coverage |
 | E7 | Preserved DOS control and fresh SQ3 Macintosh intro smoke test | Normal DOS title/render/quit; SQ3 intro/render/quit on the candidate | Completing any game or validating SQ3's missing text mode |
@@ -147,7 +151,8 @@ that the original Macintosh port-origin/graphics-function profile is correct.
 
 The original VM indexes its kernel pointer table at A5−`0xb90` (CODE1 offset
 `0xb8a`); CODE256 supplies the initialized A5 data and CODE257 its relocations.
-Both original tables place slot `0x70` at CODE1 offset `0x809a`. It is a
+The Hoyle 1 and SQ3 tables place slot `0x70` at CODE1 offset `0x809a`;
+Hoyle 2 0.021 uses `0x8092` with the same operation contract. It is a
 graphics dispatcher with branches matching Graph operations, including
 color count, lines, saved rectangles and redraws. The distinction between
 A5-relative jump entries and CODE1-relative pointers was checked; this is
@@ -158,8 +163,8 @@ returns **16 when the display-mode word is zero and 2 when nonzero**, via the
 16-bit SCI accumulator. It does not read a buffer argument, allocate memory,
 transfer ownership, create persistent state, or perform I/O. In the bounded
 probes the only changed bytes outside the call stack are the accumulator.
-Both functions return normally with the caller's argument still on the stack.
-Modes 0, 1, 2 and 65535 were tested in both 0.022 and 0.024 under a 68000 CPU
+All three functions return normally with the caller's argument still on the stack.
+Modes 0, 1, 2 and 65535 were tested in 0.021, 0.022 and 0.024 under a 68000 CPU
 model. This is original machine-code execution, not a Python reimplementation
 of its result. It is also not execution of a full Macintosh application.
 
@@ -306,8 +311,9 @@ Important uncertainties and exclusions:
 game IDs**, their source-derived families, exact known interpreter versions,
 flags, official compatibility and local-data/verification limits. Only four
 entries (Hoyle 1, Hoyle 2 and two SQ3 variants) are the early 480×300 scope.
-Hoyle 2 data was not found in the checked local package; this is a required
-comparison-data gap, not a pass inferred from the website.
+Hoyle 2 was absent from the checked package at the initial audit; the newly
+supplied SIT is now verified and tested in [HOYLE2.md](HOYLE2.md). Its website
+status still does not substitute for subsystem qualification.
 
 The source scan records 850 candidate lines, including fatal-error paths; this
 search index is not a defect count. The read-only [audit tool](../../devtools/ce/audit_sci_mac.py) performs source
@@ -329,10 +335,11 @@ python devtools/ce/audit_sci_mac.py --game <SQ3-Mac-directory> --original <SQ3.b
 | Hoyle script scan | 80 unique scripts, 227 code blocks, 902 call sites, no decoding-boundary errors | Static coverage only |
 | SQ3 script scan | 123 unique scripts, 841 code blocks, 2,373 call sites, no decoding-boundary errors | Supplied four-volume 0.024 release only |
 | DOS diagnostic control | 223 code blocks, 848 call sites, no decoding-boundary errors; vocab900 does not trigger the Mac false-positive result | Static scanner control, distinct from the preserved native DOS run |
-| Original Graph(2) | Eight normal returns, expected 16/2 results, accumulator-only non-stack changes | Original leaf code under Unicorn; no Macintosh OS |
+| Original Graph(2) | Twelve normal returns across three original interpreters, expected 16/2 results, accumulator-only non-stack changes | Original leaf code under Unicorn; no Macintosh OS |
 | Baseline Hoyle native run | Graphics assertion; SCI01 enum observed | Expected failure, not a compatibility pass |
 | Corrected Hoyle native runs | Both reach wrong-dispatch signature error | No gameplay qualification |
 | Preserved DOS control | Eight inspections, title image reviewed, exit 0 | Startup/render/quit only; receipt predates this audit |
+| Fresh Hoyle 2 Mac comparison | 287 resource identities, 45 scripts, 346 call sites; SCI0-late enum observed; responsive title/input/quit | Overlapping menu/selection text observed; no whole-game qualification |
 | Fresh SQ3 Mac native run | Eight inspections, intro image reviewed, exit 0 | No complete text/UI/audio/save qualification |
 
 The native SCI inspection adapter explicitly reports `unsupported` for game
