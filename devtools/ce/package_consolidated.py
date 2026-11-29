@@ -109,7 +109,7 @@ def main():
             'before copying legacy files, and preserve originals and CE ownership metadata.\n'
             'Required runtime DLLs, engine data, themes and licenses accompany the executable.\n'
             'Review docs/HUMAN-ACCEPTANCE.md before approving a release. Nothing in this folder\n'
-            'constitutes live synchronization approval or installation into an accepted location.\n', encoding='utf-8')
+            'overrides repository AGENTS.md. Routine test refreshes and official-release synchronization follow DEPLOYMENT.md.\n', encoding='utf-8')
         result = manifest(folder, source)
     else:
         prior = json.loads((folder/'BUILD-MANIFEST.json').read_text(encoding='utf-8'))

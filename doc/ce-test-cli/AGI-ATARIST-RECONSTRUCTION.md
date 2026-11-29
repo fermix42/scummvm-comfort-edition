@@ -1,3 +1,9 @@
+> CURRENT SCOPE — technical fidelity and outstanding compatibility criteria
+> remain required. Earlier task sequencing, milestone authorizations and
+> incremental/autonomous commit language below are historical; they do not
+> authorize commits, pushes, releases or block normal test-build refreshes.
+> Repository AGENTS.md controls the current workflow.
+
 # Atari ST AGI Interpreter — Evidence-Driven Reconstruction and Fidelity Qualification
 
 ## Objective

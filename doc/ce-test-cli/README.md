@@ -211,7 +211,9 @@ stderr to a separate log. Read each response before issuing a dependent command.
 Every runner transcript records process identity, executable SHA256, requests,
 responses and exit status. No sleeps serve as gameplay condition assertions.
 
-Build with this worktree's checked-in `run-build-release-cleanenv.ps1`.
+Build with the canonical workspace `run-build-release-cleanenv.ps1` wrapper (location in private workspace AGENTS.md).
+It uses an isolated environment and incremental compilation by default;
+`-Clean` is a full rebuild for a technical reason or release validation.
 Run it with `-UnitTests` for existing CxxTest/native checks. The native CLI is
 compiled into the same normal Release executable by engines/module.mk and the
 existing Windows build/project generator; there is no separate production binary.

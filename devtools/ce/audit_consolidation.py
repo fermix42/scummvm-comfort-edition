@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Historical baseline audit, not a universal development or commit gate.
+# Repository AGENTS.md governs current approval, testing and deployment.
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Exact Git ancestry/runtime-tree preservation; no working-tree resets or writes outside --output."""
 import argparse

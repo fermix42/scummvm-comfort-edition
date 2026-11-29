@@ -5,8 +5,9 @@ import unittest
 from pathlib import Path
 import os
 import shutil
+from unittest.mock import patch
 
-from check_standards import changed_ranges, message_errors, source_errors
+from check_standards import changed_ranges, formatter_errors, message_errors, source_errors
 
 
 class StandardsTests(unittest.TestCase):
@@ -18,6 +19,21 @@ class StandardsTests(unittest.TestCase):
         self.assertTrue(message_errors('SCI: ' + 'x' * 60))
         self.assertEqual(message_errors('NOX: Format save policy'), [])
         self.assertEqual(message_errors('SDL: Fix window placement'), [])
+        self.assertEqual(message_errors('SCI: MAC: Fix resource bounds'), [])
+        self.assertTrue(message_errors('MAC: Fix resource bounds'))
+        self.assertEqual(message_errors('SCI: ' + 'x' * 45), [])
+        self.assertTrue(message_errors('SCI: ' + 'x' * 46))
+
+    def test_required_formatter_version(self):
+        with patch('check_standards.subprocess.run') as run:
+            run.return_value.stdout = 'clang-format version 18.1.8\n'
+            self.assertEqual(formatter_errors('formatter'), [])
+            run.return_value.stdout = 'clang-format version 18.1.3\n'
+            self.assertTrue(formatter_errors('formatter'))
+            run.return_value.stdout = 'clang-format version 18.1.80\n'
+            self.assertTrue(formatter_errors('formatter'))
+            run.side_effect = OSError('missing formatter')
+            self.assertTrue(formatter_errors('formatter'))
 
     def test_changed_ranges_ignore_inherited_lines(self):
         self.assertEqual(changed_ranges('old\nsame\n', 'new\nsame\n'), [(1, 1)])

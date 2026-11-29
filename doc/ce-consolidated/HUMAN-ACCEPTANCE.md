@@ -1,3 +1,11 @@
+> HISTORICAL RECORD — retained for source/candidate evidence. Its commands,
+> branch/checkout names, completed milestone gates, commit authorizations and
+> installation restrictions are not current operational instructions. Repository
+> AGENTS.md governs workflow and current owner approval; STANDARDS.md governs
+> quality; PUBLICATION.md and DEPLOYMENT.md govern releases/deployment.
+> Preserve applicable subsystem fidelity/compatibility criteria and honest
+> coverage limits. Do not rerun historical blob audits as universal change gates.
+
 # Focused human acceptance — consolidated CE 2026.4.0
 
 This checklist covers acceptance gaps, not a request to repeat every automated

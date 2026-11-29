@@ -5,6 +5,10 @@ including pre-commit checks, coherent subsystem commits and regression tests.
 CE is an independent fork permitting AI-assisted and autonomous development.
 Disclose assistance truthfully and take responsibility for correctness and licensing.
 Use this fork's issues and pull requests for CE work.
+Repository AGENTS.md is authoritative for the owner development/approval/release
+workflow. Authorized feature/fix commits update doc/ce-release/PENDING.md;
+ordinary commits do not authorize pushes or releases. Historical scoped plans
+and acceptance records do not override that workflow.
 
 The references below describe upstream ScummVM. CE adopts its engineering
 conventions; upstream submission and AI restrictions remain upstream's policies.

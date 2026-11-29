@@ -25,18 +25,18 @@ function Assert-Hash($Path, $Expected) {
 }
 if ($Repository -ne 'fermix42/scummvm-comfort-edition') { throw 'Unexpected repository' }
 if ($Tag -notmatch '^v\d+\.\d+\.\d+$' -or $SourceCommit -notmatch '^[0-9a-f]{40}$') { throw 'Invalid tag/source identity' }
-if ($ZipSha256 -notmatch '^[0-9a-f]{64}$' -or $ExeSha256 -notmatch '^[0-9a-f]{64}$') { throw 'Invalid approved hashes' }
+if ($ZipSha256 -notmatch '^[0-9a-f]{64}$' -or $ExeSha256 -notmatch '^[0-9a-f]{64}$') { throw 'Invalid candidate hashes' }
 $Candidate = (Resolve-Path -LiteralPath $Candidate).Path
 $Notes = (Resolve-Path -LiteralPath $Notes).Path
 $metadata = Get-Content -LiteralPath (Join-Path $Candidate 'release-artifacts.json') -Raw | ConvertFrom-Json
 if ($metadata.source_commit -ne $SourceCommit -or $metadata.proposed_tag -ne $Tag -or
-    $metadata.zip_sha256 -ne $ZipSha256 -or $metadata.exe_sha256 -ne $ExeSha256) { throw 'Candidate identity differs from approval' }
+    $metadata.zip_sha256 -ne $ZipSha256 -or $metadata.exe_sha256 -ne $ExeSha256) { throw 'Candidate metadata differs from supplied identity' }
 $zipName = "scummvm-comfort-edition-$($Tag.Substring(1))-windows-x64.zip"
 if ($metadata.zip -ne $zipName) { throw 'Unexpected ZIP name' }
 $zip = Join-Path $Candidate $zipName
 $checksum = "$zip.sha256"
 Assert-Hash $zip $ZipSha256
-if ((Get-Content -LiteralPath $checksum -Raw).Trim() -ne "$ZipSha256  $zipName") { throw 'Checksum sidecar differs from approval' }
+if ((Get-Content -LiteralPath $checksum -Raw).Trim() -ne "$ZipSha256  $zipName") { throw 'Checksum sidecar differs from candidate identity' }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $archive = [IO.Compression.ZipFile]::OpenRead($zip)
 try {
@@ -46,7 +46,7 @@ try {
     $hash = [Security.Cryptography.SHA256]::Create()
     try { $actual = [BitConverter]::ToString($hash.ComputeHash($stream)).Replace('-','').ToLowerInvariant() }
     finally { $stream.Dispose(); $hash.Dispose() }
-    if ($actual -ne $ExeSha256) { throw 'Archived executable differs from approval' }
+    if ($actual -ne $ExeSha256) { throw 'Archived executable differs from candidate identity' }
 } finally { $archive.Dispose() }
 $body = [IO.File]::ReadAllText($Notes)
 foreach ($required in @($Tag,$SourceCommit,$ZipSha256,$ExeSha256)) {

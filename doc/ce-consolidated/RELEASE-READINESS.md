@@ -1,3 +1,11 @@
+> HISTORICAL RECORD — retained for source/candidate evidence. Its commands,
+> branch/checkout names, completed milestone gates, commit authorizations and
+> installation restrictions are not current operational instructions. Repository
+> AGENTS.md governs workflow and current owner approval; STANDARDS.md governs
+> quality; PUBLICATION.md and DEPLOYMENT.md govern releases/deployment.
+> Preserve applicable subsystem fidelity/compatibility criteria and honest
+> coverage limits. Do not rerun historical blob audits as universal change gates.
+
 # Consolidated ScummVM CE 2026.4.0 — release readiness
 
 Recommendation: **ENGINEERING-COMPLETE; READY FOR FOCUSED HUMAN ACCEPTANCE.** No material consolidation regression is confirmed. This does not approve publication, installation, live synchronization or the remaining human checks. This branch is the proposed authoritative development baseline, subject to the user's acceptance.
@@ -5,7 +13,7 @@ Recommendation: **ENGINEERING-COMPLETE; READY FOR FOCUSED HUMAN ACCEPTANCE.** No
 ## Identity and confirmed ancestry
 
 - Branch: `codex/ce-2026.4.0-consolidated`.
-- Worktree: `D:\Codex Projects\scummvm-private\scummvm-ce-2026.4.0-consolidated`.
+- Worktree: `<checkout>`.
 - Package preparation/source commit: `e66fc0817b621d849c71fa548a4497e79b3d67ed`.
 - Final local delivery SHA: recorded in `delivery.json` beside the ZIP and appended to its sealed copy of this report after the reporting commit. Subsequent commits contain test helpers/documentation, not application changes.
 - Fresh Windows Release x64 executable SHA256: `8cd74f6dd386c991dd2a4e9983e0bd4135ae99e45c26607fac46bf6f6818d80c`.
@@ -79,7 +87,7 @@ Configuration, saves/autosaves, sessions, achievement queues/progress/sidecars, 
 
 Both relocation runs copied the **complete prepared package**, including DLLs, resources, themes, docs and licenses, to Unicode A. Normal launches without test mode registered Nox and created actual saves/CE metadata. The full folder moved to B, the old A address was removed by parking that disposable copy, and B launched from an unrelated working directory. Game state, session identities and sidecar ownership/progress survived; restored frames matched. New default writes stayed beneath B and old A save hashes remained intact.
 
-One B stayed on D:. The other executed at `C:\ScummVM-CE-Consolidation-Validation\e66fc081-complete\B relocated Ω`. These are fresh test folders, not permanent game installations. External absolute game-data references were preserved, not assumed valid on another computer. Final acceptance outputs remain on D:.
+One B stayed on D:. The other executed at `<private-validation-root>\e66fc081-complete\B relocated Ω`. These are fresh test folders, not permanent game installations. External absolute game-data references were preserved, not assumed valid on another computer. Final acceptance outputs remain on D:.
 
 Tests used an OS-only PATH and absolute Python/CE executables. Import closure and application-local DLL checks supplement those runs. CLI owned-root restrictions remain intact; edited test profiles cannot redirect auxiliary writes, and fixed diagnostic files cannot be overwritten. Read-only config errors preserve the original and retain recovery data. No ACLs were changed.
 

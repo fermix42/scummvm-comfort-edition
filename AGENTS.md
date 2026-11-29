@@ -11,33 +11,91 @@ autonomous work with truthful provenance. Follow the workspace publication polic
 keep private research and paths out of public updates. All existing instructions
 below remain in force.
 
+## Policy authority and workflow
+
+This file is authoritative for CE development workflow, approval and release
+initiation. Workspace AGENTS.md supplies the local environment and fixed paths.
+[STANDARDS.md](doc/ce-development/STANDARDS.md) governs engineering quality;
+[PUBLICATION.md](doc/ce-release/PUBLICATION.md) governs official release mechanics;
+the workspace GITHUB-PUBLICATION-POLICY.md governs public/private boundaries.
+Historical plans, acceptance records and earlier scoped authorizations are
+historical evidence, not active workflow or commit/deployment authority. Current
+subsystem fidelity, save compatibility, storage and licensing requirements remain
+in force. Historical branch names, completed gates and blob audits are not
+universal development prerequisites. New owner instructions take precedence.
+
+### Requested development and feedback
+
+Implement requested features/fixes using CE engineering and architectural
+standards. Compile locally, check changed code and run focused automated
+validation appropriate to the change. Incremental compilation through the
+workspace clean-environment wrapper is normal; clean environment does not mean
+full rebuild. Use a complete clean rebuild only when technically justified or
+for release validation. Documentation-only work needs focused checks, not an
+application rebuild. Refresh the existing test installation using
+[DEPLOYMENT.md](doc/ce-development/DEPLOYMENT.md); leave the release installation
+untouched. Report what changed, validation and what the owner should test.
+The fixed test build remains the primary means of personal owner evaluation.
+Apply feedback, rebuild, validate and refresh it until the owner is satisfied.
+Do not add confirmation gates, hosted CI dependencies, exhaustive qualification
+campaigns or release administration between routine development iterations.
+
+### Authorized commits and pushes
+
+Do not commit without current owner authorization. When authorized, perform
+appropriate final local checks, update the authoritative unreleased ledger
+[doc/ce-release/PENDING.md](doc/ce-release/PENDING.md) and commit only the approved
+changes. Every authorized feature/fix commit includes its corresponding note
+update; related implementation commits may share one coherent entry and update
+its coverage. Explicitly classify purely internal changes needing no user-facing
+note. Update relevant GitHub issues within the publication policy. An ordinary
+commit request authorizes neither a push nor a release. Pushes otherwise require
+separate owner authorization. Multiple approved changes may accumulate; do not
+increment the official version during ordinary development.
+
+### Explicit official releases
+
+Only an explicit official-release request initiates an official release. That
+request authorizes normal release metadata commits, release-related pushes,
+version tagging, validation, publication and synchronization of both existing
+installations for the approved accumulated scope. Review accumulated commits and
+pending notes, prepare final numbered notes and matching CE-RELEASE.json, and
+complete PUBLICATION.md. Automatically calculate, record and verify the source
+commit and executable/ZIP SHA256 identities. Do not ask for redundant acceptance
+of those identities when the candidate is in scope and passes validation.
+Stop for material discrepancies, failed required validation, conflicting release
+identities, unauthorized feature changes, privacy concerns or possible charges.
+Preserve immutable artifacts and the safe publisher. After publication, deploy
+the exact published package to both owner installations, preserve each one's
+independent personal state and verify executable/runtime identities. Clear only
+pending entries actually published, after successful publication, in a normal
+release bookkeeping commit; never change historical published notes.
+
+### Hosted CI and cost
+
+Keep lightweight standards, storage and repository checks automatic. Full Windows
+compilation is workflow_dispatch only: use windows-candidate.yml as the canonical
+normal official Release validation workflow, or run full CI on explicit request.
+The all-engine Debug and specialized layout workflows are for relevant
+investigations/explicit requests; a normal release does not require all three.
+Pin candidate checkout to the intended immutable source and bind runtime evidence
+to the exact executable/package tested. Hosted compilation of the same source
+never establishes runtime validation of a different local executable.
+Hosted CI is not a prerequisite for test-build refresh or an authorized local
+commit. Use free GitHub infrastructure only; never enable paid runners, storage,
+spending or account changes. Verify public visibility, standard runner labels,
+short artifact retention, bounded useful caches and applicable billing controls
+before release dispatch. If free execution cannot be established, report the
+specific limitation rather than enabling expenditure. See PUBLICATION.md.
+
 ## Building ScummVM
 
-This local checkout is intentionally not built from the ambient shell `PATH`.
-Use the checked-in clean environment build script from this repository root:
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "D:\Codex Projects\scummvm-private\scummvm-ce-2026.4.0-consolidated\run-build-release-cleanenv.ps1"
-```
-
-The script sets up the expected Windows build environment:
-
-- creates `S:` as `subst S: "D:\Codex Projects\scummvm-private"` when needed
-- points `PATH` at the Visual Studio 2022 BuildTools MSBuild/CMake/Ninja locations
-- sets `VCPKG_ROOT`, `VCPKG_DEFAULT_TRIPLET`, `VCPKG_INSTALLED_DIR`, `VCPKG_OVERLAY_TRIPLETS`, and `VCPKG_OVERLAY_PORTS`
-- reuses the workspace-level `D:\Codex Projects\scummvm-private\vcpkg_installed` dependencies unless this checkout has its own
-- generates `build-scummvm\scummvm.sln` if it does not already exist
-- builds the release x64 solution
-- writes the detailed build log to `D:\Codex Projects\scummvm-private\scummvm-ce-2026.4.0-consolidated\msbuild-release.log`
-
-The expected executable is:
-
-```text
-D:\Codex Projects\scummvm-private\scummvm-ce-2026.4.0-consolidated\build-scummvm\Releasex64\scummvm.exe
-```
-
-Do not try to rediscover `msbuild`, `cmake`, `ninja`, `bash`, `make`, `g++`,
-`cl`, or `nmake` from the ambient `PATH` first.
+Use the canonical workspace `run-build-release-cleanenv.ps1` wrapper. The private
+workspace AGENTS.md supplies its absolute path, toolchain, shared dependencies,
+build log and output location. Do not rediscover build tools from ambient PATH.
+The wrapper isolates the toolchain and compiles incrementally by default; `-Clean`
+requests a complete rebuild for technical reasons or official release validation.
+Keep machine-specific paths and deployment targets in private workspace settings.
 
 ## Nox Archaist production ownership
 
@@ -49,7 +107,7 @@ research and private evidence. Make future fixes in this checkout.
 
 ## Native gameplay test CLI
 
-Prefer the opt-in native test interface for supported gameplay regressions. Read doc/ce-test-cli/README.md and RESULTS.md for protocol, isolation, tested renderer/engine boundaries and current evidence. Use this worktree's clean-environment script. Keep the validated integration worktree and accepted binaries unchanged. Do not use desktop input automation for these tests.
+Prefer the opt-in native test interface for supported gameplay regressions. Read doc/ce-test-cli/README.md and RESULTS.md for protocol, isolation, tested renderer/engine boundaries and current evidence. Use the workspace clean-environment wrapper. Preserve historical integration evidence and accepted release binaries; refresh the owner's fixed test installation after focused validation. Do not use desktop input automation for these tests.
 
 ## Permanent CE save-slot policy
 
@@ -81,9 +139,8 @@ the initial eight defects; the ledger records remaining interpreter-wide work.
 
 Strict portable storage was accepted as functionally complete on November 8,
 2026. It is permanent CE architecture. The accepted implementation commit is
-ea764d2d390; Gooka integration must retain it unchanged. Release preparation may
-create local candidates, but no push, remote tag, branch merge or publication
-is authorized until the owner approves the final readiness checkpoint.
+ea764d2d390; Gooka integration must retain its storage behavior. Development,
+commits, pushes and official releases follow the authoritative workflow above.
 
 ScummVM Comfort Edition is portable by default. Application-owned persistent
 state belongs beneath the executable directory permanently. External managed
@@ -98,15 +155,15 @@ every raw-write inventory change; never refresh it merely to silence a failure.
 
 ## Consolidated development baseline
 
-For release publication, read `doc/ce-release/PUBLICATION.md`. Publish only the
-owner-approved immutable candidate using `devtools/ce/publish-approved-release.ps1`.
-Permanently retire legacy GitHub workflow ID 374228258 before any release-tag
-push: old tagged commits still contain the automatic publisher. Never temporarily
-disable/restore it, rebuild during publication, or replace approved artifacts.
-Publication and remote workflow configuration require explicit owner authorization.
+For official release mechanics use doc/ce-release/PUBLICATION.md and the existing
+`devtools/ce/publish-approved-release.ps1`. Verify legacy workflow ID 374228258
+is disabled_manually before every release-tag push. Never re-enable it, rebuild
+within publication or replace sealed artifacts. An official-release request
+provides the publication authority described above.
 
-Use this `codex/ce-2026.4.0-consolidated` worktree as the default for CE development
-and builds. The owner authorized workspace cleanup on November 12, 2026. It contains
+Use this consolidated checkout for CE development and builds; do not require a
+historical branch name. The owner authorized workspace cleanup on November 12,
+2026. It contains
 upstream v2026.4.0, the Native Test CLI and always-on portable storage through normal
 ancestry. Obsolete checkouts were audited and their unique files preserved in the
 workspace's `cleanup-20261112` recovery archives. Preserve historical Git refs,
@@ -114,8 +171,15 @@ recovery archives and all accepted installations. The shared Git repository live
 at the workspace's `.scummvm-history.git`; do not recreate obsolete source trees.
 Use the native `--test-cli` for gameplay tests whenever suitable engine
 capabilities exist; keep its owned-root restrictions and hidden rendering intact.
-Do not add unrelated adapters during consolidation. Read
-`doc/ce-consolidated/RELEASE-READINESS.md` and `HUMAN-ACCEPTANCE.md` for the
-candidate's evidence and outstanding acceptance boundaries. Never represent old
-receipts as fresh tests of another executable. Local packaging is authorized;
-publication, installation and merging into main require the user's decision.
+Historical consolidation readiness and human-acceptance documents retain their
+original candidate identities and coverage limits; they are not current approval
+gates. Never represent old receipts as fresh tests of another executable.
+
+## Local environment and deployment
+
+The workspace AGENTS.md records the two fixed owner installation paths, shared
+dependencies and build log. Do not create additional owner-facing installations,
+shortcuts or pins per change. Follow [DEPLOYMENT.md](doc/ce-development/DEPLOYMENT.md)
+for test-only development updates and dual official-release synchronization.
+Preserve historical evidence and every installation's configuration, saves,
+achievements, sessions and other personal state.
