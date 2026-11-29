@@ -1120,3 +1120,26 @@ rows/packages continue. F66 investigation:all20actual positioned-title display
 sites executeoriginalf4c/4bca/4c52 withcursor/colorpreserved. This callerusesprintf,
 NOTordinaryprint's4aaa source-awarewrapper. Original-onlycapture display-original;
 compiled positioned-display comparison stillpending. Do not infercorrection.
+
+
+## F66 positioned-display qualification; joystick correction building
+
+F66 no productiondisplay change:all20actualtitle97 display sites match actual
+originalf4c/4bca/4c52 cursor/color andnativefullraster,1280000pixels. Finalfixture
+candidatef264091a4adc47732667cbcf70a4996b7fb83a84d110b7626216df4ac18b8c74
+backs/restores nonblockingnotification,TTScombinedtext/row andrenderoffset aswell
+astext/logic/cache/display ownership. Initialfixturealso matchedraster butmissed
+notificationrestoration;finalisolatedreceipt is qualification identity. Original
+570acharactersink/3e96BIOS explicit;expectednativefont comes fromindependently
+qualified747788...2048byteoptionalfont. Allactualtextsfitcolumns;noarbitraryunsafe
+printf/control-string claim. Callerprintf4c52 isdistinctfromordinary4aaa wrapper.
+Nativeproductionbehavior remainsF65;doNOTrelabel1715regressionsasf264tests.
+Toolagi_atarist_display.py usescachedoriginalcapture plusactualcompiledfixture.
+
+NextF67 joystick:actual3510 packet-to-eventqueue32cases cover16directionbitmaps
+withfire0/1;XBIOSsendboundary anddevice-readyflag explicit. Firecontroller11
+precedesabsolute direction;25dc260e..261a suppressesjoystickdirection while
+keyboard8708nonzero. Native1715before ignoresall8nonneutralaxes(8/10failures).
+Hostleftstick,Dpad,A-fire inputpath isbuilding. Nativeaxes/deadzone/devicefocus
+arehostadapterstate,not originalsavepayload;keyboardhistorymustremainseparate.
+No joystick equivalence claim untilcompiledcorrection/integration pass.

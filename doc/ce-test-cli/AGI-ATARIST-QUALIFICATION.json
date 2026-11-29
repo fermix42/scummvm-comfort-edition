@@ -2544,6 +2544,44 @@
         "Detached prompt/status;subsequent prompt service separate",
         "Full-system UI tour separately establishes TOS console,raster and modal behavior;not this fixture"
       ]
+    },
+{
+      "id": "F66",
+      "contract": "Actual positioned title-display messages,full native raster and cursor/color preservation",
+      "work_package": 6,
+      "original_status": "Verified dynamic",
+      "ce_status": "Verified equivalent in all20 actual positioned-display sites",
+      "original_addresses": [
+        "0f4c positioned display",
+        "4bca message lookup",
+        "4c52 printf",
+        "58ba/599a cursor/color"
+      ],
+      "original_capture": {
+        "cases": 20,
+        "coverage": "Every static display site,all in actualtitle97;decoded tables supplied from original resources;cursor6,7 andforeground3 restored",
+        "limitations": [
+          "570a character sink and3e96 BIOS boundary;not original raster",
+          "This caller uses printf4c52,not ordinaryprint4aaa wrapper"
+        ]
+      },
+      "compiled_equivalence": {
+        "executable_sha256": "f264091a4adc47732667cbcf70a4996b7fb83a84d110b7626216df4ac18b8c74",
+        "cases": 20,
+        "pixels": 1280000,
+        "mismatches": 0,
+        "coverage": "Actual mapped display command,real title97 loader and full native display pixels;expected raster from original output and independently qualified font;cursor/color preserved"
+      },
+      "correction": "No production display correction;fixture restores notification/TTS/cursor-context/render offset state and native title-cache ownership",
+      "evidence": [
+        "Private display-original/original.json",
+        "Private display-compiled-isolated/summary.json"
+      ],
+      "limitations": [
+        "All20 supplied texts printableASCII and fit actual startingcolumns;not arbitrary control strings or unsafe printf arguments",
+        "Initial display-compiled raster passed but owner notification restoration was incomplete;final isolated fixture is qualification identity",
+        "Production behavior unchanged from F65 candidate1715 regressions;do not relabel those receipts as f264 executions"
+      ]
     }
   ],
   "contracts": [
@@ -4465,10 +4503,10 @@
       "name": "display",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x0f4c",
-      "original_status": "Inferred",
+      "original_status": "Verified dynamic",
       "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
       "ce_implementation": "&cmdDisplay",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
         "original dispatch inventory",
         "static script-site inventory"
@@ -4480,7 +4518,9 @@
         "Audit source-model checks are not compiled CE execution"
       ],
       "regressions": [],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "qualification_finding": "F66",
+      "current_qualified_scope": "All20 actual positioned title-display sites;full native raster,cursor and color. Arbitrary controls/unsafe printf arguments excluded."
     },
     {
       "id": "commands.51",

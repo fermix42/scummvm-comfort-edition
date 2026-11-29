@@ -143,7 +143,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		const String kind = CETestCLI::stringField(entry, "kind");
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
 			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm", "vm_program", "sound_alias", "sound_sequence", "resource_body", "input_drain", "logic_decode", "logic_load_program", "inventory_data", "add_to_pic", "object_preview",
-			"text_mode", "view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "condition_markers", "sound_driver", "sound_warm", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
+			"positioned_display", "text_mode", "view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "condition_markers", "sound_driver", "sound_warm", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
 			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "fix_position", "collision", "priority_check", "rng_motion_phase", "registry_lifecycle", "movement_frames", "movement_scheduler", "movement_persistence", "movement_reject_load", "direction_input", "relocation_search", "geometry_safety", "sprite_geometry"};
 		bool known = false;
 		for (const char *name : kinds)
@@ -345,6 +345,66 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			result["remaining"] = new JSONValue((long long)((_keyQueueEnd - _keyQueueStart + KEY_QUEUE_SIZE) % KEY_QUEUE_SIZE));
 			results.push_back(new JSONValue(result)); continue;
 		}
+		if (kind == "positioned_display") {
+			const int index = CETestCLI::intField(entry, "resource", -1);
+			const byte parameters[][4] = {{2,1,15,2},{20,5,15,1},{22,14,15,3},{1,11,15,4},{3,8,15,17},
+				{5,3,15,5},{8,3,15,6},{12,3,15,7},{15,3,15,8},{17,3,15,9},{19,3,15,18},
+				{6,17,15,10},{8,17,15,11},{9,17,15,12},{10,17,15,14},{12,17,15,13},
+				{13,17,15,14},{15,17,15,15},{17,17,15,16},{19,17,15,19}};
+			if (!isKQ2AtariST10() || cases->countChildren() != 1 || index < 0 || index >= int(ARRAYSIZE(parameters)))
+				return fail("invalid_positioned_display_fixture");
+			TextMgr localText(this, _words, _gfx);
+			struct RestoreDisplayOwner {
+				AgiEngine &vm; TextMgr *text; AgiLogic *logic; int nr; bool loaded;
+				bool nonBlocking; int16 nonBlockingCycles;
+#ifdef USE_TTS
+				int16 previousRow; String combined; bool voiceClock, replaceNewlines;
+#endif
+				AgiDir directory; AgiLogic title; Array<byte> display;
+				RestoreDisplayOwner(AgiEngine &v, TextMgr &local) : vm(v), text(v._text), logic(v._game._curLogic),
+					nr(v._game.curLogicNr), loaded((v._game.dirLogic[97].flags & RES_LOADED) != 0),
+					nonBlocking(v._game.nonBlockingTextShown), nonBlockingCycles(v._game.nonBlockingTextCyclesLeft),
+#ifdef USE_TTS
+					previousRow(v._previousDisplayRow), combined(v._combinedText), voiceClock(v._voiceClock), replaceNewlines(v._replaceDisplayNewlines),
+#endif
+					directory(v._game.dirLogic[97]), title(v._game.logics[97]) {
+					v._gfx->saveDisplay(display); v._text = &local;
+				}
+				~RestoreDisplayOwner() {
+					vm._text = text; vm._game._curLogic = logic; vm._game.curLogicNr = nr;
+					vm._game.nonBlockingTextShown = nonBlocking; vm._game.nonBlockingTextCyclesLeft = nonBlockingCycles;
+#ifdef USE_TTS
+					vm._previousDisplayRow = previousRow; vm._combinedText = combined;
+					vm._voiceClock = voiceClock; vm._replaceDisplayNewlines = replaceNewlines;
+#endif
+					if (!loaded) vm.unloadLogic(97);
+					vm._game.logics[97] = title; vm._game.dirLogic[97] = directory;
+					text->configureScreen(text->getWindowRowMin());
+					vm._gfx->restoreDisplay(display);
+				}
+			} owner(*this, localText);
+			if (loadResource(RESOURCETYPE_LOGIC, 97) != errOK) return fail("positioned_display_load_failed");
+			_game._curLogic = &_game.logics[97]; _game.curLogicNr = 97;
+			localText.configureScreen(0); localText.charPos_Set(6, 7); localText.charAttrib_Set(3, 0);
+			_gfx->clearDisplay(0);
+			byte args[4]; memcpy(args, parameters[index], sizeof(args));
+			_opCodes[0x50].functionPtr(&_game, this, args);
+			Array<byte> pixels; _gfx->saveDisplay(pixels);
+			String encoded; const char *hex = "0123456789abcdef";
+			for (uint n = 0; n < pixels.size();) {
+				const byte value = pixels[n]; uint count = 1;
+				while (n + count < pixels.size() && pixels[n + count] == value && count < 65535) ++count;
+				for (int shift = 12; shift >= 0; shift -= 4) encoded += hex[(count >> shift) & 15];
+				encoded += hex[value >> 4]; encoded += hex[value & 15]; n += count;
+			}
+			JSONObject result; result["kind"] = new JSONValue(kind); result["pixels"] = new JSONValue(encoded);
+			result["width"] = new JSONValue((long long)_gfx->getDisplayScreenWidth());
+			result["height"] = new JSONValue((long long)(pixels.size() / _gfx->getDisplayScreenWidth()));
+			result["cursor_row"] = new JSONValue((long long)localText._textPos.row);
+			result["cursor_column"] = new JSONValue((long long)localText._textPos.column);
+			result["color"] = new JSONValue((long long)localText.charAttrib_GetForeground());
+			results.push_back(new JSONValue(result)); continue;
+		}
 		if (kind == "text_mode") {
 			const int mode = CETestCLI::intField(entry, "resource", -1);
 			if (!isKQ2AtariST10() || cases->countChildren() != 1 || mode < 0 || mode > 2)
@@ -359,6 +419,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 				}
 				~RestoreTextOwner() {
 					vm._text = text; vm._game.gfxMode = graphics; vm._gfx->setPalette(graphics);
+					text->configureScreen(text->getWindowRowMin());
 					vm._gfx->block_restore(0, 0, SCRIPT_WIDTH, SCRIPT_HEIGHT, planes.data());
 					vm._gfx->restoreDisplay(display);
 				}
