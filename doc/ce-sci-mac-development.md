@@ -1,9 +1,10 @@
 # Early Macintosh SCI development status
 
-Functional implementation acceptance is complete for the tested Macintosh
-Hoyle I, Hoyle II and Space Quest III variants. The local candidate is ready
-for integration review and owner gameplay testing. Compatibility flags remain
-unchanged pending that handoff. The issue tracker is
+The earlier gameplay milestone is retained for the tested Macintosh Hoyle I,
+Hoyle II and Space Quest III variants. The WP3/WP4 application-interface
+extension now passes its bounded native qualification. See
+[application interface](ce-sci-mac-application-interface.md).
+Compatibility flags remain unchanged. The issue tracker is
 [#305](https://github.com/fermix42/scummvm-comfort-edition/issues/305).
 
 ## Implementation
@@ -45,7 +46,11 @@ Native checks cover:
 - Sixteen-color and two-color display dimensions and color-count agreement.
 - Hoyle I Klondike, Crazy Eights and Hearts deals; Hoyle II Klondike and Golf,
   including stock draws and a Golf score change.
-- Native menus, dialogs, keyboard text entry and mouse selection.
+- Shared Macintosh frame/menu presentation, per-game commands and item states,
+  original script-owned About/credits pages, native-style dialogs, keyboard
+  navigation, title-bar dragging and mouse selection after coordinate conversion.
+- Actual Edit menu Cut/Copy/Paste/Clear/Select All/Undo, partial mouse selection
+  and Command-Z in an editable field; disabled commands outside that context.
 - Hoyle I Save Setup and Hoyle II deck, table-background and difficulty settings
   across cold launches, using their existing preference formats.
 - SQ3 movement, LOOK text, a real manual save, matching stationary actor state
@@ -65,10 +70,11 @@ not prove that an animation or dialog is currently active.
 Acceptance uses functional equivalence: correct game logic and input, readable
 and appropriately positioned presentation, working music/effects and timing,
 reliable lifecycle, and retained behavior in the bounded controls. Exact
-pixels, waveforms, random sequences, OS decorations and unobserved hardware
-features are not acceptance requirements. Original emulator automation is not
-a prerequisite for accepting otherwise well-supported native behavior: SQ3 parser commands,
-movement, inventory, save/restore and restart have direct functional evidence.
+pixels, waveforms, random sequences, incidental OS details and unobserved
+hardware features are not acceptance requirements. The Macintosh application
+interface is required; the classic frame, menus and associated game functions
+are included in the implemented and tested scope. SQ3 parser commands, movement,
+inventory, save/restore and restart have direct functional evidence.
 
 No known functional defect remains in the exercised scenarios. These are
 representative tests, not complete playthroughs or qualification of every
@@ -80,6 +86,7 @@ requirements. See the [acceptance and owner checklist](ce-sci-mac-acceptance.md)
 
 Use `devtools/ce/test_sci_profile.py`, `test_sci_mac_cels.py`,
 `test_sci_mac_bits.py`, `test_sci_mac_lines.py`, `test_sci_mac_mono.py` and
-`test_sci_mac_audio.py` and `test_sci_hoyle_gameplay.py` for focused regression checks. Native scenarios require
+`test_sci_mac_audio.py`, `test_sci_mac_application.py` and
+`test_sci_hoyle_gameplay.py` for focused regression checks. Native scenarios require
 separate owned test profiles and installed game data. Detailed research and
 validation artifacts are retained privately.

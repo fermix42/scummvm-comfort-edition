@@ -46,6 +46,9 @@ def main():
     def click(x, y):
         s = state()
         x, y = round(x * s['display_width'] / 320), round(y * s['display_height'] / 200)
+        ui = s.get('mac_application')
+        if ui:
+            x, y = x + ui['content_x'], y + ui['content_y']
         c.command('input', kind='mouse_move', x=x, y=y)
         for phase in ['down', 'up']:
             c.command('input', kind='mouse_button', x=x, y=y, button=1, phase=phase)
@@ -57,6 +60,13 @@ def main():
 
     def waste(path):
         im = Image.open(path).convert('RGB')
+        s = state()
+        ui = s.get('mac_application')
+        if ui:
+            sx, sy = im.width / ui['width'], im.height / ui['height']
+            im = im.crop((round(ui['content_x'] * sx), round(ui['content_y'] * sy),
+                          round((ui['content_x'] + s['display_width']) * sx),
+                          round((ui['content_y'] + s['display_height']) * sy)))
         box = tuple(round(v * scale) for v, scale in zip((90, 145, 141, 199), (im.width / 320, im.height / 200) * 2))
         pixels = im.crop(box).tobytes()
         return {'light_pixels': sum(min(pixels[i:i + 3]) > 150 for i in range(0, len(pixels), 3)),

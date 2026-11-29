@@ -58,6 +58,14 @@ not a list of currently visible dialogs. `actors` is the last completed animatio
 it can persist after an animation ends and does not establish actor liveness.
 Use observed script state and actual action results for gameplay assertions.
 
+The three early Macintosh SCI targets additionally expose `mac_application`:
+the surrounding surface and content origin, live application-menu item states,
+and active editor bounds/selection flags plus bounded editor text (256 bytes,
+retained only while the CLI is active). These are read-only observations for
+normal mouse/keyboard integration tests. Content coordinates remain separate
+from application chrome. `test_sci_mac_application.py` exercises the rendered
+application interface through actual input, without assigning game state.
+
 Achievement HTTP transport is blocked while this mode is active, independently
 of configuration. No test protocol operation grants achievements. Local game
 events still use the normal CE pipeline. There is no live synchronization test.
