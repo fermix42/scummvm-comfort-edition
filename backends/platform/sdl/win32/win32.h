@@ -70,8 +70,6 @@ protected:
 	uint32 getOSDoubleClickTime() const override;
 
 private:
-
-
 #if defined(USE_JPEG)
 	void initializeJpegLibraryForWin95();
 #endif

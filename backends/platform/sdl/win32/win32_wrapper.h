@@ -45,7 +45,6 @@ void selectPortableTestRoot(const Common::String &ownedRoot);
 void configurePortableTemp(const Common::Path &path);
 void tracePortableWrite(const Common::String &path, bool success);
 
-
 /**
  * Gets the full path to the directory that the currently executing
  * process resides in.

@@ -86,7 +86,8 @@ const char* WindowsFilesystemNode::tcharToChar(const TCHAR *str) {
 	int count = WideCharToMultiByte(CP_UTF8, 0, str, -1, nullptr, 0, nullptr, nullptr);
 	buffer.resize(count ? count : 1);
 	buffer[0] = 0;
-	if (count) WideCharToMultiByte(CP_UTF8, 0, str, -1, buffer.data(), count, nullptr, nullptr);
+	if (count)
+		WideCharToMultiByte(CP_UTF8, 0, str, -1, buffer.data(), count, nullptr, nullptr);
 	return buffer.data();
 #endif
 }
@@ -99,7 +100,8 @@ const TCHAR* WindowsFilesystemNode::charToTchar(const char *str) {
 	int count = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, str, -1, nullptr, 0);
 	buffer.resize(count ? count : 1);
 	buffer[0] = 0;
-	if (count) MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, str, -1, buffer.data(), count);
+	if (count)
+		MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, str, -1, buffer.data(), count);
 	return buffer.data();
 #endif
 }
@@ -239,7 +241,8 @@ Common::SeekableWriteStream *WindowsFilesystemNode::createWriteStream(bool atomi
 	const Common::Path path(getPath(), Common::Path::kNativeSeparator);
 	const Common::String dataRoot = Win32::portablePath("data").toString(Common::Path::kNativeSeparator) + "\\";
 	Common::Path cache = ConfMan.getPath("cachepath");
-	if (cache.empty()) cache = Win32::portablePath("cache");
+	if (cache.empty())
+		cache = Win32::portablePath("cache");
 	const Common::String cacheRoot = cache.toString(Common::Path::kNativeSeparator) + "\\";
 	if (getPath().hasPrefix(dataRoot) || getPath().hasPrefix(cacheRoot))
 		Win32::ensurePortableDirectory(path.getParent());

@@ -19,7 +19,6 @@
  *
  */
 
-
 #include "backends/graphics/frame-diagnostics.h"
 #include "backends/graphics/opengl/opengl-graphics.h"
 #include "backends/graphics/opengl/texture.h"
@@ -727,7 +726,7 @@ void OpenGLGraphicsManager::renderCursor() {
 }
 
 void OpenGLGraphicsManager::updateScreen() {
- GraphicsDiagnostics::backend("opengl");
+	GraphicsDiagnostics::backend("opengl");
 	if ((!_gameScreen
 #if defined(USE_OPENGL_GAME) || defined(USE_OPENGL_SHADERS)
 		&& !_renderer3d
@@ -797,7 +796,7 @@ void OpenGLGraphicsManager::updateScreen() {
 		GraphicsDiagnostics::TextureScope textureScope(GraphicsDiagnostics::kOverlay);
 		_overlay->updateGLTexture();
 	}
- GraphicsDiagnostics::mark(GraphicsDiagnostics::kUpload);
+	GraphicsDiagnostics::mark(GraphicsDiagnostics::kUpload);
 
 #if !USE_FORCED_GLES
 	if (_libretroPipeline) {

@@ -40,20 +40,19 @@ static const uint32 fullscreenMask = SDL_WINDOW_FULLSCREEN_DESKTOP | SDL_WINDOW_
 
 SdlWindow::SdlWindow() :
 #if SDL_VERSION_ATLEAST(2, 0, 0)
-	_window(nullptr), _windowCaption("ScummVM"),
-	_lastFlags(0), _layoutBorderless(false), _lastX(SDL_WINDOWPOS_UNDEFINED), _lastY(SDL_WINDOWPOS_UNDEFINED),
+						 _window(nullptr), _windowCaption("ScummVM"),
+						 _lastFlags(0), _layoutBorderless(false), _lastX(SDL_WINDOWPOS_UNDEFINED), _lastY(SDL_WINDOWPOS_UNDEFINED),
 #endif
-	_inputGrabState(false), _inputLockState(false),
-	_resizable(true)
-	{
-		memset(&grabRect, 0, sizeof(grabRect));
-		ConfMan.registerDefault("window_layout", (int)WindowLayout::kNormal);
-		ConfMan.registerDefault("window_layout_display", 0);
-		ConfMan.registerDefault("window_layout_width", 1280);
-		ConfMan.registerDefault("window_layout_height", 720);
-		ConfMan.registerDefault("window_layout_x", 0);
-		ConfMan.registerDefault("window_layout_y", 0);
-		ConfMan.registerDefault("window_layout_borderless", false);
+						 _inputGrabState(false), _inputLockState(false),
+						 _resizable(true) {
+	memset(&grabRect, 0, sizeof(grabRect));
+	ConfMan.registerDefault("window_layout", (int)WindowLayout::kNormal);
+	ConfMan.registerDefault("window_layout_display", 0);
+	ConfMan.registerDefault("window_layout_width", 1280);
+	ConfMan.registerDefault("window_layout_height", 720);
+	ConfMan.registerDefault("window_layout_x", 0);
+	ConfMan.registerDefault("window_layout_y", 0);
+	ConfMan.registerDefault("window_layout_borderless", false);
 
 #if SDL_VERSION_ATLEAST(2, 0, 0)
 #elif SDL_VERSION_ATLEAST(1, 2, 10)
@@ -192,7 +191,8 @@ void SdlWindow::setResizable(bool resizable) {
 }
 
 void SdlWindow::grabMouse(bool grab) {
-	if (CETestCLI::active()) return;
+	if (CETestCLI::active())
+		return;
 #if SDL_VERSION_ATLEAST(2, 0, 0)
 	if (_window) {
 #if SDL_VERSION_ATLEAST(3, 0, 0)
@@ -232,7 +232,8 @@ void SdlWindow::setMouseRect(const Common::Rect &rect) {
 }
 
 bool SdlWindow::lockMouse(bool lock) {
-	if (CETestCLI::active()) return false;
+	if (CETestCLI::active())
+		return false;
 #if SDL_VERSION_ATLEAST(3, 0, 0)
 	SDL_SetWindowRelativeMouseMode(_window, lock);
 	_inputLockState = lock;
@@ -265,7 +266,8 @@ bool SdlWindow::hasMouseFocus() const {
 }
 
 bool SdlWindow::warpMouseInWindow(int x, int y) {
-	if (CETestCLI::active()) return false;
+	if (CETestCLI::active())
+		return false;
 	if (hasMouseFocus()) {
 #if SDL_VERSION_ATLEAST(2, 0, 0)
 		if (_window) {
@@ -482,7 +484,7 @@ bool SdlWindow::createOrUpdateWindow(int width, int height, uint32 flags) {
 #if SDL_VERSION_ATLEAST(2, 0, 5)
 	const int layout = ConfMan.getInt("window_layout", Common::ConfigManager::kApplicationDomain);
 	useLayout = !fullscreenFlags && (layout == WindowLayout::kLeftTwoThirds ||
-		layout == WindowLayout::kRightTwoThirds || layout == WindowLayout::kCustom);
+									 layout == WindowLayout::kRightTwoThirds || layout == WindowLayout::kCustom);
 #endif
 	if (useLayout)
 		flags &= ~SDL_WINDOW_MAXIMIZED;
@@ -627,7 +629,8 @@ bool SdlWindow::createOrUpdateWindow(int width, int height, uint32 flags) {
 }
 
 void SdlWindow::applyWindowLayout() {
-	if (CETestCLI::active()) return;
+	if (CETestCLI::active())
+		return;
 #if SDL_VERSION_ATLEAST(2, 0, 5)
 	if (!_window || (SDL_GetWindowFlags(_window) & fullscreenMask))
 		return;
@@ -635,7 +638,7 @@ void SdlWindow::applyWindowLayout() {
 	const Common::String &domain = Common::ConfigManager::kApplicationDomain;
 	const int mode = ConfMan.getInt("window_layout", domain);
 	const bool enabled = mode == WindowLayout::kLeftTwoThirds ||
-		mode == WindowLayout::kRightTwoThirds || mode == WindowLayout::kCustom;
+						 mode == WindowLayout::kRightTwoThirds || mode == WindowLayout::kCustom;
 	const bool borderless = enabled && ConfMan.getBool("window_layout_borderless", domain);
 	if (enabled || _layoutBorderless) {
 #if SDL_VERSION_ATLEAST(3, 0, 0)
@@ -676,8 +679,8 @@ void SdlWindow::applyWindowLayout() {
 
 	const WindowLayout::Rect work = {bounds.x, bounds.y, bounds.w, bounds.h};
 	const WindowLayout::Rect outer = WindowLayout::outerRect(work, mode,
-		ConfMan.getInt("window_layout_width", domain), ConfMan.getInt("window_layout_height", domain),
-		ConfMan.getInt("window_layout_x", domain), ConfMan.getInt("window_layout_y", domain));
+															 ConfMan.getInt("window_layout_width", domain), ConfMan.getInt("window_layout_height", domain),
+															 ConfMan.getInt("window_layout_x", domain), ConfMan.getInt("window_layout_y", domain));
 	SDL_RestoreWindow(_window);
 	// Move onto the destination display before querying its decoration sizes
 	// (which can change when crossing between different DPI settings).

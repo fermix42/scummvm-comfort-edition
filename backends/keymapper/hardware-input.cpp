@@ -252,25 +252,24 @@ const HardwareInputTableEntry defaultMouseButtons[] = {
 };
 
 const HardwareInputTableEntry defaultJoystickButtons[] = {
-	{ "JOY_A",              JOYSTICK_BUTTON_A,              _s("Joy A")          },
-	{ "JOY_B",              JOYSTICK_BUTTON_B,              _s("Joy B")          },
-	{ "JOY_X",              JOYSTICK_BUTTON_X,              _s("Joy X")          },
-	{ "JOY_Y",              JOYSTICK_BUTTON_Y,              _s("Joy Y")          },
-	{ "JOY_BACK",           JOYSTICK_BUTTON_BACK,           _s("Joy back")       },
-	{ "JOY_GUIDE",          JOYSTICK_BUTTON_GUIDE,          _s("Joy guide")      },
-	{ "JOY_START",          JOYSTICK_BUTTON_START,          _s("Joy start")      },
-	{ "JOY_LEFT_STICK",     JOYSTICK_BUTTON_LEFT_STICK,     _s("Left stick")     },
-	{ "JOY_RIGHT_STICK",    JOYSTICK_BUTTON_RIGHT_STICK,    _s("Right stick")    },
-	{ "JOY_LEFT_SHOULDER",  JOYSTICK_BUTTON_LEFT_SHOULDER,  _s("Left shoulder")  },
-	{ "JOY_RIGHT_SHOULDER", JOYSTICK_BUTTON_RIGHT_SHOULDER, _s("Right shoulder") },
-	{ "JOY_UP",             JOYSTICK_BUTTON_DPAD_UP,        _s("D-pad up")       },
-	{ "JOY_DOWN",           JOYSTICK_BUTTON_DPAD_DOWN,      _s("D-pad down")     },
-	{ "JOY_LEFT",           JOYSTICK_BUTTON_DPAD_LEFT,      _s("D-pad left")     },
-	{ "JOY_RIGHT",          JOYSTICK_BUTTON_DPAD_RIGHT,     _s("D-pad right")    },
-	{ "JOY_CENTER",         JOYSTICK_BUTTON_DPAD_CENTER,    _s("D-pad center")   },
-	{ "JOY_TOUCHPAD",       JOYSTICK_BUTTON_TOUCHPAD,       _s("Touchpad click") },
-	{ nullptr,              0,                              nullptr              }
-};
+	{"JOY_A", JOYSTICK_BUTTON_A, _s("Joy A")},
+	{"JOY_B", JOYSTICK_BUTTON_B, _s("Joy B")},
+	{"JOY_X", JOYSTICK_BUTTON_X, _s("Joy X")},
+	{"JOY_Y", JOYSTICK_BUTTON_Y, _s("Joy Y")},
+	{"JOY_BACK", JOYSTICK_BUTTON_BACK, _s("Joy back")},
+	{"JOY_GUIDE", JOYSTICK_BUTTON_GUIDE, _s("Joy guide")},
+	{"JOY_START", JOYSTICK_BUTTON_START, _s("Joy start")},
+	{"JOY_LEFT_STICK", JOYSTICK_BUTTON_LEFT_STICK, _s("Left stick")},
+	{"JOY_RIGHT_STICK", JOYSTICK_BUTTON_RIGHT_STICK, _s("Right stick")},
+	{"JOY_LEFT_SHOULDER", JOYSTICK_BUTTON_LEFT_SHOULDER, _s("Left shoulder")},
+	{"JOY_RIGHT_SHOULDER", JOYSTICK_BUTTON_RIGHT_SHOULDER, _s("Right shoulder")},
+	{"JOY_UP", JOYSTICK_BUTTON_DPAD_UP, _s("D-pad up")},
+	{"JOY_DOWN", JOYSTICK_BUTTON_DPAD_DOWN, _s("D-pad down")},
+	{"JOY_LEFT", JOYSTICK_BUTTON_DPAD_LEFT, _s("D-pad left")},
+	{"JOY_RIGHT", JOYSTICK_BUTTON_DPAD_RIGHT, _s("D-pad right")},
+	{"JOY_CENTER", JOYSTICK_BUTTON_DPAD_CENTER, _s("D-pad center")},
+	{"JOY_TOUCHPAD", JOYSTICK_BUTTON_TOUCHPAD, _s("Touchpad click")},
+	{nullptr, 0, nullptr}};
 
 const AxisTableEntry defaultJoystickAxes[] = {
 	{ "JOY_LEFT_TRIGGER",  JOYSTICK_AXIS_LEFT_TRIGGER,  kAxisTypeHalf, _s("Left trigger")  },

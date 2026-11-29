@@ -633,7 +633,8 @@ void SdlEventSource::preprocessFingerMotion(SDL_Event *event) {
 bool SdlEventSource::pollEvent(Common::Event &event) {
 	if (CETestCLI::active()) {
 		SDL_Event ignored;
-		while (SDL_PollEvent(&ignored)) {}
+		while (SDL_PollEvent(&ignored)) {
+		}
 		return false;
 	}
 	finishSimulatedMouseClicks();
