@@ -24,10 +24,10 @@ bool audioDurationNanoseconds(uint64_t sourceFrames, const RationalAudioRate &so
 // this does not qualify the original chip/reference output reconstruction.
 class RationalPcmTransport : public NativeAudioFeed {
 public:
-	bool archive(class NativeArchive &, std::string &error);
+	bool archive(struct NativeArchive &, std::string &error);
 	RationalPcmTransport();
 	bool start(const std::shared_ptr<NativeAudioFeed> &source, const RationalAudioRate &rate, uint32_t outputRate, std::string &error);
-	bool restore(const std::shared_ptr<NativeAudioFeed> &source, const RationalAudioRate &rate, uint32_t outputRate, class NativeArchive &archive, std::string &error);
+	bool restore(const std::shared_ptr<NativeAudioFeed> &source, const RationalAudioRate &rate, uint32_t outputRate, struct NativeArchive &archive, std::string &error);
 	uint32_t sourceRate() const override { return _outputRate; }
 	size_t readFrames(int16_t *stereo, size_t frames) override;
 	bool ended() const override;

@@ -8,7 +8,7 @@ namespace Snatcher {
 // CPU, register interface or hardware timing is exposed or executed here.
 class NativePcmBus : public NativeAudioFeed, public std::enable_shared_from_this<NativePcmBus> {
 public:
-	bool archive(class NativeArchive &, std::string &error);
+	bool archive(struct NativeArchive &, std::string &error);
 	NativePcmBus(AudioBackend &, const PreparedPcmStream &, const std::shared_ptr<PcmStreamFeed> &);
 	NativePcmBus(AudioBackend &, const std::shared_ptr<ResidentPcmStaging> &, const PcmIdleContext &);
 	~NativePcmBus();

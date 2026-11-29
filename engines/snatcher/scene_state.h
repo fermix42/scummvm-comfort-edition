@@ -15,8 +15,8 @@ public:
 };
 class SceneStateCodec {
 public:
-	static void archiveLayout(class NativeArchive &, SceneLayout &);
-	static bool renderer(class NativeArchive &archive, SceneRenderer &renderer, std::string &error);
+	static void archiveLayout(struct NativeArchive &, SceneLayout &);
+	static bool renderer(struct NativeArchive &archive, SceneRenderer &renderer, std::string &error);
 	static bool encode(const SceneRuntime &scene, NativeSaveSection &section, std::string &error, bool randomStateOwned = false, bool activeOwners = false);
 	static bool decode(const NativeSaveSection &section, SceneStateSource &source, SceneRuntime &scene, std::string &error);
 	static bool encodeDialogue(const DialogueWindow &window, std::vector<uint8_t> &bytes, std::string &error);
@@ -26,8 +26,8 @@ public:
 	static bool menuAssociation(const DialogueWindow &window, unsigned selected, bool ready);
 
 private:
-	static bool scene(class NativeArchive &archive, SceneRuntime &state, SceneStateSource *source, std::string &error, bool activeOwners = false);
-	static bool dialogue(class NativeArchive &archive, DialogueWindow &window);
+	static bool scene(struct NativeArchive &archive, SceneRuntime &state, SceneStateSource *source, std::string &error, bool activeOwners = false);
+	static bool dialogue(struct NativeArchive &archive, DialogueWindow &window);
 };
 } // namespace Snatcher
 #endif

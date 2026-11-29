@@ -93,14 +93,14 @@ struct NativeArchive {
 		}
 	}
 	template<class T>
-	void vector(std::vector<T> &values, size_t limit) {
+	void vector(std::vector<T> &values, size_t maximumCount) {
 		if (!ok)
 			return;
 		uint32_t count = uint32_t(values.size());
 		field(count);
 		if (!ok)
 			return;
-		if (count > limit) {
+		if (count > maximumCount) {
 			ok = false;
 			return;
 		}
@@ -114,14 +114,14 @@ struct NativeArchive {
 		for (size_t i = 0; i < count; ++i)
 			field(values[i]);
 	}
-	void flags(std::vector<bool> &values, size_t limit) {
+	void flags(std::vector<bool> &values, size_t maximumCount) {
 		if (!ok)
 			return;
 		uint32_t count = uint32_t(values.size());
 		field(count);
 		if (!ok)
 			return;
-		if (count > limit) {
+		if (count > maximumCount) {
 			ok = false;
 			return;
 		}
@@ -140,24 +140,24 @@ struct NativeArchive {
 		}
 	}
 	bool finished() const { return ok && (!reading || cursor == bytes.size()); }
-	void text(std::string &s, size_t limit = 1024) {
+	void text(std::string &s, size_t maximumCount = 1024) {
 		std::vector<uint8_t> b(s.begin(), s.end());
-		vector(b, limit);
+		vector(b, maximumCount);
 		if (reading)
 			s.assign(b.begin(), b.end());
 	}
 	template<class T>
-	void queue(std::deque<T> &q, size_t limit) {
+	void queue(std::deque<T> &q, size_t maximumCount) {
 		std::vector<T> v(q.begin(), q.end());
-		vector(v, limit);
+		vector(v, maximumCount);
 		if (reading)
 			q.assign(v.begin(), v.end());
 	}
 	template<class C, class F>
-	void objects(C &c, size_t limit, F visit) {
+	void objects(C &c, size_t maximumCount, F visit) {
 		uint32_t n = uint32_t(c.size());
 		field(n);
-		if (n > limit) {
+		if (n > maximumCount) {
 			ok = false;
 			return;
 		}

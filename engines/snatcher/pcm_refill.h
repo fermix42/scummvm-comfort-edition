@@ -77,7 +77,7 @@ struct PcmStreamSourceState {
 // progress rather than elapsed time or a fitted physical-drive delay.
 class PcmStreamFeed : public NativeAudioFeed {
 public:
-	bool archive(class NativeArchive &, std::string &error, const std::shared_ptr<ResidentPcmStaging> &staging = {});
+	bool archive(struct NativeArchive &, std::string &error, const std::shared_ptr<ResidentPcmStaging> &staging = {});
 	PcmStreamFeed();
 	~PcmStreamFeed();
 	bool start(const std::shared_ptr<ResidentPcmStaging> &, uint16_t, const uint8_t *, size_t, const std::vector<int16_t> &, size_t, uint32_t, std::string &);
@@ -122,7 +122,7 @@ struct ResidentPcmFeedSnapshot {
 // Worker methods copy/convert source data; mixer callbacks consume that queue.
 class PcmResidentFeed : public NativeAudioFeed {
 public:
-	bool archive(class NativeArchive &, std::string &error, const std::shared_ptr<ResidentPcmStaging> &staging = {});
+	bool archive(struct NativeArchive &, std::string &error, const std::shared_ptr<ResidentPcmStaging> &staging = {});
 	PcmResidentFeed();
 	~PcmResidentFeed();
 	bool start(const std::shared_ptr<ResidentPcmStaging> &staging, const ResidentPcmFeedParameters &parameters, std::string &error);
