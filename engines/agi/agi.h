@@ -746,6 +746,11 @@ private:
 	byte _st10Key = 0; // Host input latch; never an original bytecode variable.
 	byte _st10Direction = 0; // Original $8581, separate from published v12.
 	byte _st10KeyDirection = 0; // Original $8708 previous keyboard direction.
+	int16 _st10JoystickX = 0, _st10JoystickY = 0; // Native device state, outside save payload.
+	byte _st10JoystickDpad = 0;
+	bool _st10JoystickActive = false;
+	bool _st10JoystickFire = false;
+	void queueST10JoystickDirection();
 	bool _st10SoundToggleReady = true; // Original $9007 controller17 repeat latch.
 	bool _st10PromptCancelReady = true; // Original $9004 controller14.
 	bool _st10PromptRecallReady = true; // Original $9005 controller15.

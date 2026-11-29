@@ -2582,6 +2582,68 @@
         "Initial display-compiled raster passed but owner notification restoration was incomplete;final isolated fixture is qualification identity",
         "Production behavior unchanged from F65 candidate1715 regressions;do not relabel those receipts as f264 executions"
       ]
+    },
+{
+      "id": "F67",
+      "contract": "Native joystick directions,keyboard priority,neutral release and fire-button input",
+      "work_package": 6,
+      "original_status": "Verified dynamic",
+      "ce_status": "Verified bounded native input equivalence with explicit host adapter boundaries",
+      "original_addresses": [
+        "3510 packet queue",
+        "25dc/260e joystick suppression by keyboard8708",
+        "69de normal service",
+        "26ea controller11-to-Enter",
+        "25b6 finite input reset"
+      ],
+      "original_capture": {
+        "packet_cases": 32,
+        "service_cases": 64,
+        "service_boundaries": 192,
+        "coverage": "All16 contact bitmaps/fire0or1;actual packet queue and three input service boundaries with keyboard0/3",
+        "limitations": [
+          "Only3e96 BIOS/XBIOS send/empty-keyboard and570a character sink;physical IKBD installation/timing not emulated",
+          "Impossible all-opposites15 lookup aliases mutable packet7c38/39;actual data3968/lowbyte128,not a valid direction"
+        ]
+      },
+      "compiled_before": {
+        "executable_sha256": "17157703a4ce26b3be4f1fa55dab119e8dd1170df9f71631ee906c0fdbcbf3cb",
+        "axis_cases": 10,
+        "axis_failures": 8,
+        "fire": "Actual paused UI ignores standardA fire;valid baseline receipt"
+      },
+      "compiled_after": {
+        "executable_sha256": "ec19e8910faa36b64c8ca174edb80b5b82a5c0f63b4a4b8f449a15775b260b85",
+        "cases": 26,
+        "failures": 0,
+        "coverage": "21original-derived axis/Dpad/neutral/keyboard-priority contexts plus5explicit host deadzone/focus cases;activecentereddevice doesnot hang queue clear;A resumes pause and heldA resumes secondpause without newpress",
+        "safe_boundary": "Opposed Dpad contacts and release both0;intentional safe host result,not original invalid128"
+      },
+      "correction": "Exact-edition standardleftstick,Dpad,A-fire events;absolute joystick direction separate from keyboardtoggle/history;keyboard8708priority;held-device polls;finite current-queue clear;focus-loss stop. Analog8192 deadzone and native device state outside savepayload;automatic host device input replaces obsolete CtrlJ installation.",
+      "evidence": [
+        "Private joystick-original/original.json",
+        "Private joystick-service-original/original.json",
+        "Private joystick-native-before/summary.json",
+        "Private joystick-native-after/summary.json",
+        "Private joystick-axes-expanded/summary.json",
+        "Private joystick-button-before-valid/summary.json",
+        "Private joystick-button-expanded/summary.json",
+        "Private joystick-safe-opposites/summary.json"
+      ],
+      "regressions": [
+        "192original input-drain cases",
+        "10original pause/resume cases",
+        "Full unskipped native intro/original-driver YM trace",
+        "Native parser/chapel/complete echo/CEkeys/autosave/slot0/coldrestore",
+        "DOS gameplay/native format11 save/load",
+        "475CxxTest debug/release+4CE+62Snatcher"
+      ],
+      "limitations": [
+        "Native event-manager axis/button injection,not a manual physical gamepad/device-configuration acceptance claim",
+        "No cycle-perfect joystick packet arrival,interrupt/vector installation or analog original hardware equivalence",
+        "Initial fire probe wrong cycle-start assertion incomplete;valid stable-cycle baseline replaces it",
+        "Initial service assertion assumed impossible15 lookup immutable;rejected using actual cached CPU packet output"
+      ]
     }
   ],
   "contracts": [
@@ -5442,9 +5504,9 @@
       "authorization": "Owner reconstruction request / CE policy"
     },
     {
-      "status": "Inferred",
+      "status": "Intentional CE difference",
       "contract": "Numeric input Escape leaves destination unchanged in CE; original consumes stale caller-stack text",
-      "authorization": "Pending owner acceptance; explicitly not equivalent",
+      "authorization": "Owner continuous execution assignment lines98/112 explicitly requires deterministic safe native handling instead of unsafe/undefined historical memory behavior; not original equivalence",
       "original_evidence": "Private original-numeric.json; original $0ca2/$2af8/$23aa with keyboard/display helpers stubbed"
     },
     {
@@ -5468,6 +5530,12 @@
       "contract": "F41/F42 safe priority bounds, complete background rectangles and clipped direct-cel destinations for exact ST1.0.",
       "authorization": "Owner explicitly requires deterministic safe host equivalents instead of original unsafe memory behavior.",
       "evidence": "Original F41 out-of-array reads; canary-contained compiled F41/F42 pre/post failures and 946 on-screen cel regression."
+    },
+{
+      "status": "Intentional CE difference",
+      "contract": "Native joystick standardleftstick/Dpad/A,8192analog deadzone,focus-loss stop and automatic host device enable;no Atari CtrlJ vector installation. Contradictory contacts cancel safely instead of original15 mutable-memory lookup.",
+      "authorization": "Owner continuous assignment functional native equivalent for hardware-dependent/unsafe behavior;physical/cycle-perfect replication excluded.",
+      "evidence": "F67 actual original packet/service and native event-manager input tests;host cases separately labeled"
     }
   ],
   "github_pending_updates": [],

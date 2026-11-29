@@ -67,7 +67,12 @@ def main():
     audit = json.loads(a.audit.read_text())
     sites = [row for row in audit['sites']['commands'] if row['opcode']==80]
     assert len(sites)==20 and all(row['logic']==97 for row in sites)
-    rows = capture(prg, a.game, sites) if not a.reuse_original else json.loads(a.reuse_original.read_text())['rows']
+    if a.reuse_original:
+        cached = json.loads(a.reuse_original.read_text())
+        assert cached['original_interpreter_sha256'] == IDENTITY
+        rows = cached['rows']
+    else:
+        rows = capture(prg, a.game, sites)
     assert [row['site'] for row in rows] == sites
     a.artifacts.mkdir(parents=True, exist_ok=False)
     result = dict(result='PASS original capture', original_interpreter_sha256=IDENTITY,

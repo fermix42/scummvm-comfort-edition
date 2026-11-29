@@ -65,7 +65,12 @@ def main():
     prg = a.interpreter.read_bytes()
     assert hashlib.sha256(prg).hexdigest() == IDENTITY
     a.artifacts.mkdir(parents=True, exist_ok=False)
-    rows = capture(prg) if not a.reuse_original else json.loads(a.reuse_original.read_text())['results']
+    if a.reuse_original:
+        cached = json.loads(a.reuse_original.read_text())
+        assert cached['original_interpreter_sha256'] == IDENTITY
+        rows = cached['results']
+    else:
+        rows = capture(prg)
     report = dict(result='PASS', original_interpreter_sha256=IDENTITY, results=rows,
         limitations=['Original command branches and185a/1bc0/1bb8/1ba0/5882/cursor/color helpers execute',
                      'Only3e96 TOS BIOS supplied;fixed framebuffer pointer avoids BIOS allocation;no TOS font/raster claim;compiled comparison separate'])

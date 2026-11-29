@@ -63,12 +63,68 @@ const uint8 scancodeTable[26] = {
 	44          // Z
 };
 
+// Absolute joystick events must not pass through keyboard direction toggling.
+static const uint16 kST10JoystickDirection = 0xf000;
+
+void AgiEngine::queueST10JoystickDirection() {
+	if (!_st10JoystickActive) return;
+	if (_st10JoystickFire) keyEnqueue('=');
+	if (_st10KeyDirection) return;
+	const int deadzone = 8192; // Host analog-to-digital adapter; original has digital contacts.
+	int x = (_st10JoystickX > deadzone) - (_st10JoystickX < -deadzone);
+	int y = (_st10JoystickY > deadzone) - (_st10JoystickY < -deadzone);
+	x = CLIP<int>(x + ((_st10JoystickDpad & 8) != 0) - ((_st10JoystickDpad & 4) != 0), -1, 1);
+	y = CLIP<int>(y + ((_st10JoystickDpad & 2) != 0) - ((_st10JoystickDpad & 1) != 0), -1, 1);
+	const byte directions[3][3] = {{8,1,2},{7,0,3},{6,5,4}};
+	keyEnqueue(kST10JoystickDirection + directions[y + 1][x + 1]);
+}
+
 void AgiEngine::processScummVMEvents() {
 	Common::Event event;
 	int key = 0;
+	if (isKQ2AtariST10()) queueST10JoystickDirection();
 
 	while (_eventMan->pollEvent(event)) {
 		switch (event.type) {
+		case Common::EVENT_JOYAXIS_MOTION:
+			if (isKQ2AtariST10() && event.joystick.axis <= Common::JOYSTICK_AXIS_LEFT_STICK_Y) {
+				_st10JoystickActive = true;
+				(event.joystick.axis == Common::JOYSTICK_AXIS_LEFT_STICK_X ? _st10JoystickX : _st10JoystickY) = event.joystick.position;
+				queueST10JoystickDirection();
+			}
+			break;
+		case Common::EVENT_JOYBUTTON_DOWN:
+		case Common::EVENT_JOYBUTTON_UP:
+			if (isKQ2AtariST10()) {
+				const bool pressed = event.type == Common::EVENT_JOYBUTTON_DOWN;
+				if (event.joystick.button == Common::JOYSTICK_BUTTON_A) {
+					// Original $3510 emits controller11 before the direction.
+					_st10JoystickActive = true; _st10JoystickFire = pressed;
+					queueST10JoystickDirection();
+				} else {
+					byte bit = 0;
+					switch (event.joystick.button) {
+					case Common::JOYSTICK_BUTTON_DPAD_UP: bit = 1; break;
+					case Common::JOYSTICK_BUTTON_DPAD_DOWN: bit = 2; break;
+					case Common::JOYSTICK_BUTTON_DPAD_LEFT: bit = 4; break;
+					case Common::JOYSTICK_BUTTON_DPAD_RIGHT: bit = 8; break;
+					default: break;
+					}
+					if (bit) {
+						_st10JoystickActive = true;
+						if (pressed) _st10JoystickDpad |= bit; else _st10JoystickDpad &= ~bit;
+						queueST10JoystickDirection();
+					}
+				}
+			}
+			break;
+		case Common::EVENT_FOCUS_LOST:
+			if (isKQ2AtariST10()) {
+				_st10JoystickX = _st10JoystickY = 0; _st10JoystickDpad = 0;
+				_st10JoystickFire = false;
+				queueST10JoystickDirection();
+			}
+			break;
 		case Common::EVENT_PREDICTIVE_DIALOG:
 			showPredictiveDialog();
 			break;
@@ -481,6 +537,12 @@ bool AgiEngine::handleController(uint16 key) {
 
 	if (key == 0) // nothing pressed
 		return false;
+	if (isKQ2AtariST10() && key >= kST10JoystickDirection && key <= kST10JoystickDirection + 8) {
+		// Original $260e..$261a drops joystick directions while the independent
+		// keyboard latch is nonzero. Joystick input never changes that latch.
+		if (!_st10KeyDirection) _st10Direction = key - kST10JoystickDirection;
+		return true;
+	}
 
 	// This previously skipped processing, when ESC was pressed and called menu directly.
 	// This original approach was bad, because games check different flags before actually allowing the
@@ -774,6 +836,13 @@ int AgiEngine::getKeypress() {
 }
 
 void AgiEngine::clearKeyQueue() {
+	if (isKQ2AtariST10()) {
+		// Original $25b6 resets translated/joystick queues, then drains the
+		// current BIOS input. A held host device must not refill this loop.
+		processScummVMEvents();
+		_keyQueueStart = _keyQueueEnd;
+		return;
+	}
 	while (isKeypress()) {
 		getKeypress();
 	}

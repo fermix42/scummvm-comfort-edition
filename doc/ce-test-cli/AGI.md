@@ -1143,3 +1143,33 @@ keyboard8708nonzero. Native1715before ignoresall8nonneutralaxes(8/10failures).
 Hostleftstick,Dpad,A-fire inputpath isbuilding. Nativeaxes/deadzone/devicefocus
 arehostadapterstate,not originalsavepayload;keyboardhistorymustremainseparate.
 No joystick equivalence claim untilcompiledcorrection/integration pass.
+
+
+## F67 native joystick verified; text-color boundary baseline building
+
+Candidateec19e8910faa36b64c8ca174edb80b5b82a5c0f63b4a4b8f449a15775b260b85
+passes26axis/Dpad/neutral/keyboardpriority/hostdeadzone/focus cases andactivecentered
+joystick queue-clearing/A-fire/heldA secondpause integration. Original32packet
+and64service cases/192boundaries executeactual3510/25dc/69de,only3e96send/empty
+keyboard and570acharactersink. Nativebefore1715 ignores8nonneutraldirections
+(8/10fail),andvalidbuttonbaseline cannotresume pause. Initialwrong cycle-start
+predicate excluded;built-inpause precedescycle publication,so stablecompleted
+cycles establishit. OpposedhostDpadcontacts/release safelyreturn0,whereoriginal
+impossible15 lookupaliasesmutablepacketbytes andproduces3968/lowbyte128. Old
+immutable-table oracle assertionrejected usingcachedactualCPUoutput. Native
+physicaldevice vectors/analogdeadzone areexplicit hostadapters,not hardware
+replication. Keyboard8708 latchretained/prioritized;joystick usesabsolute direction.
+Hostdevice stateoutsidepayload;CtrlJ obsoleteinstall replacedbyautomatic input.
+Sameec19 passes192inputdrain,10pause,fullintro/YM,parser,chapel/completeecho,
+CEkeys/autosave/slot0/coldrestore,DOS11 and475debug/release+4CE+62Snatcher.
+Filesjoystick-original,joystick-service-original,joystick-axes-expanded,
+joystick-button-before-valid,joystick-button-expanded,joystick-safe-opposites.
+No owner installation/push/release;remaining packages continue. NumericEscape
+stale-stack difference nowclassifiedIntentionalCE underexplicitowner safe-native
+instruction(lines98/112),not pending anotherpermission orclaimedoriginalvalue.
+Newcache reusepaths assertoriginalinterpreteridentity before stampingprovenance.
+
+F68 next:original599a ORsf0 and599d0 returnslow4bits;inheritednativeattribute
+storesrawforegroundbyte. Original/compilercolor boundaryneedsmeasuredbefore/after;
+text_modefixture nowacceptsboundedbyteoperand andreportsactualglyphink. Baseline
+buildactive(build-text-color-baseline.log);no productioncolor change yet.
