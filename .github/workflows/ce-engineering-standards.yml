@@ -5,12 +5,17 @@ permissions:
 jobs:
   changed-code:
     runs-on: ubuntu-24.04
+    env:
+      CLANG_FORMAT: clang-format
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Install formatter
-        run: sudo apt-get update && sudo apt-get install -y clang-format-18
+        run: python3 -m pip install clang-format==18.1.8
       - name: Test standards checker
         run: python3 -B devtools/ce/test_standards.py
       - name: Verify generated Windows STL policy
@@ -32,4 +37,4 @@ jobs:
           base="$PUSH_BASE"
           if [ "$EVENT_NAME" = pull_request ]; then base="$PR_BASE"; fi
           if [ -z "$base" ] || [[ "$base" =~ ^0+$ ]]; then base="HEAD^"; fi
-          python3 -B devtools/ce/check_standards.py --base "$base" --commits "$base..HEAD" --clang-format clang-format-18
+          python3 -B devtools/ce/check_standards.py --base "$base" --commits "$base..HEAD" --clang-format clang-format

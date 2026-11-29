@@ -89,7 +89,7 @@ python -B devtools/ce/check_standards.py --staged --clang-format PATH_TO_CLANG_F
 python -B devtools/ce/check_standards.py --message-file COMMIT_MESSAGE_FILE
 ```
 
-Use clang-format 18.1.8 (CI uses clang-format-18). The checker formats changed
+Use clang-format 18.1.8 (CI installs that exact version). The checker formats changed
 line ranges with `--sort-includes=false`, compares proposed replacements, checks whitespace and license headers
 and flags selected portability hazards on added C++ lines. It never edits files.
 Include order remains a review requirement: automatic sorting can violate existing
