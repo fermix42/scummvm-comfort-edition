@@ -1,7 +1,7 @@
-# Atari ST AGI VERSION 1.0 — final technical qualification
+# Atari ST AGI VERSION 1.0 â€” final technical qualification
 
 The reconstruction is technically qualified within the finite functional
-contracts recorded by WP1–WP9. Every original command and condition has a current
+contracts recorded by WP1â€“WP9. Every original command and condition has a current
 behavioral contract and evidence disposition. This is not an exhaustive claim
 about every script path, historical machine state or complete game playthrough.
 Parent issue #34 remains open for final owner acceptance. Detection remains
@@ -17,7 +17,7 @@ experimental; no owner installation, release, merge or push is part of this work
 | Infrastructure/reproduction acceptance | `65d57753f09` |
 | Tested Windows x64 executable SHA-256 | `a37dc7a378e979dafec21b677c3668627a8c75bc0e600d371300bb0b1409568a` |
 | Private executable | `validation/atarist-reconstruction-20261127/runtime/vm-final.exe` beneath workspace root |
-| Private final identity audit | `validation/atarist-reconstruction-20261127/integrated-final-evidence-bound/summary.json` |
+| Private final identity audit | `validation/atarist-reconstruction-20261127/integrated-final-qualification/summary.json` |
 
 The required clean environment script built the candidate with zero warnings
 and errors. Committed AGI source matches the tested implementation. The shared
@@ -119,3 +119,10 @@ demonstrated engine defects.
 No known unresolved functional contract remains within these recorded technical
 acceptance matrices. Final experiential acceptance and any detection promotion
 remain owner decisions under parent #34. No promotion or release is implied.
+
+## Tracking readback
+
+All nine children #296–#304 were read back closed/completed. Final WP9 comment
+7249600272 and the parent body match the submitted text exactly; parent #34
+is open. WP1 comment7249573154,WP4 comment7249532575 andWP7 comment7249366626
+also have verified readbacks. Technical closure does not imply owner acceptance.
