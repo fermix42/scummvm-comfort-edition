@@ -1,0 +1,112 @@
+{
+  "schema": "ce-agi-atarist-wp4-acceptance/1",
+  "issue": 299,
+  "parent": 34,
+  "status": "Qualified",
+  "executable_sha256": "a37dc7a378e979dafec21b677c3668627a8c75bc0e600d371300bb0b1409568a",
+  "readback_shutdown_executable_sha256": "816e71b642d38d479ee6974e2c1c46fa1437f3e4a24153dbc2bd37c9e85d401c",
+  "contracts": [
+    {
+      "id": "WP4-01",
+      "requirement": "Dispatch identity and full disposition",
+      "status": "Qualified",
+      "evidence": "102-row companion dispatch acceptance;87commands/15conditions,original addresses and individual evidence dependencies"
+    },
+    {
+      "id": "WP4-02",
+      "requirement": "Scalar bytes,overflow and indirection",
+      "status": "Qualified",
+      "evidence": "19contracts/7372 comparisons;all variable bytes and F45 raw aliases"
+    },
+    {
+      "id": "WP4-03",
+      "requirement": "Control flow and operands",
+      "status": "Qualified",
+      "evidence": "F14 14520 IF/AND/OR/NOT/signed-offset contexts;F23 13520 raw marker contexts;F45 1694 complete programs with return/backward loops/far displacement"
+    },
+    {
+      "id": "WP4-04",
+      "requirement": "All conditions",
+      "status": "Qualified",
+      "evidence": "Existing condition rows retain dynamic/compiled receipts;11700said,78405position,65536inventory,20controllersx2;768HAVE.KEY/disabled-service"
+    },
+    {
+      "id": "WP4-05",
+      "requirement": "Inventory and authored debug",
+      "status": "Qualified",
+      "evidence": "F04 accepted15numeric inputs,show/set flag,GET variable object3 location249;F54 all85 names/initial locations"
+    },
+    {
+      "id": "WP4-06",
+      "requirement": "Motion/animation command integration",
+      "status": "Qualified",
+      "evidence": "WP2 complete frames,448actualVM contexts/3584frames,terrain128/1024frames,dispatch80/640frames,changingdimensions16/128frames;shared parameters and notification producers"
+    },
+    {
+      "id": "WP4-07",
+      "requirement": "Registration and ordering",
+      "status": "Qualified",
+      "evidence": "F27 2304 cases,retained aliases/tails and original-derived room/restart/save lifecycle"
+    },
+    {
+      "id": "WP4-08",
+      "requirement": "Actual scheduler reentry",
+      "status": "Qualified",
+      "evidence": "F47 36 complete-frame contexts after12 baseline failures;clear word count while controllers/prior borders retained"
+    },
+    {
+      "id": "WP4-09",
+      "requirement": "Real logic cache and binding",
+      "status": "Qualified",
+      "evidence": "F51 123decoded bodies/369fresh-cache-reload phases;F52 seven actual-resource load/global/call programs;F53 known dangling98 safe failure"
+    },
+    {
+      "id": "WP4-10",
+      "requirement": "Reserved variable aliases",
+      "status": "Qualified",
+      "evidence": "F45 1694 complete programs,48notification scenes/384frames,3sound aliases and coherent native snapshots;F62 raw253 keyboard mode"
+    },
+    {
+      "id": "WP4-11",
+      "requirement": "Graphics and text commands",
+      "status": "Qualified",
+      "evidence": "WP5/WP6 completed matrices;actual static programs256frames,all101pictures/186views/946cels;title/display/preview and modal acknowledgements"
+    },
+    {
+      "id": "WP4-12",
+      "requirement": "Object readback",
+      "status": "Qualified",
+      "evidence": "F72 1024 actual original/native position and variable-priority readback contexts;all256indices and byte values across three indices"
+    },
+    {
+      "id": "WP4-13",
+      "requirement": "Position and object flag commands",
+      "status": "Qualified",
+      "evidence": "F74 1350 actual command state comparisons;15commands,three safe original indices,six operands,five masks"
+    },
+    {
+      "id": "WP4-14",
+      "requirement": "Resource discard and reload",
+      "status": "Qualified",
+      "evidence": "F72 five actual-original load/repeat/discard sequences,actual native post-discard readiness;keyed picture cache retained intentionally"
+    },
+    {
+      "id": "WP4-15",
+      "requirement": "Quit and platform lifecycle",
+      "status": "Qualified",
+      "evidence": "F73 original silent/active termination and actual authored native logic99 quit exit0;WP8 persistence/room/restart"
+    },
+    {
+      "id": "WP4-16",
+      "requirement": "Regression and boundaries",
+      "status": "Qualified",
+      "evidence": "Current fixture builds have no production changes since WP7;prior full native/DOS and475debug/release+4CE+62Snatcher retain exact4df/8a90 identities;final integrated WP9 follows"
+    }
+  ],
+  "limitations": [
+    "No every-path/full-game completion claim;finite component plus meaningful authored integration",
+    "Unsafe signed object indices128..255 in original flag handlers,invalid priority raster memory,arbitrary malformed historical scripts not reproduced",
+    "Native numeric Escape safely cancels;native cache,format,portable storage,slot0/choosers/owner shortcuts are authorized host differences",
+    "Static script-site inventory is distinct from dynamic reachability;helper boundaries retained per finding"
+  ]
+}

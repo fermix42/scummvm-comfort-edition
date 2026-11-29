@@ -143,7 +143,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		const String kind = CETestCLI::stringField(entry, "kind");
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
 			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm", "vm_program", "sound_alias", "sound_sequence", "resource_body", "input_drain", "logic_decode", "logic_load_program", "inventory_data", "add_to_pic", "object_preview",
-			"modal_direction", "positioned_display", "text_mode", "view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "condition_markers", "sound_driver", "sound_warm", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
+			"object_flags", "object_readback", "resource_lifecycle", "modal_direction", "positioned_display", "text_mode", "view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "condition_markers", "sound_driver", "sound_warm", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
 			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "fix_position", "collision", "priority_check", "rng_motion_phase", "registry_lifecycle", "movement_frames", "movement_scheduler", "movement_persistence", "movement_reject_load", "direction_input", "relocation_search", "geometry_safety", "sprite_geometry"};
 		bool known = false;
 		for (const char *name : kinds)
@@ -251,6 +251,91 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			result["position_valid"] = new JSONValue(checkPosition(&obj));
 			result["priority_valid"] = new JSONValue(checkPriority(&obj));
 			result["priority"] = new JSONValue((long long)obj.priority);
+			results.push_back(new JSONValue(result)); continue;
+		}
+		if (kind == "object_flags") {
+			const int nr = CETestCLI::intField(entry, "object", -1);
+			const int value = CETestCLI::intField(entry, "value", -1);
+			const int flags = CETestCLI::intField(entry, "flags", -1);
+			if (!isKQ2AtariST10() || nr < 0 || nr > 127 || value < 0 || value > 255 || flags < 0 || flags > 65535)
+				return fail("invalid_object_flags");
+			struct RestoreFlagObject {
+				ScreenObjEntry &object; ScreenObjEntry saved;
+				RestoreFlagObject(ScreenObjEntry &o) : object(o), saved(o) {}
+				~RestoreFlagObject() { object = saved; }
+			} owner(_game.screenObjTable[nr]);
+			JSONArray phases;
+			// Fixed suite only; caller cannot select commands or upload bytecode.
+			for (byte op : {0x18,0x19,0x24,0x25,0x2a,0x2b,0x30,0x31,0x33,0x34,0x35,0x37,0x49,0x4a,0x4c}) {
+				ScreenObjEntry &object = _game.screenObjTable[nr];
+				object.xPos = 42; object.yPos = 100; object.priority = 4; object.flags = flags;
+				_game.horizon = 36; _game.vars[20] = value; _game.vars[21] = 255 - value;
+				byte operands[] = {byte(nr), byte(value), byte(255 - value)};
+				if (op == 0x19) { operands[1] = 20; operands[2] = 21; }
+				if (op == 0x33) operands[0] = value;
+				_opCodes[op].functionPtr(&_game, this, operands);
+				JSONObject phase; phase["opcode"] = new JSONValue((long long)op);
+				phase["flags"] = new JSONValue((long long)object.flags);
+				phase["x"] = new JSONValue((long long)object.xPos); phase["y"] = new JSONValue((long long)object.yPos);
+				phase["priority"] = new JSONValue((long long)object.priority);
+				phase["horizon"] = new JSONValue((long long)_game.horizon); phases.push_back(new JSONValue(phase));
+			}
+			JSONObject result; result["kind"] = new JSONValue(kind); result["phases"] = new JSONValue(phases);
+			results.push_back(new JSONValue(result)); continue;
+		}
+		if (kind == "object_readback") {
+			const int nr = CETestCLI::intField(entry, "object", -1);
+			const int value = CETestCLI::intField(entry, "value", -1);
+			const int value2 = CETestCLI::intField(entry, "value2", -1);
+			if (!isKQ2AtariST10() || nr < 0 || nr > 255 || value < 0 || value > 255 || value2 < 0 || value2 > 255)
+				return fail("invalid_object_readback");
+			struct RestoreReadback {
+				ScreenObjEntry &object; ScreenObjEntry saved;
+				RestoreReadback(ScreenObjEntry &o) : object(o), saved(o) {}
+				~RestoreReadback() { object = saved; }
+			} owner(_game.screenObjTable[nr]);
+			ScreenObjEntry &object = _game.screenObjTable[nr];
+			object.xPos = value; object.yPos = value2; object.priority = 4; object.flags = 0;
+			_game.vars[20] = value;
+			byte pos[] = {byte(nr), 30, 31}, priority[] = {byte(nr), 32}, set[] = {byte(nr), 20};
+			_opCodes[0x1a].functionPtr(&_game, this, pos);
+			_opCodes[0x4d].functionPtr(&_game, this, set);
+			_opCodes[0x48].functionPtr(&_game, this, priority);
+			JSONObject result; result["kind"] = new JSONValue(kind);
+			for (int n = 0; n < 3; ++n) result[n == 0 ? "x" : n == 1 ? "y" : "priority"] = new JSONValue((long long)getVar(30 + n));
+			result["fixed"] = new JSONValue(bool(object.flags & fFixedPriority));
+			results.push_back(new JSONValue(result)); continue;
+		}
+		if (kind == "resource_lifecycle") {
+			const int type = CETestCLI::intField(entry, "value", -1);
+			const int nr = CETestCLI::intField(entry, "resource", -1);
+			if (!isKQ2AtariST10() || type < 0 || type > 1 || nr < 0 || nr > 2)
+				return fail("invalid_resource_lifecycle");
+			AgiDir &dir = type ? _game.dirPic[nr] : _game.dirView[nr];
+			if (dir.offset == _EMPTY) return fail("resource_lifecycle_missing_resource");
+			struct RestoreResourceLifecycle {
+				AgiEngine &vm; int nr, type; AgiDir directory; AgiView view; AgiPicture picture;
+				RestoreResourceLifecycle(AgiEngine &v, int n, int t) : vm(v), nr(n), type(t), directory(t ? v._game.dirPic[n] : v._game.dirView[n]), view(v._game.views[n]), picture(v._game.pictures[n]) {
+					if (type) { v._game.pictures[n].reset(); v._game.dirPic[n].flags &= ~RES_LOADED; }
+					else { v._game.views[n].reset(); v._game.dirView[n].flags &= ~RES_LOADED; }
+				}
+				~RestoreResourceLifecycle() {
+					vm.unloadResource(type ? RESOURCETYPE_PICTURE : RESOURCETYPE_VIEW, nr);
+					if (type) { vm._game.pictures[nr] = picture; vm._game.dirPic[nr] = directory; }
+					else { vm._game.views[nr] = view; vm._game.dirView[nr] = directory; }
+				}
+			} owner(*this, nr, type);
+			_game.vars[20] = nr;
+			byte operand[] = {byte(type ? 20 : nr)};
+			JSONArray phases;
+			for (int phase = 0; phase < 4; ++phase) {
+				_opCodes[phase == 2 ? (type ? 0x57 : 0x56) : (type ? 0x38 : 0x09)].functionPtr(&_game, this, operand);
+				JSONObject state; state["loaded"] = new JSONValue(bool(dir.flags & RES_LOADED));
+				state["length"] = new JSONValue((long long)dir.len);
+				state["usable"] = new JSONValue(type ? _game.pictures[nr].rdata != nullptr : _game.views[nr].loop != nullptr);
+				phases.push_back(new JSONValue(state));
+			}
+			JSONObject result; result["kind"] = new JSONValue(kind); result["phases"] = new JSONValue(phases);
 			results.push_back(new JSONValue(result)); continue;
 		}
 		if (kind == "modal_direction") {

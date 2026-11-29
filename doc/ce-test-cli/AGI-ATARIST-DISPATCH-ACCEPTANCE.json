@@ -1,0 +1,1494 @@
+{
+  "schema": "ce-agi-atarist-dispatch-acceptance/1",
+  "scope": "Audited original ST1.0",
+  "commands": 87,
+  "conditions": 15,
+  "rows": [
+    {
+      "id": "commands.01",
+      "name": "increment",
+      "original_address": "0x0064",
+      "disposition": "Qualified functional contract",
+      "contract": "Saturating byte increment",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F45"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.02",
+      "name": "decrement",
+      "original_address": "0x009c",
+      "disposition": "Qualified functional contract",
+      "contract": "Saturating byte decrement",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F45"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.03",
+      "name": "assignn",
+      "original_address": "0x00ca",
+      "disposition": "Qualified functional contract",
+      "contract": "Immediate byte assignment with reserved-alias publication",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F45"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.04",
+      "name": "assignv",
+      "original_address": "0x00e8",
+      "disposition": "Qualified functional contract",
+      "contract": "Variable byte assignment with reserved-alias publication",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F45"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.05",
+      "name": "addn",
+      "original_address": "0x0118",
+      "disposition": "Qualified functional contract",
+      "contract": "Immediate byte addition modulo256",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F45"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.06",
+      "name": "addv",
+      "original_address": "0x0154",
+      "disposition": "Qualified functional contract",
+      "contract": "Variable byte addition modulo256",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F45"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.07",
+      "name": "subn",
+      "original_address": "0x01a2",
+      "disposition": "Qualified functional contract",
+      "contract": "Immediate byte subtraction modulo256",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F45"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.08",
+      "name": "subv",
+      "original_address": "0x01de",
+      "disposition": "Qualified functional contract",
+      "contract": "Variable byte subtraction modulo256",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F45"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.09",
+      "name": "load.view",
+      "original_address": "0x022c",
+      "disposition": "Qualified functional contract",
+      "contract": "Immediate view resource;reuse loaded view and publish original load-list effects within native cache boundary",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F49",
+          "F72"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.0a",
+      "name": "animate.obj",
+      "original_address": "0x0274",
+      "disposition": "Qualified functional contract",
+      "contract": "Append object registration without deduplication;initialize animated object state",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F27"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.0b",
+      "name": "new.room",
+      "original_address": "0x0306",
+      "disposition": "Qualified functional contract",
+      "contract": "Immediate room request,entry coordinates,room resource reset and graphics publication",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F05",
+          "F33",
+          "F43",
+          "F44"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.0c",
+      "name": "draw.pic",
+      "original_address": "0x0322",
+      "disposition": "Qualified functional contract",
+      "contract": "Variable-selected picture draw and visual/control-priority publication",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F06",
+          "F12",
+          "F55",
+          "F56"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.0d",
+      "name": "print",
+      "original_address": "0x0366",
+      "disposition": "Qualified functional contract",
+      "contract": "Message print with original substitution,wrapping and console acknowledgement",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F17",
+          "F18",
+          "F69"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.0e",
+      "name": "status",
+      "original_address": "0x038c",
+      "disposition": "Qualified functional contract",
+      "contract": "Modal score/maximum/carried inventory;Tab return",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F63"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.0f",
+      "name": "save.game",
+      "original_address": "0x039e",
+      "disposition": "Qualified with intentional native difference",
+      "contract": "Native save with original-derived game state,CE chooser and protected slot0",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F27",
+          "F38",
+          "F39",
+          "F43",
+          "F44",
+          "F45"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.10",
+      "name": "restore.game",
+      "original_address": "0x03b0",
+      "disposition": "Qualified with intentional native difference",
+      "contract": "Native restore,rebuild active metadata,clear exclusive selection,retain process RNG",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F38",
+          "F39",
+          "F43",
+          "F44",
+          "F45"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.11",
+      "name": "init.disk",
+      "original_address": "0x03cc",
+      "disposition": "Qualified with intentional native difference",
+      "contract": "Obsolete original disk formatting replaced by native platform policy",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "WP8"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.12",
+      "name": "restart.game",
+      "original_address": "0x03de",
+      "disposition": "Qualified functional contract",
+      "contract": "Confirmed restart initializes original-derived world/registration;owner F9 and process RNG retained",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F20",
+          "F27",
+          "F70"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.13",
+      "name": "random",
+      "original_address": "0x03fa",
+      "disposition": "Qualified functional contract",
+      "contract": "Original signed recurrence,byte rejection and range mapping",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F08",
+          "F70"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.14",
+      "name": "get",
+      "original_address": "0x0426",
+      "disposition": "Qualified functional contract",
+      "contract": "Set inventory location to carried249",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F04",
+          "F54"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.15",
+      "name": "drop",
+      "original_address": "0x0462",
+      "disposition": "Qualified functional contract",
+      "contract": "Drop inventory to current room",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F54"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.16",
+      "name": "draw",
+      "original_address": "0x049c",
+      "disposition": "Qualified functional contract",
+      "contract": "Draw registered object,validate position,capture background and publish sprite",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F25",
+          "F29",
+          "F31",
+          "F42",
+          "F56"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.17",
+      "name": "erase",
+      "original_address": "0x04b0",
+      "disposition": "Qualified functional contract",
+      "contract": "Erase drawn object with correct regular/static restoration",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F31",
+          "F42",
+          "F56"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.18",
+      "name": "position",
+      "original_address": "0x04c4",
+      "disposition": "Qualified functional contract",
+      "contract": "Immediate unsigned byte x/y position without previous-position overwrite",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F74"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.19",
+      "name": "position.v",
+      "original_address": "0x04f4",
+      "disposition": "Qualified functional contract",
+      "contract": "Variable unsigned byte x/y position without previous-position overwrite",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F74"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.1a",
+      "name": "get.posn",
+      "original_address": "0x0548",
+      "disposition": "Qualified functional contract",
+      "contract": "Publish coordinate low bytes to destination variables",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F72"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.1b",
+      "name": "set.cel",
+      "original_address": "0x0590",
+      "disposition": "Qualified functional contract",
+      "contract": "Set cel using original clipping and header-derived geometry",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F09",
+          "F30"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.1c",
+      "name": "set.loop",
+      "original_address": "0x05b2",
+      "disposition": "Qualified functional contract",
+      "contract": "Set loop using original metadata and cel clipping",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F09",
+          "F30"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.1d",
+      "name": "end.of.loop",
+      "original_address": "0x05d4",
+      "disposition": "Qualified functional contract",
+      "contract": "End-loop animation uses shared completion variable and cycle/motion parameters",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F30",
+          "F35",
+          "F45"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.1e",
+      "name": "reverse.loop",
+      "original_address": "0x061c",
+      "disposition": "Qualified functional contract",
+      "contract": "Reverse-loop animation including zero-cel immediate completion",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F32",
+          "F35",
+          "F45"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.1f",
+      "name": "move.obj",
+      "original_address": "0x0668",
+      "disposition": "Qualified functional contract",
+      "contract": "Immediate move target,immediate step operand,zero retains prior step and shared completion",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F01",
+          "F34",
+          "F35",
+          "F45"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.20",
+      "name": "set.view",
+      "original_address": "0x06d8",
+      "disposition": "Qualified functional contract",
+      "contract": "Set view and initialize original view metadata/timing",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F09",
+          "F30",
+          "F43"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.21",
+      "name": "follow.ego",
+      "original_address": "0x06fe",
+      "disposition": "Qualified functional contract",
+      "contract": "Follow ego using original direction,RNG and completion/player-control semantics",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F08",
+          "F26",
+          "F34",
+          "F35"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.22",
+      "name": "block",
+      "original_address": "0x0768",
+      "disposition": "Qualified functional contract",
+      "contract": "Immediate block rectangle and original target predicate",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F36"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.23",
+      "name": "unblock",
+      "original_address": "0x07ac",
+      "disposition": "Qualified functional contract",
+      "contract": "Clear block activation and reserved byte alias",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F36",
+          "F45"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.24",
+      "name": "ignore.blocks",
+      "original_address": "0x07b6",
+      "disposition": "Qualified functional contract",
+      "contract": "Set ignore-block bit preserving other flags",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F74"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.25",
+      "name": "observe.blocks",
+      "original_address": "0x07d0",
+      "disposition": "Qualified functional contract",
+      "contract": "Clear ignore-block bit preserving other flags",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F74"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.26",
+      "name": "wander",
+      "original_address": "0x07ea",
+      "disposition": "Qualified functional contract",
+      "contract": "Wander through original recurrence,registration and shared motion scheduling",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F08",
+          "F26",
+          "F27",
+          "F30"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.27",
+      "name": "reposition",
+      "original_address": "0x081c",
+      "disposition": "Qualified functional contract",
+      "contract": "Signed variable reposition and original clipping/publication",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F09",
+          "F34"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.28",
+      "name": "stop.motion",
+      "original_address": "0x088a",
+      "disposition": "Qualified functional contract",
+      "contract": "Stop motion retains registration and collidability",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F25",
+          "F27",
+          "F37"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.29",
+      "name": "start.motion",
+      "original_address": "0x08a4",
+      "disposition": "Qualified functional contract",
+      "contract": "Start motion preserves independent input history and program/player semantics",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F35",
+          "F37",
+          "F39"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.2a",
+      "name": "stop.cycling",
+      "original_address": "0x08be",
+      "disposition": "Qualified functional contract",
+      "contract": "Clear cycling flag preserving unrelated state",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F74"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.2b",
+      "name": "start.cycling",
+      "original_address": "0x08d8",
+      "disposition": "Qualified functional contract",
+      "contract": "Set cycling flag preserving unrelated state",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F74"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.2c",
+      "name": "stop.update",
+      "original_address": "0x08f2",
+      "disposition": "Qualified functional contract",
+      "contract": "Stop updates and rebuild static/regular composition",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F31",
+          "F56"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.2d",
+      "name": "start.update",
+      "original_address": "0x090c",
+      "disposition": "Qualified functional contract",
+      "contract": "Start updates and rebuild static/regular composition",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F31",
+          "F56"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.2e",
+      "name": "program.control",
+      "original_address": "0x0926",
+      "disposition": "Qualified functional contract",
+      "contract": "Program control and raw250 alias stop player direction publication",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F34",
+          "F37",
+          "F45"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.2f",
+      "name": "player.control",
+      "original_address": "0x0930",
+      "disposition": "Qualified functional contract",
+      "contract": "Player control and raw250 alias preserve original scheduler order",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F34",
+          "F37",
+          "F45"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.30",
+      "name": "set.priority",
+      "original_address": "0x0946",
+      "disposition": "Qualified functional contract",
+      "contract": "Immediate priority and fixed-priority bit",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F74"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.31",
+      "name": "release.priority",
+      "original_address": "0x0970",
+      "disposition": "Qualified functional contract",
+      "contract": "Release fixed-priority bit preserving priority value",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F74"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.32",
+      "name": "add.to.pic",
+      "original_address": "0x098a",
+      "disposition": "Qualified functional contract",
+      "contract": "Static picture cel placement,clipping and control box through recorded redraw",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F55",
+          "F56"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.33",
+      "name": "set.horizon",
+      "original_address": "0x09fc",
+      "disposition": "Qualified functional contract",
+      "contract": "Immediate byte horizon",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F74"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.34",
+      "name": "ignore.horizon",
+      "original_address": "0x0a0e",
+      "disposition": "Qualified functional contract",
+      "contract": "Set ignore-horizon bit",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F74"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.35",
+      "name": "observe.horizon",
+      "original_address": "0x0a28",
+      "disposition": "Qualified functional contract",
+      "contract": "Clear ignore-horizon bit",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F74"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.36",
+      "name": "load.logics",
+      "original_address": "0x0a42",
+      "disposition": "Qualified functional contract",
+      "contract": "Persistent logic load,cache/decrypt metadata and ordered schedule",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F51",
+          "F52"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.37",
+      "name": "object.on.water",
+      "original_address": "0x0a70",
+      "disposition": "Qualified functional contract",
+      "contract": "Set on-water bit without clearing on-land",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F74"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.38",
+      "name": "load.pic",
+      "original_address": "0x0a8a",
+      "disposition": "Qualified functional contract",
+      "contract": "Variable-selected picture load;native keyed cache replaces original appended arena list",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F49",
+          "F72"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.39",
+      "name": "load.sound",
+      "original_address": "0x0aca",
+      "disposition": "Qualified functional contract",
+      "contract": "Immediate sound resource load into native driver-compatible data",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F49",
+          "F57",
+          "F58",
+          "F70"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.3a",
+      "name": "sound",
+      "original_address": "0x0af8",
+      "disposition": "Qualified functional contract",
+      "contract": "Start sound with raw completion-variable alias and replace without early old notification",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F45",
+          "F48",
+          "F57",
+          "F71"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.3b",
+      "name": "stop.sound",
+      "original_address": "0x0b1e",
+      "disposition": "Qualified functional contract",
+      "contract": "Explicit stop signals pending completion and silences driver",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F45",
+          "F48",
+          "F57",
+          "F73"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.3c",
+      "name": "set.v",
+      "original_address": "0x0b28",
+      "disposition": "Qualified functional contract",
+      "contract": "Indirect set variable to1",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F45"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.3d",
+      "name": "reset.v",
+      "original_address": "0x0b42",
+      "disposition": "Qualified functional contract",
+      "contract": "Indirect reset variable to0",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F45"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.3e",
+      "name": "toggle.v",
+      "original_address": "0x0b5a",
+      "disposition": "Qualified functional contract",
+      "contract": "Indirect boolean toggle with original truth rules",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F45"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.3f",
+      "name": "new.room.v",
+      "original_address": "0x0b74",
+      "disposition": "Qualified functional contract",
+      "contract": "Variable room request through same original-derived room lifecycle",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F05",
+          "F43",
+          "F44"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.40",
+      "name": "call",
+      "original_address": "0x0b9e",
+      "disposition": "Qualified functional contract",
+      "contract": "Select exclusive logic and same-frame reentry with original word/controller/reset order",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F47",
+          "F52"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.41",
+      "name": "quit",
+      "original_address": "0x0bea",
+      "disposition": "Qualified with intentional native difference",
+      "contract": "Stop pending sound and terminate;native host replaces TOS vector/palette restoration",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F73"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.42",
+      "name": "set.speed",
+      "original_address": "0x0bf0",
+      "disposition": "Qualified functional contract",
+      "contract": "Store speed byte with zero->one;common tick multiplier",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F07",
+          "F70"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.43",
+      "name": "move.obj.v",
+      "original_address": "0x0c1c",
+      "disposition": "Qualified functional contract",
+      "contract": "Variable move target with original immediate step and completion alias",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F01",
+          "F34",
+          "F35",
+          "F45"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.44",
+      "name": "get.num",
+      "original_address": "0x0ca2",
+      "disposition": "Qualified with intentional native difference",
+      "contract": "Three-character numeric editor,decimal prefix and byte conversion;safe Escape leaves destination unchanged",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F04",
+          "F62",
+          "F71"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.45",
+      "name": "get.v",
+      "original_address": "0x0cfa",
+      "disposition": "Qualified functional contract",
+      "contract": "Variable-selected original byte read and authored debug display",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F04",
+          "F45"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.46",
+      "name": "assign.v",
+      "original_address": "0x0d2a",
+      "disposition": "Qualified functional contract",
+      "contract": "Indirect assignment with original reserved-alias coherence",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F45"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.47",
+      "name": "printvar",
+      "original_address": "0x0d6c",
+      "disposition": "Qualified functional contract",
+      "contract": "Original variable decimal print with text substitution/rendering boundaries",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F04",
+          "F17",
+          "F18",
+          "F63"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.48",
+      "name": "get.priority",
+      "original_address": "0x0db6",
+      "disposition": "Qualified functional contract",
+      "contract": "Publish priority low byte to destination variable",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F72"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.49",
+      "name": "ignore.objs",
+      "original_address": "0x0de8",
+      "disposition": "Qualified functional contract",
+      "contract": "Set ignore-object bit",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F74"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.4a",
+      "name": "observe.objs",
+      "original_address": "0x0e06",
+      "disposition": "Qualified functional contract",
+      "contract": "Clear ignore-object bit",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F74"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.4b",
+      "name": "distance",
+      "original_address": "0x0e24",
+      "disposition": "Qualified functional contract",
+      "contract": "Original drawn eligibility,distance byte sum and overflow rules",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F03"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.4c",
+      "name": "object.on.land",
+      "original_address": "0x0eba",
+      "disposition": "Qualified functional contract",
+      "contract": "Set on-land bit without clearing on-water",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F74"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.4d",
+      "name": "set.priority.v",
+      "original_address": "0x0ed4",
+      "disposition": "Qualified functional contract",
+      "contract": "Variable priority low-byte roundtrip and fixed-priority bit",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F72"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.4e",
+      "name": "show.obj",
+      "original_address": "0x0f0c",
+      "disposition": "Qualified functional contract",
+      "contract": "Temporary view preview panel,description and footer Return/Escape;preserve cache ownership",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F64",
+          "F69",
+          "F71"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.4f",
+      "name": "load.global.logics",
+      "original_address": "0x0f20",
+      "disposition": "Qualified functional contract",
+      "contract": "Global logic load once with actual resource/decrypt and scheduler ownership",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F51",
+          "F52"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.50",
+      "name": "display",
+      "original_address": "0x0f4c",
+      "disposition": "Qualified functional contract",
+      "contract": "Positioned display preserves cursor/colors;foreground masked to low4bits",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F66",
+          "F68"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.51",
+      "name": "prevent.input",
+      "original_address": "0x0fec",
+      "disposition": "Qualified functional contract",
+      "contract": "Disable normal input service while translated events remain available to scripts",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F22",
+          "F50"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.52",
+      "name": "...",
+      "original_address": "0x0ff6",
+      "disposition": "Qualified functional contract",
+      "contract": "Original no-op consumes no operands and returns to next instruction",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F04",
+          "F45"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.53",
+      "name": "text.screen",
+      "original_address": "0x0ffa",
+      "disposition": "Qualified functional contract",
+      "contract": "Clear physical screen,enter text mode and reset print cursor",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F65"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.54",
+      "name": "graphics",
+      "original_address": "0x1010",
+      "disposition": "Qualified functional contract",
+      "contract": "Restore graphics publication and bottom-console cursor",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F65"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.55",
+      "name": "clear.text",
+      "original_address": "0x102e",
+      "disposition": "Qualified functional contract",
+      "contract": "Clear console and cursor while preserving graphics backup",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F65"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.56",
+      "name": "discard.view",
+      "original_address": "0x1036",
+      "disposition": "Qualified with intentional native difference",
+      "contract": "Discard view;native keyed owner released safely instead of original arena-tail invalidation",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F72"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "commands.57",
+      "name": "discard.pic",
+      "original_address": "0x1048",
+      "disposition": "Qualified with intentional native difference",
+      "contract": "Discard picture;native bounded cache retained while original invalidates arena tail",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": [
+          "F72"
+        ],
+        "boundary": "Audited ST1.0 only;all static call sites are not claimed dynamically visited"
+      }
+    },
+    {
+      "id": "conditions.01",
+      "name": "equaln",
+      "original_address": "0x1e4e",
+      "disposition": "Verified equivalent",
+      "contract": "Unsigned variable equals immediate.",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": "Existing per-condition dynamic/compiled evidence retained;F14/F19/F21/F22/F23/F45 and WP3 reconcile control-flow/aliases",
+        "boundary": "Canonical valid inventory/controller states;unsafe historical memory aliases excluded"
+      }
+    },
+    {
+      "id": "conditions.02",
+      "name": "equalv",
+      "original_address": "0x1e64",
+      "disposition": "Verified equivalent",
+      "contract": "Unsigned variable equals source variable.",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": "Existing per-condition dynamic/compiled evidence retained;F14/F19/F21/F22/F23/F45 and WP3 reconcile control-flow/aliases",
+        "boundary": "Canonical valid inventory/controller states;unsafe historical memory aliases excluded"
+      }
+    },
+    {
+      "id": "conditions.03",
+      "name": "lessn",
+      "original_address": "0x1e7e",
+      "disposition": "Verified equivalent",
+      "contract": "Unsigned variable less than immediate.",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": "Existing per-condition dynamic/compiled evidence retained;F14/F19/F21/F22/F23/F45 and WP3 reconcile control-flow/aliases",
+        "boundary": "Canonical valid inventory/controller states;unsafe historical memory aliases excluded"
+      }
+    },
+    {
+      "id": "conditions.04",
+      "name": "lessv",
+      "original_address": "0x1e94",
+      "disposition": "Verified equivalent",
+      "contract": "Unsigned variable less than source variable.",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": "Existing per-condition dynamic/compiled evidence retained;F14/F19/F21/F22/F23/F45 and WP3 reconcile control-flow/aliases",
+        "boundary": "Canonical valid inventory/controller states;unsafe historical memory aliases excluded"
+      }
+    },
+    {
+      "id": "conditions.05",
+      "name": "greatern",
+      "original_address": "0x1eae",
+      "disposition": "Verified equivalent",
+      "contract": "Unsigned variable greater than immediate.",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": "Existing per-condition dynamic/compiled evidence retained;F14/F19/F21/F22/F23/F45 and WP3 reconcile control-flow/aliases",
+        "boundary": "Canonical valid inventory/controller states;unsafe historical memory aliases excluded"
+      }
+    },
+    {
+      "id": "conditions.06",
+      "name": "greaterv",
+      "original_address": "0x1ec4",
+      "disposition": "Verified equivalent",
+      "contract": "Unsigned variable greater than source variable.",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": "Existing per-condition dynamic/compiled evidence retained;F14/F19/F21/F22/F23/F45 and WP3 reconcile control-flow/aliases",
+        "boundary": "Canonical valid inventory/controller states;unsafe historical memory aliases excluded"
+      }
+    },
+    {
+      "id": "conditions.07",
+      "name": "isset",
+      "original_address": "0x1ede",
+      "disposition": "Verified equivalent",
+      "contract": "Operand variable is nonzero.",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": "Existing per-condition dynamic/compiled evidence retained;F14/F19/F21/F22/F23/F45 and WP3 reconcile control-flow/aliases",
+        "boundary": "Canonical valid inventory/controller states;unsafe historical memory aliases excluded"
+      }
+    },
+    {
+      "id": "conditions.08",
+      "name": "has",
+      "original_address": "0x1ef2",
+      "disposition": "Verified equivalent",
+      "contract": "HAS compares word location against249",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": "Existing per-condition dynamic/compiled evidence retained;F14/F19/F21/F22/F23/F45 and WP3 reconcile control-flow/aliases",
+        "boundary": "Canonical valid inventory/controller states;unsafe historical memory aliases excluded"
+      }
+    },
+    {
+      "id": "conditions.09",
+      "name": "said",
+      "original_address": "0x1f0e",
+      "disposition": "Verified equivalent",
+      "contract": "Raw v9 nonzero gates matching; wildcard ID1 matches any stored ID. Successful match ORs bit0 into v11. One-word form requires second stored ID zero; two/three-word forms compare prefixes without trailing exhaustion.",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": "Existing per-condition dynamic/compiled evidence retained;F14/F19/F21/F22/F23/F45 and WP3 reconcile control-flow/aliases",
+        "boundary": "Canonical valid inventory/controller states;unsafe historical memory aliases excluded"
+      }
+    },
+    {
+      "id": "conditions.0a",
+      "name": "posn",
+      "original_address": "0x1fe2",
+      "disposition": "Verified equivalent",
+      "contract": "POSN compares coordinate low bytes inclusively against unsigned rectangle bytes",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": "Existing per-condition dynamic/compiled evidence retained;F14/F19/F21/F22/F23/F45 and WP3 reconcile control-flow/aliases",
+        "boundary": "Canonical valid inventory/controller states;unsafe historical memory aliases excluded"
+      }
+    },
+    {
+      "id": "conditions.0b",
+      "name": "controller",
+      "original_address": "0x2014",
+      "disposition": "Verified equivalent",
+      "contract": "CONTROLLER reads nonzero byte from controller table; reset loop clears20 entries",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": "Existing per-condition dynamic/compiled evidence retained;F14/F19/F21/F22/F23/F45 and WP3 reconcile control-flow/aliases",
+        "boundary": "Canonical valid inventory/controller states;unsafe historical memory aliases excluded"
+      }
+    },
+    {
+      "id": "conditions.0c",
+      "name": "obj.in.room",
+      "original_address": "0x2024",
+      "disposition": "Verified equivalent",
+      "contract": "OBJ.IN.ROOM compares location low byte with a variable byte",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": "Existing per-condition dynamic/compiled evidence retained;F14/F19/F21/F22/F23/F45 and WP3 reconcile control-flow/aliases",
+        "boundary": "Canonical valid inventory/controller states;unsafe historical memory aliases excluded"
+      }
+    },
+    {
+      "id": "conditions.0d",
+      "name": "said",
+      "original_address": "0x1f86",
+      "disposition": "Verified equivalent",
+      "contract": "Raw v9 nonzero gates matching; wildcard ID1 matches any stored ID. Successful match ORs bit0 into v11. One-word form requires second stored ID zero; two/three-word forms compare prefixes without trailing exhaustion.",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": "Existing per-condition dynamic/compiled evidence retained;F14/F19/F21/F22/F23/F45 and WP3 reconcile control-flow/aliases",
+        "boundary": "Canonical valid inventory/controller states;unsafe historical memory aliases excluded"
+      }
+    },
+    {
+      "id": "conditions.0e",
+      "name": "have.key",
+      "original_address": "0x2044",
+      "disposition": "Verified equivalent",
+      "contract": "Each condition evaluation pops one translated event. Any nonzero event pointer tests true, including direction/controller records. NOT XORs the low pointer byte rather than canonicalizing first: at verified queue/load alignment a present event remains true under NOT; empty queue negates normally. Raw restart v15 is untouched.",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": "Existing per-condition dynamic/compiled evidence retained;F14/F19/F21/F22/F23/F45 and WP3 reconcile control-flow/aliases",
+        "boundary": "Canonical valid inventory/controller states;unsafe historical memory aliases excluded"
+      }
+    },
+    {
+      "id": "conditions.0f",
+      "name": "said",
+      "original_address": "0x1f58",
+      "disposition": "Verified equivalent",
+      "contract": "Raw v9 nonzero gates matching; wildcard ID1 matches any stored ID. Successful match ORs bit0 into v11. One-word form requires second stored ID zero; two/three-word forms compare prefixes without trailing exhaustion.",
+      "evidence": {
+        "acceptance": "AGI-ATARIST-WP4-ACCEPTANCE.json",
+        "evidence": "Existing per-condition dynamic/compiled evidence retained;F14/F19/F21/F22/F23/F45 and WP3 reconcile control-flow/aliases",
+        "boundary": "Canonical valid inventory/controller states;unsafe historical memory aliases excluded"
+      }
+    }
+  ]
+}
