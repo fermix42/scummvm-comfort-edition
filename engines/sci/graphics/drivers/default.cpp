@@ -33,8 +33,8 @@
 
 namespace Sci {
 
-GfxDefaultDriver::GfxDefaultDriver(uint16 screenWidth, uint16 screenHeight, bool isSCI0, bool rgbRendering) : GfxDriver(screenWidth, screenHeight, 0), _cursorUsesScreenPalette(true),  _colorConv(nullptr), _colorConvMod(nullptr),
-	_srcPixelSize(1), _requestRGBMode(rgbRendering), _compositeBuffer(nullptr), _currentBitmap(nullptr), _internalPalette(nullptr), _currentPalette(nullptr), _virtualW(screenWidth), _virtualH(screenHeight), _alwaysCreateBmpBuffer(!isSCI0), _macGui(nullptr) {
+GfxDefaultDriver::GfxDefaultDriver(uint16 screenWidth, uint16 screenHeight, bool isSCI0, bool rgbRendering) : GfxDriver(screenWidth, screenHeight, 0), _cursorUsesScreenPalette(true), _colorConv(nullptr), _colorConvMod(nullptr),
+																											  _srcPixelSize(1), _requestRGBMode(rgbRendering), _compositeBuffer(nullptr), _currentBitmap(nullptr), _internalPalette(nullptr), _currentPalette(nullptr), _virtualW(screenWidth), _virtualH(screenHeight), _alwaysCreateBmpBuffer(!isSCI0), _macGui(nullptr) {
 	switch (g_sci->getResMan()->getViewType()) {
 	case kViewEga:
 		_numColors = 16;	// QFG PC-98 with 8 colors also reports 16 here
@@ -342,7 +342,7 @@ public:
 		return true;
 	}
 	void setPalette(const byte *, uint, uint, bool, const PaletteMod *, const byte *) override {
-		static const byte palette[] = { 0, 0, 0, 255, 255, 255 };
+		static const byte palette[] = {0, 0, 0, 255, 255, 255};
 		g_system->getPaletteManager()->setPalette(palette, 0, 2);
 		CursorMan.replaceCursorPalette(palette, 0, 2);
 		if (_macGui)
@@ -369,6 +369,7 @@ public:
 	byte convertMacSci0HiresPixel(byte color, int x, int y) const override {
 		return macSci0MonoCelPixel(_patterns, color, x, y);
 	}
+
 private:
 	uint16 _patterns[128];
 	Common::Array<byte> _output;

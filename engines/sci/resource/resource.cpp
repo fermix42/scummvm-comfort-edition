@@ -2763,7 +2763,7 @@ void ResourceManager::detectSciVersion() {
 			// kernel names, graphics feature detection and the Mac sound driver
 			// remain consistent, rather than remapping individual kernel slots.
 			if (g_sci && g_sci->getPlatform() == Common::kPlatformMacintosh &&
-					g_sci->getGameId() == GID_HOYLE1) {
+				g_sci->getGameId() == GID_HOYLE1) {
 				g_sciVersion = SCI_VERSION_0_LATE;
 				return;
 			}
@@ -3109,9 +3109,12 @@ Common::String ResourceManager::findSierraGameId() {
 // Executables that we currently don't use are commented out.
 Common::Path ResourceManager::getMacExecutableName() const {
 	switch (g_sci->getGameId()) {
-	case GID_HOYLE1: return "Hoyle"; // monochrome patterns
-	case GID_HOYLE2: return "Hoyle2"; // monochrome patterns
-	case GID_SQ3: return "SQ3"; // monochrome patterns
+	case GID_HOYLE1:
+		return "Hoyle"; // monochrome patterns
+	case GID_HOYLE2:
+		return "Hoyle2"; // monochrome patterns
+	case GID_SQ3:
+		return "SQ3";                                   // monochrome patterns
 	case GID_CASTLEBRAIN: return "Castle of Dr. Brain"; // fonts, splash screen
 	case GID_FREDDYPHARKAS: return "Freddy Pharkas"; // fonts, icon bar, menu, splash screen
 	//case GID_HOYLE4: return "Hoyle"; // menu, splash screen

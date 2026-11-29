@@ -12,7 +12,7 @@ namespace Graphics {
 class MacWindowManager;
 class MacWindow;
 class MacMenu;
-}
+} // namespace Graphics
 
 namespace Sci {
 class GfxMenu;
@@ -26,7 +26,10 @@ public:
 	void copyRect(const byte *pixels, int pitch, int x, int y, int w, int h);
 	void setPalette(const byte *colors, uint start, uint count);
 	void draw();
-	void setStatus(const Common::String &text) { _status = text; draw(); }
+	void setStatus(const Common::String &text) {
+		_status = text;
+		draw();
+	}
 	void syncMenus(const GfxMenu &menus);
 	bool processEvent(Common::Event &event);
 	uint16 takeCommand();
@@ -47,6 +50,7 @@ public:
 	void setEditText(const Common::String &text);
 	static const int kWidth = 512;
 	static const int kHeight = 364;
+
 private:
 	static void menuCallback(int command, Common::String &text, void *data);
 	bool keyboardMenu(Common::Event &event);
@@ -84,5 +88,5 @@ private:
 };
 
 MacSci0Gui *getMacSci0Gui();
-}
+} // namespace Sci
 #endif

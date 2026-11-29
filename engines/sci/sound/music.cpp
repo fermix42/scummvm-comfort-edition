@@ -107,7 +107,7 @@ void SciMusic::init() {
 	// Auto selection must not route them through General MIDI mapping merely
 	// because a MIDI device is available on the host. Keep explicit choices.
 	if (platform == Common::kPlatformMacintosh && getSciVersion() <= SCI_VERSION_0_LATE &&
-			ConfMan.get("music_driver") == "auto")
+		ConfMan.get("music_driver") == "auto")
 		deviceFlags = MDT_ADLIB;
 
 	uint32 dev = MidiDriver::detectDevice(deviceFlags);

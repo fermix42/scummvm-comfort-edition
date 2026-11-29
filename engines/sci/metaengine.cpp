@@ -185,20 +185,10 @@ namespace Sci {
 // presence flag and filter by game ID; these options belong only in Cheats,
 // separate from SCI's custom engine options widget.
 static const ADExtraGuiOptionsMap sq5CheatOptions[] = {
-	{ GAMEOPTION_ORIGINAL_SAVELOAD, {
-		_s("Battle Cruiser: infinite probes"),
-		_s("Keep probes available without consuming them in Space Quest V's Battle Cruiser game"),
-		"sq5_infinite_probes", false, 0, 0, kExtraGuiOptionFlagCheat } },
-	{ GAMEOPTION_ORIGINAL_SAVELOAD, {
-		_s("Battle Cruiser: probes do not take a turn"),
-		_s("Continue your turn after using a probe in Space Quest V's Battle Cruiser game"),
-		"sq5_free_probes", false, 0, 0, kExtraGuiOptionFlagCheat } },
-	{ GAMEOPTION_ORIGINAL_SAVELOAD, {
-		_s("Battle Cruiser: probes reveal the entire board"),
-		_s("Reveal Quirk's ships in all three sectors with one probe in Space Quest V's Battle Cruiser game"),
-		"sq5_full_board_probes", false, 0, 0, kExtraGuiOptionFlagCheat } },
-	AD_EXTRA_GUI_OPTIONS_TERMINATOR
-};
+	{GAMEOPTION_ORIGINAL_SAVELOAD, {_s("Battle Cruiser: infinite probes"), _s("Keep probes available without consuming them in Space Quest V's Battle Cruiser game"), "sq5_infinite_probes", false, 0, 0, kExtraGuiOptionFlagCheat}},
+	{GAMEOPTION_ORIGINAL_SAVELOAD, {_s("Battle Cruiser: probes do not take a turn"), _s("Continue your turn after using a probe in Space Quest V's Battle Cruiser game"), "sq5_free_probes", false, 0, 0, kExtraGuiOptionFlagCheat}},
+	{GAMEOPTION_ORIGINAL_SAVELOAD, {_s("Battle Cruiser: probes reveal the entire board"), _s("Reveal Quirk's ships in all three sectors with one probe in Space Quest V's Battle Cruiser game"), "sq5_full_board_probes", false, 0, 0, kExtraGuiOptionFlagCheat}},
+	AD_EXTRA_GUI_OPTIONS_TERMINATOR};
 
 class SciMetaEngine : public AdvancedMetaEngine<ADGameDescription> {
 public:
@@ -429,7 +419,7 @@ Common::Error SciEngine::loadGameState(int slot) {
 
 Common::Error SciEngine::saveGameState(int slot, const Common::String &desc, bool isAutosave) {
 	if (hasMacSci0SavePolicy(getGameIdStr(), getPlatform()) &&
-			(isAutosave || !macSci0ManualSaveAllowed(getGameIdStr(), slot) || !canSaveGameStateCurrently()))
+		(isAutosave || !macSci0ManualSaveAllowed(getGameIdStr(), slot) || !canSaveGameStateCurrently()))
 		return Common::kWritingFailed;
 	const char *version = "";
 	_soundCmd->pauseAll(false); // unpause music (we can't have it paused during save)
@@ -454,11 +444,10 @@ bool SciEngine::canLoadGameStateCurrently(Common::U32String *msg) {
 }
 
 bool SciEngine::canSaveGameStateCurrently(Common::U32String *msg) {
-	return
-		(!getMacSci0Gui() || !getMacSci0Gui()->hasModalWindow()) &&
-		_features->canSaveFromGMM() &&
-		!_gamestate->executionStackBase &&
-		_guestAdditions->userHasControl();
+	return (!getMacSci0Gui() || !getMacSci0Gui()->hasModalWindow()) &&
+		   _features->canSaveFromGMM() &&
+		   !_gamestate->executionStackBase &&
+		   _guestAdditions->userHasControl();
 }
 
 } // End of namespace Sci

@@ -60,7 +60,9 @@ public:
 private:
 	Common::TextToSpeechManager *_ttsMan;
 	Common::String _curMessage;
-	struct VoiceBinding { Common::String id, text; };
+	struct VoiceBinding {
+		Common::String id, text;
+	};
 	Common::HashMap<uint32, VoiceBinding> _voiceBindings;
 	Common::HashMap<Common::String, bool> _captured;
 	Audio::SoundHandle _voiceHandle;
@@ -68,7 +70,7 @@ private:
 	Common::String _letterNextText;
 	Common::DumpFile *_voiceCapture;
 	bool _recordedVoices;
-	Common::HashMap<Common::String, Common::Array<byte> > _editionAssets;
+	Common::HashMap<Common::String, Common::Array<byte>> _editionAssets;
 	bool _speakingSelection = false;
 	bool _floGreetingPlayed = false;
 	VoiceBinding _latestBinding;
@@ -86,7 +88,9 @@ private:
 	reg_t _logScript;
 	Common::String _logText;
 	reg_t _logBuffer;
-	struct LogWord { uint32 end, ms; };
+	struct LogWord {
+		uint32 end, ms;
+	};
 	Common::Array<LogWord> _logWords;
 	void loadLogWords(const Common::String &id);
 	void updateLogTiming();

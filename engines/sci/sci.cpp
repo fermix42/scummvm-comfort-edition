@@ -94,8 +94,8 @@ Common::JSONValue *SciEngine::testCLICommand(Common::JSONValue &request) {
 	if (!CETestCLI::active())
 		return CETestCLI::unsupported();
 	if (CETestCLI::stringField(request, "cmd") != "input" ||
-			CETestCLI::stringField(request, "kind") != "logical" ||
-			CETestCLI::stringField(request, "action") != "save_policy_probe")
+		CETestCLI::stringField(request, "kind") != "logical" ||
+		CETestCLI::stringField(request, "action") != "save_policy_probe")
 		return Engine::testCLICommand(request);
 	if (!hasMacSci0SavePolicy(getGameIdStr(), getPlatform()) || !_gamestate)
 		return CETestCLI::unsupported();
@@ -108,7 +108,7 @@ Common::JSONValue *SciEngine::testCLICommand(Common::JSONValue &request) {
 	// Bypass only the CLI's generic slot prefilter to exercise the production
 	// entry points themselves. Successful writes still require a saveable game.
 	if ((operation == "manual" || operation == "script") && macSci0ManualSaveAllowed(getGameIdStr(), slot) &&
-			!canSaveGameStateCurrently())
+		!canSaveGameStateCurrently())
 		return CETestCLI::error("save_load_not_allowed");
 	bool success;
 	if (operation == "script")
@@ -122,7 +122,7 @@ Common::JSONValue *SciEngine::testCLICommand(Common::JSONValue &request) {
 
 Common::JSONValue *SciEngine::testCLIState() {
 	if (!CETestCLI::active() || !_gamestate || !_kernel || !_gfxScreen ||
-			!_gamestate->variables[VAR_GLOBAL] || _gamestate->variablesMax[VAR_GLOBAL] <= kGlobalVarNewRoomNo)
+		!_gamestate->variables[VAR_GLOBAL] || _gamestate->variablesMax[VAR_GLOBAL] <= kGlobalVarNewRoomNo)
 		return CETestCLI::unsupported();
 	using namespace Common;
 	JSONObject state;
@@ -433,7 +433,7 @@ extern int showScummVMDialog(const Common::U32String &message, const Common::U32
 
 bool SciEngine::isSQ5TrashTalkin() const {
 	return _gameId == GID_SQ5 && _gameDescription->extra &&
-		!strcmp(_gameDescription->extra, "Trash Talkin' Edition v0.2.12");
+		   !strcmp(_gameDescription->extra, "Trash Talkin' Edition v0.2.12");
 }
 
 Common::Error SciEngine::run() {
@@ -861,8 +861,8 @@ void SciEngine::runGame() {
 			_gamestate->_throttleLastTime = 0;
 			if (_gfxMenu)
 				_gfxMenu->reset();
-				if (getMacSci0Gui())
-					getMacSci0Gui()->clearDialogs();
+			if (getMacSci0Gui())
+				getMacSci0Gui()->clearDialogs();
 			_gamestate->abortScriptProcessing = kAbortNone;
 			_guestAdditions->reset();
 		} else if (_gamestate->abortScriptProcessing == kAbortLoadGame) {
@@ -1179,7 +1179,8 @@ void SciEngine::setLauncherLanguage() {
 }
 
 void SciEngine::pauseEngineIntern(bool pause) {
-	if (_sq5ChartKeepsAudio) return;
+	if (_sq5ChartKeepsAudio)
+		return;
 	_mixer->pauseAll(pause);
 	if (_soundCmd)
 		_soundCmd->pauseAll(pause);

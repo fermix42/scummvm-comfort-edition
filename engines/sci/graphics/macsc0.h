@@ -11,7 +11,7 @@ inline int macSci0CelSize(int pixels) {
 }
 
 inline void macSci0CelRect(int x, int y, int width, int height, int dx, int dy,
-		Common::Rect &rect) {
+						   Common::Rect &rect) {
 	int left = (x * 3) >> 1;
 	left += dx - (width >> 1);
 	int right = left + width + (left < 0 ? 2 : 0);

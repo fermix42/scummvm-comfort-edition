@@ -433,7 +433,7 @@ void GfxView::getCelRect(int16 loopNo, int16 celNo, int16 x, int16 y, int16 z, C
 	const CelInfo *celInfo = getCelInfo(loopNo, celNo);
 	if (_macSci0Hires) {
 		macSci0CelRect(x, y - z, celInfo->width, celInfo->height,
-				celInfo->displaceX, (int8)celInfo->displaceY, outRect);
+					   celInfo->displaceX, (int8)celInfo->displaceY, outRect);
 		return;
 	}
 	outRect.left = x + celInfo->displaceX - (celInfo->width >> 1);

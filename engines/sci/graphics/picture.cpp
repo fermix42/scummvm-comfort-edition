@@ -415,7 +415,7 @@ void GfxPicture::drawVectorData(const SciSpan<const byte> &data) {
 	byte EGApriority[PIC_EGAPRIORITY_SIZE] = {0};
 	bool isEGA = false;
 	const bool macMono = g_sci->getPlatform() == Common::kPlatformMacintosh &&
-		_screen->getUpscaledHires() == GFX_SCREEN_UPSCALED_480x300 && _screen->gfxDriver()->numColors() == 2;
+						 _screen->getUpscaledHires() == GFX_SCREEN_UPSCALED_480x300 && _screen->gfxDriver()->numColors() == 2;
 	uint curPos = 0;
 	uint16 size;
 	byte pixel;

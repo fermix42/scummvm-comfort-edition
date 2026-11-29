@@ -207,11 +207,16 @@ void GfxControls16::kernelTexteditChange(reg_t controlObject, reg_t eventObject)
 				Common::String command = mac->takeEditCommand();
 				if (modifiers & kSciKeyModCtrl) {
 					const uint16 key = eventKey > 0 && eventKey < 27 ? eventKey + 96 : eventKey;
-					if (key == 'a') command = "Select All";
-					if (key == 'x') command = "Cut";
-					if (key == 'c') command = "Copy";
-					if (key == 'v') command = "Paste";
-					if (key == 'z') command = "Undo";
+					if (key == 'a')
+						command = "Select All";
+					if (key == 'x')
+						command = "Cut";
+					if (key == 'c')
+						command = "Copy";
+					if (key == 'v')
+						command = "Paste";
+					if (key == 'z')
+						command = "Undo";
 				}
 				uint16 first = MIN(cursorPos, _macSelectionAnchor);
 				uint16 last = MAX(cursorPos, _macSelectionAnchor);
@@ -221,7 +226,8 @@ void GfxControls16::kernelTexteditChange(reg_t controlObject, reg_t eventObject)
 					cursorPos = 0;
 					while (cursorPos < text.size()) {
 						const int next = _text16->GetFont()->getCharWidth((byte)text[cursorPos]);
-						if (mac->editMouseOffset() < width + next / 2) break;
+						if (mac->editMouseOffset() < width + next / 2)
+							break;
 						width += next;
 						++cursorPos;
 					}
@@ -400,8 +406,10 @@ void GfxControls16::kernelTexteditChange(reg_t controlObject, reg_t eventObject)
 			const uint16 first = MIN(cursorPos, _macSelectionAnchor), last = MAX(cursorPos, _macSelectionAnchor);
 			for (uint i = 0; i < text.size(); ++i) {
 				const int width = _text16->_font->getCharWidth((byte)text[i]);
-				if (i < first) selection.left += width;
-				if (i < last) selection.right += width;
+				if (i < first)
+					selection.left += width;
+				if (i < last)
+					selection.right += width;
 			}
 			_paint16->invertRect(selection);
 			_paint16->bitsShow(selection);

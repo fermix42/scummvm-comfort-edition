@@ -535,8 +535,8 @@ void GfxPorts::drawWindow(Window *pWnd) {
 		Common::Rect rect = pWnd->dims;
 		rect.translate(_wmgrPort->left, _wmgrPort->top);
 		getMacSci0Gui()->setDialog(pWnd->id, rect, pWnd->title,
-			!(wndStyle & (SCI_WINDOWMGR_STYLE_NOFRAME | SCI_WINDOWMGR_STYLE_USER)),
-			!(wndStyle & SCI_WINDOWMGR_STYLE_TRANSPARENT));
+								   !(wndStyle & (SCI_WINDOWMGR_STYLE_NOFRAME | SCI_WINDOWMGR_STYLE_USER)),
+								   !(wndStyle & SCI_WINDOWMGR_STYLE_TRANSPARENT));
 	}
 	setPort(oldport);
 }

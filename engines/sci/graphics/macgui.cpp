@@ -19,7 +19,7 @@ namespace Sci {
 bool MacSci0Gui::applies() {
 	const SciGameId game = g_sci->getGameId();
 	return g_sci->getPlatform() == Common::kPlatformMacintosh &&
-		(game == GID_HOYLE1 || game == GID_HOYLE2 || game == GID_SQ3);
+		   (game == GID_HOYLE1 || game == GID_HOYLE2 || game == GID_SQ3);
 }
 
 MacSci0Gui *getMacSci0Gui() {
@@ -34,8 +34,8 @@ MacSci0Gui::MacSci0Gui(const Graphics::PixelFormat &format, bool monochrome)
 		g_system->getPaletteManager()->grabPalette(_palette, 0, 256);
 	_presentation.create(kWidth, kHeight, format);
 	_wm = new MacWindowManager(kWMModeNoDesktop | kWMModeNoCursorOverride | kWMModalMenuMode |
-		kWMModeForceMacBorder | kWMModeForceMacFonts | kWMModeNoSystemRedraw,
-		nullptr, Common::EN_ANY, format);
+								   kWMModeForceMacBorder | kWMModeForceMacFonts | kWMModeNoSystemRedraw,
+							   nullptr, Common::EN_ANY, format);
 	_wm->setScreen(&_presentation);
 	_wm->setEngine(g_sci);
 	_window = _wm->addWindow(false, false, false);
@@ -61,16 +61,16 @@ void MacSci0Gui::setPalette(const byte *colors, uint start, uint count) {
 	}
 	// Reserve UI colors outside the game's 16-entry palette, including distinct
 	// transparency keys required by the shared Macintosh border compositor.
-	static const byte ui[] = {0,0,0, 128,128,128, 136,136,136, 238,238,238,
-		255,255,255, 0,255,0, 0,254,0};
+	static const byte ui[] = {0, 0, 0, 128, 128, 128, 136, 136, 136, 238, 238, 238,
+							  255, 255, 255, 0, 255, 0, 0, 254, 0};
 	memcpy(_palette + 48, ui, sizeof(ui));
 	if (_monochrome)
 		for (uint i = 17; i < 20; ++i)
 			memset(_palette + 3 * i, 255, 3);
 	_wm->passPalette(_palette, 23);
 	// Explicit UI indices avoid matching the transparent border keys to game colors.
-	_wm->_colorBlack = _presentation.format.isCLUT8() ? 16 : _presentation.format.RGBToColor(0,0,0);
-	_wm->_colorWhite = _presentation.format.isCLUT8() ? 20 : _presentation.format.RGBToColor(255,255,255);
+	_wm->_colorBlack = _presentation.format.isCLUT8() ? 16 : _presentation.format.RGBToColor(0, 0, 0);
+	_wm->_colorWhite = _presentation.format.isCLUT8() ? 20 : _presentation.format.RGBToColor(255, 255, 255);
 	_wm->_colorGreen = _presentation.format.isCLUT8() ? 21 : 0;
 	_wm->_colorGreen2 = _presentation.format.isCLUT8() ? 22 : 0;
 	if (_presentation.format.isCLUT8())
@@ -117,7 +117,7 @@ void MacSci0Gui::draw() {
 			return;
 		// Preserve VM content and hit rectangles; replace the generic border.
 		_presentation.frameRect(rect, _wm->_colorWhite);
-		Graphics::MacPlotData plot(&_presentation, nullptr, &_wm->getPatterns(), Graphics::kPatternSolid, 0, 0, Common::Point(1,1), _wm->_colorWhite);
+		Graphics::MacPlotData plot(&_presentation, nullptr, &_wm->getPatterns(), Graphics::kPatternSolid, 0, 0, Common::Point(1, 1), _wm->_colorWhite);
 		_wm->getDrawPrimitives().drawRoundRect(rect, decoration.button ? 5 : 7, _wm->_colorBlack, false, &plot);
 		if (decoration.button && decoration.selected) {
 			rect.grow(3);
@@ -157,7 +157,7 @@ void MacSci0Gui::draw() {
 			const Graphics::ManagedSurface *content = _window->getWindowSurface();
 			const Common::Point origin = contentOrigin();
 			_presentation.copyRectToSurface(content->getBasePtr(rect.left, rect.top), content->pitch,
-				rect.left + origin.x, rect.top + origin.y, rect.width(), rect.height());
+											rect.left + origin.x, rect.top + origin.y, rect.width(), rect.height());
 		}
 	}
 	_menu->draw(&_presentation, true);
@@ -170,7 +170,7 @@ void MacSci0Gui::syncMenus(const GfxMenu &menus) {
 		signature += Common::String::format("%u:%s\n", menu->id, menu->text.c_str());
 	for (auto item : menus.getTestCLIItems())
 		signature += Common::String::format("%u:%u:%u:%u:%u:%u:%s\n", item->menuId, item->id,
-			item->keyPress, item->keyModifier, item->enabled, item->separatorLine, item->text.c_str());
+											item->keyPress, item->keyModifier, item->enabled, item->separatorLine, item->text.c_str());
 	if (signature == _menuSignature)
 		return;
 	if (_menu->hasAllFocus()) {
@@ -205,7 +205,7 @@ void MacSci0Gui::syncMenus(const GfxMenu &menus) {
 			// Macintosh Command accelerators. Retain their command IDs.
 			const char shortcut = item->keyModifier == kSciKeyModCtrl && item->keyPress >= 32 && item->keyPress < 127 ? item->keyPress : 0;
 			_menu->addMenuItem(sub, text, (item->menuId << 8) | item->id, 0, shortcut,
-				item->enabled && !item->separatorLine && !text.equalsIgnoreCase("Close"));
+							   item->enabled && !item->separatorLine && !text.equalsIgnoreCase("Close"));
 		}
 	}
 	_menu->calcDimensions();
@@ -238,10 +238,14 @@ void MacSci0Gui::setEditState(uint16 port, bool text, bool selection, bool paste
 	if (!menu->submenu)
 		return;
 	for (auto item : menu->submenu->items) {
-		if (item->text.equalsIgnoreCase("Undo")) item->enabled = port && undo;
-		else if (item->text.equalsIgnoreCase("Paste")) item->enabled = port && paste;
-		else if (item->text.equalsIgnoreCase("Select All")) item->enabled = port && text;
-		else if (!item->text.empty()) item->enabled = port && selection;
+		if (item->text.equalsIgnoreCase("Undo"))
+			item->enabled = port && undo;
+		else if (item->text.equalsIgnoreCase("Paste"))
+			item->enabled = port && paste;
+		else if (item->text.equalsIgnoreCase("Select All"))
+			item->enabled = port && text;
+		else if (!item->text.empty())
+			item->enabled = port && selection;
 	}
 }
 
@@ -273,7 +277,7 @@ void MacSci0Gui::setEditBounds(const Common::Rect &rect) {
 
 void MacSci0Gui::setDialog(uint16 id, const Common::Rect &rect, const Common::String &title, bool decorate, bool opaque) {
 	removeDialog(id);
-	_decorations.push_back(Decoration { id, macDialogRect(rect), title, false, false, decorate, opaque });
+	_decorations.push_back(Decoration{id, macDialogRect(rect), title, false, false, decorate, opaque});
 	setEditState(_editPort, _editText, _editSelection, _editPaste, _editUndo);
 	draw();
 }
@@ -288,7 +292,7 @@ void MacSci0Gui::setButton(uint16 port, const Common::Rect &rect, bool selected)
 		}
 	}
 	if (_decorations.size() < 256)
-		_decorations.push_back(Decoration { port, physical, Common::String(), true, selected, true, false });
+		_decorations.push_back(Decoration{port, physical, Common::String(), true, selected, true, false});
 	draw();
 }
 
@@ -351,7 +355,7 @@ bool MacSci0Gui::processEvent(Common::Event &event) {
 			_window->processEvent(local);
 			const Common::Rect outer = _window->getDimensions();
 			_window->move(CLIP<int>(outer.left, 0, kWidth - outer.width()),
-				CLIP<int>(outer.top, 20, kHeight - outer.height()));
+						  CLIP<int>(outer.top, 20, kHeight - outer.height()));
 			if (event.type == Common::EVENT_LBUTTONUP)
 				_trackingWindow = false;
 			draw();

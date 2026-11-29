@@ -995,7 +995,8 @@ void GfxText16::macDraw(const Common::String &text, Common::Rect rect, TextAlign
 		for (uint i = 0; i < text.size();) {
 			int16 width = 0;
 			const int count = macGetLongest(text, i, font, rect.width(), &width);
-			if (count <= 0) break;
+			if (count <= 0)
+				break;
 			i += count;
 			++lines;
 		}

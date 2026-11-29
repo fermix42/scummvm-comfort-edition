@@ -365,7 +365,7 @@ void listSavegames(Common::Array<SavegameDesc> &saves) {
 			g_sci->getGameId() != GID_QFG4) {
 			const int id = strtol(filename.end() - 3, nullptr, 10);
 			if (id == kNewGameId || (id == kAutoSaveId &&
-					!hasMacSci0SavePolicy(g_sci->getGameIdStr(), g_sci->getPlatform()))) {
+									 !hasMacSci0SavePolicy(g_sci->getGameIdStr(), g_sci->getPlatform()))) {
 				continue;
 			}
 		}

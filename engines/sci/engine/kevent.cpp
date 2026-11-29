@@ -46,7 +46,8 @@ namespace Sci {
 reg_t kGetEvent(EngineState *s, int argc, reg_t *argv) {
 	g_sci->_tts->updateRecordedTiming();
 	// Flo uses a Narrator bubble: the room actor loop is paused while she speaks.
-	if (g_sci->isSQ5TrashTalkin()) g_sci->_gfxAnimate->updateEndingFloMouth();
+	if (g_sci->isSQ5TrashTalkin())
+		g_sci->_gfxAnimate->updateEndingFloMouth();
 	SciEventType mask = (SciEventType)argv[0].toUint16();
 	reg_t obj = argv[1];
 	SciEvent curEvent;

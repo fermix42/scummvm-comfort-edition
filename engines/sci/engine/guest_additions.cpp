@@ -372,7 +372,7 @@ void GuestAdditions::patchGameSaveRestore() const {
 	// The unpatched route can write without chooser confirmation; an
 	// original-dialog preference must not bypass the CE save path.
 	if ((ConfMan.getBool("originalsaveload") && !hasMacSci0SavePolicy(g_sci->getGameIdStr(), g_sci->getPlatform())) ||
-			getSciVersion() >= SCI_VERSION_2)
+		getSciVersion() >= SCI_VERSION_2)
 		return;
 
 	patchGameSaveRestoreSCI16();
