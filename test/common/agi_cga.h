@@ -9,8 +9,7 @@ public:
 		// mode, also identical in KQ2, SQ1, SQ2 and LSL1's shipped tables.
 		const uint16 originalAX[16] = {
 			0x0000, 0x0000, 0x0504, 0x0001, 0x0A0A, 0x0C03, 0x0E0B, 0x0403,
-			0x0304, 0x000D, 0x0401, 0x0505, 0x0E0E, 0x0802, 0x070D, 0x0F0F
-		};
+			0x0304, 0x000D, 0x0401, 0x0505, 0x0E0E, 0x0802, 0x070D, 0x0F0F};
 		for (int color = 0; color < 16; ++color) {
 			for (int y = 0; y < 168; ++y) {
 				const byte original = (y & 1) ? (originalAX[color] & 15) : (originalAX[color] >> 8);
