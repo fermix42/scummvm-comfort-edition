@@ -5,6 +5,8 @@
 #ifndef SCI_GRAPHICS_MACMONO_H
 #define SCI_GRAPHICS_MACMONO_H
 
+#include "common/scummsys.h"
+
 namespace Sci {
 
 // Locate a monochrome pattern bank in the game's Macintosh data resource.

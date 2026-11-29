@@ -2,6 +2,8 @@
 #ifndef SCI_GRAPHICS_MACSC0_H
 #define SCI_GRAPHICS_MACSC0_H
 
+#include "common/rect.h"
+
 namespace Sci {
 
 // Early Macintosh cels contain physical pixels. Script queries and actor
