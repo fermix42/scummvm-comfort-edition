@@ -143,7 +143,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		const String kind = CETestCLI::stringField(entry, "kind");
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
 			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm", "vm_program", "sound_alias", "sound_sequence", "resource_body", "input_drain", "logic_decode", "logic_load_program", "inventory_data", "add_to_pic", "object_preview",
-			"positioned_display", "text_mode", "view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "condition_markers", "sound_driver", "sound_warm", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
+			"modal_direction", "positioned_display", "text_mode", "view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "condition_markers", "sound_driver", "sound_warm", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
 			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "fix_position", "collision", "priority_check", "rng_motion_phase", "registry_lifecycle", "movement_frames", "movement_scheduler", "movement_persistence", "movement_reject_load", "direction_input", "relocation_search", "geometry_safety", "sprite_geometry"};
 		bool known = false;
 		for (const char *name : kinds)
@@ -251,6 +251,27 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			result["position_valid"] = new JSONValue(checkPosition(&obj));
 			result["priority_valid"] = new JSONValue(checkPriority(&obj));
 			result["priority"] = new JSONValue((long long)obj.priority);
+			results.push_back(new JSONValue(result)); continue;
+		}
+		if (kind == "modal_direction") {
+			const int index = CETestCLI::intField(entry, "resource", -1);
+			const int previous = CETestCLI::intField(entry, "value", 0);
+			const int input = CETestCLI::intField(entry, "value2", 7);
+			if (!isKQ2AtariST10() || index < 0 || index > 7 || previous > 8 || input > 8)
+				return fail("invalid_modal_direction_fixture");
+			const uint16 keys[] = {AGI_KEY_UP, AGI_KEY_UP_RIGHT, AGI_KEY_RIGHT, AGI_KEY_DOWN_RIGHT,
+				AGI_KEY_DOWN, AGI_KEY_DOWN_LEFT, AGI_KEY_LEFT, AGI_KEY_UP_LEFT};
+			setVar(int16(252), byte(input)); _st10KeyDirection = previous;
+			byte before[MAX_VARS]; memcpy(before, _game.vars, sizeof(before));
+			const ScreenObjEntry object = _game.screenObjTable[0];
+			updateST10ModalDirection(keys[index]);
+			JSONObject result; result["kind"] = new JSONValue(kind);
+			result["keyboard_history"] = new JSONValue((long long)_st10KeyDirection);
+			result["input_direction"] = new JSONValue((long long)_st10Direction);
+			result["variables_unchanged"] = new JSONValue(memcmp(before, _game.vars, sizeof(before)) == 0);
+			const ScreenObjEntry &after = _game.screenObjTable[0];
+			result["object_unchanged"] = new JSONValue(object.flags == after.flags && object.direction == after.direction &&
+				object.motionType == after.motionType && object.xPos == after.xPos && object.yPos == after.yPos);
 			results.push_back(new JSONValue(result)); continue;
 		}
 		if (kind == "direction_input") {

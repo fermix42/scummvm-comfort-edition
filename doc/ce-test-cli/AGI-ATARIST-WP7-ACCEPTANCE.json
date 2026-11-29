@@ -1,0 +1,122 @@
+{
+  "schema": "ce-agi-atarist-wp7-acceptance/1",
+  "issue": 302,
+  "parent": 34,
+  "scope": "Audited original ST1.0 timing,sound and RNG functional contracts",
+  "status": "Qualified",
+  "executable_sha256": "4df36c7db53c33f599d6021e2838b9f91181c67ff74ad49c060de292845ab898",
+  "contracts": [
+    {
+      "id": "WP7-01",
+      "requirement": "Speed storage",
+      "status": "Qualified",
+      "evidence": "F07 all256 byte values,zero becomes one; existing correction cb0f07d368a",
+      "limitations": "Stored values exhaustive; elapsed durations sampled through common multiplier"
+    },
+    {
+      "id": "WP7-02",
+      "requirement": "Original clock and counters",
+      "status": "Qualified",
+      "evidence": "F70 actual69be BIOS divider and399e callback,4 boundary cases including wrap and console timeout",
+      "limitations": "Old OS chain supplied RTS,valid stack guard,sound idle"
+    },
+    {
+      "id": "WP7-03",
+      "requirement": "Physical reference cadence",
+      "status": "Qualified",
+      "evidence": "Preserved protected-original clock reference:600 screenframes,167 ticks,84 logiccycles,speed2; immutable STX hashes checked",
+      "limitations": "Audited original RGB/low configuration; no other country/video hardware extrapolation"
+    },
+    {
+      "id": "WP7-04",
+      "requirement": "Native elapsed cadence",
+      "status": "Qualified",
+      "evidence": "Actual mixer ticks and completed cycles:fast30/30ticks1.802s,normal15/30ticks1.809s,slow8/32ticks1.963s",
+      "limitations": "60ms callback,normal120ms cycle; one phase/scheduler tolerance; host monotonic clock adapter"
+    },
+    {
+      "id": "WP7-05",
+      "requirement": "Shared scheduler and sound clock",
+      "status": "Qualified",
+      "evidence": "F71 original real IRQ during actual pause:53 ticks,completion48,zero VM entries; native52 mixer ticks while7 completed cycles remain7",
+      "limitations": "No cycle-perfect emulation or mixer-unavailable/physical device claim"
+    },
+    {
+      "id": "WP7-06",
+      "requirement": "RNG finite kernels",
+      "status": "Qualified",
+      "evidence": "196608 comparisons:all65536 states for raw/script rejection/direction; output,nextstate,drawcount equal; owner RNG restored with zero intervening draws",
+      "limitations": "Host startup entropy replaces original machine seed; controlled kernels exact"
+    },
+    {
+      "id": "WP7-07",
+      "requirement": "RNG startup and consumers",
+      "status": "Qualified",
+      "evidence": "F08 13640 checks including two startup warmups,wander144/follow1200; WP2 actual complete frames/VM scheduling compare RNG and drawcounts",
+      "limitations": "Finite consumer/scheduler contexts,not enumeration of every machine interleaving"
+    },
+    {
+      "id": "WP7-08",
+      "requirement": "RNG restore and restart",
+      "status": "Qualified",
+      "evidence": "wp7-final-rng-lifecycle:current seed retained on cold restore; restart two legitimate draws to4917; original settled room1,(100,100)",
+      "limitations": "Lifecycle executable 8a9015fdf9ff35e97d4d63ac4d325e68adb63d3def0d70e599e70e59f7e60ad0; historical three-draw receipts retain their own identities"
+    },
+    {
+      "id": "WP7-09",
+      "requirement": "All sound resources",
+      "status": "Qualified",
+      "evidence": "Current candidate27 resources/108 cold scenarios/8172 tick-stamped register writes and final registers equal",
+      "limitations": "GIaccess register-file boundary; useful functional programming evidence,not analog waveform equality"
+    },
+    {
+      "id": "WP7-10",
+      "requirement": "Warm replacement,mute and stop",
+      "status": "Qualified",
+      "evidence": "Current candidate18 uninterrupted warm driver sequences equal original",
+      "limitations": "No hardware analog decay/electrical model"
+    },
+    {
+      "id": "WP7-11",
+      "requirement": "Completion notification and aliases",
+      "status": "Qualified",
+      "evidence": "Current SoundMgr3 sequences and3 variable aliases,coherent nonmutating pending snapshots; F48 measured replacement discrepancy corrected",
+      "limitations": "Explicit callback delivery in manager fixtures; actual callback cadence independently checked"
+    },
+    {
+      "id": "WP7-12",
+      "requirement": "Built-in sound controls",
+      "status": "Qualified",
+      "evidence": "F58 original16 service boundaries; native F1/CtrlS and active/muted bell continuation",
+      "limitations": "F58 exact executable79658aeab39532da8a1b4fa7acb70122831e09ca4a88426a7fb8b28dcfd5ddbc; unchanged qualified dispatcher"
+    },
+    {
+      "id": "WP7-13",
+      "requirement": "Modal history during active audio",
+      "status": "Qualified",
+      "evidence": "F71 actual original page/footer144 direction contexts; compiled helper144 equal with all variables/object fields unchanged; real viewer20 ignored keys,numeric dialogs15 pass",
+      "limitations": "History-only helper avoids temporary movement/alias publication; cleanup not claimed as a demonstrated audible defect"
+    },
+    {
+      "id": "WP7-14",
+      "requirement": "Persistence boundary",
+      "status": "Qualified",
+      "evidence": "WP8 native pending completion snapshots coherent; cold continuation and restart qualified; live pending flag preserved",
+      "limitations": "Playback phase not serialized; scripts restart sounds; no original disk save import"
+    },
+    {
+      "id": "WP7-15",
+      "requirement": "PCM and gameplay integration",
+      "status": "Qualified",
+      "evidence": "Original PCM sanity:stereo44100Hz16bit,6549174 frames,nonzero3450272 samples; F69 intro/YM and bell/save2.929154636s pass",
+      "limitations": "Original PCM SHA956af01aba4c0617b908019e4a5e8f5cf9d0753215b05e5c25f17aedb485eef9; gameplay executable 8a9015fdf9ff35e97d4d63ac4d325e68adb63d3def0d70e599e70e59f7e60ad0; no native waveform equality claim"
+    },
+    {
+      "id": "WP7-16",
+      "requirement": "Regression and provenance",
+      "status": "Qualified",
+      "evidence": "Current candidate clean release,475 CxxTest debug/release+4CE+62Snatcher PASS; immutable private receipts and guarded original caches",
+      "limitations": "No owner installation,release,push or detection promotion; parent final acceptance remains open"
+    }
+  ]
+}

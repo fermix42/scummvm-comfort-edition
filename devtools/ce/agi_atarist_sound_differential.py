@@ -88,6 +88,7 @@ def main():
         ap.add_argument('--' + name, type=Path, required=True)
     ap.add_argument('--exe', type=Path)
     ap.add_argument('--original-only', action='store_true')
+    ap.add_argument('--reuse-original', type=Path)
     args = ap.parse_args()
     args.artifacts.mkdir(parents=True, exist_ok=False)
     prg = args.interpreter.read_bytes()
@@ -95,10 +96,15 @@ def main():
     sounds = resources(args.game)
     cases = [{'kind': 'sound_driver', 'resource': nr, 'value': enabled, 'value2': stop}
              for nr in sounds for enabled, stop in ((1, 0), (0, 0), (1, 2), (1, 17))]
-    expected = [capture(prg, sounds[c['resource']], c['value'], c['value2']) for c in cases]
-    (args.artifacts / 'original.json').write_text(json.dumps({'cases': cases, 'results': expected,
-        'original_interpreter_sha256': IDENTITY,
-        'hardware_boundary_stub': 'GIaccess at $4a38; register file reads/writes only'}, indent=2) + '\n')
+    if args.reuse_original:
+        original = json.loads(args.reuse_original.read_text())
+        assert original['original_interpreter_sha256'] == IDENTITY and original['cases'] == cases
+        expected = original['results']
+    else:
+        expected = [capture(prg, sounds[c['resource']], c['value'], c['value2']) for c in cases]
+        original = {'cases': cases, 'results': expected, 'original_interpreter_sha256': IDENTITY,
+            'hardware_boundary_stub': 'GIaccess at $4a38; register file reads/writes only'}
+    (args.artifacts / 'original.json').write_text(json.dumps(original, indent=2) + '\n')
     if args.original_only:
         print(json.dumps({'resources': len(sounds), 'scenarios': len(cases),
                           'register_writes': sum(len(x['trace']) // 12 for x in expected)}))

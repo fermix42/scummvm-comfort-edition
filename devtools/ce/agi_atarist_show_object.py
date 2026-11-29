@@ -100,6 +100,8 @@ def main():
     ap.add_argument('--filter-keys', action='store_true')
     ap.add_argument('--resume', choices=('enter', 'escape'), default='enter')
     ap.add_argument('--page-original', type=Path)
+    ap.add_argument('--modal-original', type=Path)
+    ap.add_argument('--numeric-filter', action='store_true')
     a = ap.parse_args()
     prg = a.interpreter.read_bytes()
     assert hashlib.sha256(prg).hexdigest() == IDENTITY
@@ -199,14 +201,25 @@ def main():
             history_reference=next(row for row in page_original['rows'] if row['caller']=='viewer-footer' and row['name']=='arrow')
             assert during['st_key_direction']==during['st_input_direction']==0
         expected_history=during['st_key_direction']
+        modal_rows=None
+        if a.modal_original:
+            modal=json.loads(a.modal_original.read_text());assert modal['original_interpreter_sha256']==IDENTITY
+            modal_rows=modal['rows'];assert len(modal_rows)==144
         if a.filter_keys:
-            for code, ascii in ((97,97),(32,32),(273,0),(282,0),(9,9),(99,3),(101,5),(115,19),(112,16),(116,20)):
+            keys=[(97,97),(32,32),(273,0),(282,0),(9,9),(99,3),(101,5),(115,19),(112,16),(116,20)]
+            if a.numeric_filter:
+                assert modal_rows
+                keys.extend((ord(char),ord(char)) for char in '8963214705')
+            for code, ascii in keys:
                 key(c,code,ascii);time.sleep(.1);held=state(c)
                 retained=resource in held['st_loaded_views'] and held['cycles_completed']==during['cycles_completed']
                 filters.append(dict(key=code,ascii=ascii,retained_modal=retained,
                     keyboard_history=held['st_key_direction'],input_direction=held['st_input_direction']))
                 if history_reference:
                     if code==273:expected_history=history_reference['keyboard_history']
+                    if a.numeric_filter and ascii in b'89632147':
+                        index={56:0,57:1,54:2,51:3,50:4,49:5,52:6,55:7}[ascii]
+                        expected_history=next(row['keyboard_history'] for row in modal_rows if row['caller']=='viewer-footer' and row['key_index']==index and row['previous']==expected_history)
                     filters[-1]['expected_keyboard_history']=expected_history
                     filters[-1]['history_equal']=held['st_key_direction']==expected_history and held['st_input_direction']==history_reference['input_direction']
                     history_failed=history_failed or not filters[-1]['history_equal']
@@ -226,7 +239,9 @@ def main():
                 raise AssertionError('Viewer did not return after four acknowledgements')
         post_modal = None
         if history_reference and not filter_failed:
-            key(c,273);c.command('advance',frames=2);after=state(c)
+            stop={1:(273,0),2:(57,57),3:(275,0),4:(51,51),5:(274,0),6:(49,49),7:(276,0),8:(55,55)}
+            assert expected_history in stop
+            key(c,*stop[expected_history]);c.command('advance',frames=2);after=state(c)
             post_modal=dict(keyboard_history=after['st_key_direction'],input_direction=after['st_input_direction'],
                 equal=after['st_key_direction']==after['st_input_direction']==0)
             history_failed=history_failed or not post_modal['equal']

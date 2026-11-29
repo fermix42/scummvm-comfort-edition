@@ -6,8 +6,9 @@ WP2/WP3/WP5/WP6/WP8 Qualified. WP1/WP4/WP7/WP9 remain open.
 F69 tested candidate SHA256
 8a9015fdf9ff35e97d4d63ac4d325e68adb63d3def0d70e599e70e59f7e60ad0.
 Eighteen-row WP6 acceptance and F69 records are appended below. All native/build/
-unit sessions are terminal. Commit owned F69 files, close301/update34 with exact
-readbacks, then continue VM/timing/infrastructure/final integration automatically.
+unit sessions are terminal. F69 source commit10447d5947b;GitHub301comment7249043383/body/closed-completed
+metadata and34body/checklist exactreadback. Continue VM/timing/infrastructure/
+final integration automatically.
 No owner install/release/push. Detection experimental; parent34 remains open.
 Historical checkpoint sections below preserve prior stages and superseded gaps.
 
@@ -1207,3 +1208,10 @@ acceptancematrix. WP2/WP3/WP5/WP6/WP8qualified;remainingWP1/WP4/WP7/WP9 continue
 Parent34openforowneracceptance,detectionexperimental,rawresources/screensprivate,
 ownerpathsunchanged,no push/release. CommitF69 ownedsource/tools/docs,thenclose301
 andupdate34withreadback;continueVM/timing/infrastructure/finalintegration.
+
+
+## F70/F71 — WP7 functional acceptance
+
+The 16-row WP7 acceptance matrix reconciles timing,sound and RNG. Current executable `4df36c7db53c33f599d6021e2838b9f91181c67ff74ad49c060de292845ab898` passes actual mixer cadence,196608 RNG comparisons,27 sounds/108 cold scenarios/8172 writes,18 warm sequences,3 manager sequences,3 aliases,144 modal direction contexts,actual active-sound pause,viewer numeric filtering and15 authored numeric cases. Release and475 debug/release+4CE+62Snatcher pass.
+
+Original clock uses actual69be/399e with old OS chain as RTS;protected-original clock receipt retained. Original pause executes real IRQ across53 ticks,completion48,zero VM entries. Native52 ticks complete bell while VM cycles remain7. Modal direction helper now updates only keyboard history,avoiding temporary movement/alias writes. No prior audible failure is claimed. Original PCM sanity is useful supporting evidence,not native waveform equality. Full gameplay/intro/bell/RNG lifecycle receipts retain exact prior8a90 executable identity. Native clock,entropy,input and audio hardware adapters are explicit functional boundaries. WP7 GitHub reconciliation pending;continue WP4/WP1/WP9.

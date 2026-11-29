@@ -771,26 +771,30 @@ int AgiEngine::waitKey() {
 }
 
 void AgiEngine::updateST10ModalDirection(uint16 key) {
-	bool direction = false;
+	int direction = -1;
 	switch (key) {
-	case AGI_KEY_UP: case AGI_KEY_DOWN: case AGI_KEY_LEFT: case AGI_KEY_RIGHT:
-	case AGI_KEY_UP_LEFT: case AGI_KEY_UP_RIGHT: case AGI_KEY_DOWN_LEFT: case AGI_KEY_DOWN_RIGHT:
-	case AGI_KEY_STATIONARY:
-		direction = true; break;
+	case AGI_KEY_UP: direction = 1; break;
+	case AGI_KEY_UP_RIGHT: direction = 2; break;
+	case AGI_KEY_RIGHT: direction = 3; break;
+	case AGI_KEY_DOWN_RIGHT: direction = 4; break;
+	case AGI_KEY_DOWN: direction = 5; break;
+	case AGI_KEY_DOWN_LEFT: direction = 6; break;
+	case AGI_KEY_LEFT: direction = 7; break;
+	case AGI_KEY_UP_LEFT: direction = 8; break;
+	case AGI_KEY_STATIONARY: direction = 0; break;
 	default: break;
 	}
 	const bool textDialog = cycleInnerLoopIsActive() &&
 		(_game.cycleInnerLoopType == CYCLE_INNERLOOP_GETSTRING || _game.cycleInnerLoopType == CYCLE_INNERLOOP_GETNUMBER);
 	// Native text/number dialogs retain their normalized logical-digit input.
-	if (!textDialog && !_game.vars[253] && key >= '1' && key <= '9' && key != '5') direction = true;
-	if (!direction) return;
-	// Reuse the qualified keyboard toggle, but retain only $8708. Original
-	// $25dc translates directions in modal readers without running $69de's
-	// publication into $8581. Mouse handoff and raw alias storage stay intact.
-	const byte input = _st10Direction, raw = _game.vars[252];
-	const uint16 flags = _game.screenObjTable[0].flags;
-	handleController(key);
-	_st10Direction = input; _game.vars[252] = raw; _game.screenObjTable[0].flags = flags;
+	if (!textDialog && !_game.vars[253] && key >= '0' && key <= '9') {
+		const int numeric[] = {-1,6,5,4,7,-1,3,8,1,2};
+		direction = numeric[key - '0'];
+	}
+	if (direction < 0) return;
+	// Original $25dc writes only $8708 here. Avoid even temporary movement,
+	// alias or mouse-flag writes: an audio completion may publish concurrently.
+	_st10KeyDirection = _st10KeyDirection == direction ? 0 : direction;
 }
 
 int AgiEngine::waitST10TextPage(bool clearInput) {

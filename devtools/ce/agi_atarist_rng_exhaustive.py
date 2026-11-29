@@ -56,11 +56,19 @@ def main():
         ap.add_argument('--' + name, type=Path, required=True)
     ap.add_argument('--exe', type=Path)
     ap.add_argument('--original-only', action='store_true')
+    ap.add_argument('--reuse-original', type=Path)
     args = ap.parse_args()
     args.artifacts.mkdir(parents=True, exist_ok=False)
     prg = args.interpreter.read_bytes()
     assert hashlib.sha256(prg).hexdigest() == IDENTITY
-    expected = capture(prg)
+    if args.reuse_original:
+        cached = json.loads(args.reuse_original.read_text())
+        assert cached['original_interpreter_sha256'] == IDENTITY and cached['input_states'] == 65536
+        assert cached['kernels'] == ['raw', 'script', 'direction'] and cached['comparisons'] == 196608
+        expected = {mode: (args.reuse_original.parent / f'{mode}.original.bin').read_bytes() for mode in cached['kernels']}
+        assert all(len(table) == 65536 * 4 and hashlib.sha256(table).hexdigest() == cached['table_sha256'][mode] for mode, table in expected.items())
+    else:
+        expected = capture(prg)
     for mode, table in expected.items():
         (args.artifacts / f'{mode}.original.bin').write_bytes(table)
     original = {'original_interpreter_sha256': IDENTITY, 'input_states': 65536,

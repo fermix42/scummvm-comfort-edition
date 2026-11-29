@@ -57,8 +57,8 @@
     {
       "id": 7,
       "issue": 302,
-      "status": "Open",
-      "remaining": "All issue scope not explicitly qualified remains outstanding"
+      "status": "Qualified",
+      "remaining": "No known unresolved functional WP7 contract;16-row AGI-ATARIST-WP7-ACCEPTANCE.json records finite evidence and authorized clock/entropy/audio host boundaries. Parent/final acceptance remains open."
     },
     {
       "id": 8,
@@ -2745,6 +2745,86 @@
         "Representative modal history/lifecycle usesindependentlyqualified F39 keyboard toggle;not every physicalarrival cadence",
         "FirstHAVE.KEY cache guard rejected an older missing-value2 schema before nativeexecution;exact-schema cached capture passes384,guard retained",
         "Non-EnglishTOSfonts,unsafeoriginal memory andobsoletehardware differences remain explicitnative boundaries"
+      ]
+    },
+    {
+      "id": "F70",
+      "contract": "Original timer divider,counter widths and native mixer/VM cadence",
+      "work_package": 7,
+      "original_status": "Verified dynamic",
+      "ce_status": "Verified bounded original/native equivalence",
+      "original_addresses": [
+        "69be BIOS divider",
+        "399e clock/sound callback"
+      ],
+      "original_capture": {
+        "cases": 4,
+        "physical_reference": "600 frames,167 ticks,84 cycles;protected-original clock-reference receipt reused with identity guards"
+      },
+      "compiled_after": {
+        "executable_sha256": "4df36c7db53c33f599d6021e2838b9f91181c67ff74ad49c060de292845ab898",
+        "fast": "30 cycles/30 ticks/1.801943s",
+        "normal": "15 cycles/30 ticks/1.809316s",
+        "slow": "8 cycles/32 ticks/1.963125s"
+      },
+      "evidence": [
+        "Private wp7-clock-original/original.json",
+        "Private wp7-isolated-clock/summary.json"
+      ],
+      "limitations": [
+        "OS old timer chain RTS;native phase/scheduler tolerance;no other video modes or physical audio-device claim"
+      ]
+    },
+    {
+      "id": "F71",
+      "contract": "Active sound completes during pause; modal history does not publish movement aliases",
+      "work_package": 7,
+      "original_status": "Verified dynamic",
+      "ce_status": "Verified bounded original/native equivalence",
+      "original_addresses": [
+        "6652 start",
+        "2bd4 pause",
+        "399e IRQ",
+        "5816 page",
+        "2798 footer"
+      ],
+      "original_capture": {
+        "pause_ticks": 53,
+        "completion_tick": 48,
+        "VM_entries": 0,
+        "modal_direction_contexts": 144
+      },
+      "compiled_after": {
+        "executable_sha256": "4df36c7db53c33f599d6021e2838b9f91181c67ff74ad49c060de292845ab898",
+        "pause_mixer_ticks": 52,
+        "completed_cycles_before_after": [
+          7,
+          7
+        ],
+        "modal_history_contexts": 144,
+        "mismatches": 0,
+        "authored_numeric_cases": 15
+      },
+      "correction": "History-only direction toggle replaces temporary handleController movement/alias writes and restores. No observed audible before/after defect claimed; actual original only updates8708 in these modal contexts.",
+      "evidence": [
+        "Private sound-pause-original/original.json",
+        "Private sound-pause-native/summary.json",
+        "Private modal-history-compiled/summary.json",
+        "Private wp7-isolated-viewer-numeric/summary.json",
+        "Private wp7-isolated-cold/summary.json",
+        "Private wp7-isolated-warm/summary.json",
+        "Private wp7-isolated-sequences/summary.json",
+        "Private wp7-isolated-aliases-valid/summary.json",
+        "Private wp7-isolated-rng/summary.json"
+      ],
+      "regressions": [
+        "Clean release zero warnings/errors",
+        "475 CxxTest debug/release+4CE+62Snatcher PASS"
+      ],
+      "limitations": [
+        "Original BIOS keys/GIaccess register-file boundary;CPU context restored around real IRQ while memory effects retained",
+        "Native text/number logical digit adapter remains intentional",
+        "PCM sanity original only;no analog waveform equality claim"
       ]
     }
   ],
@@ -5486,9 +5566,9 @@
     },
     {
       "name": "timers/cadence",
-      "original_status": "Inferred",
-      "ce_status": "Unsupported",
-      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
+      "original_status": "Verified static and dynamic within supported target",
+      "ce_status": "Verified equivalent within qualified WP7 contracts",
+      "disposition": "WP7 acceptance reconciles original clock,RNG consumers/lifecycle,sound driver/manager and active pause integration; host adapters explicit.",
       "limitations": [
         "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
@@ -5497,15 +5577,14 @@
         "F07 all256 stored speed values; cb0f07d368a",
         "Native intro and bell timing checkpoints"
       ],
-      "remaining_qualification": [
-        "Original-versus-CE cadence for every speed, input/sound/animation interleaving; stored values do not qualify elapsed timing"
-      ]
+      "remaining_qualification": [],
+      "current_acceptance": "F07/F08/F45/F48/F57/F58/F60/F70/F71 and16-row WP7 acceptance"
     },
     {
       "name": "sound/YM2149",
-      "original_status": "Inferred",
-      "ce_status": "Unsupported",
-      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
+      "original_status": "Verified static and dynamic within supported target",
+      "ce_status": "Verified equivalent within qualified WP7 contracts",
+      "disposition": "WP7 acceptance reconciles original clock,RNG consumers/lifecycle,sound driver/manager and active pause integration; host adapters explicit.",
       "limitations": [
         "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
@@ -5514,15 +5593,14 @@
         "27 resources /108 cold driver scenarios /8172 tick-stamped writes and final registers; 8e6699a6f8b",
         "Native intro sound0 trace and bell checkpoints"
       ],
-      "remaining_qualification": [
-        "Sound replacement, mid-stream mute, explicit-stop flag integration, PCM and host cadence"
-      ]
+      "remaining_qualification": [],
+      "current_acceptance": "F07/F08/F45/F48/F57/F58/F60/F70/F71 and16-row WP7 acceptance"
     },
     {
       "name": "RNG",
-      "original_status": "Inferred",
-      "ce_status": "Unsupported",
-      "disposition": "Partial evidence recorded below; subsystem-wide equivalence is not established.",
+      "original_status": "Verified static and dynamic within supported target",
+      "ce_status": "Verified equivalent within qualified WP7 contracts",
+      "disposition": "WP7 acceptance reconciles original clock,RNG consumers/lifecycle,sound driver/manager and active pause integration; host adapters explicit.",
       "limitations": [
         "Qualification is bounded to listed contracts; historical Unsupported status concerns full subsystem scope."
       ],
@@ -5532,9 +5610,8 @@
         "13640 startup/stream/wander/follow/restart checks; cd3735ba2fb",
         "Native cold restore and F9 retain process RNG; 343a4b4c463"
       ],
-      "remaining_qualification": [
-        "Complete scheduling/interleaving and alternative lifecycle boundaries; host entropy substitution separate"
-      ]
+      "remaining_qualification": [],
+      "current_acceptance": "F07/F08/F45/F48/F57/F58/F60/F70/F71 and16-row WP7 acceptance"
     },
     {
       "name": "save/restore/restart",
