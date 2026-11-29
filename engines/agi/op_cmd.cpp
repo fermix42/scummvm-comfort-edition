@@ -294,6 +294,7 @@ void cmdPreventInputV1(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 void cmdClearTextV1(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	// Opcode 55 in the ST interpreter clears the four rows below the picture.
 	vm->_text->clearV1Text();
+	if (vm->isKQ2AtariST10()) vm->_text->charPos_Set(21, 0);
 }
 
 void cmdLoadSound(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
@@ -1881,6 +1882,7 @@ void cmdTextScreen(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	textMgr->charAttrib_Set(textMgr->_textAttrib.foreground, textMgr->_textAttrib.background);
 	gfxMgr->clearDisplay(0);
 	textMgr->clearLines(0, 24, textMgr->_textAttrib.combinedBackground);
+	if (vm->isKQ2AtariST10()) textMgr->charPos_Set(0, 0);
 }
 
 void cmdGraphics(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
@@ -1890,6 +1892,7 @@ void cmdGraphics(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	vm->stopTextToSpeech();
 #endif
 	vm->redrawScreen();
+	if (vm->isKQ2AtariST10()) vm->_text->charPos_Set(21, 0);
 }
 
 void cmdSetTextAttribute(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
@@ -1901,7 +1904,7 @@ void cmdSetTextAttribute(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 void cmdStatus(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	TextMgr *textMgr = vm->_text;
 	if (vm->isKQ2AtariST10()) {
-		// Original $67a4 backs up the displayed screen and selects color9;
+		// Original $67a4 enters text mode and selects color9;
 		// status has no operand to pass to text.screen as a color argument.
 		Common::Array<byte> display;
 		vm->_gfx->saveDisplay(display);

@@ -2495,6 +2495,55 @@
         "First candidate72cases had36fresh restoration divergences,corrected and retained as first-divergence evidence",
         "Non-authored oversized previews safely clipped;no arbitrary stack-state equality claim"
       ]
+    },
+{
+      "id": "F65",
+      "contract": "Text-screen entry,graphics return and bottom-console clearing cursor destinations",
+      "work_package": 6,
+      "original_status": "Verified dynamic",
+      "ce_status": "Verified equivalent for bounded command transitions",
+      "original_addresses": [
+        "0ffa/1bc0/185a text entry",
+        "1010/1bb8/1ba0 graphics",
+        "102e/5882 clear console"
+      ],
+      "original_capture": {
+        "cases": 6,
+        "coverage": "Three actual command branches in both original display configurations;nonzero6,7 cursor;patterned physical frame and distinct logical background",
+        "result": "Text clears32000physical bytes and selects14/cursor0,0;graphics copies26880logical bytes,clearsconsole,cursor21,0;clear preservespicture and clears5120console bytes,cursor21,0;logical memory unchanged",
+        "limitations": [
+          "Only3e96 TOS BIOS boundary supplied;fixed nonzero framebuffer pointer;not TOS font/raster"
+        ]
+      },
+      "compiled_before": {
+        "executable_sha256": "ca3899c00738fdf52811218795bb37f5ea3cc82a9b87ba50fdf97ade510f19f7",
+        "cases": 3,
+        "failures": 3,
+        "effect": "All three retaincursor6,7;display row histograms and logical planes already match"
+      },
+      "compiled_after": {
+        "executable_sha256": "17157703a4ce26b3be4f1fa55dab119e8dd1170df9f71631ee906c0fdbcbf3cb",
+        "cases": 3,
+        "failures": 0,
+        "coverage": "Actual mapped production handlers on detached TextMgr,fixed flat planes/display5;cursor,color,all25 rowhistograms and full logical planes"
+      },
+      "correction": "Three exact-edition cursor resets;no speculative persistent physical backup change. Corrected F63 code comment:original enters text mode,not physical-screen backup.",
+      "evidence": [
+        "Private text-mode-original-cursor/original.json",
+        "Private text-mode-compiled-before/summary.json",
+        "Private text-mode-compiled-after/summary.json"
+      ],
+      "regressions": [
+        "Native original inventory/score/Tab return",
+        "Full unskipped native intro/original-driver YM trace",
+        "DOS gameplay/native format11 save/load",
+        "475CxxTest debug/release+4CE+62Snatcher"
+      ],
+      "limitations": [
+        "Normalized native row color counts,not hardware framebuffer encoding",
+        "Detached prompt/status;subsequent prompt service separate",
+        "Full-system UI tour separately establishes TOS console,raster and modal behavior;not this fixture"
+      ]
     }
   ],
   "contracts": [
@@ -2835,10 +2884,10 @@
       "name": "status",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x038c",
-      "original_status": "Inferred",
+      "original_status": "Verified dynamic",
       "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
       "ce_implementation": "&cmdStatus",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
         "original dispatch inventory",
         "static script-site inventory"
@@ -2850,7 +2899,9 @@
         "Audit source-model checks are not compiled CE execution"
       ],
       "regressions": [],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "qualification_finding": "F63",
+      "current_qualified_scope": "Score/max,owneditems,Tab-only return;12original functional cases,nativeactualowneditems;display-helper boundaries explicit"
     },
     {
       "id": "commands.0f",
@@ -4363,10 +4414,10 @@
       "name": "show.obj",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x0f0c",
-      "original_status": "Inferred",
+      "original_status": "Verified dynamic",
       "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
       "ce_implementation": "&cmdShowObj",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
         "original dispatch inventory",
         "static script-site inventory"
@@ -4378,7 +4429,9 @@
         "Audit source-model checks are not compiled CE execution"
       ],
       "regressions": [],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "qualification_finding": "F64",
+      "current_qualified_scope": "All36 statically referenced view resources/72fresh-cached native phases plus authored original/native sword UI;safe temporary state and clipping explicit"
     },
     {
       "id": "commands.4f",
@@ -4491,10 +4544,10 @@
       "name": "text.screen",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x0ffa",
-      "original_status": "Inferred",
+      "original_status": "Verified dynamic",
       "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
       "ce_implementation": "&cmdTextScreen",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
         "original dispatch inventory",
         "static script-site inventory"
@@ -4506,17 +4559,19 @@
         "Audit source-model checks are not compiled CE execution"
       ],
       "regressions": [],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "qualification_finding": "F65",
+      "current_qualified_scope": "Text entry:clear display,select14,cursor0,0;logical planes preserved;both original display configurations"
     },
     {
       "id": "commands.54",
       "name": "graphics",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x1010",
-      "original_status": "Inferred",
+      "original_status": "Verified dynamic",
       "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
       "ce_implementation": "&cmdGraphics",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
         "original dispatch inventory",
         "static script-site inventory"
@@ -4528,17 +4583,19 @@
         "Audit source-model checks are not compiled CE execution"
       ],
       "regressions": [],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "qualification_finding": "F65",
+      "current_qualified_scope": "Graphics return:publish logical picture,clearconsole,cursor21,0;subsequent prompt service separate"
     },
     {
       "id": "commands.55",
       "name": "clear.text",
       "original_interpreter_sha256": "7b39211f615672eb5efc027d0d192eb9b3c535b5f6278801fcfcacd432e1c51e",
       "original_address": "0x102e",
-      "original_status": "Inferred",
+      "original_status": "Verified dynamic",
       "original_contract": "Dispatch address and CE mapping inventoried; full operands/side effects/boundaries require per-contract establishment.",
       "ce_implementation": "&cmdClearTextV1",
-      "ce_status": "Unsupported",
+      "ce_status": "Verified equivalent",
       "methods": [
         "original dispatch inventory",
         "static script-site inventory"
@@ -4550,7 +4607,9 @@
         "Audit source-model checks are not compiled CE execution"
       ],
       "regressions": [],
-      "implementation_commits": []
+      "implementation_commits": [],
+      "qualification_finding": "F65",
+      "current_qualified_scope": "Clear bottomfour rows,preservepicture/planes,cursor21,0"
     },
     {
       "id": "commands.56",

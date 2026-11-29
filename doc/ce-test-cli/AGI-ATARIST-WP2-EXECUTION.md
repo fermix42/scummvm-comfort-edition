@@ -1052,3 +1052,38 @@ Next text-mode investigation:1bc0 calls185a which clears physical framebuffer;
 prior persistent physical backup hypothesis. Execute original transitions before
 changing production behavior. F63 display helpers were explicit boundaries and
 its contents/Tab evidence did not establish original physical restoration.
+
+
+## F65 text-mode cursor and original-system UI checkpoint
+
+Candidate17157703a4ce26b3be4f1fa55dab119e8dd1170df9f71631ee906c0fdbcbf3cb
+passes3text-mode transition comparisons after all3baseline failures on
+ca3899c00738fdf52811218795bb37f5ea3cc82a9b87ba50fdf97ade510f19f7.
+Original6executions covertext/graphics/clear inbothdisplay configurations with
+patterned physical frame/distinctlogicalbackground andnonzero6,7cursor. Only
+TOS3e96 is supplied. Native actual mapped handlers already matchedall25rowcolor
+histograms andlogicalplanes;onlycursorneeded0,0or21,0 reset. No persistentphysical
+backup correction. Same1715 nativeinventory/Tab/content,fullintro/YM,DOS11 and
+475CxxTest debug/release+4CE+62Snatcher PASS. Text-mode tool reproduction:
+agi_atarist_text_mode.py --interpreter PRG --game GAME --exe CANDIDATE --extra DATA
+--reuse-original ORIGINAL_JSON --artifacts NEW_DIRECTORY.
+
+Original-system UI tour original-ui-tour-console-settled is PASS,14phases,
+writeprotectedSTX unchanged,actualIKBD/TOS,no helperstubs:authoredfasttalk+settled
+forest transition,emptyinventory/Enterignored/Tabreturn,customRoyalprefix,
+raw253debugkeyboard,numericgetobject50,Sword249,normalkeyboard,swordpreview,
+oneReturnreleasesfreshview142,ownedinventory/Tabreturn. Consolemustsettlethree
+unchanged60VBLintervals. Earliermissingdebugroute,wronglocal/globallogicassert,
+loading-room predicate andpartiallyprintedUI captures areINCOMPLETE/superseded;
+none establishes original UI failure or pagination difference.
+Fixed-region original/native raster comparison viewer-fullsystem-raster PASS:
+3000panel samples plus10240fullconsole pixels,zero differences against actual
+nativeadcc2f34d4eecea27271a8d5d0f5284a712abc6b2eea54f240390991716f70d9
+F64 screenshot. Fixedaspect/palette-index pixelcenters only,not wholeactors/RGB.
+Original andnative actual settledviewer showalltext/footer andoneReturn.
+Toolsoriginal_ui.py andui_raster.py preserve full raw evidence privately.
+Five dispatch rows0e/4e/53/54/55 reconciled withexplicitbounded scope;remaining
+rows/packages continue. F66 investigation:all20actual positioned-title display
+sites executeoriginalf4c/4bca/4c52 withcursor/colorpreserved. This callerusesprintf,
+NOTordinaryprint's4aaa source-awarewrapper. Original-onlycapture display-original;
+compiled positioned-display comparison stillpending. Do not infercorrection.

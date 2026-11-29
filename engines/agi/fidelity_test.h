@@ -143,7 +143,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		const String kind = CETestCLI::stringField(entry, "kind");
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
 			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm", "vm_program", "sound_alias", "sound_sequence", "resource_body", "input_drain", "logic_decode", "logic_load_program", "inventory_data", "add_to_pic", "object_preview",
-			"view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "condition_markers", "sound_driver", "sound_warm", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
+			"text_mode", "view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "condition_markers", "sound_driver", "sound_warm", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
 			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "fix_position", "collision", "priority_check", "rng_motion_phase", "registry_lifecycle", "movement_frames", "movement_scheduler", "movement_persistence", "movement_reject_load", "direction_input", "relocation_search", "geometry_safety", "sprite_geometry"};
 		bool known = false;
 		for (const char *name : kinds)
@@ -343,6 +343,46 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			for (int slot = 0; slot < 20; ++slot) controllers.push_back(new JSONValue((long long)_game.controllerOccurred[slot]));
 			result["controllers"] = new JSONValue(controllers);
 			result["remaining"] = new JSONValue((long long)((_keyQueueEnd - _keyQueueStart + KEY_QUEUE_SIZE) % KEY_QUEUE_SIZE));
+			results.push_back(new JSONValue(result)); continue;
+		}
+		if (kind == "text_mode") {
+			const int mode = CETestCLI::intField(entry, "resource", -1);
+			if (!isKQ2AtariST10() || cases->countChildren() != 1 || mode < 0 || mode > 2)
+				return fail("invalid_text_mode_fixture");
+			TextMgr localText(this, _words, _gfx);
+			struct RestoreTextOwner {
+				AgiEngine &vm; TextMgr *text; bool graphics; Array<byte> planes, display;
+				RestoreTextOwner(AgiEngine &v, TextMgr &local) : vm(v), text(v._text), graphics(v._game.gfxMode) {
+					planes.resize(SCRIPT_WIDTH * SCRIPT_HEIGHT * 2);
+					v._gfx->block_save(0, 0, SCRIPT_WIDTH, SCRIPT_HEIGHT, planes.data());
+					v._gfx->saveDisplay(display); v._text = &local;
+				}
+				~RestoreTextOwner() {
+					vm._text = text; vm._game.gfxMode = graphics; vm._gfx->setPalette(graphics);
+					vm._gfx->block_restore(0, 0, SCRIPT_WIDTH, SCRIPT_HEIGHT, planes.data());
+					vm._gfx->restoreDisplay(display);
+				}
+			} owner(*this, localText);
+			localText.configureScreen(0); localText.promptDisable(); localText.charPos_Set(6, 7);
+			_gfx->clear(3, 4); _gfx->clearDisplay(5);
+			byte color[] = {14};
+			_opCodes[mode == 0 ? 0x53 : mode == 1 ? 0x54 : 0x55].functionPtr(&_game, this, color);
+			Array<byte> pixels; _gfx->saveDisplay(pixels);
+			JSONArray rows;
+			const int width = _gfx->getDisplayScreenWidth(), lineHeight = _gfx->getDisplayFontHeight();
+			for (int row = 0; row < 25; ++row) {
+				int counts[16] = {}; const int start = row * lineHeight * width;
+				for (int n = start; n < start + lineHeight * width; ++n) ++counts[pixels[n] & 15];
+				JSONArray histogram; for (int n : counts) histogram.push_back(new JSONValue((long long)n));
+				rows.push_back(new JSONValue(histogram));
+			}
+			JSONObject result; result["kind"] = new JSONValue(kind); result["rows"] = new JSONValue(rows);
+			result["row_pixels"] = new JSONValue((long long)(lineHeight * width));
+			result["cursor_row"] = new JSONValue((long long)localText._textPos.row);
+			result["cursor_column"] = new JSONValue((long long)localText._textPos.column);
+			result["color"] = new JSONValue((long long)localText.charAttrib_GetForeground());
+			result["visual"] = new JSONValue(fixturePlaneRLE(*_gfx, false));
+			result["priority"] = new JSONValue(fixturePlaneRLE(*_gfx, true));
 			results.push_back(new JSONValue(result)); continue;
 		}
 		if (kind == "object_preview") {
