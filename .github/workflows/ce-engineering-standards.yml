@@ -13,6 +13,15 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y clang-format-18
       - name: Test standards checker
         run: python3 -B devtools/ce/test_standards.py
+      - name: Verify generated Windows STL policy
+        run: |
+          cmake -S devtools/create_project/cmake -B build-create-project
+          cmake --build build-create-project -j2
+          mkdir build-msvc-policy
+          cd build-msvc-policy
+          ../build-create-project/create_project .. --msvc --msvc-version 17 --disable-all-engines --enable-engine=snatcher
+          cd ..
+          python3 -B devtools/ce/test_snatcher_build_policy.py --project-dir build-msvc-policy
       - name: Check changes and commit messages
         env:
           EVENT_NAME: ${{ github.event_name }}

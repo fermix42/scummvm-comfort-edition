@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+#include "snatcher/engine.h"
 #include "base/plugins.h"
 #include "engines/metaengine.h"
-#include "snatcher/engine.h"
 #include "snatcher/engine_save.h"
 #include "common/system.h"
 #include "common/savefile.h"
