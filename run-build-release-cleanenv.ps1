@@ -28,8 +28,9 @@ $substRepoRoot = "S:\$repoRelativePath"
 if ($VerificationWorkspaceRoot) {
     $substTool = Join-Path $env:SystemRoot 'System32\subst.exe'
     if (Test-Path 'V:\') {
-        $mapping = [string](& $substTool V:)
-        if ($LASTEXITCODE -ne 0 -or -not $mapping.EndsWith($repoRoot, [StringComparison]::OrdinalIgnoreCase)) {
+        $mapping = @(& $substTool) | Where-Object { $_ -match '^V:\\: => ' } | Select-Object -First 1
+        $mappedPath = if ($mapping) { [regex]::Match($mapping, '^V:\\: => (.+)$').Groups[1].Value } else { '' }
+        if (-not $mappedPath.Equals($repoRoot, [StringComparison]::OrdinalIgnoreCase)) {
             throw 'V: is already used by a different verification checkout.'
         }
     } else {
