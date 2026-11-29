@@ -3192,8 +3192,10 @@ bool qdGameDispatcher::load_hall_of_fame() {
 	Common::ScopedPtr<Common::SeekableReadStream> fh(g_system->getSavefileManager()->openForLoading(ConfMan.getActiveDomainName() + "-hof.dat"));
 	if (!fh) {
 		Common::File *original = new Common::File();
-		if (original->open(Common::Path("Resource/hof.dat"))) fh.reset(original);
-		else delete original;
+		if (original->open(Common::Path("Resource/hof.dat")))
+			fh.reset(original);
+		else
+			delete original;
 	}
 	if (fh) {
 		char buf[1024];

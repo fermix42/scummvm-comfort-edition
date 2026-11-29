@@ -31,128 +31,87 @@
 namespace MacVenture {
 
 static const ADExtraGuiOptionsMap optionsList[] = {
-	{
-		GAMEOPTION_DEJA_VU_FREEZE_POLICE_TIMER,
-		{
-			_s("Freeze police timer"),
-			_s("Prevent the police arrest timer from reaching the game-over state in Deja Vu"),
-			"deja_vu_freeze_police_timer",
-			false,
-			0,
-			0,
-			kExtraGuiOptionFlagCheat
-		}
-	},
-	{
-		GAMEOPTION_DEJA_VU_RIG_SLOT_MACHINE,
-		{
-			_s("Rig slot machine"),
-			_s("Force Deja Vu's slot machine roll to take the winning branch"),
-			"deja_vu_rig_slot_machine",
-			false,
-			0,
-			0,
-			kExtraGuiOptionFlagCheat
-		}
-	},
-	{
-		GAMEOPTION_DEJA_VU_UNLIMITED_AMMO,
-		{
-			_s("Unlimited ammo"),
-			_s("Prevent Deja Vu's gunshots from consuming loaded ammunition"),
-			"deja_vu_unlimited_ammo",
-			false,
-			0,
-			0,
-			kExtraGuiOptionFlagCheat
-		}
-	},
-	{
-		GAMEOPTION_DEJA_VU_NO_ALLIGATORS,
-		{
-			_s("No alligators"),
-			_s("Prevent Deja Vu's random sewer alligator encounter from triggering"),
-			"deja_vu_no_alligators",
-			false,
-			0,
-			0,
-			kExtraGuiOptionFlagCheat
-		}
-	},
-	{
-		GAMEOPTION_DEJA_VU_UNLIMITED_INVENTORY,
-		{
-			_s("Unlimited inventory"),
-			_s("Allow Deja Vu's trench coat inventory to exceed its normal capacity"),
-			"deja_vu_unlimited_inventory",
-			false,
-			0,
-			0,
-			kExtraGuiOptionFlagCheat
-		}
-	},
-	{
-		GAMEOPTION_DEJA_VU_MUGGER_WONT_KILL,
-		{
-			_s("Mugger won't kill"),
-			_s("Keep Deja Vu's mugger encounter active, but prevent repeated punches from reaching the death branch"),
-			"deja_vu_mugger_wont_kill",
-			false,
-			0,
-			0,
-			kExtraGuiOptionFlagCheat
-		}
-	},
-	{
-		GAMEOPTION_DEJA_VU_NON_SUNDAY,
-		{
-			_s("Force weekday"),
-			_s("Treat Deja Vu's real-world Sunday checks as Monday"),
-			"deja_vu_non_sunday",
-			false,
-			0,
-			0,
-			kExtraGuiOptionFlagCheat
-		}
-	},
-	{
-		GAMEOPTION_DEJA_VU_TURN_COUNTER,
-		{
-			_s("Turn counter"),
-			_s("Show Deja Vu's memory-loss turn counter during play"),
-			"deja_vu_turn_counter",
-			false,
-			0,
-			0,
-			kExtraGuiOptionFlagCheat
-		}
-	},
-	{
-		GAMEOPTION_PATCH_DEJA_VU_SPEECH_CANCEL,
-		{
-			_s("Patch: Speech cancel"),
-			_s("Prevent canceled Deja Vu speech dialogs from being treated as spoken input"),
-			"patch_deja_vu_speech_cancel",
-			true,
-			0,
-			0,
-			0
-		}
-	},
-	{
-		GAMEOPTION_PATCH_DEJA_VU_EXPANDED_DESKTOP,
-		{
-			_s("Patch: Expanded desktop"),
-			_s("Give Deja Vu's movable MacVenture windows a larger desktop area"),
-			"patch_deja_vu_expanded_desktop",
-			false,
-			0,
-			0,
-			0
-		}
-	},
-	AD_EXTRA_GUI_OPTIONS_TERMINATOR
-};
+	{GAMEOPTION_DEJA_VU_FREEZE_POLICE_TIMER,
+	 {_s("Freeze police timer"),
+	  _s("Prevent the police arrest timer from reaching the game-over state in Deja Vu"),
+	  "deja_vu_freeze_police_timer",
+	  false,
+	  0,
+	  0,
+	  kExtraGuiOptionFlagCheat}},
+	{GAMEOPTION_DEJA_VU_RIG_SLOT_MACHINE,
+	 {_s("Rig slot machine"),
+	  _s("Force Deja Vu's slot machine roll to take the winning branch"),
+	  "deja_vu_rig_slot_machine",
+	  false,
+	  0,
+	  0,
+	  kExtraGuiOptionFlagCheat}},
+	{GAMEOPTION_DEJA_VU_UNLIMITED_AMMO,
+	 {_s("Unlimited ammo"),
+	  _s("Prevent Deja Vu's gunshots from consuming loaded ammunition"),
+	  "deja_vu_unlimited_ammo",
+	  false,
+	  0,
+	  0,
+	  kExtraGuiOptionFlagCheat}},
+	{GAMEOPTION_DEJA_VU_NO_ALLIGATORS,
+	 {_s("No alligators"),
+	  _s("Prevent Deja Vu's random sewer alligator encounter from triggering"),
+	  "deja_vu_no_alligators",
+	  false,
+	  0,
+	  0,
+	  kExtraGuiOptionFlagCheat}},
+	{GAMEOPTION_DEJA_VU_UNLIMITED_INVENTORY,
+	 {_s("Unlimited inventory"),
+	  _s("Allow Deja Vu's trench coat inventory to exceed its normal capacity"),
+	  "deja_vu_unlimited_inventory",
+	  false,
+	  0,
+	  0,
+	  kExtraGuiOptionFlagCheat}},
+	{GAMEOPTION_DEJA_VU_MUGGER_WONT_KILL,
+	 {_s("Mugger won't kill"),
+	  _s("Keep Deja Vu's mugger encounter active, but prevent repeated punches from reaching the death branch"),
+	  "deja_vu_mugger_wont_kill",
+	  false,
+	  0,
+	  0,
+	  kExtraGuiOptionFlagCheat}},
+	{GAMEOPTION_DEJA_VU_NON_SUNDAY,
+	 {_s("Force weekday"),
+	  _s("Treat Deja Vu's real-world Sunday checks as Monday"),
+	  "deja_vu_non_sunday",
+	  false,
+	  0,
+	  0,
+	  kExtraGuiOptionFlagCheat}},
+	{GAMEOPTION_DEJA_VU_TURN_COUNTER,
+	 {_s("Turn counter"),
+	  _s("Show Deja Vu's memory-loss turn counter during play"),
+	  "deja_vu_turn_counter",
+	  false,
+	  0,
+	  0,
+	  kExtraGuiOptionFlagCheat}},
+	{GAMEOPTION_PATCH_DEJA_VU_SPEECH_CANCEL,
+	 {_s("Patch: Speech cancel"),
+	  _s("Prevent canceled Deja Vu speech dialogs from being treated as spoken input"),
+	  "patch_deja_vu_speech_cancel",
+	  true,
+	  0,
+	  0,
+	  0}},
+	{GAMEOPTION_PATCH_DEJA_VU_EXPANDED_DESKTOP,
+	 {_s("Patch: Expanded desktop"),
+	  _s("Give Deja Vu's movable MacVenture windows a larger desktop area"),
+	  "patch_deja_vu_expanded_desktop",
+	  false,
+	  0,
+	  0,
+	  0}},
+	AD_EXTRA_GUI_OPTIONS_TERMINATOR};
 
 const char *MacVentureEngine::getGameFileName() const {
 	return _gameDescription->filesDescriptions[0].fileName;

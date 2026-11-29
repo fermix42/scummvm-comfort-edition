@@ -478,7 +478,7 @@ bool EEMEngine::doPuzzle(uint puzzleId) {
 			bubNum = fitBalloonToText(bubNum, hint);
 			Picture balloon;
 			const bool haveBalloon = _balloonArchive.size() > (bubNum & 0x7FU) &&
-				_balloonArchive.loadEntry(bubNum & 0x7F, balloon);
+									 _balloonArchive.loadEntry(bubNum & 0x7F, balloon);
 			const int balloonX = 0x21;
 			int balloonY = 1;
 			if (haveBalloon && balloon.surface.h < 0x4e)

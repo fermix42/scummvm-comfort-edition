@@ -604,10 +604,13 @@ public:
 	void recordCEDiagnosticEvent(const Common::Event &event);
 
 private:
-	struct CEDiagnosticEvent { uint32 millis; int type, key, flags, x, y; };
+	struct CEDiagnosticEvent {
+		uint32 millis;
+		int type, key, flags, x, y;
+	};
 	Common::Array<CEDiagnosticEvent> _ceDiagnosticEvents;
-public:
 
+public:
 	/**
 	 * Set the MetaEngine instance used by this engine.
 	 */

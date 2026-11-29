@@ -72,8 +72,7 @@ Common::JSONValue *Engine::testCLICommand(Common::JSONValue &request) {
 		return CETestCLI::error("invalid_save_slot");
 	if (g_gui.isActive() || (command == "save" ? !canSaveGameStateCurrently() : !canLoadGameStateCurrently()))
 		return CETestCLI::error("save_load_not_allowed");
-	const Common::Error result = command == "save" ?
-		saveGameState(slot, CETestCLI::stringField(request, "description"), false) : loadGameState(slot);
+	const Common::Error result = command == "save" ? saveGameState(slot, CETestCLI::stringField(request, "description"), false) : loadGameState(slot);
 	return result.getCode() == Common::kNoError ? CETestCLI::ok() : CETestCLI::error("save_load_failed");
 }
 #include "gui/unknown-game-dialog.h"
@@ -101,12 +100,9 @@ Common::JSONValue *Engine::diagnosticState() {
 }
 
 void Engine::recordCEDiagnosticEvent(const Common::Event &event) {
-	if (event.type != Common::EVENT_KEYDOWN && event.type != Common::EVENT_KEYUP
-			&& event.type != Common::EVENT_MOUSEMOVE && event.type != Common::EVENT_LBUTTONDOWN
-			&& event.type != Common::EVENT_LBUTTONUP && event.type != Common::EVENT_RBUTTONDOWN
-			&& event.type != Common::EVENT_RBUTTONUP)
+	if (event.type != Common::EVENT_KEYDOWN && event.type != Common::EVENT_KEYUP && event.type != Common::EVENT_MOUSEMOVE && event.type != Common::EVENT_LBUTTONDOWN && event.type != Common::EVENT_LBUTTONUP && event.type != Common::EVENT_RBUTTONDOWN && event.type != Common::EVENT_RBUTTONUP)
 		return;
-	CEDiagnosticEvent entry = { _system->getMillis(), (int)event.type, 0, 0, 0, 0 };
+	CEDiagnosticEvent entry = {_system->getMillis(), (int)event.type, 0, 0, 0, 0};
 	if (event.type == Common::EVENT_KEYDOWN || event.type == Common::EVENT_KEYUP) {
 		entry.key = event.kbd.keycode;
 		entry.flags = event.kbd.flags;
@@ -135,7 +131,7 @@ void Engine::captureCEDiagnostics() {
 	String stem;
 	do {
 		stem = String::format("ce-%04d%02d%02d-%02d%02d%02d-%u-%u", now.tm_year + 1900,
-			now.tm_mon + 1, now.tm_mday, now.tm_hour, now.tm_min, now.tm_sec, started, ++serial);
+							  now.tm_mon + 1, now.tm_mday, now.tm_hour, now.tm_min, now.tm_sec, started, ++serial);
 	} while (directory.getChild(stem + ".json").exists() || directory.getChild(stem + ".png").exists());
 	JSONObject report;
 	report["format"] = new JSONValue("ce-diagnostic/1");
@@ -143,7 +139,8 @@ void Engine::captureCEDiagnostics() {
 	report["engine_build_time"] = new JSONValue(__DATE__ " " __TIME__);
 	report["target"] = new JSONValue(ConfMan.getActiveDomainName());
 	for (const char *key : {"engineid", "gameid", "platform", "language"})
-		if (ConfMan.hasKey(key)) report[key] = new JSONValue(ConfMan.get(key));
+		if (ConfMan.hasKey(key))
+			report[key] = new JSONValue(ConfMan.get(key));
 	report["asset_path"] = new JSONValue(ConfMan.getPath("path").toString(Path::kNativeSeparator));
 	report["capture_millis"] = new JSONValue((long long)started);
 	report["engine_state"] = diagnosticState();
@@ -156,8 +153,9 @@ void Engine::captureCEDiagnostics() {
 	}
 	JSONObject settings;
 	for (const char *key : {"gfx_mode", "gfx_mode_submode", "fullscreen", "aspect_ratio", "filtering",
-			"vsync", "stretch_mode", "shader", "render_mode", "music_volume", "sfx_volume", "speech_volume", "mute"})
-		if (ConfMan.hasKey(key)) settings[key] = new JSONValue(ConfMan.get(key));
+							"vsync", "stretch_mode", "shader", "render_mode", "music_volume", "sfx_volume", "speech_volume", "mute"})
+		if (ConfMan.hasKey(key))
+			settings[key] = new JSONValue(ConfMan.get(key));
 	report["settings"] = new JSONValue(settings);
 	JSONObject graphics;
 	graphics["mode_id"] = new JSONValue((long long)_system->getGraphicsMode());
@@ -165,7 +163,8 @@ void Engine::captureCEDiagnostics() {
 	graphics["height"] = new JSONValue((long long)_system->getHeight());
 	const OSystem::GraphicsMode *modes = _system->getSupportedGraphicsModes();
 	for (const OSystem::GraphicsMode *mode = modes; mode && mode->name; ++mode)
-		if (mode->id == _system->getGraphicsMode()) graphics["mode_name"] = new JSONValue(mode->name);
+		if (mode->id == _system->getGraphicsMode())
+			graphics["mode_name"] = new JSONValue(mode->name);
 	report["graphics"] = new JSONValue(graphics);
 	JSONArray events;
 	for (const CEDiagnosticEvent &entry : _ceDiagnosticEvents) {
@@ -192,7 +191,7 @@ void Engine::captureCEDiagnostics() {
 		saved = saved && verify.open(directory.getChild(stem + ".json")) && verify.size() == (int64)bytes.size();
 	}
 	const String message = saved && screenshotSaved ? "Diagnostics saved: logs/diagnostics/" + stem
-		: "Diagnostic capture incomplete: check logs/diagnostics/" + stem;
+													: "Diagnostic capture incomplete: check logs/diagnostics/" + stem;
 	_system->displayMessageOnOSD(U32String(message));
 }
 
@@ -207,7 +206,10 @@ static void defaultOutputFormatter(char *dst, const char *src, size_t dstSize) {
 }
 
 static bool defaultErrorHandler(const char *msg) {
-	if (CETestCLI::active()) { CETestCLI::fatal(msg); return true; }
+	if (CETestCLI::active()) {
+		CETestCLI::fatal(msg);
+		return true;
+	}
 	bool handled = false;
 
 	// Unless this error -originated- within the debugger itself, we

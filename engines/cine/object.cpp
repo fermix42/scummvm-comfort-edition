@@ -19,7 +19,6 @@
  *
  */
 
-
 #include "common/config-manager.h"
 #include "common/endian.h"
 #include "common/memstream.h"
@@ -44,19 +43,19 @@ static bool shouldFreezeJetskiEnergy(byte objIdx, byte paramIdx, int16 newValue)
 }
 
 static bool shouldDisableScript36SharkHit(uint16 objIdx1, uint16 xAdd1, uint16 yAdd1, uint16 maskAdd1,
-		uint16 objIdx2, uint16 xAdd2, uint16 yAdd2, uint16 maskAdd2) {
+										  uint16 objIdx2, uint16 xAdd2, uint16 yAdd2, uint16 maskAdd2) {
 	if (g_cine->getGameType() != Cine::GType_OS || !AchMan.shouldApplyCECheat("disable_shark_collision") ||
 		scumm_stricmp(currentPrcName, "SOUSMAR2.PRC") != 0) {
 		return false;
 	}
 
 	if (objIdx1 != 1 || xAdd1 != 40 || yAdd1 != 20 || maskAdd1 != 5 ||
-			objIdx2 != 70 || maskAdd2 != 1) {
+		objIdx2 != 70 || maskAdd2 != 1) {
 		return false;
 	}
 
 	return (xAdd2 == 100 && yAdd2 == 20) ||
-		(xAdd2 == 110 && yAdd2 == 40);
+		   (xAdd2 == 110 && yAdd2 == 40);
 }
 
 /** Resets all elements in the object table. */
@@ -106,9 +105,9 @@ int16 loadObject(char *pObjectName) {
 	// entrySize == 0. Treating it as object data corrupts active endgame
 	// objects, including Dr. Why, the cigarette case, and the razor.
 	if (hacksEnabled && g_cine->getGameType() == Cine::GType_OS &&
-			g_cine->getPlatform() == Common::kPlatformAtariST &&
-			ConfMan.getBool("patch_os_atari_st_final_room") &&
-			scumm_stricmp(pObjectName, "SALLE59.REL") == 0 && entrySize == 0) {
+		g_cine->getPlatform() == Common::kPlatformAtariST &&
+		ConfMan.getBool("patch_os_atari_st_final_room") &&
+		scumm_stricmp(pObjectName, "SALLE59.REL") == 0 && entrySize == 0) {
 #ifdef CINE_TRACE_BUILD
 		traceCineRuntime("finalRoom.objectLoad.skipInvalidTable", "object=%s entries=%u entrySize=%u", pObjectName, numEntry, entrySize);
 #endif
@@ -299,16 +298,16 @@ void modifyObjectParam(byte objIdx, byte paramIdx, int16 newValue) {
 
 #ifdef CINE_TRACE_BUILD
 	traceCineRuntime("modifyObjectParam", "obj=%d param=%d new=%d old={x:%d y:%d mask:%u frame:%d status:%d part:%u}",
-		objIdx, paramIdx, newValue,
-		g_cine->_objectTable[objIdx].x, g_cine->_objectTable[objIdx].y,
-		g_cine->_objectTable[objIdx].mask, g_cine->_objectTable[objIdx].frame,
-		g_cine->_objectTable[objIdx].costume, g_cine->_objectTable[objIdx].part);
+					 objIdx, paramIdx, newValue,
+					 g_cine->_objectTable[objIdx].x, g_cine->_objectTable[objIdx].y,
+					 g_cine->_objectTable[objIdx].mask, g_cine->_objectTable[objIdx].frame,
+					 g_cine->_objectTable[objIdx].costume, g_cine->_objectTable[objIdx].part);
 #endif
 
 	if (shouldFreezeJetskiEnergy(objIdx, paramIdx, newValue)) {
 #ifdef CINE_TRACE_BUILD
 		traceCineRuntime("cheat.freezeJetskiEnergy", "obj=%d param=%d new=%d oldX=%d",
-			objIdx, paramIdx, newValue, g_cine->_objectTable[objIdx].x);
+						 objIdx, paramIdx, newValue, g_cine->_objectTable[objIdx].x);
 #endif
 		return;
 	}

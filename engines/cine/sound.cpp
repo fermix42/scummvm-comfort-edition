@@ -1359,8 +1359,8 @@ void PCSound::playSound(int channel, int frequency, const uint8 *data, int size,
 
 				Audio::SeekableAudioStream *stream = Audio::makeRawStream(sound, size, PaulaSound::PAULA_FREQ / frequency, 0);
 				_mixer->playStream(Audio::Mixer::kSFXSoundType, &_rawSoundHandles[channel],
-				                   Audio::makeLoopingAudioStream(stream, repeat ? 0 : 1),
-				                   -1, volume * Audio::Mixer::kMaxChannelVolume / 63);
+								   Audio::makeLoopingAudioStream(stream, repeat ? 0 : 1),
+								   -1, volume * Audio::Mixer::kMaxChannelVolume / 63);
 			}
 		}
 		return;

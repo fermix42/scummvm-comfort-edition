@@ -21,59 +21,57 @@
 
 namespace Cine {
 
-#define GUIO_OS_VGA_CHEATS GUIO5( \
+#define GUIO_OS_VGA_CHEATS GUIO5(       \
 	GAMEOPTION_DISABLE_GUARD_DETECTION, \
-	GAMEOPTION_ACCEPT_ANY_COLOR_CODE, \
-	GAMEOPTION_FREEZE_JETSKI_ENERGY, \
+	GAMEOPTION_ACCEPT_ANY_COLOR_CODE,   \
+	GAMEOPTION_FREEZE_JETSKI_ENERGY,    \
 	GAMEOPTION_DISABLE_SHARK_COLLISION, \
 	GAMEOPTION_DISABLE_RAT_MAZE_DARKNESS)
 
-#define GUIO_OS_EU_VGA_OPTIONS GUIO6( \
-	GAMEOPTION_DISABLE_GUARD_DETECTION, \
-	GAMEOPTION_ACCEPT_ANY_COLOR_CODE, \
-	GAMEOPTION_FREEZE_JETSKI_ENERGY, \
-	GAMEOPTION_DISABLE_SHARK_COLLISION, \
+#define GUIO_OS_EU_VGA_OPTIONS GUIO6(     \
+	GAMEOPTION_DISABLE_GUARD_DETECTION,   \
+	GAMEOPTION_ACCEPT_ANY_COLOR_CODE,     \
+	GAMEOPTION_FREEZE_JETSKI_ENERGY,      \
+	GAMEOPTION_DISABLE_SHARK_COLLISION,   \
 	GAMEOPTION_DISABLE_RAT_MAZE_DARKNESS, \
 	GAMEOPTION_PATCH_OS_EU_VGA_JETSKI)
 
-#define GUIO_OS_AMIGA_OPTIONS GUIO8( \
-	GUIO_NOMIDI, \
-	GAMEOPTION_DISABLE_GUARD_DETECTION, \
-	GAMEOPTION_ACCEPT_ANY_COLOR_CODE, \
-	GAMEOPTION_FREEZE_JETSKI_ENERGY, \
-	GAMEOPTION_DISABLE_SHARK_COLLISION, \
+#define GUIO_OS_AMIGA_OPTIONS GUIO8(      \
+	GUIO_NOMIDI,                          \
+	GAMEOPTION_DISABLE_GUARD_DETECTION,   \
+	GAMEOPTION_ACCEPT_ANY_COLOR_CODE,     \
+	GAMEOPTION_FREEZE_JETSKI_ENERGY,      \
+	GAMEOPTION_DISABLE_SHARK_COLLISION,   \
 	GAMEOPTION_DISABLE_RAT_MAZE_DARKNESS, \
-	GAMEOPTION_CLEANUP_OS_AMIGA_TEXT, \
+	GAMEOPTION_CLEANUP_OS_AMIGA_TEXT,     \
 	GAMEOPTION_FREEZE_FINAL_COUNTDOWN)
 
 #define GUIO_OS_AMIGA_ITALIAN_OPTIONS GUIO7( \
-	GAMEOPTION_DISABLE_GUARD_DETECTION, \
-	GAMEOPTION_ACCEPT_ANY_COLOR_CODE, \
-	GAMEOPTION_FREEZE_JETSKI_ENERGY, \
-	GAMEOPTION_DISABLE_SHARK_COLLISION, \
-	GAMEOPTION_DISABLE_RAT_MAZE_DARKNESS, \
-	GAMEOPTION_CLEANUP_OS_AMIGA_TEXT, \
+	GAMEOPTION_DISABLE_GUARD_DETECTION,      \
+	GAMEOPTION_ACCEPT_ANY_COLOR_CODE,        \
+	GAMEOPTION_FREEZE_JETSKI_ENERGY,         \
+	GAMEOPTION_DISABLE_SHARK_COLLISION,      \
+	GAMEOPTION_DISABLE_RAT_MAZE_DARKNESS,    \
+	GAMEOPTION_CLEANUP_OS_AMIGA_TEXT,        \
 	GAMEOPTION_FREEZE_FINAL_COUNTDOWN)
 
-#define GUIO_OS_ATARI_OPTIONS GUIO6( \
-	GAMEOPTION_DISABLE_GUARD_DETECTION, \
-	GAMEOPTION_ACCEPT_ANY_COLOR_CODE, \
-	GAMEOPTION_FREEZE_JETSKI_ENERGY, \
-	GAMEOPTION_DISABLE_SHARK_COLLISION, \
+#define GUIO_OS_ATARI_OPTIONS GUIO6(      \
+	GAMEOPTION_DISABLE_GUARD_DETECTION,   \
+	GAMEOPTION_ACCEPT_ANY_COLOR_CODE,     \
+	GAMEOPTION_FREEZE_JETSKI_ENERGY,      \
+	GAMEOPTION_DISABLE_SHARK_COLLISION,   \
 	GAMEOPTION_DISABLE_RAT_MAZE_DARKNESS, \
 	GAMEOPTION_PATCH_OS_ATARI_ST_FINAL_ROOM)
 
 static const CINEGameDescription gameDescriptions[] = {
 	{
-		{
-			"fw",
-			"",
-			AD_ENTRY1("part01", "61d003202d301c29dd399acfb1354310"),
-			Common::EN_ANY,
-			Common::kPlatformDOS,
-			ADGF_NO_FLAGS,
-			GUIO0()
-		},
+		{"fw",
+		 "",
+		 AD_ENTRY1("part01", "61d003202d301c29dd399acfb1354310"),
+		 Common::EN_ANY,
+		 Common::kPlatformDOS,
+		 ADGF_NO_FLAGS,
+		 GUIO0()},
 		GType_FW,
 		0,
 	},
@@ -81,16 +79,14 @@ static const CINEGameDescription gameDescriptions[] = {
 	// This is a CD version of Future Wars published by Sony.
 	// This version has a crypted AUTO00.PRC.
 	{
-		{
-			"fw",
-			"Sony CD version",
-			AD_ENTRY2s("AUTO00.PRC",	"4fe1e7930b38e3c63f0f2474d471bf8f", AD_NO_SIZE,
-					   "PART01", 		"61d003202d301c29dd399acfb1354310", AD_NO_SIZE),
-			Common::EN_USA,
-			Common::kPlatformDOS,
-			ADGF_CD,
-			GUIO0()
-		},
+		{"fw",
+		 "Sony CD version",
+		 AD_ENTRY2s("AUTO00.PRC", "4fe1e7930b38e3c63f0f2474d471bf8f", AD_NO_SIZE,
+					"PART01", "61d003202d301c29dd399acfb1354310", AD_NO_SIZE),
+		 Common::EN_USA,
+		 Common::kPlatformDOS,
+		 ADGF_CD,
+		 GUIO0()},
 		GType_FW,
 		GF_CD | GF_CRYPTED_BOOT_PRC,
 	},
@@ -101,13 +97,12 @@ static const CINEGameDescription gameDescriptions[] = {
 		{
 			"fw",
 			"Sony CD version with French translation patch",
-			AD_ENTRY2s("AUTO00.PRC",	"4fe1e7930b38e3c63f0f2474d471bf8f", AD_NO_SIZE,
-					   "PART01",		"5d1acb97abe9591f9008e00d07add95a", AD_NO_SIZE),
+			AD_ENTRY2s("AUTO00.PRC", "4fe1e7930b38e3c63f0f2474d471bf8f", AD_NO_SIZE,
+					   "PART01", "5d1acb97abe9591f9008e00d07add95a", AD_NO_SIZE),
 			Common::FR_FRA,
 			Common::kPlatformDOS,
 			ADGF_CD,
-			GUIO0()
-		},
+			GUIO0()},
 		GType_FW,
 		GF_CD | GF_CRYPTED_BOOT_PRC,
 	},
@@ -121,69 +116,61 @@ static const CINEGameDescription gameDescriptions[] = {
 			Common::EN_ANY,
 			Common::kPlatformDOS,
 			ADGF_NO_FLAGS,
-			GUIO0()
-		},
+			GUIO0()},
 		GType_FW,
 		0,
 	},
 
 	{
-		{
-			"fw",
-			"",
-			AD_ENTRY1("part01", "f5e98fcca3fb5e7afa284c81c39d8b14"),
-			Common::DE_DEU,
-			Common::kPlatformDOS,
-			ADGF_NO_FLAGS,
-			GUIO0()
-		},
+		{"fw",
+		 "",
+		 AD_ENTRY1("part01", "f5e98fcca3fb5e7afa284c81c39d8b14"),
+		 Common::DE_DEU,
+		 Common::kPlatformDOS,
+		 ADGF_NO_FLAGS,
+		 GUIO0()},
 		GType_FW,
 		GF_ALT_FONT,
 	},
 
 	{
-		{
-			"fw",
-			"",
-			AD_ENTRY1("part01", "570109f965c7f53984b98c83d86eb206"),
-			Common::ES_ESP,
-			Common::kPlatformDOS,
-			ADGF_NO_FLAGS,
-			GUIO0()
-		},
+		{"fw",
+		 "",
+		 AD_ENTRY1("part01", "570109f965c7f53984b98c83d86eb206"),
+		 Common::ES_ESP,
+		 Common::kPlatformDOS,
+		 ADGF_NO_FLAGS,
+		 GUIO0()},
 		GType_FW,
 		GF_ALT_FONT,
 	},
 
 	{
-		{
-			"fw",
-			"",
-			AD_ENTRY1("part01", "5d1acb97abe9591f9008e00d07add95a"),
-			Common::FR_FRA,
-			Common::kPlatformDOS,
-			ADGF_NO_FLAGS,
-			GUIO0()
-		},
+		{"fw",
+		 "",
+		 AD_ENTRY1("part01", "5d1acb97abe9591f9008e00d07add95a"),
+		 Common::FR_FRA,
+		 Common::kPlatformDOS,
+		 ADGF_NO_FLAGS,
+		 GUIO0()},
 		GType_FW,
 		0,
 	},
 
 	{
-		{
-			"fw",
-			"",
-			AD_ENTRY1("part01", "57afd280b598b4180fda6689fbedc4b8"),
-			Common::EN_ANY,
-			Common::kPlatformAmiga,
-			ADGF_NO_FLAGS,
-			GUIO1(GUIO_NOMIDI)
-		},
+		{"fw",
+		 "",
+		 AD_ENTRY1("part01", "57afd280b598b4180fda6689fbedc4b8"),
+		 Common::EN_ANY,
+		 Common::kPlatformAmiga,
+		 ADGF_NO_FLAGS,
+		 GUIO1(GUIO_NOMIDI)},
 		GType_FW,
 		0,
 	},
 
-	{ // Amiga "Interplay" labeled version
+	{
+		// Amiga "Interplay" labeled version
 		{
 			"fw",
 			"",
@@ -191,107 +178,92 @@ static const CINEGameDescription gameDescriptions[] = {
 			Common::EN_USA,
 			Common::kPlatformAmiga,
 			ADGF_NO_FLAGS,
-			GUIO1(GUIO_NOMIDI)
-		},
+			GUIO1(GUIO_NOMIDI)},
 		GType_FW,
 		0,
 	},
 
 	{
-		{
-			"fw",
-			"",
-			AD_ENTRY1("part01", "3a87a913e0e33963a48a7f822ca0eb0e"),
-			Common::DE_DEU,
-			Common::kPlatformAmiga,
-			ADGF_NO_FLAGS,
-			GUIO1(GUIO_NOMIDI)
-		},
+		{"fw",
+		 "",
+		 AD_ENTRY1("part01", "3a87a913e0e33963a48a7f822ca0eb0e"),
+		 Common::DE_DEU,
+		 Common::kPlatformAmiga,
+		 ADGF_NO_FLAGS,
+		 GUIO1(GUIO_NOMIDI)},
 		GType_FW,
 		GF_ALT_FONT,
 	},
 
 	{
-		{
-			"fw",
-			"",
-			AD_ENTRY1("part01", "5ad0007ccd5f7b3dd6b15ea7f281f9e1"),
-			Common::ES_ESP,
-			Common::kPlatformAmiga,
-			ADGF_NO_FLAGS,
-			GUIO1(GUIO_NOMIDI)
-		},
+		{"fw",
+		 "",
+		 AD_ENTRY1("part01", "5ad0007ccd5f7b3dd6b15ea7f281f9e1"),
+		 Common::ES_ESP,
+		 Common::kPlatformAmiga,
+		 ADGF_NO_FLAGS,
+		 GUIO1(GUIO_NOMIDI)},
 		GType_FW,
 		0,
 	},
 
 	{
-		{
-			"fw",
-			"",
-			AD_ENTRY1("part01", "460f2da8793bc581a2d4b6fc19ccb5ae"),
-			Common::FR_FRA,
-			Common::kPlatformAmiga,
-			ADGF_NO_FLAGS,
-			GUIO1(GUIO_NOMIDI)
-		},
+		{"fw",
+		 "",
+		 AD_ENTRY1("part01", "460f2da8793bc581a2d4b6fc19ccb5ae"),
+		 Common::FR_FRA,
+		 Common::kPlatformAmiga,
+		 ADGF_NO_FLAGS,
+		 GUIO1(GUIO_NOMIDI)},
 		GType_FW,
 		0,
 	},
 
 	{
-		{
-			"fw",
-			"",
-			AD_ENTRY1("part01", "1c8e5207743172134409ac58860021af"),
-			Common::IT_ITA,
-			Common::kPlatformAmiga,
-			ADGF_NO_FLAGS,
-			GUIO1(GUIO_NOMIDI)
-		},
+		{"fw",
+		 "",
+		 AD_ENTRY1("part01", "1c8e5207743172134409ac58860021af"),
+		 Common::IT_ITA,
+		 Common::kPlatformAmiga,
+		 ADGF_NO_FLAGS,
+		 GUIO1(GUIO_NOMIDI)},
 		GType_FW,
 		0,
 	},
 
 	{
-		{
-			"fw",
-			"Demo",
-			AD_ENTRY2s("demo",		"0f50767cd964e302d3af0ba2528df8c4", AD_NO_SIZE,
-					   "demo.prc",	"d2ac3a743d288359c63644ea7071edae", AD_NO_SIZE),
-			Common::EN_ANY,
-			Common::kPlatformAmiga,
-			ADGF_DEMO,
-			GUIO1(GUIO_NOMIDI)
-		},
+		{"fw",
+		 "Demo",
+		 AD_ENTRY2s("demo", "0f50767cd964e302d3af0ba2528df8c4", AD_NO_SIZE,
+					"demo.prc", "d2ac3a743d288359c63644ea7071edae", AD_NO_SIZE),
+		 Common::EN_ANY,
+		 Common::kPlatformAmiga,
+		 ADGF_DEMO,
+		 GUIO1(GUIO_NOMIDI)},
 		GType_FW,
 		0,
 	},
 
 	{
-		{
-			"fw",
-			"",
-			AD_ENTRY1("part01", "36050db13af57e462ca1adc4df99de4e"),
-			Common::EN_ANY,
-			Common::kPlatformAtariST,
-			ADGF_NO_FLAGS,
-			GUIO1(GUIO_NOMIDI)
-		},
+		{"fw",
+		 "",
+		 AD_ENTRY1("part01", "36050db13af57e462ca1adc4df99de4e"),
+		 Common::EN_ANY,
+		 Common::kPlatformAtariST,
+		 ADGF_NO_FLAGS,
+		 GUIO1(GUIO_NOMIDI)},
 		GType_FW,
 		0,
 	},
 
 	{
-		{
-			"fw",
-			"",
-			AD_ENTRY1("part01", "ef245573b7dab0d4825ceb98e37cef4d"),
-			Common::FR_FRA,
-			Common::kPlatformAtariST,
-			ADGF_NO_FLAGS,
-			GUIO1(GUIO_NOMIDI)
-		},
+		{"fw",
+		 "",
+		 AD_ENTRY1("part01", "ef245573b7dab0d4825ceb98e37cef4d"),
+		 Common::FR_FRA,
+		 Common::kPlatformAtariST,
+		 ADGF_NO_FLAGS,
+		 GUIO1(GUIO_NOMIDI)},
 		GType_FW,
 		0,
 	},
@@ -306,15 +278,13 @@ static const CINEGameDescription gameDescriptions[] = {
 	//////////////////////////////////////////////////////////////////////////////////////
 
 	{
-		{
-			"os",
-			"256 colors",
-			AD_ENTRY1("procs00",	"d6752e7d25924cb866b61eb7cb0c8b56"),
-			Common::EN_GRB,
-			Common::kPlatformDOS,
-			ADGF_NO_FLAGS,
-			GUIO_OS_EU_VGA_OPTIONS
-		},
+		{"os",
+		 "256 colors",
+		 AD_ENTRY1("procs00", "d6752e7d25924cb866b61eb7cb0c8b56"),
+		 Common::EN_GRB,
+		 Common::kPlatformDOS,
+		 ADGF_NO_FLAGS,
+		 GUIO_OS_EU_VGA_OPTIONS},
 		GType_OS,
 		0,
 	},
@@ -329,98 +299,86 @@ static const CINEGameDescription gameDescriptions[] = {
 			Common::EN_GRB,
 			Common::kPlatformDOS,
 			ADGF_NO_FLAGS,
-			GUIO0()
-		},
+			GUIO0()},
 		GType_OS,
 		0,
 	},
 
 	{
-		{
-			"os",
-			"",
-			AD_ENTRY1("procs1", "d8c3a9d05a63e4cfa801826a7063a126"),
-			Common::EN_USA,
-			Common::kPlatformDOS,
-			ADGF_NO_FLAGS,
-			GUIO0()
-		},
+		{"os",
+		 "",
+		 AD_ENTRY1("procs1", "d8c3a9d05a63e4cfa801826a7063a126"),
+		 Common::EN_USA,
+		 Common::kPlatformDOS,
+		 ADGF_NO_FLAGS,
+		 GUIO0()},
 		GType_OS,
 		0,
 	},
 
 	{
-		{
-			"os",
-			"256 colors",
-			AD_ENTRY1("procs00", "862a75d76fb7fffec30e52be9ad1c474"),
-			Common::EN_USA,
-			Common::kPlatformDOS,
-			ADGF_NO_FLAGS,
-			GUIO_OS_VGA_CHEATS
-		},
+		{"os",
+		 "256 colors",
+		 AD_ENTRY1("procs00", "862a75d76fb7fffec30e52be9ad1c474"),
+		 Common::EN_USA,
+		 Common::kPlatformDOS,
+		 ADGF_NO_FLAGS,
+		 GUIO_OS_VGA_CHEATS},
 		GType_OS,
 		GF_CD,
 	},
 
 	{
-		{
-			"os",
-			"",
-			AD_ENTRY1("procs1", "39b91ae35d1297ce0a76a1a803ca1593"),
-			Common::DE_DEU,
-			Common::kPlatformDOS,
-			ADGF_NO_FLAGS,
-			GUIO0()
-		},
+		{"os",
+		 "",
+		 AD_ENTRY1("procs1", "39b91ae35d1297ce0a76a1a803ca1593"),
+		 Common::DE_DEU,
+		 Common::kPlatformDOS,
+		 ADGF_NO_FLAGS,
+		 GUIO0()},
 		GType_OS,
 		0,
 	},
 
 	{
-		{
-			"os",
-			"",
-			AD_ENTRY1("procs1", "74c2dabd9d212525fca8875a5f6d8994"),
-			Common::ES_ESP,
-			Common::kPlatformDOS,
-			ADGF_NO_FLAGS,
-			GUIO0()
-		},
+		{"os",
+		 "",
+		 AD_ENTRY1("procs1", "74c2dabd9d212525fca8875a5f6d8994"),
+		 Common::ES_ESP,
+		 Common::kPlatformDOS,
+		 ADGF_NO_FLAGS,
+		 GUIO0()},
 		GType_OS,
 		0,
 	},
 
 	{
-		{
-			"os",
-			"256 colors",
-			AD_ENTRY2s("procs1",	"74c2dabd9d212525fca8875a5f6d8994", AD_NO_SIZE,
-					   "sds1",		"75443ba39cdc95667e07d7118e5c151c", AD_NO_SIZE),
-			Common::ES_ESP,
-			Common::kPlatformDOS,
-			ADGF_NO_FLAGS,
-			GUIO0()
-		},
+		{"os",
+		 "256 colors",
+		 AD_ENTRY2s("procs1", "74c2dabd9d212525fca8875a5f6d8994", AD_NO_SIZE,
+					"sds1", "75443ba39cdc95667e07d7118e5c151c", AD_NO_SIZE),
+		 Common::ES_ESP,
+		 Common::kPlatformDOS,
+		 ADGF_NO_FLAGS,
+		 GUIO0()},
 		GType_OS,
 		GF_CD,
 	},
 
 	{
-		{
-			"os",
-			"256 colors",
-			AD_ENTRY1("procs00", "f143567f08cfd1a9b1c9a41c89eadfef"),
-			Common::FR_FRA,
-			Common::kPlatformDOS,
-			ADGF_NO_FLAGS,
-			GUIO0()
-		},
+		{"os",
+		 "256 colors",
+		 AD_ENTRY1("procs00", "f143567f08cfd1a9b1c9a41c89eadfef"),
+		 Common::FR_FRA,
+		 Common::kPlatformDOS,
+		 ADGF_NO_FLAGS,
+		 GUIO0()},
 		GType_OS,
 		0,
 	},
 
-	{ // Submitted by Kurufinwe21 in #11617 (16 color French floppy version)
+	{
+		// Submitted by Kurufinwe21 in #11617 (16 color French floppy version)
 		{
 			"os",
 			"",
@@ -428,13 +386,13 @@ static const CINEGameDescription gameDescriptions[] = {
 			Common::FR_FRA,
 			Common::kPlatformDOS,
 			ADGF_NO_FLAGS,
-			GUIO0()
-		},
+			GUIO0()},
 		GType_OS,
 		0,
 	},
 
-	{ // Submitted by laenion in #11466 (German Atari ST version)
+	{
+		// Submitted by laenion in #11466 (German Atari ST version)
 		{
 			"os",
 			"",
@@ -442,27 +400,25 @@ static const CINEGameDescription gameDescriptions[] = {
 			Common::DE_DEU,
 			Common::kPlatformAtariST,
 			ADGF_NO_FLAGS,
-			GUIO0()
-		},
+			GUIO0()},
 		GType_OS,
 		0,
 	},
 
 	{
-		{
-			"os",
-			"",
-			AD_ENTRY1("procs1", "da066e6b8dd93f2502c2a3755f08dc12"),
-			Common::IT_ITA,
-			Common::kPlatformDOS,
-			ADGF_NO_FLAGS,
-			GUIO0()
-		},
+		{"os",
+		 "",
+		 AD_ENTRY1("procs1", "da066e6b8dd93f2502c2a3755f08dc12"),
+		 Common::IT_ITA,
+		 Common::kPlatformDOS,
+		 ADGF_NO_FLAGS,
+		 GUIO0()},
 		GType_OS,
 		0,
 	},
 
-	{ // Submitted by Nyarlathotep7777 in #12812 (Italian Amiga version)
+	{
+		// Submitted by Nyarlathotep7777 in #12812 (Italian Amiga version)
 		{
 			"os",
 			"",
@@ -470,154 +426,132 @@ static const CINEGameDescription gameDescriptions[] = {
 			Common::IT_ITA,
 			Common::kPlatformAmiga,
 			ADGF_NO_FLAGS,
-			GUIO_OS_AMIGA_ITALIAN_OPTIONS
-		},
+			GUIO_OS_AMIGA_ITALIAN_OPTIONS},
 		GType_OS,
 		0,
 	},
 
 	{
-		{
-			"os",
-			"Demo",
-			AD_ENTRY1("demo_os", "043859e4cfe3977ad95b6efd00b21c62"),
-			Common::EN_GRB,
-			Common::kPlatformDOS,
-			ADGF_DEMO,
-			GUIO0()
-		},
+		{"os",
+		 "Demo",
+		 AD_ENTRY1("demo_os", "043859e4cfe3977ad95b6efd00b21c62"),
+		 Common::EN_GRB,
+		 Common::kPlatformDOS,
+		 ADGF_DEMO,
+		 GUIO0()},
 		GType_OS,
 		GF_DEMO,
 	},
 
 	{
-		{
-			"os",
-			"",
-			AD_ENTRY1("procs0", "a9da5531ead0ebf9ad387fa588c0cbb0"),
-			Common::EN_GRB,
-			Common::kPlatformAmiga,
-			ADGF_NO_FLAGS,
-			GUIO_OS_AMIGA_OPTIONS
-		},
+		{"os",
+		 "",
+		 AD_ENTRY1("procs0", "a9da5531ead0ebf9ad387fa588c0cbb0"),
+		 Common::EN_GRB,
+		 Common::kPlatformAmiga,
+		 ADGF_NO_FLAGS,
+		 GUIO_OS_AMIGA_OPTIONS},
 		GType_OS,
 		0,
 	},
 
 	{
-		{
-			"os",
-			"alt",
-			AD_ENTRY1("procs0", "8a429ced2f4acff8a15ae125174042e8"),
-			Common::EN_GRB,
-			Common::kPlatformAmiga,
-			ADGF_NO_FLAGS,
-			GUIO_OS_AMIGA_OPTIONS
-		},
+		{"os",
+		 "alt",
+		 AD_ENTRY1("procs0", "8a429ced2f4acff8a15ae125174042e8"),
+		 Common::EN_GRB,
+		 Common::kPlatformAmiga,
+		 ADGF_NO_FLAGS,
+		 GUIO_OS_AMIGA_OPTIONS},
 		GType_OS,
 		0,
 	},
 
 	{
-		{
-			"os",
-			"",
-			AD_ENTRY1("procs0", "d5f27e33fc29c879f36f15b86ccfa58c"),
-			Common::EN_USA,
-			Common::kPlatformAmiga,
-			ADGF_NO_FLAGS,
-			GUIO_OS_AMIGA_OPTIONS
-		},
+		{"os",
+		 "",
+		 AD_ENTRY1("procs0", "d5f27e33fc29c879f36f15b86ccfa58c"),
+		 Common::EN_USA,
+		 Common::kPlatformAmiga,
+		 ADGF_NO_FLAGS,
+		 GUIO_OS_AMIGA_OPTIONS},
 		GType_OS,
 		0,
 	},
 
 	{
-		{
-			"os",
-			"",
-			AD_ENTRY1("procs0", "8b7dce249821d3a62b314399c4334347"),
-			Common::DE_DEU,
-			Common::kPlatformAmiga,
-			ADGF_NO_FLAGS,
-			GUIO_OS_AMIGA_OPTIONS
-		},
+		{"os",
+		 "",
+		 AD_ENTRY1("procs0", "8b7dce249821d3a62b314399c4334347"),
+		 Common::DE_DEU,
+		 Common::kPlatformAmiga,
+		 ADGF_NO_FLAGS,
+		 GUIO_OS_AMIGA_OPTIONS},
 		GType_OS,
 		0,
 	},
 
 	{
-		{
-			"os",
-			"",
-			AD_ENTRY1("procs0", "35fc295ddd0af9da932d256ba799a4b0"),
-			Common::ES_ESP,
-			Common::kPlatformAmiga,
-			ADGF_NO_FLAGS,
-			GUIO_OS_AMIGA_OPTIONS
-		},
+		{"os",
+		 "",
+		 AD_ENTRY1("procs0", "35fc295ddd0af9da932d256ba799a4b0"),
+		 Common::ES_ESP,
+		 Common::kPlatformAmiga,
+		 ADGF_NO_FLAGS,
+		 GUIO_OS_AMIGA_OPTIONS},
 		GType_OS,
 		0,
 	},
 
 	{
-		{
-			"os",
-			"",
-			AD_ENTRY1("procs0", "d4ea4a97e01fa67ea066f9e785050ed2"),
-			Common::FR_FRA,
-			Common::kPlatformAmiga,
-			ADGF_NO_FLAGS,
-			GUIO_OS_AMIGA_OPTIONS
-		},
+		{"os",
+		 "",
+		 AD_ENTRY1("procs0", "d4ea4a97e01fa67ea066f9e785050ed2"),
+		 Common::FR_FRA,
+		 Common::kPlatformAmiga,
+		 ADGF_NO_FLAGS,
+		 GUIO_OS_AMIGA_OPTIONS},
 		GType_OS,
 		0,
 	},
 
 	{
-		{
-			"os",
-			"Demo",
-			AD_ENTRY1("demo_os", "dfc30c6a57998a56e8980f7ea3413867"),
-			Common::EN_GRB,
-			Common::kPlatformAmiga,
-			ADGF_DEMO,
-			GUIO_OS_AMIGA_OPTIONS
-		},
+		{"os",
+		 "Demo",
+		 AD_ENTRY1("demo_os", "dfc30c6a57998a56e8980f7ea3413867"),
+		 Common::EN_GRB,
+		 Common::kPlatformAmiga,
+		 ADGF_DEMO,
+		 GUIO_OS_AMIGA_OPTIONS},
 		GType_OS,
 		GF_DEMO,
 	},
 
 	{
-		{
-			"os",
-			"",
-			AD_ENTRY1("procs0", "1501d5ae364b2814a33ed19347c3fcae"),
-			Common::EN_GRB,
-			Common::kPlatformAtariST,
-			ADGF_NO_FLAGS,
-			GUIO_OS_ATARI_OPTIONS
-		},
+		{"os",
+		 "",
+		 AD_ENTRY1("procs0", "1501d5ae364b2814a33ed19347c3fcae"),
+		 Common::EN_GRB,
+		 Common::kPlatformAtariST,
+		 ADGF_NO_FLAGS,
+		 GUIO_OS_ATARI_OPTIONS},
 		GType_OS,
 		0,
 	},
 
 	{
-		{
-			"os",
-			"",
-			AD_ENTRY1("procs0", "2148d25de3219dd4a36580ca735d0afa"),
-			Common::FR_FRA,
-			Common::kPlatformAtariST,
-			ADGF_NO_FLAGS,
-			GUIO_OS_ATARI_OPTIONS
-		},
+		{"os",
+		 "",
+		 AD_ENTRY1("procs0", "2148d25de3219dd4a36580ca735d0afa"),
+		 Common::FR_FRA,
+		 Common::kPlatformAtariST,
+		 ADGF_NO_FLAGS,
+		 GUIO_OS_ATARI_OPTIONS},
 		GType_OS,
 		0,
 	},
 
-	{ AD_TABLE_END_MARKER, 0, 0 }
-};
+	{AD_TABLE_END_MARKER, 0, 0}};
 
 #undef GUIO_OS_EU_VGA_OPTIONS
 #undef GUIO_OS_AMIGA_ITALIAN_OPTIONS

@@ -63,7 +63,6 @@ static bool traceFinalRoomRazorMessage(byte messageIdx);
 static bool traceAirportPassportMessage(byte messageIdx);
 #endif
 
-
 const Opcode *FWScript::_opcodeTable = nullptr;
 unsigned int FWScript::_numOpcodes = 0;
 
@@ -852,7 +851,7 @@ int FWScript::o1_modifyObjectParam() {
 	debugC(5, kCineDebugScript, "Line: %d: modifyObjectParam(objIdx:%d,paramIdx:%d,newValue:%d)", _line, objIdx, paramIdx, newValue);
 #ifdef CINE_TRACE_BUILD
 	traceCineRuntime("script.modifyObjectParam", "script=%d line=%d obj=%d param=%d new=%d old=%d",
-		_index, _line, objIdx, paramIdx, newValue, oldValue);
+					 _index, _line, objIdx, paramIdx, newValue, oldValue);
 #endif
 
 	modifyObjectParam(objIdx, paramIdx, newValue);
@@ -933,7 +932,7 @@ int FWScript::o1_compareObjectParam() {
 #ifdef CINE_TRACE_BUILD
 	if (traceFinalRoomRazorScript(_index)) {
 		traceCineRuntime("finalRoom.compareObject", "script=%d line=%d obj=%d param=%d value=%d result=%d",
-			_index, _line, objIdx, param1, param2, _compare);
+						 _index, _line, objIdx, param1, param2, _compare);
 	}
 #endif
 	return 0;
@@ -949,7 +948,7 @@ int FWScript::o1_setupObject() {
 	debugC(5, kCineDebugScript, "Line: %d: setupObject(objIdx:%d,%d,%d,%d,%d)", _line, objIdx, param1, param2, param3, param4);
 #ifdef CINE_TRACE_BUILD
 	traceCineRuntime("script.setupObject", "script=%d line=%d obj=%d x=%d y=%d mask=%d frame=%d",
-		_index, _line, objIdx, param1, param2, param3, param4);
+					 _index, _line, objIdx, param1, param2, param3, param4);
 #endif
 
 	setupObject(objIdx, param1, param2, param3, param4);
@@ -969,7 +968,7 @@ int FWScript::o1_checkCollision() {
 	_compare = checkCollision(objIdx, param1, param2, param3, param4);
 #ifdef CINE_TRACE_BUILD
 	traceCineRuntime("checkCollision", "script=%d line=%d obj=%d args=%d,%d,%d,%d result=%d",
-		_index, _line, objIdx, param1, param2, param3, param4, _compare);
+					 _index, _line, objIdx, param1, param2, param3, param4, _compare);
 #endif
 	return 0;
 }
@@ -1176,7 +1175,7 @@ int FWScript::o1_modifyObjectParam2() {
 	debugC(5, kCineDebugScript, "Line: %d: modifyObjectParam2(objIdx:%d,paramIdx:%d,var[%d])", _line, objIdx, paramIdx, newValue);
 #ifdef CINE_TRACE_BUILD
 	traceCineRuntime("script.modifyObjectParamFromVar", "script=%d line=%d obj=%d param=%d var=%d value=%d old=%d",
-		_index, _line, objIdx, paramIdx, newValue, _localVars[newValue], getObjectParam(objIdx, paramIdx));
+					 _index, _line, objIdx, paramIdx, newValue, _localVars[newValue], getObjectParam(objIdx, paramIdx));
 #endif
 
 	modifyObjectParam(objIdx, paramIdx, _localVars[newValue]);
@@ -1372,7 +1371,7 @@ int FWScript::o1_loop() {
 		_localVars[varIdx] = MAX<int16>(_localVars[varIdx], 1);
 #ifdef CINE_TRACE_BUILD
 		traceCineRuntime("cheat.freezeFinalCountdown", "script=%d line=%d var=%d label=%d value=%d",
-			_index, _line, varIdx, labelIdx, _localVars[varIdx]);
+						 _index, _line, varIdx, labelIdx, _localVars[varIdx]);
 #endif
 	}
 
@@ -1498,11 +1497,11 @@ int FWScript::o1_loadNewPrcName() {
 
 	assert(param1 <= 3);
 #ifdef CINE_TRACE_BUILD
-	static const char *const loadKinds[] = { "prc", "rel", "object", "msg" };
+	static const char *const loadKinds[] = {"prc", "rel", "object", "msg"};
 	traceCineRuntime("loadData", "script=%d line=%d kind=%s value=%s old={prc:%s rel:%s obj:%s msg:%s} pending={prc:%s rel:%s obj:%s msg:%s}",
-		_index, _line, loadKinds[param1], param2,
-		currentPrcName, currentRelName, currentObjectName, currentMsgName,
-		newPrcName, newRelName, newObjectName, newMsgName);
+					 _index, _line, loadKinds[param1], param2,
+					 currentPrcName, currentRelName, currentObjectName, currentMsgName,
+					 newPrcName, newRelName, newObjectName, newMsgName);
 #endif
 
 	switch (param1) {
@@ -1696,13 +1695,13 @@ int FWScript::o1_message() {
 
 #ifdef CINE_TRACE_BUILD
 	traceCineRuntime("message", "script=%d line=%d msg=%d box=%u,%u,%u,%u rel=%s msgFile=%s",
-		_index, _line, param1, param2, param3, param4, param5, currentRelName, currentMsgName);
+					 _index, _line, param1, param2, param3, param4, param5, currentRelName, currentMsgName);
 	if (traceFinalRoomRazorMessage(param1)) {
 		traceCineRuntime("finalRoom.message", "script=%d line=%d msg=%d box=%u,%u,%u,%u",
-			_index, _line, param1, param2, param3, param4, param5);
+						 _index, _line, param1, param2, param3, param4, param5);
 	} else if (traceAirportPassportMessage(param1)) {
 		traceCineRuntime("airportPassport.message", "script=%d line=%d msg=%d box=%u,%u,%u,%u msgFile=%s rel=%s",
-			_index, _line, param1, param2, param3, param4, param5, currentMsgName, currentRelName);
+						 _index, _line, param1, param2, param3, param4, param5, currentMsgName, currentRelName);
 	}
 #endif
 	addMessage(param1, param2, param3, param4, param5);
@@ -1732,7 +1731,7 @@ int FWScript::o1_loadGlobalVar() {
 		}
 #ifdef CINE_TRACE_BUILD
 		traceCineRuntime("globalVar.write", "script=%d line=%d var=%d type=%d source=%d old=%d new=%d",
-			_index, _line, varIdx, varType, dataIdx, oldValue, newValue);
+						 _index, _line, varIdx, varType, dataIdx, oldValue, newValue);
 #endif
 		resetOperationStealthParkContactAchievementLatch(_index, varIdx, newValue);
 		checkOperationStealthBankAmbushAchievement(_index, _line, varIdx, newValue);
@@ -1750,7 +1749,7 @@ int FWScript::o1_loadGlobalVar() {
 		if (isStalePalaisDockTransitionSignal(_index, _line, varIdx, value)) {
 #ifdef CINE_TRACE_BUILD
 			traceCineRuntime("workaround.ignoreStalePalaisDockTransitionSignal", "script=%d line=%d var=%d old=%d ignored=%d",
-				_index, _line, varIdx, oldValue, value);
+							 _index, _line, varIdx, oldValue, value);
 #endif
 			return 0;
 		}
@@ -1761,7 +1760,7 @@ int FWScript::o1_loadGlobalVar() {
 		retirePalaisDockScriptsForJetski(_index, _line, varIdx, newValue);
 #ifdef CINE_TRACE_BUILD
 		traceCineRuntime("globalVar.write", "script=%d line=%d var=%d type=0 old=%d new=%d",
-			_index, _line, varIdx, oldValue, newValue);
+						 _index, _line, varIdx, oldValue, newValue);
 #endif
 		resetOperationStealthParkContactAchievementLatch(_index, varIdx, newValue);
 		checkOperationStealthBankAmbushAchievement(_index, _line, varIdx, newValue);
@@ -1815,7 +1814,7 @@ int FWScript::o1_compareGlobalVar() {
 #ifdef CINE_TRACE_BUILD
 	if (traceFinalRoomRazorScript(_index)) {
 		traceCineRuntime("finalRoom.compareGlobal", "script=%d line=%d var=%d type=%d result=%d",
-			_index, _line, varIdx, varType, _compare);
+						 _index, _line, varIdx, varType, _compare);
 	}
 #endif
 	return 0;
@@ -2277,12 +2276,12 @@ static bool acceptAnyColorCode() {
 
 static bool isColorProtectionColorChoiceReject(int scriptIndex, byte varIdx, byte varType, int16 value) {
 	return acceptAnyColorCode() &&
-		g_cine->_copyProtectionColorScreen &&
-		!scumm_stricmp(currentPrcName, BOOT_PRC_NAME) &&
-		scriptIndex == 3 &&
-		varIdx == 25 &&
-		varType == 0 &&
-		value == 1;
+		   g_cine->_copyProtectionColorScreen &&
+		   !scumm_stricmp(currentPrcName, BOOT_PRC_NAME) &&
+		   scriptIndex == 3 &&
+		   varIdx == 25 &&
+		   varType == 0 &&
+		   value == 1;
 }
 
 static bool isColorProtectionRetryLoad(const char *prcName) {
@@ -2291,16 +2290,16 @@ static bool isColorProtectionRetryLoad(const char *prcName) {
 	}
 
 	return !scumm_stricmp(prcName, COPY_PROT_FAIL_PRC_NAME) ||
-		(g_cine->_copyProtectionColorScreen && !scumm_stricmp(prcName, BOOT_PRC_NAME));
+		   (g_cine->_copyProtectionColorScreen && !scumm_stricmp(prcName, BOOT_PRC_NAME));
 }
 
 static bool patchOsEuVgaJetskiSequence() {
 	return g_cine->getGameType() == Cine::GType_OS &&
-		g_cine->getLanguage() == Common::EN_GRB &&
-		g_cine->getPlatform() == Common::kPlatformDOS &&
-		g_cine->mayHave256Colors() &&
-		!(g_cine->getFeatures() & GF_CD) &&
-		ConfMan.getBool("patch_os_eu_vga_jetski");
+		   g_cine->getLanguage() == Common::EN_GRB &&
+		   g_cine->getPlatform() == Common::kPlatformDOS &&
+		   g_cine->mayHave256Colors() &&
+		   !(g_cine->getFeatures() & GF_CD) &&
+		   ConfMan.getBool("patch_os_eu_vga_jetski");
 }
 
 static bool isStalePalaisDockTransitionSignal(int scriptIndex, int scriptLine, byte varIdx, int16 value) {
@@ -2313,12 +2312,12 @@ static bool isStalePalaisDockTransitionSignal(int scriptIndex, int scriptLine, b
 	// Bond's jetski object crosses the old dock boundary and signals script 18
 	// to reload dock scene 49 over the active minigame.
 	return g_cine->_globalVars[240] == 50 && scriptIndex == 19 && (scriptLine == 220 || scriptLine == 414) &&
-		varIdx == 243 && value == 1;
+		   varIdx == 243 && value == 1;
 }
 
 static bool shouldIgnoreDuplicatePalaisDockScriptStart(byte scriptIdx) {
 	if (!patchOsEuVgaJetskiSequence() || scumm_stricmp(currentPrcName, "PALAIS1.PRC") != 0 ||
-			(scriptIdx != 18 && scriptIdx != 19 && scriptIdx != 20)) {
+		(scriptIdx != 18 && scriptIdx != 19 && scriptIdx != 20)) {
 		return false;
 	}
 
@@ -2333,15 +2332,15 @@ static bool shouldIgnoreDuplicatePalaisDockScriptStart(byte scriptIdx) {
 
 static bool shouldFreezeFinalEscapeCountdown(int scriptIndex, int scriptLine, byte varIdx, byte labelIdx) {
 	return g_cine->getGameType() == Cine::GType_OS &&
-		g_cine->getPlatform() == Common::kPlatformAmiga &&
-		ceAllowsCheat("freeze_final_countdown") &&
-		scumm_stricmp(currentPrcName, "SALLE59.PRC") == 0 &&
-		scriptIndex == 92 && scriptLine == 277 && varIdx == 1 && labelIdx == 30;
+		   g_cine->getPlatform() == Common::kPlatformAmiga &&
+		   ceAllowsCheat("freeze_final_countdown") &&
+		   scumm_stricmp(currentPrcName, "SALLE59.PRC") == 0 &&
+		   scriptIndex == 92 && scriptLine == 277 && varIdx == 1 && labelIdx == 30;
 }
 
 static void retirePalaisDockScriptsForJetski(int scriptIndex, int scriptLine, byte varIdx, int16 value) {
 	if (!patchOsEuVgaJetskiSequence() || scumm_stricmp(currentPrcName, "PALAIS1.PRC") != 0 ||
-			scriptIndex != 21 || scriptLine != 119 || varIdx != 240 || value != 50) {
+		scriptIndex != 21 || scriptLine != 119 || varIdx != 240 || value != 50) {
 		return;
 	}
 
@@ -2358,17 +2357,17 @@ static void retirePalaisDockScriptsForJetski(int scriptIndex, int scriptLine, by
 #ifdef CINE_TRACE_BUILD
 static bool traceFinalRoomRazorScript(int scriptIndex) {
 	if (g_cine->getGameType() != Cine::GType_OS ||
-			(scumm_stricmp(currentPrcName, "SALLE59.PRC") != 0 && scumm_stricmp(currentPrcName, "DOUCHE6.PRC") != 0)) {
+		(scumm_stricmp(currentPrcName, "SALLE59.PRC") != 0 && scumm_stricmp(currentPrcName, "DOUCHE6.PRC") != 0)) {
 		return false;
 	}
 
 	return scriptIndex == 87 || scriptIndex == 88 || scriptIndex == 89 ||
-		scriptIndex == 19 || scriptIndex == 37 || scriptIndex == 38;
+		   scriptIndex == 19 || scriptIndex == 37 || scriptIndex == 38;
 }
 
 static bool traceFinalRoomRazorMessage(byte messageIdx) {
 	if (g_cine->getGameType() != Cine::GType_OS ||
-			(scumm_stricmp(currentPrcName, "SALLE59.PRC") != 0 && scumm_stricmp(currentPrcName, "DOUCHE6.PRC") != 0)) {
+		(scumm_stricmp(currentPrcName, "SALLE59.PRC") != 0 && scumm_stricmp(currentPrcName, "DOUCHE6.PRC") != 0)) {
 		return false;
 	}
 
@@ -2377,9 +2376,9 @@ static bool traceFinalRoomRazorMessage(byte messageIdx) {
 
 static bool traceAirportPassportMessage(byte messageIdx) {
 	if (g_cine->getGameType() != Cine::GType_OS ||
-			(scumm_stricmp(currentPrcName, "AIRPORT.PRC") != 0 &&
-			 scumm_stricmp(currentRelName, "AEROPORT.REL") != 0 &&
-			 scumm_stricmp(currentMsgName, "AEROPORT.MSG") != 0)) {
+		(scumm_stricmp(currentPrcName, "AIRPORT.PRC") != 0 &&
+		 scumm_stricmp(currentRelName, "AEROPORT.REL") != 0 &&
+		 scumm_stricmp(currentMsgName, "AEROPORT.MSG") != 0)) {
 		return false;
 	}
 
@@ -2405,8 +2404,7 @@ static bool isTraceWatchedObject(int objIdx) {
 		69, 70, 73, 74, 79, 81, 87, 88, 89, 90, 96, 97, 98, 99, 100, 101,
 		102, 103, 104, 105, 106, 110, 111, 147, 148, 149, 150, 151, 152, 164,
 		175, 176, 177, 178, 179, 180, 181, 182, 190, 191, 200, 201, 202, 210,
-		211, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239
-	};
+		211, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239};
 
 	for (uint i = 0; i < ARRAYSIZE(watchedObjects); ++i) {
 		if (watchedObjects[i] == objIdx) {
@@ -2424,7 +2422,7 @@ static Common::String formatTraceObject(int objIdx) {
 
 	const ObjectStruct &obj = g_cine->_objectTable[objIdx];
 	return Common::String::format("obj[%d]={x:%d y:%d mask:%u frame:%d status:%d part:%u}",
-		objIdx, obj.x, obj.y, obj.mask, obj.frame, obj.costume, obj.part);
+								  objIdx, obj.x, obj.y, obj.mask, obj.frame, obj.costume, obj.part);
 }
 
 static void traceCineState(const char *event, const Common::String &detail) {

@@ -43,7 +43,7 @@ inline int playerSlot(const Common::String &filename) {
 	if (name.size() == 11 && name.hasPrefix("efmi") && name.hasSuffix(".gsv")) {
 		digits = 4;
 	} else if (name.hasPrefix("efmi-win-ce-") && name.hasSuffix(".gsv") &&
-	           name.substr(name.size() - 12, 5) == "-slot") {
+			   name.substr(name.size() - 12, 5) == "-slot") {
 		digits = name.size() - 7;
 	}
 	if (digits < 0)
