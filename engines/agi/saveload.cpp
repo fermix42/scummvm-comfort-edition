@@ -28,6 +28,7 @@
 #include "common/config-manager.h"
 #include "common/savefile.h"
 #include "common/textconsole.h"
+#include "engines/ce_achievements.h"
 
 #include "gui/saveload.h"
 
@@ -918,7 +919,10 @@ int AgiEngine::doSave(int slot, const Common::String &desc) {
 	_gfx->updateScreen();
 //	_gfx->doUpdate();
 
-	return saveGame(fileName, desc);
+	const int result = saveGame(fileName, desc);
+	if (result == errOK)
+		Common::CEAchievements().recordSaveCreated(fileName, slot, desc);
+	return result;
 }
 
 int AgiEngine::doLoad(int slot, bool showMessages) {
@@ -932,6 +936,7 @@ int AgiEngine::doLoad(int slot, bool showMessages) {
 	int result = loadGame(fileName);
 
 	if (result == errOK) {
+		Common::CEAchievements().recordSaveLoaded(fileName, slot);
 		_game.exitAllLogics = true;
 		_menu->itemEnableAll();
 	} else {
@@ -1194,6 +1199,7 @@ Common::Error AgiEngine::loadGameState(int slot) {
 	_sound->stopSound();
 
 	if (loadGame(saveLoadSlot) == errOK) {
+		Common::CEAchievements().recordSaveLoaded(saveLoadSlot, slot);
 		_game.exitAllLogics = true;
 		_menu->itemEnableAll();
 		return Common::kNoError;
@@ -1206,9 +1212,10 @@ Common::Error AgiEngine::saveGameState(int slot, const Common::String &descripti
 	if (slot < 0 || slot > 999 || (isAutosave ? slot != getAutosaveSlot() : slot == getAutosaveSlot()))
 		return Common::kWritingFailed;
 	Common::String saveLoadSlot = getSaveStateName(slot);
-	if (saveGame(saveLoadSlot, description) == errOK)
+	if (saveGame(saveLoadSlot, description) == errOK) {
+		Common::CEAchievements().recordSaveCreated(saveLoadSlot, slot, description);
 		return Common::kNoError;
-	else
+	} else
 		return Common::kUnknownError;
 }
 

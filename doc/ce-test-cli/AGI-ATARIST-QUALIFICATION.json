@@ -2909,6 +2909,45 @@
         "Three valid original object indices,six operand values,five flag masks;downstream raster for invalid priority/coordinates separately safe host handling",
         "Original signed-index flag handlers on128..255 are unsafe and intentionally not reproduced;all256 indices qualified for unsigned readback commands separately"
       ]
+    },
+    {
+      "id": "F75",
+      "contract": "Native AGI saves/restores and autosaves preserve CE Play Session ownership",
+      "work_package": 8,
+      "original_status": "Intentional CE integration;original interpreter has no Play Session metadata",
+      "ce_status": "Verified native integration after measured regression",
+      "compiled_before": {
+        "executable_sha256": "a37dc7a378e979dafec21b677c3668627a8c75bc0e600d371300bb0b1409568a",
+        "effect": "Actual original-dialog and API saves under selected session produce no ownership sidecars;listed as untracked"
+      },
+      "compiled_after": {
+        "executable_sha256": "86036acea1b5054d3352d80ae11798eeb65b3b81ae3ee4143d8034046531270a",
+        "result": "PASS",
+        "coverage": [
+          "Original/API saves and native chooser metadata retain sessionA",
+          "API/original restores switch B back to savedA",
+          "Legacy untracked load clears active session",
+          "Periodic autosave retains selected sessionB",
+          "Reserved slot0 rejection",
+          "F2/F5/F7/F9 and cold restores",
+          "Modern empty/occupied slot0/manual1",
+          "DOS11 movement/save-load"
+        ]
+      },
+      "correction": "AGI overrides bypassed base Engine recordSaveCreated/Loaded;invoke shared hooks only after successful original doSave/doLoad and API saveGameState/loadGameState. Save payload and slot policy unchanged.",
+      "evidence": [
+        "Private session-ownership-before-original/summary.json",
+        "Private session-ownership-after/summary.json",
+        "Private session-fix-keys-saves/summary.json",
+        "Private session-fix-modern/summary.json",
+        "Private session-fix-DOS/summary.json",
+        "Private owner-session-repair/summary.json"
+      ],
+      "limitations": [
+        "Previous final qualification did not exercise selected Play Sessions;this was a missing integration check,not an intentional difference",
+        "New executable has targeted session/storage/DOS regressions;do not relabel older fullintro/audio/unit receipts",
+        "Only Test executable updated;owner profile,registry and rawsave bytes unchanged;two missing sidecars attached to the explicitly selected KQ2 session;release unchanged"
+      ]
     }
   ],
   "contracts": [

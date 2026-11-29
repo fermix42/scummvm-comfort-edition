@@ -115,3 +115,15 @@ Operation Stealth compiled and was source-reviewed, but the runtime pilot did
 not reach a saveable state. Snatcher and Nox were source-audited; their production
 save implementations were unchanged. Strict portable-storage checks passed.
 Evidence is under workspace `validation/save-slot-consistency-20261127/final`.
+
+
+### AGI Play Session ownership regression
+
+`devtools/ce/test_agi_play_sessions.py` exercises real original-dialog and API
+saves under sessionA, native save-list ownership, restores from sessionB back to
+A, legacy untracked-load clearing, and periodic autosave ownership after cold
+relaunch. AGI's save/load overrides explicitly invoke shared metadata hooks only
+after success; the base Engine implementation is bypassed by these overrides.
+This adds no slot-policy or payload-format change. F75 records the pre-fix
+missing sidecars and corrected executable identity. Existing slot0,chooser,
+cold-save and DOS11 regressions pass alongside the session test.

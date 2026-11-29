@@ -126,3 +126,27 @@ All nine children #296–#304 were read back closed/completed. Final WP9 comment
 7249600272 and the parent body match the submitted text exactly; parent #34
 is open. WP1 comment7249573154,WP4 comment7249532575 andWP7 comment7249366626
 also have verified readbacks. Technical closure does not imply owner acceptance.
+
+
+## Owner follow-up: Play Session ownership correction (F75)
+
+Owner testing exposed an integration gap missed by the original final suite:
+AGI overrides did not call the shared save/session metadata hooks. Consequently
+original-dialog and API saves were untracked even with a selected session. This
+was a defect, not an intentional difference. The selected-session regression
+reproduces both missing sidecars on the prior a37dc7 candidate.
+
+The correction invokes shared ownership hooks only after successful original
+and API saves/restores. Candidate
+`86036acea1b5054d3352d80ae11798eeb65b3b81ae3ee4143d8034046531270a`
+passes original/API ownership, chooser metadata, cross-session restores,
+legacy untracked restore clearing, periodic autosave ownership, reserved slot0,
+F2/F5/F7/F9/cold restores, modern chooser and DOS11 regressions. Clean release
+build has zero warnings/errors. Previous broader receipts keep their older
+identities; no payload or slot-policy change was made.
+
+The existing owner Test executable was updated in place. Missing sidecars for
+`kq2-st.000` and `kq2-st.001` were attached to the already selected KQ2 Session1
+using the canonical shared metadata schema. Both raw save hashes, the profile,
+registry and all other existing Test files were verified unchanged. Previous
+executable and save copies are retained privately. Release remains unchanged.
