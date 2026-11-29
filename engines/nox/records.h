@@ -26,8 +26,11 @@ struct CharacterRecord {
 	uint16 health() const { return READ_LE_UINT16(bytes + 2); }
 	void setHealth(uint16 hp) { WRITE_LE_UINT16(bytes + 2, hp); }
 	void damage(uint16 amount) {
-		if (health() <= amount) { setHealth(0); bytes[0] = 255; }
-		else setHealth(health() - amount);
+		if (health() <= amount) {
+			setHealth(0);
+			bytes[0] = 255;
+		} else
+			setHealth(health() - amount);
 	}
 };
 struct EquipmentRecord {
@@ -37,10 +40,18 @@ struct EquipmentRecord {
 		if (slot < 1 || slot > 7)
 			return false;
 		if (slot == 1) {
-			if (flags & 128) { bytes[0] = kind; bytes[1] = id; bytes[2] = 3; return true; }
-			if (bytes[0] == 3 || (bytes[0] == 0 && bytes[1] == 0)) slot = 0;
-			else if (bytes[2] == 3 || (bytes[2] == 0 && bytes[3] == 0)) slot = 1;
-			else return false;
+			if (flags & 128) {
+				bytes[0] = kind;
+				bytes[1] = id;
+				bytes[2] = 3;
+				return true;
+			}
+			if (bytes[0] == 3 || (bytes[0] == 0 && bytes[1] == 0))
+				slot = 0;
+			else if (bytes[2] == 3 || (bytes[2] == 0 && bytes[3] == 0))
+				slot = 1;
+			else
+				return false;
 		}
 		bytes[slot * 2] = kind;
 		bytes[slot * 2 + 1] = id;

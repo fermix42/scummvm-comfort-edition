@@ -52,7 +52,7 @@ inline GateResult compoundDoor(const byte *object, uint length, QuestFields fiel
 }
 
 inline GateResult pressurePlate(const byte *object, uint length, QuestFields fields,
-		byte &after) {
+								byte &after) {
 	if (!object || length < 8)
 		return kGateInvalid;
 	if ((object[3] & 0xbf) != 54)
@@ -89,7 +89,7 @@ inline GateResult toggleControl(const ControlPair &before, ControlPair &after) {
 }
 
 inline GateResult portal(const byte *object, uint length, QuestFields fields,
-		bool onFoot, PortalDestination &after) {
+						 bool onFoot, PortalDestination &after) {
 	if (!object || length < 12)
 		return kGateInvalid;
 	if ((object[3] & 0xbf) != 56)
@@ -100,10 +100,10 @@ inline GateResult portal(const byte *object, uint length, QuestFields fields,
 	if (!(fields.data[object[9]] & object[11]))
 		return kGateLocked;
 	// Source9CA0/9CFB restricts mounted travel only for a nonzero map.
-    // Map-zero return portals carry their own authored coordinates.
+	// Map-zero return portals carry their own authored coordinates.
 	if (object[5] && !onFoot)
 		return kGateNeedsFootTravel;
-	PortalDestination next = { object[4], object[5], object[7], object[8] };
+	PortalDestination next = {object[4], object[5], object[7], object[8]};
 	after = next;
 	return kGateAllowed;
 }

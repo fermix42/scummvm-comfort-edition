@@ -11,8 +11,7 @@ static const PlainGameDescriptor games[] = {{"nox", "Nox Archaist"}, {nullptr, n
 static const ADGameDescription descriptions[] = {AD_TABLE_END_MARKER};
 static const ADGameDescription baseV119 = {
 	"nox", "v119", AD_ENTRY1(nullptr, nullptr), Common::EN_ANY,
-	Common::kPlatformApple2, ADGF_NO_FLAGS, GUIO2(GUIO_NOMIDI,GUIO_GAMEOPTIONS1)
-};
+	Common::kPlatformApple2, ADGF_NO_FLAGS, GUIO2(GUIO_NOMIDI, GUIO_GAMEOPTIONS1)};
 
 class NoxMetaEngineDetection : public AdvancedMetaEngineDetection<ADGameDescription> {
 public:

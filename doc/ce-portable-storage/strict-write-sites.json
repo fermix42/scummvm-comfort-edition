@@ -775,16 +775,16 @@
     "SearchMan.remove(\"MYST3_language_dir\");"
   ],
   "engines/nox/native_battle_physical.h": [
-    "if (!next.store(target) || !BattleRoster::remove(next,target)) return false;"
+    "if (!next.store(target) || !BattleRoster::remove(next, target))"
   ],
   "engines/nox/native_battle_roster.h": [
-    "static bool remove(BattleRecords &records,VortexVictim &actor) {"
+    "static bool remove(BattleRecords &records, VortexVictim &actor) {"
   ],
   "engines/nox/native_battle_spell_damage.h": [
-    "if (!BattleRoster::remove(next,target)) return false;"
+    "if (!BattleRoster::remove(next, target))"
   ],
   "engines/nox/native_weapon_ready.h": [
-    "if (!keepExisting) for (uint i = 0; i < 2; ++i) if (removals[i] >= 0 && !remove(removals[i])) return kWeaponUnsupported;"
+    "if (removals[i] >= 0 && !remove(removals[i]))"
   ],
   "engines/parallaction/disk_br.cpp": [
     "_sset.remove(\"part\");",
