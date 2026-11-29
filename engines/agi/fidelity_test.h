@@ -143,7 +143,7 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 		const String kind = CETestCLI::stringField(entry, "kind");
 		const char *const kinds[] = {"move_step", "distance", "speed", "parser", "room_entry", "palette", "picture",
 			"rng_script", "rng_raw", "rng_direction", "rng_startup", "rng_wander", "rng_follow", "scalar_vm", "vm_program", "sound_alias", "sound_sequence", "resource_body", "input_drain", "logic_decode", "logic_load_program", "inventory_data", "add_to_pic", "object_preview",
-			"object_flags", "object_readback", "resource_lifecycle", "modal_direction", "positioned_display", "text_mode", "view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "condition_markers", "sound_driver", "sound_warm", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
+			"dormant_cycle", "object_flags", "object_readback", "resource_lifecycle", "modal_direction", "positioned_display", "text_mode", "view_clip", "cels", "motion_bounds", "said_vm", "font", "sprite_priority", "view_flags", "rng_all_states", "condition_flow", "condition_markers", "sound_driver", "sound_warm", "sprite_overlap", "sprite_sort", "text_substitution", "logic_text",
 			"inventory_conditions", "inventory_commands", "controller_condition", "position_condition", "key_system_slots", "have_key", "position_valid", "fix_position", "collision", "priority_check", "rng_motion_phase", "registry_lifecycle", "movement_frames", "movement_scheduler", "movement_persistence", "movement_reject_load", "direction_input", "relocation_search", "geometry_safety", "sprite_geometry"};
 		bool known = false;
 		for (const char *name : kinds)
@@ -251,6 +251,36 @@ Common::JSONValue *AgiEngine::testCLIFixtures(Common::JSONValue &request) {
 			result["position_valid"] = new JSONValue(checkPosition(&obj));
 			result["priority_valid"] = new JSONValue(checkPriority(&obj));
 			result["priority"] = new JSONValue((long long)obj.priority);
+			results.push_back(new JSONValue(result)); continue;
+		}
+		if (kind == "dormant_cycle") {
+			const int reverse = CETestCLI::intField(entry, "resource", -1);
+			const int cel = CETestCLI::intField(entry, "value", -1);
+			const int mask = CETestCLI::intField(entry, "flags", -1);
+			if (!isKQ2AtariST10() || reverse < 0 || reverse > 1 || cel < 0 || cel > 2 || mask < 0 || mask > 3)
+				return fail("invalid_dormant_cycle");
+			struct RestoreDormant {
+				AgiGame &game; ScreenObjEntry saved; byte flags;
+				RestoreDormant(AgiGame &g) : game(g), saved(g.screenObjTable[28]), flags(g.dirView[62].flags) {}
+				~RestoreDormant() { game.screenObjTable[28] = saved; game.dirView[62].flags = flags; }
+			} owner(_game);
+			ScreenObjEntry &object = _game.screenObjTable[28];
+			const uint16 masks[] = {0,0x50,0x1052,0x8000};
+			object.objectNr = 28; object.currentViewNr = 62; object.viewResource = nullptr;
+			object.loopData = nullptr; object.celData = nullptr; object.loopCount = 1; object.currentLoopNr = 0;
+			object.celCount = 3; object.currentCelNr = cel; object.xPos = 40; object.yPos = 100;
+			object.xSize = 6; object.ySize = 8; object.flags = masks[mask]; _game.horizon = 36;
+			_game.dirView[62].flags &= ~RES_LOADED; _game.vars[96] = 1;
+			byte operands[] = {28,96}; _opCodes[reverse ? 0x1e : 0x1d].functionPtr(&_game, this, operands);
+			JSONObject result; result["kind"] = new JSONValue(kind);
+			result["cel"] = new JSONValue((long long)object.currentCelNr);
+			result["cycle"] = new JSONValue((long long)object.cycle);
+			result["flags"] = new JSONValue((long long)object.flags);
+			result["notification"] = new JSONValue((long long)_game.vars[96]);
+			result["parameter"] = new JSONValue((long long)object.loop_flag);
+			result["x"] = new JSONValue((long long)object.xPos); result["y"] = new JSONValue((long long)object.yPos);
+			result["width"] = new JSONValue((long long)object.xSize); result["height"] = new JSONValue((long long)object.ySize);
+			result["view_loaded"] = new JSONValue(bool(_game.dirView[62].flags & RES_LOADED));
 			results.push_back(new JSONValue(result)); continue;
 		}
 		if (kind == "object_flags") {

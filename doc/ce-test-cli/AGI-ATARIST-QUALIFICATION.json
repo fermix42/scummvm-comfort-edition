@@ -2948,6 +2948,50 @@
         "New executable has targeted session/storage/DOS regressions;do not relabel older fullintro/audio/unit receipts",
         "Only Test executable updated;owner profile,registry and rawsave bytes unchanged;two missing sidecars attached to the explicitly selected KQ2 session;release unchanged"
       ]
+    },
+    {
+      "id": "F76",
+      "contract": "Dormant end/reverse.loop after shoreline-to-ocean resource release",
+      "work_package": 4,
+      "original_status": "Verified dynamic within valid retained-loop fixture;stale arena data excluded",
+      "ce_status": "Verified original logical state with deterministic safe native metadata deferral",
+      "original_addresses": [
+        "05d4 end.of.loop",
+        "061c reverse.loop",
+        "6ec8 internal cel/clipping",
+        "6f42 retained loop cel metadata",
+        "6dbe checked script set.cel"
+      ],
+      "compiled_before": {
+        "executable_sha256": "86036acea1b5054d3352d80ae11798eeb65b3b81ae3ee4143d8034046531270a",
+        "effect": "Owner autosave beach22->swim->ocean15 reproduces setCel error for dormant object28;logic152 starts waves after old view62 released"
+      },
+      "compiled_after": {
+        "executable_sha256": "380d0c3c17f359103c9e4f05ba80ba609b49634ab3a18fd624193f5f68df9ab9",
+        "dormant_original_comparisons": 24,
+        "loaded_scheduler_cases": 320,
+        "loaded_scheduler_frames": 2560,
+        "mismatches": 0,
+        "gameplay": "Actual owner-save swim/ocean15 continuation90cycles and return beach22 rebuild/draw view62 PASS"
+      },
+      "correction": "ExactST V1 cycle-start helper sets logical start cel on unloaded undrawn objects;keeps safe prior geometry until set.view rebuilds;does not reload stale resource or bypass live loaded-object checks. Original internal cycle path bypasses public loaded-view check.",
+      "evidence": [
+        "Private swim-owner-evidence/manifest.json",
+        "Private swim-regression-before/summary.json",
+        "Private dormant-cycle-original/original.json",
+        "Private dormant-cycle-native/summary.json",
+        "Private swim-roundtrip-after/summary.json",
+        "Private swim-loaded-scheduler/summary.json",
+        "Private swim-session-regression/summary.json",
+        "Private swim-DOS-regression/summary.json",
+        "Private owner-swim-refresh/summary.json"
+      ],
+      "limitations": [
+        "Original comparison uses controlled valid retained loop bytes with three equal6x8cels,no helper stubs;not arbitrary stale original arena values",
+        "Native dormant geometry retained deterministically;visible object metadata rebuilt by set.view before reuse;strict loaded-resource checks unchanged for visible objects",
+        "Previous finite VM/corpus checks missed this cross-room dormant script command;owner reproduction is a newly covered integration gap",
+        "Only Test executable updated;profile,saves,session metadata and release unchanged;older broader receipts retain prior identities"
+      ]
     }
   ],
   "contracts": [

@@ -150,3 +150,33 @@ The existing owner Test executable was updated in place. Missing sidecars for
 using the canonical shared metadata schema. Both raw save hashes, the profile,
 registry and all other existing Test files were verified unchanged. Previous
 executable and save copies are retained privately. Release remains unchanged.
+
+
+## Owner follow-up: dormant ocean wave animation (F76)
+
+The F12 dump and preceding autosave identify a newly covered cross-room VM
+integration gap. Beach22 -> swimming -> ocean15 leaves wave object28 dormant
+with view62 unloaded. Shared logic152 can still issue end.of.loop to that object.
+Original05d4/061c call internal6ec8/6f42,using retained loop bytes;CE used checked
+setCel and terminated. The owner-save replay reproduces the exact failure on
+86036acea1b5054d3352d80ae11798eeb65b3b81ae3ee4143d8034046531270a.
+
+The exactST correction keeps dormant logical start-cel/cycle/flag/notification
+state without dereferencing freed host view metadata. Prior dormant geometry
+is retained safely until actual set.view reconstructs it. Visible/loaded object
+checks remain unchanged;there is no forced stale view reload. This is an explicit
+safe native boundary,not equivalence to arbitrary overwritten arena bytes.
+
+Candidate380d0c3c17f359103c9e4f05ba80ba609b49634ab3a18fd624193f5f68df9ab9
+passes24 original/compiled dormant command states (no original helper stubs,
+controlled equal-size cels),320 loaded scheduler cases/2560 exact frames,the
+owner-save swim/ocean continuation90cycles and return to shore with view62
+rebuilt/drawn,Play Session ownership/restore/autosave and DOS11 regression.
+Clean release has zero warnings/errors. Earlier broader receipts keep their
+original hashes. Reusable tools:agi_atarist_dormant_cycle.py and
+test_kq2_atarist_swim.py;the latter requires the private pinned beach22 autosave.
+
+The existing Test executable was updated in place after these checks. Every
+other existing Test file,including profile,saves and session sidecars,was hashed
+unchanged. Previous executable,F12 JSON/PNG/log and owner autosave are preserved
+privately. Release remains unchanged.

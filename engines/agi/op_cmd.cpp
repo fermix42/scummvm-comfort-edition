@@ -1554,6 +1554,21 @@ void cmdReverseLoop(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	vm->cyclerActivated(screenObj);
 }
 
+static void setV1CycleStartCel(AgiGame *state, AgiEngine *vm, ScreenObjEntry *object, int16 cel) {
+	if (vm->isKQ2AtariST10() && !(object->flags & fDrawn) &&
+			!(state->dirView[object->currentViewNr].flags & RES_LOADED)) {
+		// ST end/reverse.loop call internal $6ec8, not checked set.cel $6dbe.
+		// Logic152 still starts dormant waves in ocean room15 after their view
+		// was released. Original retained loop bytes are stale arena storage.
+		// Keep the logical start cel and existing geometry without reading freed
+		// host metadata or reloading/drawing the dormant view. set.view rebuilds
+		// metadata before this object can be displayed again.
+		object->currentCelNr = MAX<int16>(0, cel);
+		return;
+	}
+	vm->setCel(object, cel);
+}
+
 void cmdReverseLoopV1(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 	uint16 objectNr = parameter[0];
 	uint16 loopFlag = parameter[1];
@@ -1561,7 +1576,7 @@ void cmdReverseLoopV1(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 
 	debugC(4, kDebugLevelScripts, "o%d, f%d", objectNr, loopFlag);
 	screenObj->cycle = kCycleRevLoop;
-	vm->setCel(screenObj, screenObj->celCount - 1);
+	setV1CycleStartCel(state, vm, screenObj, screenObj->celCount - 1);
 	screenObj->flags |= (fDontUpdate | fUpdate | fCycling);
 	screenObj->setLoopFlag(loopFlag);
 	if (vm->isKQ2AtariST10()) {
@@ -1592,7 +1607,7 @@ void cmdEndOfLoopV1(AgiGame *state, AgiEngine *vm, uint8 *parameter) {
 
 	debugC(4, kDebugLevelScripts, "o%d, f%d", objectNr, loopFlag);
 	screenObj->cycle = kCycleEndOfLoop;
-	vm->setCel(screenObj, 0);
+	setV1CycleStartCel(state, vm, screenObj, 0);
 	screenObj->flags |= (fDontUpdate | fUpdate | fCycling);
 	screenObj->setLoopFlag(loopFlag);
 	if (vm->isKQ2AtariST10()) {
