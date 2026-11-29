@@ -27,233 +27,168 @@
 namespace Sci {
 
 const ADExtraGuiOptionsMap optionsList[] = {
-	{
-		GAMEOPTION_EGA_UNDITHER,
-		{
-			_s("Skip EGA dithering pass (full color backgrounds)"),
-			_s("Skip dithering pass in EGA games, graphics are shown with full colors"),
-			"disable_dithering",
-			false,
-			0,
-			0
-		}
-	},
+	{GAMEOPTION_EGA_UNDITHER,
+	 {_s("Skip EGA dithering pass (full color backgrounds)"),
+	  _s("Skip dithering pass in EGA games, graphics are shown with full colors"),
+	  "disable_dithering",
+	  false,
+	  0,
+	  0}},
 
-	{
-		GAMEOPTION_HIGH_RESOLUTION_GRAPHICS,
-		{
-			_s("Enable high resolution graphics"),
-			_s("Enable high resolution graphics/content"),
-			"enable_high_resolution_graphics",
-			true,
-			0,
-			0
-		}
-	},
+	{GAMEOPTION_HIGH_RESOLUTION_GRAPHICS,
+	 {_s("Enable high resolution graphics"),
+	  _s("Enable high resolution graphics/content"),
+	  "enable_high_resolution_graphics",
+	  true,
+	  0,
+	  0}},
 
-	{
-		GAMEOPTION_ENABLE_BLACK_LINED_VIDEO,
-		{
-			_s("Enable black-lined video"),
-			_s("Draw black lines over videos to increase their apparent sharpness"),
-			"enable_black_lined_video",
-			false,
-			0,
-			0
-		}
-	},
+	{GAMEOPTION_ENABLE_BLACK_LINED_VIDEO,
+	 {_s("Enable black-lined video"),
+	  _s("Draw black lines over videos to increase their apparent sharpness"),
+	  "enable_black_lined_video",
+	  false,
+	  0,
+	  0}},
 
-	{
-		GAMEOPTION_HQ_VIDEO,
-		{
-			_s("Use high-quality video scaling"),
-			_s("Use linear interpolation when scaling videos; SCI AVI playback also fits the video to the game window while preserving aspect ratio"),
-			"enable_hq_video",
-			true,
-			0,
-			0
-		}
-	},
+	{GAMEOPTION_HQ_VIDEO,
+	 {_s("Use high-quality video scaling"),
+	  _s("Use linear interpolation when scaling videos; SCI AVI playback also fits the video to the game window while preserving aspect ratio"),
+	  "enable_hq_video",
+	  true,
+	  0,
+	  0}},
 
-	{
-		GAMEOPTION_LARRYSCALE,
-		{
-			_s("Use high-quality \"LarryScale\" cel scaling"),
-			_s("Use special cartoon scaler for drawing character sprites"),
-			"enable_larryscale",
-			true,
-			0,
-			0
-		}
-	},
+	{GAMEOPTION_LARRYSCALE,
+	 {_s("Use high-quality \"LarryScale\" cel scaling"),
+	  _s("Use special cartoon scaler for drawing character sprites"),
+	  "enable_larryscale",
+	  true,
+	  0,
+	  0}},
 
-	{
-		GAMEOPTION_PREFER_DIGITAL_SFX,
-		{
-			_s("Prefer digital sound effects"),
-			_s("Prefer digital sound effects instead of synthesized ones"),
-			"prefer_digitalsfx",
-			true,
-			0,
-			0
-		}
-	},
+	{GAMEOPTION_PREFER_DIGITAL_SFX,
+	 {_s("Prefer digital sound effects"),
+	  _s("Prefer digital sound effects instead of synthesized ones"),
+	  "prefer_digitalsfx",
+	  true,
+	  0,
+	  0}},
 
-	{
-		GAMEOPTION_ORIGINAL_SAVELOAD,
-		{
-			_s("Use original save/load screens"),
-			_s("Use the original save/load screens instead of the ScummVM ones"),
-			"originalsaveload",
-			false,
-			0,
-			0
-		}
-	},
+	{GAMEOPTION_ORIGINAL_SAVELOAD,
+	 {_s("Use original save/load screens"),
+	  _s("Use the original save/load screens instead of the ScummVM ones"),
+	  "originalsaveload",
+	  false,
+	  0,
+	  0}},
 	// Jones in the Fast Lane - CD audio tracks or resource.snd
 	{
 		GAMEOPTION_JONES_CDAUDIO,
-		{
-			_s("Use CD audio"),
-			_s("Use CD audio instead of in-game audio, if available"),
-			"use_cdaudio",
-			true,
-			0,
-			0
-		}
-	},
+		{_s("Use CD audio"),
+		 _s("Use CD audio instead of in-game audio, if available"),
+		 "use_cdaudio",
+		 true,
+		 0,
+		 0}},
 
 	// KQ5 and KQ6 and SQ4 CD Windows - windows cursors
 	{
 		GAMEOPTION_WINDOWS_CURSORS,
-		{
-			_s("Use Windows cursors"),
-			_s("Use the Windows cursors (smaller and monochrome) instead of the DOS ones"),
-			"windows_cursors",
-			false,
-			0,
-			0
-		}
-	},
+		{_s("Use Windows cursors"),
+		 _s("Use the Windows cursors (smaller and monochrome) instead of the DOS ones"),
+		 "windows_cursors",
+		 false,
+		 0,
+		 0}},
 
 	// SQ4 CD - silver cursors
 	{
 		GAMEOPTION_SQ4_SILVER_CURSORS,
-		{
-			_s("Use silver cursors"),
-			_s("Use the alternate set of silver cursors instead of the normal golden ones"),
-			"silver_cursors",
-			false,
-			0,
-			0
-		}
-	},
+		{_s("Use silver cursors"),
+		 _s("Use the alternate set of silver cursors instead of the normal golden ones"),
+		 "silver_cursors",
+		 false,
+		 0,
+		 0}},
 
 	// Phantasmagoria 2 - content censoring option
 	{
 		GAMEOPTION_ENABLE_CENSORING,
-		{
-			_s("Enable content censoring"),
-			_s("Enable the game's built-in optional content censoring"),
-			"enable_censoring",
-			false,
-			0,
-			0
-		}
-	},
+		{_s("Enable content censoring"),
+		 _s("Enable the game's built-in optional content censoring"),
+		 "enable_censoring",
+		 false,
+		 0,
+		 0}},
 
 	// KQ7 - Upscale videos to double their size (The in-game "Full screen" video setting)
 	{
 		GAMEOPTION_UPSCALE_VIDEOS,
-		{
-			_s("Upscale videos"),
-			_s("Upscale videos to double their size"),
-			"enable_video_upscale",
-			true,
-			0,
-			0
-		}
-	},
+		{_s("Upscale videos"),
+		 _s("Upscale videos to double their size"),
+		 "enable_video_upscale",
+		 true,
+		 0,
+		 0}},
 
 	// SCI16 games: use RGB renderer instead of indexed
 	{
 		GAMEOPTION_RGB_RENDERING,
-		{
-			_s("Use RGB rendering"),
-			_s("Use RGB rendering to improve screen transitions"),
-			"rgb_rendering",
-			false,
-			0,
-			0
-		}
-	},
+		{_s("Use RGB rendering"),
+		 _s("Use RGB rendering to improve screen transitions"),
+		 "rgb_rendering",
+		 false,
+		 0,
+		 0}},
 
 	// SCI16 games: use custom per-resource palettes to improve visuals
 	{
 		GAMEOPTION_PALETTE_MODS,
-		{
-			_s("Use per-resource modified palettes"),
-			_s("Use custom per-resource palettes to improve visuals"),
-			"palette_mods",
-			false,
-			0,
-			0
-		}
-	},
+		{_s("Use per-resource modified palettes"),
+		 _s("Use custom per-resource palettes to improve visuals"),
+		 "palette_mods",
+		 false,
+		 0,
+		 0}},
 
 	// SQ1: Enable graphics that were disabled for legal reasons
 	{
 		GAMEOPTION_SQ1_BEARDED_MUSICIANS,
-		{
-			_s("Enable bearded musicians"),
-			_s("Enable graphics that were disabled for legal reasons"),
-			"enable_bearded_musicians",
-			false,
-			0,
-			0
-		}
-	},
+		{_s("Enable bearded musicians"),
+		 _s("Enable graphics that were disabled for legal reasons"),
+		 "enable_bearded_musicians",
+		 false,
+		 0,
+		 0}},
 
 #ifdef USE_TTS
-	{
-		GAMEOPTION_TTS,
-		{
-			_s("Enable Text to Speech"),
-			_s("Use TTS to read the descriptions (if TTS is available)"),
-			"tts_enabled",
-			false,
-			0,
-			0
-		}
- 	},
+	{GAMEOPTION_TTS,
+	 {_s("Enable Text to Speech"),
+	  _s("Use TTS to read the descriptions (if TTS is available)"),
+	  "tts_enabled",
+	  false,
+	  0,
+	  0}},
 #endif
 
-	{
-		GAMEOPTION_ENABLE_GMM_SAVE,
-		{
-			_s("Enable saving via the GMM"),
-			_s("Allows saving via the GMM. WARNING: saves created via the GMM may be corrupted and unusable. Use at your own risk!"),
-			"gmm_save_enabled",
-			false,
-			0,
-			0
-		}
- 	},
+	{GAMEOPTION_ENABLE_GMM_SAVE,
+	 {_s("Enable saving via the GMM"),
+	  _s("Allows saving via the GMM. WARNING: saves created via the GMM may be corrupted and unusable. Use at your own risk!"),
+	  "gmm_save_enabled",
+	  false,
+	  0,
+	  0}},
 
-	{
-		GAMEOPTION_GK1_ENABLE_AUDIO_POPFIX,
-		{
-			_s("Repair speech audio"),
-			_s("Detect and attempt to repair overflows in DPCM8 audio, which cause noticeable pops and crackles."),
-			"audio_popfix_enabled",
-			true,
-			0,
-			0
-		}
-	},
+	{GAMEOPTION_GK1_ENABLE_AUDIO_POPFIX,
+	 {_s("Repair speech audio"),
+	  _s("Detect and attempt to repair overflows in DPCM8 audio, which cause noticeable pops and crackles."),
+	  "audio_popfix_enabled",
+	  true,
+	  0,
+	  0}},
 
-	AD_EXTRA_GUI_OPTIONS_TERMINATOR
-};
+	AD_EXTRA_GUI_OPTIONS_TERMINATOR};
 
 const PopUpOptionsMap popUpOptionsList[] = {
 	{

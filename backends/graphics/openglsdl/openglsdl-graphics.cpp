@@ -623,21 +623,21 @@ bool OpenGLSdlGraphicsManager::loadVideoMode(uint requestedWidth, uint requested
 }
 
 void OpenGLSdlGraphicsManager::refreshScreen() {
- auto &diagnostics = GraphicsDiagnostics::state();
+	auto &diagnostics = GraphicsDiagnostics::state();
 #if SDL_VERSION_ATLEAST(2, 0, 0) && !SDL_VERSION_ATLEAST(3, 0, 0)
- if (diagnostics.active && (diagnostics.queryMetadata || diagnostics.renderer.empty())) {
-  const char *renderer = (const char *)glGetString(GL_RENDERER);
-  const char *vendor = (const char *)glGetString(GL_VENDOR);
-  const char *version = (const char *)glGetString(GL_VERSION);
-  diagnostics.renderer = renderer ? renderer : "";
-  diagnostics.vendor = vendor ? vendor : "";
-  diagnostics.version = version ? version : "";
-  diagnostics.vsync = SDL_GL_GetSwapInterval();
-  SDL_GL_GetDrawableSize(_window->getSDLWindow(), &diagnostics.width, &diagnostics.height);
-  const char *driver = SDL_GetCurrentVideoDriver();
-  diagnostics.videoDriver = driver ? driver : "";
-  GraphicsDiagnostics::mark(GraphicsDiagnostics::kMetadata);
- }
+	if (diagnostics.active && (diagnostics.queryMetadata || diagnostics.renderer.empty())) {
+		const char *renderer = (const char *)glGetString(GL_RENDERER);
+		const char *vendor = (const char *)glGetString(GL_VENDOR);
+		const char *version = (const char *)glGetString(GL_VERSION);
+		diagnostics.renderer = renderer ? renderer : "";
+		diagnostics.vendor = vendor ? vendor : "";
+		diagnostics.version = version ? version : "";
+		diagnostics.vsync = SDL_GL_GetSwapInterval();
+		SDL_GL_GetDrawableSize(_window->getSDLWindow(), &diagnostics.width, &diagnostics.height);
+		const char *driver = SDL_GetCurrentVideoDriver();
+		diagnostics.videoDriver = driver ? driver : "";
+		GraphicsDiagnostics::mark(GraphicsDiagnostics::kMetadata);
+	}
 #endif
 	// Swap OpenGL buffers
 #ifdef EMSCRIPTEN

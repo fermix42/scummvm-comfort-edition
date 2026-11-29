@@ -262,7 +262,7 @@ Common::Error MacVentureEngine::run() {
 	}
 #ifdef MACVENTURE_TRACE_BUILD
 	traceRuntime("engine.desktop", "expanded=%d width=%d height=%d",
-		shouldUseExpandedDesktop() ? 1 : 0, _desktopWidth, _desktopHeight);
+				 shouldUseExpandedDesktop() ? 1 : 0, _desktopWidth, _desktopHeight);
 #endif
 	initGraphics(_desktopWidth, _desktopHeight);
 
@@ -301,10 +301,10 @@ Common::Error MacVentureEngine::run() {
 	_decodingIndirectArticles = new StringTable(this, _resourceManager, kIndirectArticlesStringTableID);
 #ifdef MACVENTURE_TRACE_BUILD
 	traceRuntime("engine.string_tables.loaded", "subdir=%s title=%s object=%s filter=%s text=%s graphic=%s sound=%s",
-		getFilePath(kSubdirPathID).toString().c_str(), getFilePath(kTitlePathID).toString().c_str(),
-		getFilePath(kObjectPathID).toString().c_str(), getFilePath(kFilterPathID).toString().c_str(),
-		getFilePath(kTextPathID).toString().c_str(), getFilePath(kGraphicPathID).toString().c_str(),
-		getFilePath(kSoundPathID).toString().c_str());
+				 getFilePath(kSubdirPathID).toString().c_str(), getFilePath(kTitlePathID).toString().c_str(),
+				 getFilePath(kObjectPathID).toString().c_str(), getFilePath(kFilterPathID).toString().c_str(),
+				 getFilePath(kTextPathID).toString().c_str(), getFilePath(kGraphicPathID).toString().c_str(),
+				 getFilePath(kSoundPathID).toString().c_str());
 #endif
 
 	SearchMan.addSubDirectoryMatching(_gamePath, _filenames->getString(3));
@@ -591,7 +591,7 @@ void MacVentureEngine::checkDejaVuAchievementInventory() {
 		return;
 
 	if (isDejaVuObjectInInventory(kDejaVuTrenchCoatObject) &&
-			isDejaVuObjectInInventory(kDejaVuHolsterObject))
+		isDejaVuObjectInInventory(kDejaVuHolsterObject))
 		noteDejaVuAchievementEvent("outfit_recovered");
 
 	if (isDejaVuObjectInInventory(kDejaVuSyringeObject))
@@ -801,7 +801,7 @@ void MacVentureEngine::selectControl(ControlAction id) {
 		uint pageRows = MAX<uint>(1, visibleRows - 1);
 #ifdef MACVENTURE_TRACE_BUILD
 		traceRuntime("control.continue", "rowCount=%u visibleRows=%u pageRows=%u pageStart=%u rowsSincePause=%u",
-			rowCount, visibleRows, pageRows, _consolePageStartRow, _consoleRowsSincePause);
+					 rowCount, visibleRows, pageRows, _consolePageStartRow, _consoleRowsSincePause);
 #endif
 		if (_consolePageStartRow + visibleRows < rowCount) {
 			_consolePageStartRow = MIN<uint>(_consolePageStartRow + pageRows, rowCount > visibleRows ? rowCount - visibleRows : 0);
@@ -883,7 +883,7 @@ void MacVentureEngine::showLoseGameDialogIfReady() {
 void MacVentureEngine::clickToContinue() {
 #ifdef MACVENTURE_TRACE_BUILD
 	traceRuntime("console.pause", "rowCount=%u visibleRows=%u pageStart=%u rowsSincePause=%u",
-		_gui->getConsoleRowCount(), _gui->getConsoleVisibleRows(), _consolePageStartRow, _consoleRowsSincePause);
+				 _gui->getConsoleRowCount(), _gui->getConsoleVisibleRows(), _consolePageStartRow, _consoleRowsSincePause);
 #endif
 	_gui->scrollConsoleToRow(_consolePageStartRow);
 	_clickToContinue = true;
@@ -916,7 +916,7 @@ void MacVentureEngine::enqueueObject(ObjectQueueID type, ObjID objID, ObjID targ
 	_objQueue.push_back(obj);
 #ifdef MACVENTURE_TRACE_BUILD
 	traceRuntime("queue.object.enqueue", "type=%d obj=%u target=%u parent=%u pos=(%u,%u) exit=(%u,%u) hidden=%d offscreen=%d invisible=%d size=%u",
-		type, objID, target, obj.parent, obj.x, obj.y, obj.exitx, obj.exity, obj.hidden ? 1 : 0, obj.offscreen ? 1 : 0, obj.invisible ? 1 : 0, (uint)_objQueue.size());
+				 type, objID, target, obj.parent, obj.x, obj.y, obj.exitx, obj.exity, obj.hidden ? 1 : 0, obj.offscreen ? 1 : 0, obj.invisible ? 1 : 0, (uint)_objQueue.size());
 #endif
 }
 
@@ -1115,15 +1115,15 @@ const GlobalSettings& MacVentureEngine::getGlobalSettings() const {
 
 uint16 MacVentureEngine::clampGlobalValue(uint32 attrID, uint16 value) const {
 	if (strcmp(_gameDescription->gameId, "deja_vu") ||
-			attrID != kDejaVuPoliceTimerGlobal ||
-			value <= kDejaVuPoliceTimerMaxSafeValue ||
-			!AchMan.shouldApplyCECheat("deja_vu_freeze_police_timer")) {
+		attrID != kDejaVuPoliceTimerGlobal ||
+		value <= kDejaVuPoliceTimerMaxSafeValue ||
+		!AchMan.shouldApplyCECheat("deja_vu_freeze_police_timer")) {
 		return value;
 	}
 
 #ifdef MACVENTURE_TRACE_BUILD
 	const_cast<MacVentureEngine *>(this)->traceRuntime("cheat.freeze_police_timer", "global=%u requested=%u clamped=%u",
-		attrID, value, kDejaVuPoliceTimerMaxSafeValue);
+													   attrID, value, kDejaVuPoliceTimerMaxSafeValue);
 #endif
 
 	return kDejaVuPoliceTimerMaxSafeValue;
@@ -1131,18 +1131,18 @@ uint16 MacVentureEngine::clampGlobalValue(uint32 attrID, uint16 value) const {
 
 int16 MacVentureEngine::adjustGlobalValue(uint32 scriptID, ControlAction action, uint32 globalID, int16 oldValue, int16 value) const {
 	if (strcmp(_gameDescription->gameId, "deja_vu") ||
-			scriptID != kDejaVuMuggerScript ||
-			action != kHit ||
-			globalID != kDejaVuMuggerCounterGlobal ||
-			oldValue != kDejaVuMuggerMaxSafeCounter ||
-			value != kDejaVuMuggerDeathCounter ||
-			!AchMan.shouldApplyCECheat("deja_vu_mugger_wont_kill")) {
+		scriptID != kDejaVuMuggerScript ||
+		action != kHit ||
+		globalID != kDejaVuMuggerCounterGlobal ||
+		oldValue != kDejaVuMuggerMaxSafeCounter ||
+		value != kDejaVuMuggerDeathCounter ||
+		!AchMan.shouldApplyCECheat("deja_vu_mugger_wont_kill")) {
 		return value;
 	}
 
 #ifdef MACVENTURE_TRACE_BUILD
 	const_cast<MacVentureEngine *>(this)->traceRuntime("cheat.mugger_wont_kill", "script=%u global=%u old=%d requested=%d clamped=%d",
-		scriptID, globalID, oldValue, value, kDejaVuMuggerMaxSafeCounter);
+													   scriptID, globalID, oldValue, value, kDejaVuMuggerMaxSafeCounter);
 #endif
 
 	return kDejaVuMuggerMaxSafeCounter;
@@ -1154,22 +1154,22 @@ int16 MacVentureEngine::adjustRandomValue(uint32 scriptID, int16 max, int16 valu
 	}
 
 	if (scriptID == kDejaVuSlotMachineScript &&
-			max == kDejaVuSlotMachineRollMax &&
-			AchMan.shouldApplyCECheat("deja_vu_rig_slot_machine")) {
+		max == kDejaVuSlotMachineRollMax &&
+		AchMan.shouldApplyCECheat("deja_vu_rig_slot_machine")) {
 #ifdef MACVENTURE_TRACE_BUILD
 		const_cast<MacVentureEngine *>(this)->traceRuntime("cheat.rig_slot_machine", "script=%u max=%d requested=%d forced=%d",
-			scriptID, max, value, kDejaVuSlotMachineWinningRoll);
+														   scriptID, max, value, kDejaVuSlotMachineWinningRoll);
 #endif
 		return kDejaVuSlotMachineWinningRoll;
 	}
 
 	if (scriptID == kDejaVuSewerAlligatorSpawnScript &&
-			max == kDejaVuSewerAlligatorRollMax &&
-			value == kDejaVuSewerAlligatorSpawnRoll &&
-			AchMan.shouldApplyCECheat("deja_vu_no_alligators")) {
+		max == kDejaVuSewerAlligatorRollMax &&
+		value == kDejaVuSewerAlligatorSpawnRoll &&
+		AchMan.shouldApplyCECheat("deja_vu_no_alligators")) {
 #ifdef MACVENTURE_TRACE_BUILD
 		const_cast<MacVentureEngine *>(this)->traceRuntime("cheat.no_alligators", "script=%u max=%d requested=%d forced=0",
-			scriptID, max, value);
+														   scriptID, max, value);
 #endif
 		return 0;
 	}
@@ -1179,14 +1179,14 @@ int16 MacVentureEngine::adjustRandomValue(uint32 scriptID, int16 max, int16 valu
 
 int16 MacVentureEngine::adjustQueuedScript(uint32 scriptID) const {
 	if (strcmp(_gameDescription->gameId, "deja_vu") ||
-			scriptID != kDejaVuSlotMachineFirstLossScript ||
-			!AchMan.shouldApplyCECheat("deja_vu_rig_slot_machine")) {
+		scriptID != kDejaVuSlotMachineFirstLossScript ||
+		!AchMan.shouldApplyCECheat("deja_vu_rig_slot_machine")) {
 		return scriptID;
 	}
 
 #ifdef MACVENTURE_TRACE_BUILD
 	const_cast<MacVentureEngine *>(this)->traceRuntime("cheat.rig_slot_machine.queue", "requestedScript=%u forcedScript=%u",
-		scriptID, kDejaVuSlotMachineScript);
+													   scriptID, kDejaVuSlotMachineScript);
 #endif
 
 	return kDejaVuSlotMachineScript;
@@ -1194,17 +1194,17 @@ int16 MacVentureEngine::adjustQueuedScript(uint32 scriptID) const {
 
 int16 MacVentureEngine::adjustScriptResult(uint32 scriptID, ControlAction action, ObjID source, ObjID destination, int16 result) const {
 	if (strcmp(_gameDescription->gameId, "deja_vu") ||
-			scriptID != kDejaVuMoveValidationScript ||
-			action != kMoveObject ||
-			destination != kDejaVuTrenchCoatObject ||
-			result != kDejaVuMoveCapacityFailure ||
-			!AchMan.shouldApplyCECheat("deja_vu_unlimited_inventory")) {
+		scriptID != kDejaVuMoveValidationScript ||
+		action != kMoveObject ||
+		destination != kDejaVuTrenchCoatObject ||
+		result != kDejaVuMoveCapacityFailure ||
+		!AchMan.shouldApplyCECheat("deja_vu_unlimited_inventory")) {
 		return result;
 	}
 
 #ifdef MACVENTURE_TRACE_BUILD
 	const_cast<MacVentureEngine *>(this)->traceRuntime("cheat.unlimited_inventory", "script=%u src=%u dest=%u result=%d forced=0",
-		scriptID, source, destination, result);
+													   scriptID, source, destination, result);
 #endif
 
 	return 0;
@@ -1212,15 +1212,15 @@ int16 MacVentureEngine::adjustScriptResult(uint32 scriptID, ControlAction action
 
 uint MacVentureEngine::skipScriptCallStackPopCount(uint32 currentScriptID, int16 targetScriptID) const {
 	if (strcmp(_gameDescription->gameId, "deja_vu") ||
-			currentScriptID != kDejaVuGunScript ||
-			targetScriptID != kDejaVuGunConsumeAmmoScript ||
-			!AchMan.shouldApplyCECheat("deja_vu_unlimited_ammo")) {
+		currentScriptID != kDejaVuGunScript ||
+		targetScriptID != kDejaVuGunConsumeAmmoScript ||
+		!AchMan.shouldApplyCECheat("deja_vu_unlimited_ammo")) {
 		return 0;
 	}
 
 #ifdef MACVENTURE_TRACE_BUILD
 	const_cast<MacVentureEngine *>(this)->traceRuntime("cheat.unlimited_ammo", "script=%u skippedCall=%d popArgs=%u",
-		currentScriptID, targetScriptID, kDejaVuGunConsumeAmmoStackArgs);
+													   currentScriptID, targetScriptID, kDejaVuGunConsumeAmmoStackArgs);
 #endif
 
 	return kDejaVuGunConsumeAmmoStackArgs;
@@ -1332,7 +1332,7 @@ void MacVentureEngine::runObjQueue() {
 		_objQueue.remove_at(index);
 #ifdef MACVENTURE_TRACE_BUILD
 		traceRuntime("queue.object.run.item", "type=%d obj=%u target=%u parent=%u pos=(%u,%u) remaining=%u",
-			obj.id, obj.object, obj.target, obj.parent, obj.x, obj.y, (uint)_objQueue.size());
+					 obj.id, obj.object, obj.target, obj.parent, obj.x, obj.y, (uint)_objQueue.size());
 #endif
 		switch (obj.id) {
 		case 0x2:
@@ -1401,16 +1401,15 @@ void MacVentureEngine::printTexts() {
 			gameChanged();
 			break;
 		}
-		case kTextPlain:
-			{
-				Common::String renderedText = _world->getText(text.asset, text.source, text.destination);
-				checkDejaVuAchievementText(text.asset, text.source, text.destination);
+		case kTextPlain: {
+			Common::String renderedText = _world->getText(text.asset, text.source, text.destination);
+			checkDejaVuAchievementText(text.asset, text.source, text.destination);
 #ifdef MACVENTURE_TRACE_BUILD
-				traceRuntime("queue.text.run.item", "type=plain text=%u source=%u target=%u rendered=\"%s\"",
-					text.asset, text.source, text.destination, escapeTraceString(renderedText).c_str());
+			traceRuntime("queue.text.run.item", "type=plain text=%u source=%u target=%u rendered=\"%s\"",
+						 text.asset, text.source, text.destination, escapeTraceString(renderedText).c_str());
 #endif
-				_currentConsoleText += renderedText;
-			}
+			_currentConsoleText += renderedText;
+		}
 			gameChanged();
 			break;
 		default:
@@ -1422,8 +1421,8 @@ void MacVentureEngine::printTexts() {
 		clickToContinue();
 #ifdef MACVENTURE_TRACE_BUILD
 	traceRuntime("queue.text.run.end", "size=%u rowsSincePause=%u pageStart=%u rowCount=%u visibleRows=%u",
-		(uint)_textQueue.size(), _consoleRowsSincePause, _consolePageStartRow,
-		_gui->getConsoleRowCount(), _gui->getConsoleVisibleRows());
+				 (uint)_textQueue.size(), _consoleRowsSincePause, _consolePageStartRow,
+				 _gui->getConsoleRowCount(), _gui->getConsoleVisibleRows());
 #endif
 }
 
@@ -1757,7 +1756,7 @@ void MacVentureEngine::markConsoleTextRestored() {
 
 #ifdef MACVENTURE_TRACE_BUILD
 	traceRuntime("console.restore", "rowCount=%u visibleRows=%u pageStart=%u rowsSincePause=%u",
-		rowCount, _gui->getConsoleVisibleRows(), _consolePageStartRow, _consoleRowsSincePause);
+				 rowCount, _gui->getConsoleVisibleRows(), _consolePageStartRow, _consoleRowsSincePause);
 #endif
 }
 

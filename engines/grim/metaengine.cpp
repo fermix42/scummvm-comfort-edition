@@ -86,7 +86,6 @@ private:
 	// session sidecar must not change which file a displayed row identifies.
 	mutable Common::String _ceWindowsSaveTarget;
 	mutable Common::StringArray _ceWindowsSaveFiles;
-
 };
 
 Common::Error GrimMetaEngine::createInstance(OSystem *syst, Engine **engine, const Grim::GrimGameDescription *desc) const {
@@ -118,19 +117,19 @@ bool GrimMetaEngine::hasFeature(MetaEngineFeature f) const {
 
 bool GrimMetaEngine::hasFeatureForTarget(MetaEngineFeature f, const char *target) const {
 	if (f == kSavesUseCompactLoadList && target && ConfMan.get("gameid", target) == "monkey4" &&
-	    Common::parsePlatform(ConfMan.get("platform", target)) == Common::kPlatformWindows)
+		Common::parsePlatform(ConfMan.get("platform", target)) == Common::kPlatformWindows)
 		return true;
 	if (target && ConfMan.get("gameid", target) == "monkey4" &&
-	    (Common::parsePlatform(ConfMan.get("platform", target)) == Common::kPlatformPS2 ||
-	     Common::parsePlatform(ConfMan.get("platform", target)) == Common::kPlatformWindows) &&
-	    (f == kSavesSupportMetaInfo || f == kSavesSupportThumbnail))
+		(Common::parsePlatform(ConfMan.get("platform", target)) == Common::kPlatformPS2 ||
+		 Common::parsePlatform(ConfMan.get("platform", target)) == Common::kPlatformWindows) &&
+		(f == kSavesSupportMetaInfo || f == kSavesSupportThumbnail))
 		return true;
 	return hasFeature(f);
 }
 
 SaveStateDescriptor GrimMetaEngine::querySaveMetaInfos(const char *target, int slot) const {
 	if (hasFeatureForTarget(kSavesSupportThumbnail, target) &&
-	    Common::parsePlatform(ConfMan.get("platform", target)) == Common::kPlatformWindows)
+		Common::parsePlatform(ConfMan.get("platform", target)) == Common::kPlatformWindows)
 		return CESaveMetadata::saveMetadata(this, getSavegameFile(slot, target), slot, MKTAG('S', 'U', 'B', 'S'));
 	if (hasFeatureForTarget(kSavesSupportThumbnail, target))
 		return CEPS2Saves::saveMetadata(this, CEPS2Saves::chooserFile(target, slot), slot);
@@ -156,7 +155,7 @@ Common::KeymapArray GrimMetaEngine::initKeymaps(const char *target) const {
 
 Common::String GrimMetaEngine::getSavegameFile(int slot, const char *target) const {
 	if (target && ConfMan.get("gameid", target) == "monkey4" &&
-	    Common::parsePlatform(ConfMan.get("platform", target)) == Common::kPlatformWindows) {
+		Common::parsePlatform(ConfMan.get("platform", target)) == Common::kPlatformWindows) {
 		if (slot == kSavegameFilePattern)
 			return "efmi*.gsv";
 		if (_ceWindowsSaveTarget != target) {
@@ -166,7 +165,7 @@ Common::String GrimMetaEngine::getSavegameFile(int slot, const char *target) con
 		return slot >= 0 && (uint)slot < _ceWindowsSaveFiles.size() ? _ceWindowsSaveFiles[slot] : Common::String();
 	}
 	if (target && ConfMan.get("gameid", target) == "monkey4" &&
-	    Common::parsePlatform(ConfMan.get("platform", target)) == Common::kPlatformPS2) {
+		Common::parsePlatform(ConfMan.get("platform", target)) == Common::kPlatformPS2) {
 		return slot == kSavegameFilePattern ? "efmi*.ps2" : CEPS2Saves::chooserFile(target, slot);
 	}
 	return MetaEngine::getSavegameFile(slot, target);
@@ -174,7 +173,7 @@ Common::String GrimMetaEngine::getSavegameFile(int slot, const char *target) con
 
 bool GrimMetaEngine::removeSaveState(const char *target, int slot) const {
 	if (!target || ConfMan.get("gameid", target) != "monkey4" ||
-	    Common::parsePlatform(ConfMan.get("platform", target)) != Common::kPlatformWindows)
+		Common::parsePlatform(ConfMan.get("platform", target)) != Common::kPlatformWindows)
 		return AdvancedMetaEngine::removeSaveState(target, slot);
 	const Common::String filename = getSavegameFile(slot, target);
 	Common::SaveFileManager *manager = g_system->getSavefileManager();

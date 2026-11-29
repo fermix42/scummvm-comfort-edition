@@ -180,7 +180,8 @@ static Common::String makeDefaultPlaythroughName(const Common::String &target) {
 		bool exists = false;
 		for (const auto &record : records)
 			exists = exists || record.title == title;
-		if (!exists) return title;
+		if (!exists)
+			return title;
 	}
 }
 
@@ -307,16 +308,18 @@ bool LauncherFilterMatcher(void *boss, int idx, const Common::U32String &item, c
 
 LauncherDialog::LauncherDialog(const Common::String &dialogName)
 	: Dialog(dialogName), _title(dialogName), _browser(nullptr),
-	_loadDialog(nullptr), _searchClearButton(nullptr), _searchDesc(nullptr),
-	_grpChooserDesc(nullptr), _grpChooserPopup(nullptr), _groupBy(kGroupByNone),
-	_sessionPopup(nullptr), _newSessionButton(nullptr)
+	  _loadDialog(nullptr), _searchClearButton(nullptr), _searchDesc(nullptr),
+	  _grpChooserDesc(nullptr), _grpChooserPopup(nullptr), _groupBy(kGroupByNone),
+	  _sessionPopup(nullptr), _newSessionButton(nullptr)
 #ifndef DISABLE_FANCY_THEMES
-	, _logo(nullptr), _searchPic(nullptr), _groupPic(nullptr)
+	  ,
+	  _logo(nullptr), _searchPic(nullptr), _groupPic(nullptr)
 #endif // !DISABLE_FANCY_THEMES
 #ifndef DISABLE_LAUNCHERDISPLAY_GRID
-	, _listButton(nullptr), _gridButton(nullptr)
+	  ,
+	  _listButton(nullptr), _gridButton(nullptr)
 #endif // !DISABLE_LAUNCHERDISPLAY_GRID
-	{
+{
 	_backgroundType = GUI::ThemeEngine::kDialogBackgroundMain;
 
 	GUI::GuiManager::instance()._launched = true;
@@ -496,23 +499,25 @@ void LauncherDialog::open() {
 
 	updateButtons();
 #ifdef ENABLE_NOX
-	if(ConfMan.hasKey("nox_launcher_validation",Common::ConfigManager::kApplicationDomain)&&
-	   ConfMan.getBool("nox_launcher_validation",Common::ConfigManager::kApplicationDomain)&&
-	   ConfMan.hasGameDomain("nox-gameplay-test")){
+	if (ConfMan.hasKey("nox_launcher_validation", Common::ConfigManager::kApplicationDomain) &&
+		ConfMan.getBool("nox_launcher_validation", Common::ConfigManager::kApplicationDomain) &&
+		ConfMan.hasGameDomain("nox-gameplay-test")) {
 		delete noxLauncherValidationSource;
-		noxLauncherValidationSource=nullptr;
-		Widget *start=findWidget("Launcher.StartButton");
-		if(start)noxLauncherValidationSource=new NoxLauncherValidationSource(*start,*g_system->getEventManager());
+		noxLauncherValidationSource = nullptr;
+		Widget *start = findWidget("Launcher.StartButton");
+		if (start)
+			noxLauncherValidationSource = new NoxLauncherValidationSource(*start, *g_system->getEventManager());
 	}
 #endif
 }
 
 void LauncherDialog::close() {
 #ifdef ENABLE_NOX
-	if(noxLauncherValidationSource){
-		if(noxLauncherValidationSource->clicks==2&&ConfMan.getActiveDomainName()=="nox-gameplay-test")
-			ConfMan.setBool("nox_launcher_action_verified",true,Common::ConfigManager::kTransientDomain);
-		delete noxLauncherValidationSource;noxLauncherValidationSource=nullptr;
+	if (noxLauncherValidationSource) {
+		if (noxLauncherValidationSource->clicks == 2 && ConfMan.getActiveDomainName() == "nox-gameplay-test")
+			ConfMan.setBool("nox_launcher_action_verified", true, Common::ConfigManager::kTransientDomain);
+		delete noxLauncherValidationSource;
+		noxLauncherValidationSource = nullptr;
 	}
 #endif
 	// Save last selection
@@ -970,7 +975,8 @@ void LauncherDialog::updateSessionSelector(int item) {
 	const auto selected = Common::CEAchievements().getLauncherPlaythroughForTarget(target);
 	int selectedIndex = 0;
 	for (const auto &record : records) {
-		if (record.archived) continue;
+		if (record.archived)
+			continue;
 		const uint index = _sessionIds.size();
 		_sessionIds.push_back(record.clientPlaythroughId);
 		Common::String label = record.title.empty() ? record.clientPlaythroughId : record.title;
@@ -1001,7 +1007,8 @@ bool LauncherDialog::prepareSession(int item, bool createNew) {
 	Common::String title = makeDefaultPlaythroughName(target);
 	if (createNew) {
 		CEPlaythroughNameDialog dialog(title);
-		if (dialog.runModal() != kOKCmd) return false;
+		if (dialog.runModal() != kOKCmd)
+			return false;
 		title = dialog.getName();
 	}
 	Common::String game, variant;
@@ -1069,34 +1076,36 @@ void LauncherDialog::handleCommand(CommandSender *sender, uint32 cmd, uint32 dat
 		about.runModal();
 		}
 		break;
-	case kSessionSelectedCmd:
-		if (item >= 0 && !isAddOn && data < _sessionIds.size()) {
-			ConfMan.set("ce_launcher_session", _sessionIds[data], _domains[item]);
-			ConfMan.flushToDisk();
-		}
-		break;
-	case kNewSessionCmd:
-		if (item < 0 || isAddOn) return;
-		if (prepareSession(item, true))
-			updateSessionSelector(item);
-		break;
-	case kStartCmd:
-		if (item < 0 || isAddOn) return;
-		if (!prepareSession(item, false)) return;
-		ConfMan.removeKey("save_slot", Common::ConfigManager::kTransientDomain);
-		ConfMan.setActiveDomain(_domains[item]);
-		close();
-		break;
-	case kQuitCmd:
-		ConfMan.setActiveDomain("");
-		setResult(-1);
-		close();
-		break;
-	case kHelpCmd: {
-		HelpDialog dlg;
-		dlg.runModal();
-		}
-		break;
+		case kSessionSelectedCmd:
+			if (item >= 0 && !isAddOn && data < _sessionIds.size()) {
+				ConfMan.set("ce_launcher_session", _sessionIds[data], _domains[item]);
+				ConfMan.flushToDisk();
+			}
+			break;
+		case kNewSessionCmd:
+			if (item < 0 || isAddOn)
+				return;
+			if (prepareSession(item, true))
+				updateSessionSelector(item);
+			break;
+		case kStartCmd:
+			if (item < 0 || isAddOn)
+				return;
+			if (!prepareSession(item, false))
+				return;
+			ConfMan.removeKey("save_slot", Common::ConfigManager::kTransientDomain);
+			ConfMan.setActiveDomain(_domains[item]);
+			close();
+			break;
+		case kQuitCmd:
+			ConfMan.setActiveDomain("");
+			setResult(-1);
+			close();
+			break;
+		case kHelpCmd: {
+			HelpDialog dlg;
+			dlg.runModal();
+		} break;
 #ifndef DISABLE_LAUNCHERDISPLAY_GRID
 	case kGridSwitchCmd:
 		setResult(kSwitchLauncherDialog);
@@ -2050,20 +2059,22 @@ int LauncherGrid::getItemPos(int item) {
 
 void LauncherGrid::updateButtons() {
     LauncherDialog::updateButtons();
-    int item = _grid ? _grid->getSelected() : -1;
-    int count = 0;
-    for (bool selected : getSelectedItems())
-        if (selected) ++count;
-    if (item >= 0) {
-        const auto *domain = ConfMan.getDomain(_domains[item]);
-        if (domain && domain->contains("parent")) item = -1;
-    }
-    updateSessionSelector(count == 1 ? item : -1);
-    // Enable remove button if at least one entry is selected
-    if (_grid) {
-        const Common::Array<bool> &selectedItems = getSelectedItems();
-        _removeButton->setEnabled(hasAnySelection(selectedItems));
-    }
+	int item = _grid ? _grid->getSelected() : -1;
+	int count = 0;
+	for (bool selected : getSelectedItems())
+		if (selected)
+			++count;
+	if (item >= 0) {
+		const auto *domain = ConfMan.getDomain(_domains[item]);
+		if (domain && domain->contains("parent"))
+			item = -1;
+	}
+	updateSessionSelector(count == 1 ? item : -1);
+	// Enable remove button if at least one entry is selected
+	if (_grid) {
+		const Common::Array<bool> &selectedItems = getSelectedItems();
+		_removeButton->setEnabled(hasAnySelection(selectedItems));
+	}
 }
 
 void LauncherGrid::selectTarget(const Common::String &target) {

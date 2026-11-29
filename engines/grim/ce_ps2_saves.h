@@ -57,7 +57,7 @@ inline Common::String sessionFile(const Common::String &target, const Common::St
 inline int playerSlot(const Common::String &filename) {
 	for (int slot = 0; slot < 4; ++slot) {
 		if (filename == Common::String::format("efmi%03d.ps2", slot) ||
-		    (filename.hasPrefix("efmi-ce-") && filename.hasSuffix(Common::String::format("-slot%d.ps2", slot + 1))))
+			(filename.hasPrefix("efmi-ce-") && filename.hasSuffix(Common::String::format("-slot%d.ps2", slot + 1))))
 			return slot;
 	}
 	return -1;

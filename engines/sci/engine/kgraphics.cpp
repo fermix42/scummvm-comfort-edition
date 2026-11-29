@@ -1198,7 +1198,8 @@ reg_t kDrawCel(EngineState *s, int argc, reg_t *argv) {
 		GfxView *mouthView = g_sci->_gfxCache->getView(viewId);
 		if (loopNo >= 0 && loopNo < mouthView->getLoopCount()) {
 			const int replacement = g_sci->_tts->recordedDrawMouthCel(viewId, loopNo, mouthView->getCelCount(loopNo));
-			if (replacement >= 0) celNo = replacement;
+			if (replacement >= 0)
+				celNo = replacement;
 		}
 	}
 	// Bea's front-facing academy eyes store closed/open in the opposite

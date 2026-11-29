@@ -109,7 +109,7 @@ public:
 	uint32 getScriptSize() const { return _script.size(); }
 	bool isValidJumpOffset(uint32 offset) const {
 		return offset < _script.size() ||
-			(_sq5LegacyGuardOffset && offset >= _sq5LegacyGuardOffset && offset < _buf->size());
+			   (_sq5LegacyGuardOffset && offset >= _sq5LegacyGuardOffset && offset < _buf->size());
 	}
 	uint32 getHeapSize() const { return _heap.size(); }
 	uint32 getBufSize() const { return _buf->size(); }

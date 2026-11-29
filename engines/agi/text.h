@@ -181,8 +181,8 @@ public:
 	bool  _promptEnabled;
 	int16 _promptRow;
 	int16 _promptCursorPos;
-	byte  _prompt[82]; // Exact ST accepts79 characters; other editions keep their existing limits.
-	byte  _promptPrevious[82];
+	byte _prompt[82]; // Exact ST accepts79 characters; other editions keep their existing limits.
+	byte _promptPrevious[82];
 
 	bool inputGetEditStatus();
 	void inputEditOn();

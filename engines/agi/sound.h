@@ -25,7 +25,7 @@
 namespace Audio {
 class Mixer;
 class SoundHandle;
-}
+} // namespace Audio
 
 namespace Common {
 class JSONValue;

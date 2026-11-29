@@ -153,10 +153,7 @@ SaveLoadChooserType getRequestedSaveLoadDialog(const MetaEngine *metaEngine, con
 	// possible to use it.
 	g_gui.checkScreenChange();
 
-	if (g_gui.getGUIWidth() >= 640 && g_gui.getGUIHeight() >= 400
-		&& metaEngine->hasFeatureForTarget(MetaEngine::kSavesSupportMetaInfo, target)
-		&& metaEngine->hasFeatureForTarget(MetaEngine::kSavesSupportThumbnail, target)
-		&& userConfig.equalsIgnoreCase("grid")) {
+	if (g_gui.getGUIWidth() >= 640 && g_gui.getGUIHeight() >= 400 && metaEngine->hasFeatureForTarget(MetaEngine::kSavesSupportMetaInfo, target) && metaEngine->hasFeatureForTarget(MetaEngine::kSavesSupportThumbnail, target) && userConfig.equalsIgnoreCase("grid")) {
 		// In case we are 640x400 or higher, this dialog is not in save mode,
 		// the user requested the grid dialog and the engines supports it we
 		// try to set it up.
@@ -212,17 +209,19 @@ private:
 
 SaveLoadChooserDialog::SaveLoadChooserDialog(const Common::String &dialogName, const bool saveMode)
 	: Dialog(dialogName), _metaEngine(nullptr), _delSupport(false), _metaInfoSupport(false),
-	_thumbnailSupport(false), _saveDateSupport(false), _playTimeSupport(false), _saveMode(saveMode),
-	_dialogWasShown(false), _playthroughPopup(nullptr), _showArchivedPlaythroughsCheckbox(nullptr), _completePlaythroughButton(nullptr),
-	_abandonPlaythroughButton(nullptr), _archivePlaythroughButton(nullptr), _deletePlaythroughButton(nullptr),
-	_hasPreferredPlaythroughFilter(false), _playthroughFilterEnabled(false), _showArchivedPlaythroughs(false)
+	  _thumbnailSupport(false), _saveDateSupport(false), _playTimeSupport(false), _saveMode(saveMode),
+	  _dialogWasShown(false), _playthroughPopup(nullptr), _showArchivedPlaythroughsCheckbox(nullptr), _completePlaythroughButton(nullptr),
+	  _abandonPlaythroughButton(nullptr), _archivePlaythroughButton(nullptr), _deletePlaythroughButton(nullptr),
+	  _hasPreferredPlaythroughFilter(false), _playthroughFilterEnabled(false), _showArchivedPlaythroughs(false)
 #ifndef DISABLE_SAVELOADCHOOSER_GRID
-	, _listButton(nullptr), _gridButton(nullptr)
+	  ,
+	  _listButton(nullptr), _gridButton(nullptr)
 #endif // !DISABLE_SAVELOADCHOOSER_GRID
 #ifdef USE_CLOUD
-	, _pollFrame(0), _didUpdateAfterSync(true)
+	  ,
+	  _pollFrame(0), _didUpdateAfterSync(true)
 #endif
-	{
+{
 #ifndef DISABLE_SAVELOADCHOOSER_GRID
 	addChooserButtons();
 #endif // !DISABLE_SAVELOADCHOOSER_GRID
@@ -230,17 +229,19 @@ SaveLoadChooserDialog::SaveLoadChooserDialog(const Common::String &dialogName, c
 
 SaveLoadChooserDialog::SaveLoadChooserDialog(int x, int y, int w, int h, const bool saveMode)
 	: Dialog(x, y, w, h), _metaEngine(nullptr), _delSupport(false), _metaInfoSupport(false),
-	_thumbnailSupport(false), _saveDateSupport(false), _playTimeSupport(false), _saveMode(saveMode),
-	_dialogWasShown(false), _playthroughPopup(nullptr), _showArchivedPlaythroughsCheckbox(nullptr), _completePlaythroughButton(nullptr),
-	_abandonPlaythroughButton(nullptr), _archivePlaythroughButton(nullptr), _deletePlaythroughButton(nullptr),
-	_hasPreferredPlaythroughFilter(false), _playthroughFilterEnabled(false), _showArchivedPlaythroughs(false)
+	  _thumbnailSupport(false), _saveDateSupport(false), _playTimeSupport(false), _saveMode(saveMode),
+	  _dialogWasShown(false), _playthroughPopup(nullptr), _showArchivedPlaythroughsCheckbox(nullptr), _completePlaythroughButton(nullptr),
+	  _abandonPlaythroughButton(nullptr), _archivePlaythroughButton(nullptr), _deletePlaythroughButton(nullptr),
+	  _hasPreferredPlaythroughFilter(false), _playthroughFilterEnabled(false), _showArchivedPlaythroughs(false)
 #ifndef DISABLE_SAVELOADCHOOSER_GRID
-	, _listButton(nullptr), _gridButton(nullptr)
+	  ,
+	  _listButton(nullptr), _gridButton(nullptr)
 #endif // !DISABLE_SAVELOADCHOOSER_GRID
 #ifdef USE_CLOUD
-	, _pollFrame(0), _didUpdateAfterSync(true)
+	  ,
+	  _pollFrame(0), _didUpdateAfterSync(true)
 #endif
-	{
+{
 #ifndef DISABLE_SAVELOADCHOOSER_GRID
 	addChooserButtons();
 #endif // !DISABLE_SAVELOADCHOOSER_GRID
@@ -700,7 +701,7 @@ void SaveLoadChooserDialog::updatePlaythroughActions() {
 	}
 
 	const bool canManage = !_saveMode && _playthroughFilterEnabled && !_selectedPlaythroughClientId.empty() &&
-		status != "untracked" && !status.empty();
+						   status != "untracked" && !status.empty();
 	const bool canComplete = canManage && !archived && status == "active";
 	const bool canAbandon = canManage && !archived && status == "active";
 	const bool canArchive = canManage && (archived || status == "completed" || status == "abandoned");
@@ -1203,7 +1204,7 @@ void SaveLoadChooserSimple::close() {
 void SaveLoadChooserSimple::updateSaveList(bool external) {
 	SaveLoadChooserDialog::updateSaveList(external);
 	const bool compactLoadList = !_saveMode &&
-		_metaEngine->hasFeatureForTarget(MetaEngine::kSavesUseCompactLoadList, _target.c_str());
+								 _metaEngine->hasFeatureForTarget(MetaEngine::kSavesUseCompactLoadList, _target.c_str());
 	bool displaySlots = false;
 	if (compactLoadList) {
 		for (const auto &save : _saveList)
@@ -1268,23 +1269,28 @@ void SaveLoadChooserSimple::updateSaveList(bool external) {
 		_saveList.push_back(dummySave);
 	}
 
-	bool filteredSlots=false;
-	if(_saveMode){
-		for(int index=int(_saveList.size())-1;index>=0;--index){
-			if(!_metaEngine->isSaveSlotAllowed(_target.c_str(),_saveList[index].getSaveSlot())){
-                // Engines can expose labeled reserved slots without making them
-                // editable, while other restricted-slot policies retain filtering.
-                SaveStateDescriptor reserved=_metaEngine->querySaveMetaInfos(_target.c_str(),_saveList[index].getSaveSlot());
-                if(reserved.getWriteProtectedFlag()){
-                    reserved.setLocked(true);reserved.setDescription(reserved.getDescription()+Common::String(" [Reserved]"));
-                    _saveList[index]=reserved;saveNames[index]=GUI::ListWidget::getThemeColor(ThemeEngine::kFontColorAlternate)+reserved.getDescription().decode();continue;
-                }
-				_saveList.remove_at(index);saveNames.remove_at(index);filteredSlots=true;
+	bool filteredSlots = false;
+	if (_saveMode) {
+		for (int index = int(_saveList.size()) - 1; index >= 0; --index) {
+			if (!_metaEngine->isSaveSlotAllowed(_target.c_str(), _saveList[index].getSaveSlot())) {
+				// Engines can expose labeled reserved slots without making them
+				// editable, while other restricted-slot policies retain filtering.
+				SaveStateDescriptor reserved = _metaEngine->querySaveMetaInfos(_target.c_str(), _saveList[index].getSaveSlot());
+				if (reserved.getWriteProtectedFlag()) {
+					reserved.setLocked(true);
+					reserved.setDescription(reserved.getDescription() + Common::String(" [Reserved]"));
+					_saveList[index] = reserved;
+					saveNames[index] = GUI::ListWidget::getThemeColor(ThemeEngine::kFontColorAlternate) + reserved.getDescription().decode();
+					continue;
+				}
+				_saveList.remove_at(index);
+				saveNames.remove_at(index);
+				filteredSlots = true;
 			}
 		}
 	}
 	// The two-slot Classic policy uses native labels 1/2, not row indices 0/1.
-	const bool classicPair=filteredSlots&&_saveList.size()==2&&_saveList[0].getSaveSlot()==1&&_saveList[1].getSaveSlot()==2;
+	const bool classicPair = filteredSlots && _saveList.size() == 2 && _saveList[0].getSaveSlot() == 1 && _saveList[1].getSaveSlot() == 2;
 	_list->setNumberingMode(displaySlots ? kListNumberingOff : (classicPair ? kListNumberingOne : kListNumberingZero));
 	int selected = _list->getSelected();
 	_list->setList(saveNames);

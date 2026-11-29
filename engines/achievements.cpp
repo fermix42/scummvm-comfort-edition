@@ -252,7 +252,6 @@ bool AchievementsManager::setAchievement(const String &id, bool showOsd) {
 	return true;
 }
 
-
 bool AchievementsManager::isAchieved(const String &id) const {
 	if (!isReady()) {
 		return false;

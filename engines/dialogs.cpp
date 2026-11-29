@@ -315,10 +315,9 @@ namespace GUI {
 // These changes will achieve two things at once: Allow us to get rid of using
 //  "" as value for the domain, and in fact provide a somewhat better user
 // experience at the same time.
-ConfigDialog::ConfigDialog() :
-		GUI::OptionsDialog("", "GlobalConfig"),
-		_engineOptions(nullptr),
-		_cheatOptions(nullptr) {
+ConfigDialog::ConfigDialog() : GUI::OptionsDialog("", "GlobalConfig"),
+							   _engineOptions(nullptr),
+							   _cheatOptions(nullptr) {
 	assert(g_engine);
 
 	const Common::String &gameDomain = ConfMan.getActiveDomainName();
@@ -470,21 +469,20 @@ void ConfigDialog::apply() {
 	OptionsDialog::apply();
 }
 
-ExtraGuiOptionsWidget::ExtraGuiOptionsWidget(GuiObject *containerBoss, const Common::String &name, const Common::String &domain, const ExtraGuiOptions &options, bool cheatOptions) :
-		OptionsContainerWidget(containerBoss, name, "ExtraGuiOptionsDialog", domain),
-		_options(options),
-		_cheatOptions(cheatOptions),
-		_enabled(true),
-		_updatingCheatGate(false),
-		_cheatsEnabledCheckbox(nullptr),
-		_cheatChallengeWarning(nullptr) {
+ExtraGuiOptionsWidget::ExtraGuiOptionsWidget(GuiObject *containerBoss, const Common::String &name, const Common::String &domain, const ExtraGuiOptions &options, bool cheatOptions) : OptionsContainerWidget(containerBoss, name, "ExtraGuiOptionsDialog", domain),
+																																													  _options(options),
+																																													  _cheatOptions(cheatOptions),
+																																													  _enabled(true),
+																																													  _updatingCheatGate(false),
+																																													  _cheatsEnabledCheckbox(nullptr),
+																																													  _cheatChallengeWarning(nullptr) {
 
 	if (_cheatOptions) {
 		_cheatsEnabledCheckbox = new CheckboxWidget(widgetsBoss(), _dialogLayout + ".CheatsEnabled",
-			_("Enable cheats"), _("Allow this game's selected cheat options to take effect"), kToggleCheatsCmd);
+													_("Enable cheats"), _("Allow this game's selected cheat options to take effect"), kToggleCheatsCmd);
 		_cheatChallengeWarning = new StaticTextWidget(widgetsBoss(), _dialogLayout + ".ChallengeWarning",
-			_("Challenge Mode is on; enabling cheats disables Challenge Mode and l33t credit."),
-			Common::U32String(), ThemeEngine::kFontStyleNormal, Common::UNK_LANG, false);
+													  _("Challenge Mode is on; enabling cheats disables Challenge Mode and l33t credit."),
+													  Common::U32String(), ThemeEngine::kFontStyleNormal, Common::UNK_LANG, false);
 		_cheatChallengeWarning->setFontColor(ThemeEngine::kFontColorOverride);
 	}
 
@@ -608,9 +606,7 @@ void ExtraGuiOptionsWidget::updateCheatGateState() {
 
 	if (_cheatChallengeWarning) {
 		_cheatChallengeWarning->setVisible(challengeMode || !cheatsEnabled);
-		_cheatChallengeWarning->setLabel(challengeMode ?
-			_("Challenge Mode is on; enabling cheats disables Challenge Mode and l33t credit.") :
-			_("Cheats are off. Enable cheats to use selected cheat options."));
+		_cheatChallengeWarning->setLabel(challengeMode ? _("Challenge Mode is on; enabling cheats disables Challenge Mode and l33t credit.") : _("Cheats are off. Enable cheats to use selected cheat options."));
 	}
 
 	for (uint i = 0; i < _checkboxes.size(); i++)

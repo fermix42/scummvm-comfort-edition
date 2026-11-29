@@ -25,5 +25,5 @@ Common::JSONValue *error(const char *code);
 Common::JSONValue *ok();
 Common::String stringField(Common::JSONValue &value, const char *key);
 int intField(Common::JSONValue &value, const char *key, int fallback = -1);
-}
+} // namespace CETestCLI
 #endif

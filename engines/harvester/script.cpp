@@ -791,7 +791,8 @@ bool Script::loadConfig(ResourceManager &resources) {
 	Common::File overlay;
 	if (preferences != original && overlay.open(preferences)) {
 		configData.resize(overlay.size());
-		if (overlay.read(configData.data(), configData.size()) != configData.size()) return false;
+		if (overlay.read(configData.data(), configData.size()) != configData.size())
+			return false;
 	} else if (!resources.loadFile(kStartupConfigPath, configData)) {
 		warning("Harvester: unable to load startup config '%s', using defaults", kStartupConfigPath);
 		return false;

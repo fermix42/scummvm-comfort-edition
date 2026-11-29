@@ -90,7 +90,8 @@ void GfxPaint16::debugSetEGAdrawingVisualize(bool state) {
 }
 
 void GfxPaint16::drawPicture(GuiResourceId pictureId, bool mirroredFlag, bool addToFlag, GuiResourceId paletteId) {
-	if (!addToFlag) _currentPicture = pictureId;
+	if (!addToFlag)
+		_currentPicture = pictureId;
 	// Set up custom per-picture palette mod
 	doCustomPicPalette(_screen, pictureId);
 
@@ -563,7 +564,8 @@ reg_t GfxPaint16::kernelDisplay(const char *text, uint16 languageSplitter, int a
 		}
 	}
 
-	if (bRedraw) g_sci->_tts->recordedText(text);
+	if (bRedraw)
+		g_sci->_tts->recordedText(text);
 	// now drawing the text
 	_text16->Size(rect, text, languageSplitter, -1, width);
 	rect.moveTo(_ports->getPort()->curLeft, _ports->getPort()->curTop);

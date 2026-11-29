@@ -68,24 +68,22 @@ class OptionsContainerWidget;
  * Currently, this can only be used for options with checkboxes.
  */
 struct ExtraGuiOption {
-	ExtraGuiOption() :
-			label(nullptr),
-			tooltip(nullptr),
-			configOption(nullptr),
-			defaultState(false),
-			groupId(0),
-			groupLeaderId(0),
-			flags(0) {
+	ExtraGuiOption() : label(nullptr),
+					   tooltip(nullptr),
+					   configOption(nullptr),
+					   defaultState(false),
+					   groupId(0),
+					   groupLeaderId(0),
+					   flags(0) {
 	}
 
-	ExtraGuiOption(const char *optionLabel, const char *optionTooltip, const char *optionConfigOption, bool optionDefaultState, byte optionGroupId, byte optionGroupLeaderId, uint32 optionFlags = 0) :
-			label(optionLabel),
-			tooltip(optionTooltip),
-			configOption(optionConfigOption),
-			defaultState(optionDefaultState),
-			groupId(optionGroupId),
-			groupLeaderId(optionGroupLeaderId),
-			flags(optionFlags) {
+	ExtraGuiOption(const char *optionLabel, const char *optionTooltip, const char *optionConfigOption, bool optionDefaultState, byte optionGroupId, byte optionGroupLeaderId, uint32 optionFlags = 0) : label(optionLabel),
+																																																		tooltip(optionTooltip),
+																																																		configOption(optionConfigOption),
+																																																		defaultState(optionDefaultState),
+																																																		groupId(optionGroupId),
+																																																		groupLeaderId(optionGroupLeaderId),
+																																																		flags(optionFlags) {
 	}
 
 	const char *label;         /*!< Option label, e.g. "Fullscreen mode". */
@@ -394,7 +392,6 @@ public:
 	 */
 	virtual bool detachSavePlaythrough(const char *target, int slot, const Common::String &clientPlaythroughId) const;
 
-
 	/**
 	 * Return meta information from the specified save state.
 	 *
@@ -525,21 +522,21 @@ public:
 		kSavesSupportPlayTime,
 
 		/**
-		* This feature is available if the engine's saves can be detected
-		* with:
-		* @code
-		* <target>.###
-		* @endcode
-		* where ### corresponds to slot number.
-		*
-		* If that is not true, or if the engine uses some unusual way
-		* of detecting saves and slot numbers, this should be
-		* unavailable. In that case Save/Load dialog for the engine's
-		* games is locked during cloud saves sync.
-		*
-		* NOTE: This flag is used by cloud code, but also in
-		* MetaEngine::getSavegameFile(), for common save names.
-		*/
+		 * This feature is available if the engine's saves can be detected
+		 * with:
+		 * @code
+		 * <target>.###
+		 * @endcode
+		 * where ### corresponds to slot number.
+		 *
+		 * If that is not true, or if the engine uses some unusual way
+		 * of detecting saves and slot numbers, this should be
+		 * unavailable. In that case Save/Load dialog for the engine's
+		 * games is locked during cloud saves sync.
+		 *
+		 * NOTE: This flag is used by cloud code, but also in
+		 * MetaEngine::getSavegameFile(), for common save names.
+		 */
 		kSimpleSavesNames,
 
 		/**

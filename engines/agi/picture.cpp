@@ -81,8 +81,7 @@ void PictureMgr::putVirtPixel(int16 x, int16 y) {
 	if (_scrOn)
 		drawMask |= GFX_SCREEN_MASK_VISUAL;
 
-	const byte color = _vm->_renderMode == Common::kRenderCGA ?
-		_gfx->getCGAPictureColor(_scrColor, y) : _scrColor;
+	const byte color = _vm->_renderMode == Common::kRenderCGA ? _gfx->getCGAPictureColor(_scrColor, y) : _scrColor;
 	_gfx->putPixel(x, y, drawMask, color, _priColor);
 }
 

@@ -69,29 +69,41 @@ private:
 static Common::SeekableReadStream *decodeKQ2STX(Common::SeekableReadStream &input) {
 	byte header[16];
 	if (input.read(header, 16) != 16 || memcmp(header, "RSY\0", 4) ||
-			READ_LE_UINT16(header + 4) != 3 || header[10] != 80)
+		READ_LE_UINT16(header + 4) != 3 || header[10] != 80)
 		return nullptr;
 	byte *raw = (byte *)calloc(PC_DISK_SIZE, 1);
-	if (!raw) return nullptr;
+	if (!raw)
+		return nullptr;
 	bool seen[80] = {};
 	for (uint n = 0; n < 80; ++n) {
 		const int64 start = input.pos();
-		if (input.read(header, 16) != 16) { free(raw); return nullptr; }
+		if (input.read(header, 16) != 16) {
+			free(raw);
+			return nullptr;
+		}
 		const uint32 size = READ_LE_UINT32(header);
 		const uint32 fuzzy = READ_LE_UINT32(header + 4);
 		const uint16 sectors = READ_LE_UINT16(header + 8), flags = READ_LE_UINT16(header + 10);
 		const byte track = header[14];
 		if (size < 16 || size > input.size() - start || fuzzy || track >= 80 || seen[track]) {
-			free(raw); return nullptr;
+			free(raw);
+			return nullptr;
 		}
 		seen[track] = true;
 		if (sectors == 9 && flags == 0 && size == 16 + 9 * 512) {
-			if (input.read(raw + track * 9 * 512, 9 * 512) != 9 * 512) { free(raw); return nullptr; }
+			if (input.read(raw + track * 9 * 512, 9 * 512) != 9 * 512) {
+				free(raw);
+				return nullptr;
+			}
 		} else if (!(track == 79 && sectors == 0 && flags == 1 && size == 16)) {
-			free(raw); return nullptr;
+			free(raw);
+			return nullptr;
 		}
 	}
-	if (input.pos() != input.size()) { free(raw); return nullptr; }
+	if (input.pos() != input.size()) {
+		free(raw);
+		return nullptr;
+	}
 	return new Common::MemoryReadStream(raw, PC_DISK_SIZE, DisposeAfterUse::YES);
 }
 

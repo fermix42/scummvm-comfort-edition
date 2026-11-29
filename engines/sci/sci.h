@@ -336,7 +336,7 @@ public:
 	int _sq5ChartFollowup = -1;
 	reg_t _sq5ChartFloActor, _sq5ChartFloArm, _sq5ChartFloFacing;
 	reg_t _sq5ChartRogerActor;
-	uint16 _sq5ChartRogerLoop=0, _sq5ChartRogerCel=0, _sq5ChartRogerX=0, _sq5ChartRogerY=0;
+	uint16 _sq5ChartRogerLoop = 0, _sq5ChartRogerCel = 0, _sq5ChartRogerX = 0, _sq5ChartRogerY = 0;
 	uint16 _sq5ChartFloLoop = 0, _sq5ChartFloCel = 0;
 	int _sq5ChartSpeakingRefusal = -1;
 	int _sq5ChartSpeakingSequence = 1;

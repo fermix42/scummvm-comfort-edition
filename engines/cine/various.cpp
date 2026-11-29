@@ -188,10 +188,10 @@ void runObjectScript(int16 entryIdx) {
 		obj1Name = g_cine->_objectTable[arg1].name;
 
 	traceCineRuntime("runObjectScript",
-		"entry=%d rel=%s params=%d,%d,%d command=%d argc=%d args=%d:%s,%d:%s",
-		entryIdx, currentRelName, g_cine->_relTable[entryIdx]->_param1,
-		g_cine->_relTable[entryIdx]->_param2, g_cine->_relTable[entryIdx]->_param3,
-		playerCommand, commandVar1, arg0, obj0Name.c_str(), arg1, obj1Name.c_str());
+					 "entry=%d rel=%s params=%d,%d,%d command=%d argc=%d args=%d:%s,%d:%s",
+					 entryIdx, currentRelName, g_cine->_relTable[entryIdx]->_param1,
+					 g_cine->_relTable[entryIdx]->_param2, g_cine->_relTable[entryIdx]->_param3,
+					 playerCommand, commandVar1, arg0, obj0Name.c_str(), arg1, obj1Name.c_str());
 #endif
 
 	ScriptPtr tmp(g_cine->_scriptInfo->create(*g_cine->_relTable[entryIdx], entryIdx));

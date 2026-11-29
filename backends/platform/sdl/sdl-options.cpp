@@ -47,12 +47,10 @@ private:
 };
 
 static const char *const layoutKeys[] = {
-	"window_layout_width", "window_layout_height", "window_layout_x", "window_layout_y"
-};
+	"window_layout_width", "window_layout_height", "window_layout_x", "window_layout_y"};
 static const char *const layoutNames[] = {"Width", "Height", "X", "Y"};
 
-SdlWindowOptionsWidget::SdlWindowOptionsWidget(GUI::GuiObject *boss, const Common::String &name, const Common::String &domain) :
-	OptionsContainerWidget(boss, name, "SdlWindowOptions", domain) {
+SdlWindowOptionsWidget::SdlWindowOptionsWidget(GUI::GuiObject *boss, const Common::String &name, const Common::String &domain) : OptionsContainerWidget(boss, name, "SdlWindowOptions", domain) {
 	new GUI::StaticTextWidget(widgetsBoss(), "SdlWindowOptions.ModeLabel", _("Windowed layout:"));
 	_mode = new GUI::PopUpWidget(widgetsBoss(), "SdlWindowOptions.Mode", _("Applies when fullscreen is off."), 'layo');
 	_mode->appendEntry(_("Normal"), WindowLayout::kNormal);
@@ -84,29 +82,22 @@ SdlWindowOptionsWidget::SdlWindowOptionsWidget(GUI::GuiObject *boss, const Commo
 		const Common::String widgetName = Common::String("SdlWindowOptions.") + layoutNames[i];
 		new GUI::StaticTextWidget(widgetsBoss(), widgetName + "Label", labels[i]);
 		_values[i] = new GUI::EditTextWidget(widgetsBoss(), widgetName, Common::U32String(),
-			i < 2 ? _("Outer window size in desktop coordinates, including borders. 0 fills the usable area.") :
-			_("Offset from the usable desktop's top-left corner. Kept within the selected monitor."));
+											 i < 2 ? _("Outer window size in desktop coordinates, including borders. 0 fills the usable area.") : _("Offset from the usable desktop's top-left corner. Kept within the selected monitor."));
 	}
 	new GUI::StaticTextWidget(widgetsBoss(), "SdlWindowOptions.Note", _("Places the window only; use Fit to window and aspect correction."));
 }
 
 void SdlWindowOptionsWidget::defineLayout(GUI::ThemeEval &layouts, const Common::String &name, const Common::String &overlay) const {
-	layouts.addDialog(name, overlay).addLayout(GUI::ThemeLayout::kLayoutVertical).addPadding(0, 0, 0, 0)
-		.addLayout(GUI::ThemeLayout::kLayoutHorizontal)
-			.addWidget("ModeLabel", "OptionsLabel").addWidget("Mode", "PopUp")
-		.closeLayout()
-		.addLayout(GUI::ThemeLayout::kLayoutHorizontal)
-			.addWidget("DisplayLabel", "OptionsLabel").addWidget("Display", "PopUp")
-		.closeLayout()
-		.addWidget("Borderless", "Checkbox");
+	layouts.addDialog(name, overlay).addLayout(GUI::ThemeLayout::kLayoutVertical).addPadding(0, 0, 0, 0).addLayout(GUI::ThemeLayout::kLayoutHorizontal).addWidget("ModeLabel", "OptionsLabel").addWidget("Mode", "PopUp").closeLayout().addLayout(GUI::ThemeLayout::kLayoutHorizontal).addWidget("DisplayLabel", "OptionsLabel").addWidget("Display", "PopUp").closeLayout().addWidget("Borderless", "Checkbox");
 	for (int i = 0; i < 4; ++i) {
 		layouts.addLayout(GUI::ThemeLayout::kLayoutHorizontal)
 			.addWidget(Common::String(layoutNames[i]) + "Label", "OptionsLabel")
 			.addWidget(layoutNames[i], "", -1, layouts.getVar("Globals.Line.Height"))
-		.closeLayout();
+			.closeLayout();
 	}
 	layouts.addWidget("Note", "", -1, layouts.getVar("Globals.Line.Height"))
-		.closeLayout().closeDialog();
+		.closeLayout()
+		.closeDialog();
 }
 
 void SdlWindowOptionsWidget::updateEnabled() {

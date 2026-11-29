@@ -96,8 +96,7 @@ bool DefaultEventManager::pollEvent(Common::Event &event) {
 	bool forwardEvent = true;
 	if (g_engine) {
 		g_engine->recordCEDiagnosticEvent(event);
-		if ((event.type == Common::EVENT_KEYDOWN || event.type == Common::EVENT_KEYUP)
-				&& event.kbd.keycode == Common::KEYCODE_F12) {
+		if ((event.type == Common::EVENT_KEYDOWN || event.type == Common::EVENT_KEYUP) && event.kbd.keycode == Common::KEYCODE_F12) {
 			if (event.type == Common::EVENT_KEYDOWN) {
 				if (!_diagnosticKeyDown && !event.kbdRepeat)
 					g_engine->captureCEDiagnostics();
@@ -237,7 +236,10 @@ bool DefaultEventManager::pollEvent(Common::Event &event) {
 	case Common::EVENT_QUIT:
 		// The pipe's explicit quit/EOF already confirms ending this disposable
 		// process. Preserve session status and use the normal shutdown path.
-		if (CETestCLI::active()) { _shouldQuit = true; break; }
+		if (CETestCLI::active()) {
+			_shouldQuit = true;
+			break;
+		}
 		if (g_engine && !g_engine->hasFeature(Engine::kSupportsQuitDialogOverride) && ConfMan.getBool("confirm_exit")) {
 			if (_confirmExitDialogActive) {
 				forwardEvent = false;
