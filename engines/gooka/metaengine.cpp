@@ -39,6 +39,22 @@ public:
 
 	Common::Error createInstance(OSystem *syst, Engine **engine, const ADGameDescription *desc) const override;
 	bool hasFeature(MetaEngineFeature f) const override;
+	bool isSaveSlotAllowed(const char *, int slot) const override {
+		return slot > getAutosaveSlot() && slot <= getMaximumSaveSlot();
+	}
+	SaveStateDescriptor querySaveMetaInfos(const char *target, int slot) const override {
+		SaveStateDescriptor desc = AdvancedMetaEngine::querySaveMetaInfos(target, slot);
+		if (slot == getAutosaveSlot()) {
+			const bool occupied = desc.isValid();
+			if (!occupied) {
+				desc = SaveStateDescriptor(this, slot, "Autosave");
+				desc.setAutosave(true);
+			}
+			desc.setWriteProtectedFlag(true);
+			desc.setDeletableFlag(occupied);
+		}
+		return desc;
+	}
 	const ADExtraGuiOptionsMap *getAdvancedExtraGuiOptions() const override {
 		static const ADExtraGuiOptionsMap options[] = {
 			{ GUIO_GAMEOPTIONS1, {

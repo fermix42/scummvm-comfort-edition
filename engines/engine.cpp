@@ -23,7 +23,6 @@
 #include "engines/ce_test_cli.h"
 
 Common::JSONValue *Engine::testCLIState() { return CETestCLI::unsupported(); }
-Common::JSONValue *Engine::testCLICommand(Common::JSONValue &) { return CETestCLI::unsupported(); }
 #include "engines/dialogs.h"
 #include "engines/util.h"
 #include "engines/metaengine.h"
@@ -60,6 +59,23 @@ Common::JSONValue *Engine::testCLICommand(Common::JSONValue &) { return CETestCL
 #include "gui/EventRecorder.h"
 #include "gui/message.h"
 #include "gui/saveload.h"
+
+Common::JSONValue *Engine::testCLICommand(Common::JSONValue &request) {
+	if (!CETestCLI::active())
+		return CETestCLI::unsupported();
+	const Common::String command = CETestCLI::stringField(request, "cmd");
+	if (command != "save" && command != "load")
+		return CETestCLI::unsupported();
+	const int slot = CETestCLI::intField(request, "slot");
+	// Engines such as Castle Master use separate cross-session load handles.
+	if (slot < 0 || (command == "save" && slot > getMetaEngine()->getMaximumSaveSlot()))
+		return CETestCLI::error("invalid_save_slot");
+	if (g_gui.isActive() || (command == "save" ? !canSaveGameStateCurrently() : !canLoadGameStateCurrently()))
+		return CETestCLI::error("save_load_not_allowed");
+	const Common::Error result = command == "save" ?
+		saveGameState(slot, CETestCLI::stringField(request, "description"), false) : loadGameState(slot);
+	return result.getCode() == Common::kNoError ? CETestCLI::ok() : CETestCLI::error("save_load_failed");
+}
 #include "gui/unknown-game-dialog.h"
 
 #include "audio/mixer.h"
@@ -1164,9 +1180,14 @@ void Engine::flipMute() {
 
 Common::Error Engine::loadGameState(int slot) {
 	// In case autosaves are on, do a save first before loading the new save
-	saveAutosaveIfEnabled();
+	// Never replace the very autosave the player selected, including engines
+	// that expose aliases or cross-session handles for the same save file.
+	const Common::String loadName = getSaveStateName(slot);
+	const int autosaveSlot = getAutosaveSlot();
+	if (autosaveSlot >= 0 && loadName != getSaveStateName(autosaveSlot))
+		saveAutosaveIfEnabled();
 
-	Common::InSaveFile *saveFile = _saveFileMan->openForLoading(getSaveStateName(slot));
+	Common::InSaveFile *saveFile = _saveFileMan->openForLoading(loadName);
 
 	if (!saveFile)
 		return Common::kReadingFailed;

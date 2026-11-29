@@ -335,6 +335,15 @@ Common::String FreescapeMetaEngine::getSavegameFile(int slot, const char *target
 
 SaveStateDescriptor FreescapeMetaEngine::querySaveMetaInfos(const char *target, int slot) const {
 	SaveStateDescriptor desc = AdvancedMetaEngine::querySaveMetaInfos(target, slot);
+	if (usesCastleSessions(target) && (slot == Freescape::kCastleAutosaveSlot || desc.isAutosave())) {
+		const bool occupied = desc.isValid();
+		if (!occupied) {
+			desc = SaveStateDescriptor(this, slot, "Autosave");
+			desc.setAutosave(true);
+		}
+		desc.setWriteProtectedFlag(true);
+		desc.setDeletableFlag(occupied);
+	}
 	if (usesCastleSessions(target) && slot >= 1000 && desc.isValid()) {
 		const Common::String file = getSavegameFile(slot, target);
 		if (file.size() >= 4 && file[file.size() - 4] == '.')

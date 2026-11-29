@@ -276,6 +276,9 @@ public:
 	bool hasFeature(MetaEngineFeature f) const override;
 	SaveStateList listSaves(const char *target) const override;
 	int getMaximumSaveSlot() const override;
+	bool isSaveSlotAllowed(const char *, int slot) const override {
+		return slot > getAutosaveSlot() && slot <= getMaximumSaveSlot();
+	}
 	bool removeSaveState(const char *target, int slot) const override;
 	Common::String getSavegameFile(int saveGameIdx, const char *target = nullptr) const override;
 	SaveStateDescriptor querySaveMetaInfos(const char *target, int slot) const override;
@@ -336,7 +339,6 @@ SaveStateList CineMetaEngine::listSaves(const char *target) const {
 	Common::String filename = target;
 	filename += ".dir";
 	Common::InSaveFile *in = saveFileMan->openForLoading(filename);
-	bool foundAutosave = false;
 
 	if (in) {
 		typedef char CommandeType[SAVEGAME_NAME_LEN];
@@ -375,9 +377,7 @@ SaveStateList CineMetaEngine::listSaves(const char *target) const {
 					}
 				}
 
-				if (slotNum == getAutosaveSlot()) {
-					foundAutosave = true;
-				}
+				saveStateDesc.setDeletableFlag(true);
 
 				saveList.push_back(saveStateDesc);
 			}
@@ -385,12 +385,6 @@ SaveStateList CineMetaEngine::listSaves(const char *target) const {
 	}
 
 	delete in;
-
-	// No saving on empty autosave slot
-	if (!foundAutosave) {
-		SaveStateDescriptor desc(this, getAutosaveSlot(), _("Empty autosave"));
-		saveList.push_back(desc);
-	}
 
 	// Sort saves based on slot number.
 	Common::sort(saveList.begin(), saveList.end(), SaveStateDescriptorSlotComparator());
@@ -423,6 +417,7 @@ SaveStateDescriptor CineMetaEngine::querySaveMetaInfos(const char *target, int s
 		if (readSavegameHeader(f.get(), &header, false)) {
 			parseSavegameHeader(&header, &desc);
 			desc.setThumbnail(header.thumbnail);
+			desc.setAutosave(header.isAutosave);
 		} else {
 			// Load savegame descriptions from index file
 			typedef char CommandeType[SAVEGAME_NAME_LEN];
@@ -446,12 +441,13 @@ SaveStateDescriptor CineMetaEngine::querySaveMetaInfos(const char *target, int s
 			desc.setDescription(_("Unnamed savegame"));
 		}
 
+		desc.setDeletableFlag(true);
 		return desc;
 	}
 
 	// No saving on empty autosave slot
 	if (slot == getAutosaveSlot()) {
-		SaveStateDescriptor desc(this, slot, _("Empty autosave"));
+		SaveStateDescriptor desc(this, slot, "Autosave");
 		desc.setAutosave(true);
 		return desc;
 	}
@@ -705,7 +701,7 @@ Common::Error CineEngine::loadGameState(int slot) {
 }
 
 Common::Error CineEngine::saveGameState(int slot, const Common::String &desc, bool isAutosave) {
-	if (slot < 0 || slot >= MAX_SAVEGAMES) {
+	if (slot < 0 || slot >= MAX_SAVEGAMES || (isAutosave ? slot != getAutosaveSlot() : slot == getAutosaveSlot())) {
 		return Common::kCreatingFileFailed;
 	}
 

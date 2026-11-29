@@ -387,6 +387,8 @@ int CineEngine::scummVMSaveLoadDialog(bool isSave) {
 	Common::String saveFileName(getSaveStateName(slot));
 
 	if (isSave) {
+		if (slot == getAutosaveSlot())
+			return false;
 		Common::String tmp = Common::String::format("%s.dir", _targetName.c_str());
 
 		Common::OutSaveFile *fHandle = _saveFileMan->openForSaving(tmp);

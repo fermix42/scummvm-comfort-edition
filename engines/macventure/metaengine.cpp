@@ -175,7 +175,20 @@ public:
 
 	bool isAdvancedExtraGuiOptionAllowedForTarget(const Common::String &target, const ADExtraGuiOptionsMap &entry) const override;
 	bool isSaveSlotAllowed(const char *target, int slot) const override {
-		return slot != getAutosaveSlot();
+		return slot > getAutosaveSlot() && slot <= getMaximumSaveSlot();
+	}
+	SaveStateDescriptor querySaveMetaInfos(const char *target, int slot) const override {
+		SaveStateDescriptor desc = AdvancedMetaEngine::querySaveMetaInfos(target, slot);
+		if (slot == getAutosaveSlot()) {
+			const bool occupied = desc.isValid();
+			if (!occupied) {
+				desc = SaveStateDescriptor(this, slot, "Autosave");
+				desc.setAutosave(true);
+			}
+			desc.setWriteProtectedFlag(true);
+			desc.setDeletableFlag(occupied);
+		}
+		return desc;
 	}
 
 protected:

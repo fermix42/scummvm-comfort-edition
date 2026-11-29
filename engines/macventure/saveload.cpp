@@ -40,7 +40,8 @@ namespace MacVenture {
 
 Common::Error MacVentureEngine::loadGameState(int slot) {
 	Common::Error res = Common::kReadingFailed;
-	saveAutosaveIfEnabled();
+	if (slot != getAutosaveSlot())
+		saveAutosaveIfEnabled();
 
 	Common::InSaveFile *saveFile = _saveFileMan->openForLoading(getSaveStateName(slot));
 
@@ -72,7 +73,7 @@ Common::Error MacVentureEngine::loadGameState(int slot) {
 
 Common::Error MacVentureEngine::saveGameState(int slot, const Common::String &desc, bool isAutosave) {
 	// Reserve slot 0 for automatic saves, including callers outside the chooser.
-	if (slot == getAutosaveSlot() && !isAutosave)
+	if (slot < 0 || slot > 999 || (isAutosave ? slot != getAutosaveSlot() : slot == getAutosaveSlot()))
 		return Common::kWritingFailed;
 
 	Common::String saveFileName = getSaveStateName(slot);

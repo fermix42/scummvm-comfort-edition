@@ -135,6 +135,7 @@ public:
 	///@{
 	/** Writes flags, variables, inventory, room, hero and walk target. */
 	Common::Error saveGameStream(Common::WriteStream *stream, bool isAutosave = false) override;
+	Common::Error saveGameState(int slot, const Common::String &description, bool isAutosave = false) override;
 	/** Rebuilds the game from a save: new-game reset, room entered again, hero re-placed (FUN_0041cb00). */
 	Common::Error loadGameStream(Common::SeekableReadStream *stream) override;
 	/** While playing, with no menu open and no blocking sequence running. */

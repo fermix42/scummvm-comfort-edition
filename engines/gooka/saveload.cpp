@@ -36,6 +36,7 @@
 #include "common/ptr.h"
 #include "common/serializer.h"
 #include "common/stream.h"
+#include "engines/metaengine.h"
 
 #include "gooka/game.h"
 #include "gooka/gooka.h"
@@ -43,6 +44,13 @@
 #include "gooka/sound.h"
 
 namespace Gooka {
+
+Common::Error GookaEngine::saveGameState(int slot, const Common::String &description, bool isAutosave) {
+	if (slot < 0 || slot > getMetaEngine()->getMaximumSaveSlot() ||
+	    (isAutosave ? slot != getAutosaveSlot() : slot == getAutosaveSlot()))
+		return Common::kWritingFailed;
+	return Engine::saveGameState(slot, description, isAutosave);
+}
 
 /** Savegame identification. */
 enum {
