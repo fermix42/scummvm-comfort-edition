@@ -403,7 +403,8 @@ void GfxControls16::kernelTexteditChange(reg_t controlObject, reg_t eventObject)
 		if (mac && _macSelectionAnchor != cursorPos) {
 			Common::Rect selection = rect;
 			selection.right = selection.left;
-			const uint16 first = MIN(cursorPos, _macSelectionAnchor), last = MAX(cursorPos, _macSelectionAnchor);
+			const uint16 first = MIN(cursorPos, _macSelectionAnchor);
+			const uint16 last = MAX(cursorPos, _macSelectionAnchor);
 			for (uint i = 0; i < text.size(); ++i) {
 				const int width = _text16->_font->getCharWidth((byte)text[i]);
 				if (i < first)

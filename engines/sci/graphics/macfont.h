@@ -22,6 +22,7 @@
 #ifndef SCI_GRAPHICS_MACFONT_H
 #define SCI_GRAPHICS_MACFONT_H
 
+#include "common/array.h"
 #include "common/hashmap.h"
 #include "sci/graphics/helpers.h"   // for GuiResourceId
 

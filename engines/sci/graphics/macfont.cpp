@@ -48,7 +48,8 @@ public:
 	}
 	int getCharWidth(uint32 chr) const override { return chr < _font.getCharCount() ? _font.getCharWidth(chr) : 0; }
 	void drawChar(Graphics::Surface *surface, uint32 chr, int x, int y, uint32 color) const override {
-		const int width = getCharWidth(chr), height = getFontHeight();
+		const int width = getCharWidth(chr);
+		const int height = getFontHeight();
 		if (!width || !height)
 			return;
 		Common::Array<byte> glyph(width * height, 0);

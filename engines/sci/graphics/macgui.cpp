@@ -1,6 +1,8 @@
 /* ScummVM - Graphic Adventure Engine
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
+#include "sci/graphics/macgui.h"
+
 #include "common/system.h"
 #include "engines/ce_test_cli.h"
 #include "graphics/paletteman.h"
@@ -9,7 +11,6 @@
 #include "sci/sci.h"
 #include "sci/event.h"
 #include "sci/graphics/helpers.h"
-#include "sci/graphics/macgui.h"
 #include "sci/graphics/menu.h"
 #include "sci/graphics/screen.h"
 #include "sci/graphics/drivers/gfxdriver.h"

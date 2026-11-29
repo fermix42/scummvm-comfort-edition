@@ -23,6 +23,7 @@
 #include "common/system.h"
 #include "common/macresman.h"
 #include "common/array.h"
+#include "common/ptr.h"
 #include "engines/util.h"
 #include "graphics/cursorman.h"
 #include "graphics/paletteman.h"
@@ -320,14 +321,12 @@ public:
 		Common::MacResManager executable;
 		if (!executable.open(g_sci->getResMan()->getMacExecutableName()))
 			error("Macintosh monochrome mode requires the game's executable resource fork");
-		Common::SeekableReadStream *data = executable.getResource(MKTAG('C', 'O', 'D', 'E'), 256);
+		Common::ScopedPtr<Common::SeekableReadStream> data(executable.getResource(MKTAG('C', 'O', 'D', 'E'), 256));
 		if (!data || data->size() < 256 || data->size() > 1024 * 1024) {
-			delete data;
 			error("Macintosh monochrome patterns are unavailable");
 		}
 		Common::Array<byte> bytes(data->size());
 		const uint32 count = data->read(bytes.data(), bytes.size());
-		delete data;
 		const int offset = count == bytes.size() ? findMacSci0Patterns(bytes.data(), bytes.size()) : -1;
 		if (offset < 0)
 			error("Macintosh monochrome pattern resource is unsupported");

@@ -4,8 +4,10 @@
 #ifndef SCI_GRAPHICS_MACGUI_H
 #define SCI_GRAPHICS_MACGUI_H
 
+#include "common/array.h"
 #include "common/events.h"
 #include "common/formats/json.h"
+#include "common/noncopyable.h"
 #include "graphics/managed_surface.h"
 
 namespace Graphics {
@@ -18,7 +20,7 @@ namespace Sci {
 class GfxMenu;
 
 // Application presentation only; the 480x300 SCI maps remain game-owned.
-class MacSci0Gui {
+class MacSci0Gui : private Common::NonCopyable {
 public:
 	static bool applies();
 	MacSci0Gui(const Graphics::PixelFormat &format, bool monochrome);
@@ -64,7 +66,10 @@ private:
 	uint16 _command;
 	uint16 _editMenu = 0;
 	uint16 _editPort = 0;
-	bool _editText = false, _editSelection = false, _editPaste = false, _editUndo = false;
+	bool _editText = false;
+	bool _editSelection = false;
+	bool _editPaste = false;
+	bool _editUndo = false;
 	Common::String _editCommand;
 	Common::String _editTextValue;
 	Common::Rect _editBounds;
