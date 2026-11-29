@@ -1,7 +1,5 @@
 name: Windows x64 layout test
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
