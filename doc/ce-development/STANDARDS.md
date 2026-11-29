@@ -46,6 +46,8 @@ four-space indentation); licensing, review and commit requirements still apply.
   header first, then project infrastructure and engine headers in coherent groups;
   avoid incidental/transitive includes. Follow adjacent maintained code where
   upstream has multiple established orders. Do not mechanically reorder headers.
+  CxxTest suite inputs follow upstream's unguarded test-generator convention;
+  this exception does not apply to production headers.
 - Use ScummVM `byte`, `uint16`, `int32`, etc. for fixed-width runtime values;
   use endian helpers and streams, never native structure layouts for disk data.
   Check bounds, overflow, signedness and endian assumptions.
@@ -100,3 +102,39 @@ Review the actual diff after every cleanup batch, run focused regressions and
 the mandatory clean-environment build for source changes. Keep serialization,
 configuration keys, resource identifiers, saves and settings compatible. Existing
 storage, research, publication and installation instructions continue to apply.
+
+## Reviewed dependency boundaries
+
+Snatcher's existing standalone C++11 semantic core retains STL containers,
+`stdint` types and explicit byte codecs. Its independent contracts exercise
+timing, transactional state publication, feed ownership and save compatibility
+without a ScummVM system instance. Use Common facilities in host integration;
+the resource adapter uses Common streams, arrays, scoped ownership and a
+noncopyable stream owner. Do not spread this exception to unrelated engines.
+
+Retain the core's shared/weak audio-feed graph and synchronization. Common's
+current shared-pointer counts are not atomic; replacing cross-thread owners
+requires concurrency design and tests. The patch cache's constant-time map swap
+also preserves its transactional publication and payload allocation budget.
+Do not substitute a copying container merely for naming consistency.
+
+MSVC production Snatcher translation units use `_HAS_EXCEPTIONS=0` before STL
+headers, matching the lack of exception recovery. This selects the STL's
+no-exception implementation; it does not suppress C4530. Standalone tests retain
+exceptions for assertions and allocation-failure contracts. Do not mix those
+object configurations. Generated engine and detector projects must pass
+`devtools/ce/test_snatcher_build_policy.py`.
+
+Upstream `test/audio/rate.h` and `test/system/null_osystem.{cpp,h}` inherit the
+repository GPL without individual notices. The checker recognizes these exact
+inherited paths and still rejects removal of any explicit notice. Preserve vendor
+licenses and Gooka's import manifest. Generated SCI data needs provenance review
+rather than invented attribution.
+
+The clean-environment script supports `-AnalyzeSnatcher` for MSVC analysis with
+actual Release settings. The workspace wrapper accepts `-VerificationWorktree`
+for a detached worktree beneath the existing validation directory.
+`-EngineeringVerification` builds Snatcher, Nox, SCI and AGI with the shared
+infrastructure; the normal build remains the default. Keep detailed analysis
+and research private. Record hosted CI as passed only after an authorized push
+and an observed successful run.
