@@ -1,14 +1,21 @@
-name: Windows x64 candidate build
+# Full Windows compilation: dispatch only for an official release or explicit
+# owner CI request. Use free GitHub infrastructure; never enable paid runners.
+name: CE official Windows Release candidate
 on:
   workflow_dispatch:
+    inputs:
+      source_commit:
+        description: Immutable 40-character commit to build and validate
+        required: true
+        type: string
 permissions:
   contents: read
 concurrency:
-  group: windows-release-${{ github.ref }}
+  group: windows-release-${{ inputs.source_commit }}
   cancel-in-progress: false
 jobs:
   windows-x64:
-    if: github.repository == 'fermix42/scummvm-comfort-edition'
+    if: github.repository == 'fermix42/scummvm-comfort-edition' && github.event.repository.private == false
     runs-on: windows-latest
     timeout-minutes: 90
     env:
@@ -19,22 +26,35 @@ jobs:
       VCPKG_OVERLAY_PORTS: ${{ github.workspace }}/.github/vcpkg-ports
       GIT_VCPKG_COMMIT: ef7dbf94b9198bc58f45951adcf1f041fcbc5ea0
     steps:
+      - name: Validate immutable source input
+        env:
+          EXPECTED_SOURCE: ${{ inputs.source_commit }}
+        run: |
+          if ($env:EXPECTED_SOURCE -cnotmatch '^[0-9a-f]{40}$') { throw 'Expected an immutable lowercase commit SHA' }
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ inputs.source_commit }}
+          persist-credentials: false
+      - name: Verify checked-out identity
+        env:
+          EXPECTED_SOURCE: ${{ inputs.source_commit }}
+        run: |
+          $actual = git rev-parse HEAD
+          if ($LASTEXITCODE -or $actual -cne $env:EXPECTED_SOURCE) { throw 'Checkout differs from requested source' }
+          "Source: $actual" >> $env:GITHUB_STEP_SUMMARY
       - name: Install vcpkg
         uses: lukka/run-vcpkg@v11
         id: vcpkg
         with:
           vcpkgGitCommitId: ${{ env.GIT_VCPKG_COMMIT }}
       - name: Restore dependency cache
+        id: dependency-cache
         uses: actions/cache/restore@v4
         with:
           path: ${{ github.workspace }}/vcpkg_cache
-          key: comfort-release-vcpkg-${{ env.GIT_VCPKG_COMMIT }}-x64-${{ hashFiles('vcpkg.json') }}
+          key: ce-release-vcpkg-${{ env.GIT_VCPKG_COMMIT }}-x64-${{ hashFiles('vcpkg.json', '.github/windows-layout-triplets/**', '.github/vcpkg-ports/**') }}
           restore-keys: |
-            comfort-release-vcpkg-${{ env.GIT_VCPKG_COMMIT }}-x64-
-            layout-release-vcpkg-${{ env.GIT_VCPKG_COMMIT }}-x64-
+            ce-release-vcpkg-${{ env.GIT_VCPKG_COMMIT }}-x64-
             vcpkg-${{ env.GIT_VCPKG_COMMIT }}-x64-windows-
       - name: Cache checksum-verified GIFLIB source
         env:
@@ -70,12 +90,12 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           vcpkg install --triplet x64-windows
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-      - name: Preserve compiled dependencies even after a failure
-        if: always()
+      - name: Cache installed dependencies once per dependency configuration
+        if: success() && steps.dependency-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: ${{ github.workspace }}/vcpkg_cache
-          key: comfort-release-vcpkg-${{ env.GIT_VCPKG_COMMIT }}-x64-${{ hashFiles('vcpkg.json') }}-${{ github.run_id }}
+          key: ce-release-vcpkg-${{ env.GIT_VCPKG_COMMIT }}-x64-${{ hashFiles('vcpkg.json', '.github/windows-layout-triplets/**', '.github/vcpkg-ports/**') }}
       - name: Generate Visual Studio solution
         run: |
           cmake -S devtools/create_project/cmake -B build-create-project
@@ -84,7 +104,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           New-Item -ItemType Directory build-scummvm
           Set-Location build-scummvm
-          ../build-create-project/Release/create_project.exe .. --msvc --vcpkg --use-windows-unicode --enable-gif --enable-engine=monkey4,nox,gooka
+          ../build-create-project/Release/create_project.exe .. --msvc --vcpkg --msvc-version 17 --use-windows-unicode --enable-gif --enable-engine=monkey4,nox,gooka,snatcher
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: microsoft/setup-msbuild@v2
       - name: Build Windows x64 Release
@@ -101,14 +121,45 @@ jobs:
           python devtools/ce/prepare_ce_release.py --build build-scummvm/Releasex64 --vcpkg vcpkg_installed/x64-windows --vs "$vs" --sha "$sourceSha" --output package
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           "source_sha=$sourceSha" >> $env:GITHUB_OUTPUT
+      - name: Verify required CE engines and generated production policy
+        run: |
+          python -B devtools/ce/test_snatcher_build_policy.py --project-dir build-scummvm
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $folder = Join-Path $env:GITHUB_WORKSPACE 'package/scummvm-comfort-edition-windows-x64'
+          $engines = & "$folder/scummvm.exe" "--config=$folder/scummvm.ini" --list-engines
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $text = $engines -join "`n"
+          foreach ($engine in @('scumm', 'agi', 'sci', 'grim', 'nox', 'gooka', 'snatcher')) {
+            if ($text -notmatch "(?m)^\s*$engine\s") { throw "Missing required CE engine: $engine" }
+          }
+          $props = Get-Content build-scummvm/ScummVM_Globalx64.props -Raw
+          foreach ($define in @('USE_GIF', 'ENABLE_MONKEY4', 'ENABLE_NOX', 'ENABLE_GOOKA', 'ENABLE_SNATCHER')) {
+            if ($props -notmatch "\b$define\b") { throw "Missing required build feature: $define" }
+          }
       - name: Verify permanent portable storage boundaries
         run: |
           python -B devtools/ce/test_strict_storage.py --exe package/scummvm-comfort-edition-windows-x64/scummvm.exe --artifacts portable-storage-checks
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Record exact packaged executable validation
+        env:
+          EXPECTED_SOURCE: ${{ inputs.source_commit }}
+        run: |
+          $folder = 'package/scummvm-comfort-edition-windows-x64'
+          $manifest = Get-Content "$folder/BUILD-MANIFEST.json" -Raw | ConvertFrom-Json
+          $actual = (Get-FileHash "$folder/scummvm.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($manifest.source_sha -cne $env:EXPECTED_SOURCE -or $manifest.exe_sha256 -cne $actual) { throw 'Package identity mismatch' }
+          $validation = @{
+            status = 'PASS'; source_commit = $env:EXPECTED_SOURCE
+            executable_sha256 = $actual
+            tests = @('Packaged version and engine-registration smoke', 'PE import closure', 'Packaged portable-storage boundaries')
+            limitations = @('No private game fixtures or full gameplay qualification on hosted CI')
+          }
+          $validation | ConvertTo-Json -Depth 5 | Set-Content package/CI-VALIDATION.json -Encoding utf8NoBOM
+          "Executable SHA256: $actual" >> $env:GITHUB_STEP_SUMMARY
       - name: Create release archive
         id: archive
         run: |
-          python devtools/ce/prepare_ce_release.py --seal --sha '${{ steps.package.outputs.source_sha }}' --output package
+          python devtools/ce/prepare_ce_release.py --seal --sha '${{ steps.package.outputs.source_sha }}' --output package --validation package/CI-VALIDATION.json
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $artifacts = Get-Content package/release-artifacts.json -Raw | ConvertFrom-Json
           $zip = Join-Path package $artifacts.zip
@@ -117,8 +168,12 @@ jobs:
       - name: Retain candidate for review (never publish a release)
         uses: actions/upload-artifact@v4
         with:
-          name: windows-candidate-${{ github.sha }}
+          name: windows-candidate-${{ inputs.source_commit }}
           path: |
             package/*.zip
             package/*.sha256
             package/DRAFT-RELEASE-NOTES.md
+            package/release-artifacts.json
+            package/CI-VALIDATION.json
+          if-no-files-found: error
+          retention-days: 3

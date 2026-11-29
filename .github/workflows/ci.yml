@@ -1,17 +1,16 @@
+# Full Windows compilation: dispatch only for an official release or explicit
+# owner CI request. Use free GitHub infrastructure; never enable paid runners.
 name: CI
 on:
-  push:
-    # This private feature branch has a focused Windows package workflow.
-    branches-ignore: [feature/usable-desktop-window-layout]
-  pull_request:
-#  schedule:
-#    - cron: '0 0-23/4 * * *'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   windows:
     name: Windows x64
+    if: github.event.repository.private == false
     runs-on: windows-latest
+    timeout-minutes: 90
     env:
       CONFIGURATION: Debug
       PLATFORM: x64
@@ -36,10 +35,11 @@ jobs:
         run: |
           ${{ steps.runvcpkg.outputs.RUNVCPKG_VCPKG_ROOT_OUT }}/vcpkg integrate install
       - name: Restore vcpkg cache
+        id: dependency-cache
         uses: actions/cache/restore@v4
         with:
           path: ${{ github.workspace }}/vcpkg_cache
-          key: vcpkg-${{ env.GIT_VCPKG_COMMIT }}-x64-windows-${{ hashFiles('vcpkg.json', 'vcpkg_installed/compiler-file-hash-cache.json', 'vcpkg_installed/status') }}
+          key: vcpkg-${{ env.GIT_VCPKG_COMMIT }}-x64-windows-${{ hashFiles('vcpkg.json', '.github/vcpkg-ports/**') }}
           restore-keys: vcpkg-${{ env.GIT_VCPKG_COMMIT }}-x64-windows-
       - name: Build create_project
         run: |
@@ -60,10 +60,11 @@ jobs:
         run: |
           vcpkg install
       - name: Save vcpkg cache
+        if: success() && steps.dependency-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: ${{ github.workspace }}/vcpkg_cache
-          key: vcpkg-${{ env.GIT_VCPKG_COMMIT }}-x64-windows-${{ hashFiles('vcpkg.json', 'vcpkg_installed/compiler-file-hash-cache.json', 'vcpkg_installed/status') }}
+          key: vcpkg-${{ env.GIT_VCPKG_COMMIT }}-x64-windows-${{ hashFiles('vcpkg.json', '.github/vcpkg-ports/**') }}
       - name: Build scummvm
         run: |
           cd build-scummvm

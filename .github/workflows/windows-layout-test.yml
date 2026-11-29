@@ -1,7 +1,7 @@
+# Full Windows compilation: dispatch only for an official release or explicit
+# owner CI request. Use free GitHub infrastructure; never enable paid runners.
 name: Windows x64 layout test
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   windows-x64:
-    if: github.repository == 'fermix42/scummvm-comfort-edition'
+    if: github.repository == 'fermix42/scummvm-comfort-edition' && github.event.repository.private == false
     runs-on: windows-latest
     timeout-minutes: 90
     env:
@@ -28,12 +28,13 @@ jobs:
         with:
           vcpkgGitCommitId: ${{ env.GIT_VCPKG_COMMIT }}
       - name: Restore dependency cache
+        id: dependency-cache
         uses: actions/cache/restore@v4
         with:
           path: ${{ github.workspace }}/vcpkg_cache
-          key: layout-release-vcpkg-${{ env.GIT_VCPKG_COMMIT }}-x64-${{ hashFiles('vcpkg.json') }}
+          key: ce-release-vcpkg-${{ env.GIT_VCPKG_COMMIT }}-x64-${{ hashFiles('vcpkg.json', '.github/windows-layout-triplets/**', '.github/vcpkg-ports/**') }}
           restore-keys: |
-            layout-release-vcpkg-${{ env.GIT_VCPKG_COMMIT }}-x64-
+            ce-release-vcpkg-${{ env.GIT_VCPKG_COMMIT }}-x64-
             vcpkg-${{ env.GIT_VCPKG_COMMIT }}-x64-windows-
       - name: Cache checksum-verified GIFLIB source
         # SourceForge is returning 522 for this pinned version. Keep vcpkg's
@@ -71,12 +72,12 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           vcpkg install --triplet x64-windows
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-      - name: Preserve compiled dependencies even after a failure
-        if: always()
+      - name: Cache installed dependencies once per dependency configuration
+        if: success() && steps.dependency-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: ${{ github.workspace }}/vcpkg_cache
-          key: layout-release-vcpkg-${{ env.GIT_VCPKG_COMMIT }}-x64-${{ hashFiles('vcpkg.json') }}-${{ github.run_id }}
+          key: ce-release-vcpkg-${{ env.GIT_VCPKG_COMMIT }}-x64-${{ hashFiles('vcpkg.json', '.github/windows-layout-triplets/**', '.github/vcpkg-ports/**') }}
       - name: Generate Visual Studio solution
         run: |
           cmake -S devtools/create_project/cmake -B build-create-project
@@ -108,4 +109,4 @@ jobs:
           name: scummvm-comfort-edition-windows-x64-${{ github.sha }}
           path: package/
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 3

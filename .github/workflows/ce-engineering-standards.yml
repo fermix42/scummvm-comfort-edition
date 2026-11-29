@@ -4,6 +4,7 @@ permissions:
   contents: read
 jobs:
   changed-code:
+    if: github.event.repository.private == false
     runs-on: ubuntu-24.04
     env:
       CLANG_FORMAT: clang-format
@@ -37,4 +38,10 @@ jobs:
           base="$PUSH_BASE"
           if [ "$EVENT_NAME" = pull_request ]; then base="$PR_BASE"; fi
           if [ -z "$base" ] || [[ "$base" =~ ^0+$ ]]; then base="HEAD^"; fi
+          if ! git cat-file -e "$base:devtools/ce/check_standards.py" 2>/dev/null; then
+            # Adopt the gate at its introduction; do not rewrite inherited history.
+            base=$(git log --reverse --format=%H --diff-filter=A HEAD -- devtools/ce/check_standards.py | head -n 1)
+            test -n "$base"
+            git merge-base --is-ancestor "$base" HEAD
+          fi
           python3 -B devtools/ce/check_standards.py --base "$base" --commits "$base..HEAD" --clang-format clang-format
