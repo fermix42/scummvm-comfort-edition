@@ -26,6 +26,7 @@
 
 #include "engines/advancedDetector.h"
 #include "engines/ce_test_cli.h"
+#include "engines/metaengine.h"
 #include "engines/util.h"
 
 #include "sci/sci.h"
@@ -34,6 +35,8 @@
 #include "sci/event.h"
 
 #include "sci/engine/features.h"
+#include "sci/engine/mac_save_policy.h"
+#include "sci/engine/savegame.h"
 #include "sci/engine/guest_additions.h"
 #include "sci/engine/message.h"
 #include "sci/engine/object.h"
@@ -87,6 +90,36 @@ namespace Sci {
 
 SciEngine *g_sci = nullptr;
 
+Common::JSONValue *SciEngine::testCLICommand(Common::JSONValue &request) {
+	if (!CETestCLI::active())
+		return CETestCLI::unsupported();
+	if (CETestCLI::stringField(request, "cmd") != "input" ||
+			CETestCLI::stringField(request, "kind") != "logical" ||
+			CETestCLI::stringField(request, "action") != "save_policy_probe")
+		return Engine::testCLICommand(request);
+	if (!hasMacSci0SavePolicy(getGameIdStr(), getPlatform()) || !_gamestate)
+		return CETestCLI::unsupported();
+	const int slot = CETestCLI::intField(request, "slot");
+	if (slot != -1 && slot != 0 && slot != 1 && slot != 99 && slot != 100)
+		return CETestCLI::error("invalid_probe_slot");
+	const Common::String operation = CETestCLI::stringField(request, "operation");
+	if (operation != "manual" && operation != "automatic" && operation != "script" && operation != "load")
+		return CETestCLI::error("invalid_probe_operation");
+	// Bypass only the CLI's generic slot prefilter to exercise the production
+	// entry points themselves. Successful writes still require a saveable game.
+	if ((operation == "manual" || operation == "script") && macSci0ManualSaveAllowed(getGameIdStr(), slot) &&
+			!canSaveGameStateCurrently())
+		return CETestCLI::error("save_load_not_allowed");
+	bool success;
+	if (operation == "script")
+		success = gamestate_save(_gamestate, slot, "CE save policy probe", "");
+	else if (operation == "load")
+		success = loadGameState(slot).getCode() == Common::kNoError;
+	else
+		success = saveGameState(slot, "CE save policy probe", operation == "automatic").getCode() == Common::kNoError;
+	return success ? CETestCLI::ok() : CETestCLI::error("save_policy_rejected");
+}
+
 Common::JSONValue *SciEngine::testCLIState() {
 	if (!CETestCLI::active() || !_gamestate || !_kernel || !_gfxScreen ||
 			!_gamestate->variables[VAR_GLOBAL] || _gamestate->variablesMax[VAR_GLOBAL] <= kGlobalVarNewRoomNo)
@@ -94,6 +127,20 @@ Common::JSONValue *SciEngine::testCLIState() {
 	using namespace Common;
 	JSONObject state;
 	state["ok"] = new JSONValue(true);
+	if (hasMacSci0SavePolicy(getGameIdStr(), getPlatform())) {
+		JSONObject policy;
+		policy["autosave_slot"] = new JSONValue((long long)getAutosaveSlot());
+		policy["can_save"] = new JSONValue(canSaveGameStateCurrently());
+		JSONArray slots;
+		for (int slot : {-1, 0, 1, 99, 100}) {
+			JSONObject entry;
+			entry["slot"] = new JSONValue((long long)slot);
+			entry["manual_allowed"] = new JSONValue(getMetaEngine()->isSaveSlotAllowed(ConfMan.getActiveDomainName().c_str(), slot));
+			slots.push_back(new JSONValue(entry));
+		}
+		policy["slots"] = new JSONValue(slots);
+		state["save_policy"] = new JSONValue(policy);
+	}
 	state["sci_version"] = new JSONValue((long long)getSciVersion());
 	state["sci_version_name"] = new JSONValue(getSciVersionDesc(getSciVersion()));
 	state["room"] = new JSONValue((long long)_gamestate->currentRoomNumber());

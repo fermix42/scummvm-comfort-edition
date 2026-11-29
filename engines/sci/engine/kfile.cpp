@@ -34,6 +34,7 @@
 #include "gui/saveload.h"
 
 #include "sci/sci.h"
+#include "sci/engine/mac_save_policy.h"
 #include "sci/engine/file.h"
 #include "sci/engine/state.h"
 #include "sci/engine/kernel.h"
@@ -1191,7 +1192,8 @@ reg_t kSaveGame(EngineState *s, int argc, reg_t *argv) {
 				} else {
 					uint savegameNr;
 					// savegameId is in lower range, scripts expect us to create a new slot
-					for (savegameId = SAVEGAMESLOT_FIRST; savegameId <= SAVEGAMESLOT_LAST; savegameId++) {
+					const int firstSlot = hasMacSci0SavePolicy(g_sci->getGameIdStr(), g_sci->getPlatform()) ? 0 : SAVEGAMESLOT_FIRST;
+					for (savegameId = firstSlot; savegameId <= SAVEGAMESLOT_LAST; savegameId++) {
 						for (savegameNr = 0; savegameNr < saves.size(); savegameNr++) {
 							if (savegameId == saves[savegameNr].id)
 								break;

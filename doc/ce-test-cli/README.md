@@ -66,6 +66,14 @@ normal mouse/keyboard integration tests. Content coordinates remain separate
 from application chrome. `test_sci_mac_application.py` exercises the rendered
 application interface through actual input, without assigning game state.
 
+Their `save_policy` observation reports the disabled autosave slot, current
+save availability and bounded manual-slot permissions. The opt-in logical input
+`save_policy_probe` accepts operation `manual`, `automatic`, `script` or `load`
+and slot -1/0/1/99/100. It calls the production entry point to test backend
+rejection independently of the generic CLI slot filter; successful snapshot
+writes require a saveable game state. It supplies no path or memory mutation.
+See [save policy](SAVE-SLOT-POLICY.md) and `test_sci_mac_save_policy.py`.
+
 Achievement HTTP transport is blocked while this mode is active, independently
 of configuration. No test protocol operation grants achievements. Local game
 events still use the normal CE pipeline. There is no live synchronization test.

@@ -229,9 +229,7 @@ void MacSci0Gui::setEditState(uint16 port, bool text, bool selection, bool paste
 	_editSelection = selection;
 	_editPaste = paste;
 	_editUndo = undo;
-	bool modal = false;
-	for (const auto &decoration : _decorations)
-		modal |= !decoration.button && decoration.port >= PORTS_FIRSTSCRIPTWINDOWID;
+	const bool modal = hasModalWindow();
 	for (int i = 0; i < _menu->numberOfMenus(); ++i)
 		_menu->getMenuItem(i)->enabled = !modal || (port && i == _editMenu - 1);
 	if (!_editMenu || _editMenu > _menu->numberOfMenus())
@@ -245,6 +243,13 @@ void MacSci0Gui::setEditState(uint16 port, bool text, bool selection, bool paste
 		else if (item->text.equalsIgnoreCase("Select All")) item->enabled = port && text;
 		else if (!item->text.empty()) item->enabled = port && selection;
 	}
+}
+
+bool MacSci0Gui::hasModalWindow() const {
+	for (const auto &decoration : _decorations)
+		if (!decoration.button && decoration.port >= PORTS_FIRSTSCRIPTWINDOWID)
+			return true;
+	return false;
 }
 
 Common::String MacSci0Gui::takeEditCommand() {

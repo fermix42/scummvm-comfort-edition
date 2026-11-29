@@ -35,6 +35,7 @@ public:
 	Common::Point contentOrigin() const;
 	Common::Point mouseToContent(Common::Point pos) const;
 	Common::JSONValue *testCLIState() const;
+	bool hasModalWindow() const;
 	void setDialog(uint16 id, const Common::Rect &rect, const Common::String &title, bool decorate, bool opaque);
 	void setButton(uint16 port, const Common::Rect &rect, bool selected);
 	void removeDialog(uint16 id);

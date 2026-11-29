@@ -45,7 +45,10 @@ or credit text are embedded in this implementation.
   screen is valid application behavior; it is not an automatic hang criterion.
 
 The established CE shared save chooser, manual-slot rules and portable storage
-remain authoritative. This does not introduce a Standard File/Finder emulator
+remain authoritative. The scoped [save policy](ce-test-cli/SAVE-SLOT-POLICY.md)
+disables framework autosave, declares SQ3 manual slots 0–99, rejects Hoyle
+gameplay snapshots and retains both collections' setup/preferences. Both
+original-dialog preference values use the shared CE chooser. This does not introduce a Standard File/Finder emulator
 or a second save backend. Decorative OS details and desk accessories are outside
 scope. No separate chrome-hiding option is added in this extension; essential
 application menus remain part of the default Macintosh presentation.
