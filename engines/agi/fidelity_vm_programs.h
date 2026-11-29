@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Fixed complete VM inputs; program7 uses the sparse signed-branch fixture.
+#ifndef AGI_FIDELITY_VM_PROGRAMS_H
+#define AGI_FIDELITY_VM_PROGRAMS_H
+
 static const byte vmProgram0[] = {4, 30, 20, 1, 30, 2, 30, 5, 30, 255, 7, 30, 1, 0};
 static const byte vmProgram1[] = {255, 1, 20, 0, 255, 3, 0, 3, 30, 111, 5, 30, 1, 0};
 static const byte vmProgram2[] = {255, 7, 20, 255, 5, 0, 2, 20, 254, 245, 255, 4, 30, 20, 0};
@@ -33,3 +36,5 @@ static const struct {
 	{vmProgram12, sizeof(vmProgram12)},
 	{vmProgram13, sizeof(vmProgram13)},
 };
+
+#endif // AGI_FIDELITY_VM_PROGRAMS_H
