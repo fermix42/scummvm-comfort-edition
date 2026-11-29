@@ -12,9 +12,9 @@ inline Common::String formatSessionCreationDate(const TimeDate &local) {
 	if (local.tm_mon < 0 || local.tm_mon > 11)
 		return _("Creation date unavailable").encode();
 	return Common::String::format(_("Created %s %d, %d - %d:%02d %s").encode().c_str(),
-		_(months[local.tm_mon]).encode().c_str(), local.tm_mday, local.tm_year + 1900,
-		local.tm_hour % 12 == 0 ? 12 : local.tm_hour % 12, local.tm_min,
-		local.tm_hour < 12 ? "AM" : "PM");
+								  _(months[local.tm_mon]).encode().c_str(), local.tm_mday, local.tm_year + 1900,
+								  local.tm_hour % 12 == 0 ? 12 : local.tm_hour % 12, local.tm_min,
+								  local.tm_hour < 12 ? "AM" : "PM");
 }
-}
+} // namespace GUI
 #endif

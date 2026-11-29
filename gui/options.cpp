@@ -78,44 +78,44 @@
 namespace GUI {
 
 enum {
-	kMidiGainChanged		= 'mgch',
-	kMusicVolumeChanged		= 'muvc',
-	kSfxVolumeChanged		= 'sfvc',
-	kMuteAllChanged			= 'mute',
-	kSubtitleToggle			= 'sttg',
-	kSubtitleSpeedChanged	= 'stsc',
-	kSpeechVolumeChanged	= 'vcvc',
-	kChooseSoundFontCmd		= 'chsf',
-	kClearSoundFontCmd      = 'clsf',
-	kChooseSaveDirCmd		= 'chos',
-	kSavePathClearCmd		= 'clsp',
-	kChooseThemeDirCmd		= 'chth',
-	kChooseIconDirCmd		= 'chic',
-	kChooseDLCDirCmd		= 'chdc',
-	kThemePathClearCmd		= 'clth',
-	kBrowserPathClearCmd	= 'clbr',
-	kIconPathClearCmd		= 'clic',
-	kDLCPathClearCmd		= 'cldc',
-	kChooseExtraDirCmd		= 'chex',
-	kExtraPathClearCmd		= 'clex',
-	kChoosePluginsDirCmd	= 'chpl',
-	kPluginsPathClearCmd	= 'clpl',
-	kChooseThemeCmd			= 'chtf',
-	kUpdateIconsCmd			= 'upic',
-	kUpdateShadersCmd		= 'upsh',
-	kChooseShaderCmd        = 'chsh',
-	kClearShaderCmd         = 'clsh',
-	kUpdatesCheckCmd		= 'updc',
-	kKbdMouseSpeedChanged	= 'kmsc',
-	kJoystickDeadzoneChanged= 'jodc',
+	kMidiGainChanged = 'mgch',
+	kMusicVolumeChanged = 'muvc',
+	kSfxVolumeChanged = 'sfvc',
+	kMuteAllChanged = 'mute',
+	kSubtitleToggle = 'sttg',
+	kSubtitleSpeedChanged = 'stsc',
+	kSpeechVolumeChanged = 'vcvc',
+	kChooseSoundFontCmd = 'chsf',
+	kClearSoundFontCmd = 'clsf',
+	kChooseSaveDirCmd = 'chos',
+	kSavePathClearCmd = 'clsp',
+	kChooseThemeDirCmd = 'chth',
+	kChooseIconDirCmd = 'chic',
+	kChooseDLCDirCmd = 'chdc',
+	kThemePathClearCmd = 'clth',
+	kBrowserPathClearCmd = 'clbr',
+	kIconPathClearCmd = 'clic',
+	kDLCPathClearCmd = 'cldc',
+	kChooseExtraDirCmd = 'chex',
+	kExtraPathClearCmd = 'clex',
+	kChoosePluginsDirCmd = 'chpl',
+	kPluginsPathClearCmd = 'clpl',
+	kChooseThemeCmd = 'chtf',
+	kUpdateIconsCmd = 'upic',
+	kUpdateShadersCmd = 'upsh',
+	kChooseShaderCmd = 'chsh',
+	kClearShaderCmd = 'clsh',
+	kUpdatesCheckCmd = 'updc',
+	kKbdMouseSpeedChanged = 'kmsc',
+	kJoystickDeadzoneChanged = 'jodc',
 	kGraphicsTabContainerReflowCmd = 'gtcr',
-	kScalerPopUpCmd			= 'scPU',
-	kFullscreenToggled		= 'oful',
-	kRandomSeedClearCmd     = 'rndc',
-	kViewLogCmd             = 'vwlg',
-	kCETestLinkCmd          = 'celt',
-	kCESyncNowCmd           = 'cesn',
-	kCEChallengeModeCmd     = 'cech',
+	kScalerPopUpCmd = 'scPU',
+	kFullscreenToggled = 'oful',
+	kRandomSeedClearCmd = 'rndc',
+	kViewLogCmd = 'vwlg',
+	kCETestLinkCmd = 'celt',
+	kCESyncNowCmd = 'cesn',
+	kCEChallengeModeCmd = 'cech',
 };
 
 enum {
@@ -2823,10 +2823,10 @@ void GlobalOptionsDialog::addCEAchievementControls(GuiObject *boss, const Common
 	_ceLinkTestButton = new ButtonWidget(boss, prefix + "LinkTokenTestButton", _("Test"), _("Test the saved CE Link token"), kCETestLinkCmd);
 	_ceSyncNowButton = new ButtonWidget(boss, prefix + "SyncNowButton", _("Sync now"), _("Retry queued achievement submissions"), kCESyncNowCmd);
 	_ceChallengeModeCheckbox = new CheckboxWidget(boss, prefix + "ChallengeMode", lowres ? _c("Challenge Mode", "lowres") : _("Challenge Mode"),
-		_("Disable disqualifying cheats and submit eligible achievements for Challenge credit"), kCEChallengeModeCmd);
+												  _("Disable disqualifying cheats and submit eligible achievements for Challenge credit"), kCEChallengeModeCmd);
 	_ceChallengeModeCheckbox->setState(AchMan.isCEChallengeModeEnabled());
 	_cePopupsCheckbox = new CheckboxWidget(boss, prefix + "Popups", lowres ? _c("Popups", "lowres") : _("Achievement popups"),
-		_("Show CE achievement popup cards"));
+										   _("Show CE achievement popup cards"));
 	_cePopupsCheckbox->setState(AchMan.areCEPopupsEnabled());
 	_cePopupLocationDesc = new StaticTextWidget(boss, prefix + "PopupLocationDesc", lowres ? _c("Location:", "lowres") : _("Popup location:"), _("Where CE achievement popup cards appear"));
 	_cePopupLocationPopUp = new PopUpWidget(boss, prefix + "PopupLocationPopup");
@@ -2837,10 +2837,10 @@ void GlobalOptionsDialog::addCEAchievementControls(GuiObject *boss, const Common
 	_cePopupLocationPopUp->appendEntry(_("Bottom center"), Common::kCEAchievementPopupBottomCenter);
 	_cePopupLocationPopUp->setSelectedTag(AchMan.getCEPopupLocation());
 	_ceRepeatPopupsCheckbox = new CheckboxWidget(boss, prefix + "RepeatPopups", lowres ? _c("Repeat popups", "lowres") : _("Repeat achievement popups"),
-		_("Show CE achievement popups even when the local queue already has the event"));
+												 _("Show CE achievement popups even when the local queue already has the event"));
 	_ceRepeatPopupsCheckbox->setState(AchMan.isCERepeatPopupsEnabled());
 	_cePopupSoundCheckbox = new CheckboxWidget(boss, prefix + "PopupSound", lowres ? _c("Voice alert", "lowres") : _("Achievement voice alert"),
-		_("Play the CE voice line when an achievement popup is shown"));
+											   _("Play the CE voice line when an achievement popup is shown"));
 	_cePopupSoundCheckbox->setState(AchMan.isCEPopupSoundEnabled());
 	_ceQueueStatus = new StaticTextWidget(boss, prefix + "QueueStatus", Common::U32String(), Common::U32String(), ThemeEngine::kFontStyleNormal);
 	updateCEAchievementStatus();
@@ -2850,7 +2850,7 @@ void GlobalOptionsDialog::updateCEAchievementStatus() {
 	if (!_ceQueueStatus)
 		return;
 	Common::String status = Common::String::format("%u queued. %s",
-		AchMan.getCEPendingEventCount(), AchMan.getCELastSyncStatus().c_str());
+												   AchMan.getCEPendingEventCount(), AchMan.getCELastSyncStatus().c_str());
 	_ceQueueStatus->setLabel(status);
 	_ceQueueStatus->markAsDirty();
 	if (_ceLinkTestButton)
