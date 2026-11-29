@@ -198,6 +198,6 @@ Stable-detection candidate SHA256
 `98f179968d460e334da8b3365f8820fe3ecdaf932fda1500edf8fc82e118f4fb`
 passes a native launch to playable beach/save-load availability using only the
 two required images and the compiled fallback font. Clean build zero warnings/
-errors. Test updated in place;only its executable and stale detection description
-changed. All saves/session data and other preferences verified unchanged;release
+errors. Test updated in place;only its executable and stale detection extra/description
+metadata changed. All saves/session data and other preferences verified unchanged;release
 unchanged. Previous qualification/regression receipts retain their own hashes.

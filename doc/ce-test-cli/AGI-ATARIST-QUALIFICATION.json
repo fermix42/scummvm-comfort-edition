@@ -7726,6 +7726,6 @@
     "limitations": "AGI-ATARIST-FINAL-QUALIFICATION.md;finite contracts,not full playthrough/every state/analog or cycle-perfect hardware",
     "owner_gameplay_acceptance": "Owner completed entire game,reported swimming as sole gameplay glitch,confirmed its correction,and requested removal of unstable tag",
     "stable_detection_executable_sha256": "98f179968d460e334da8b3365f8820fe3ecdaf932fda1500edf8fc82e118f4fb",
-    "stable_detection_validation": "Private stable-minimal-native and owner-stable-refresh PASS;two required disk files only,fallback font,stable label,existing Test updated;save/session bytes unchanged;only description metadata changed in profile;release unchanged"
+    "stable_detection_validation": "Private stable-minimal-native and owner-stable-refresh PASS;two required disk files only,fallback font,stable label,existing Test updated;save/session bytes unchanged;only detection extra/description metadata changed in profile;release unchanged"
   }
 }
