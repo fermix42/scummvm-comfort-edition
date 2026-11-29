@@ -27,6 +27,7 @@
 #include "sci/graphics/remap.h"
 #include "sci/graphics/coordadjuster.h"
 #include "sci/graphics/view.h"
+#include "sci/graphics/macsc0.h"
 
 #include "sci/graphics/scifx.h"
 
@@ -106,6 +107,7 @@ void GfxView::initData() {
 
 	_loop.resize(0);
 	_embeddedPal = false;
+	_macSci0Hires = false;
 	_EGAmapping.clear();
 	_isScaleable = true;
 
@@ -143,8 +145,14 @@ void GfxView::initData() {
 			isCompressed = false;
 		uint16 mirrorBits = _resource->getUint16LEAt(2);
 		uint16 palOffset = _resource->getUint16LEAt(6);
+		_macSci0Hires = isEGA && _screen->getUpscaledHires() == GFX_SCREEN_UPSCALED_480x300 && (_resource->getUint8At(1) & 2);
 
-		if (palOffset && palOffset != 0x100) {
+		const bool macMono = _screen->getUpscaledHires() == GFX_SCREEN_UPSCALED_480x300 && _screen->gfxDriver()->numColors() == 2;
+		if (macMono && palOffset) {
+			// Early Macintosh views supply their own monochrome color map.
+			// Apply it after transparency testing, without changing color mode.
+			_EGAmapping = _resource->subspan(palOffset, SCI_VIEW_EGAMAPPING_SIZE);
+		} else if (palOffset && palOffset != 0x100) {
 			// Some SCI0/SCI01 games also have an offset set. It seems that it
 			// points to a 16-byte mapping table but on those games using that
 			// mapping will actually screw things up. On the other side: VGA
@@ -196,8 +204,14 @@ void GfxView::initData() {
 				CelInfo *cel = &_loop[loopNo].cel[celNo];
 				cel->scriptWidth = cel->width = celData.getUint16LEAt(0);
 				cel->scriptHeight = cel->height = celData.getUint16LEAt(2);
+				if (_macSci0Hires) {
+					cel->scriptWidth = macSci0CelSize(cel->width);
+					cel->scriptHeight = macSci0CelSize(cel->height);
+				}
 				cel->displaceX = (signed char)celData[4];
 				cel->displaceY = celData[5];
+				if (_screen->getUpscaledHires() == GFX_SCREEN_UPSCALED_480x300)
+					cel->displaceY = (int8)celData[5];
 				cel->clearKey = celData[6];
 
 				// HACK: Fix Ego's odd displacement in the QFG3 demo, scene 740.
@@ -387,11 +401,11 @@ GuiResourceId GfxView::getResourceId() const {
 }
 
 int16 GfxView::getWidth(int16 loopNo, int16 celNo) const {
-	return _loop.size() ? getCelInfo(loopNo, celNo)->width : 0;
+	return _loop.size() ? getCelInfo(loopNo, celNo)->scriptWidth : 0;
 }
 
 int16 GfxView::getHeight(int16 loopNo, int16 celNo) const {
-	return _loop.size() ? getCelInfo(loopNo, celNo)->height : 0;
+	return _loop.size() ? getCelInfo(loopNo, celNo)->scriptHeight : 0;
 }
 
 const CelInfo *GfxView::getCelInfo(int16 loopNo, int16 celNo) const {
@@ -417,6 +431,11 @@ bool GfxView::isScaleable() {
 
 void GfxView::getCelRect(int16 loopNo, int16 celNo, int16 x, int16 y, int16 z, Common::Rect &outRect) const {
 	const CelInfo *celInfo = getCelInfo(loopNo, celNo);
+	if (_macSci0Hires) {
+		macSci0CelRect(x, y - z, celInfo->width, celInfo->height,
+					   celInfo->displaceX, (int8)celInfo->displaceY, outRect);
+		return;
+	}
 	outRect.left = x + celInfo->displaceX - (celInfo->width >> 1);
 	outRect.right = outRect.left + celInfo->width;
 	outRect.bottom = y + celInfo->displaceY - z + 1 + _adjustForSci0Early;
@@ -800,6 +819,53 @@ void GfxView::draw(const Common::Rect &rect, const Common::Rect &clipRect, const
 	const int16 celWidth = celInfo->width;
 	const byte clearKey = celInfo->clearKey;
 	const byte drawMask = priority > 15 ? GFX_SCREEN_MASK_VISUAL : GFX_SCREEN_MASK_VISUAL|GFX_SCREEN_MASK_PRIORITY;
+
+	if (_macSci0Hires) {
+		// Scale the location and clipping bounds, never the cel's bitmap.
+		const int portX = clipRectTranslated.left - clipRect.left;
+		const int portY = clipRectTranslated.top - clipRect.top;
+		const int left = ((rect.left + portX) * 3) / 2;
+		const int top = ((rect.top + portY) * 3) / 2;
+		Common::Rect physicalClip(clipRectTranslated);
+		physicalClip.left = physicalClip.left * 3 / 2;
+		physicalClip.top = physicalClip.top * 3 / 2;
+		physicalClip.right = physicalClip.right * 3 / 2;
+		physicalClip.bottom = physicalClip.bottom * 3 / 2;
+		physicalClip.clip(Common::Rect(_screen->getDisplayWidth(), _screen->getDisplayHeight()));
+		physicalClip.clip(Common::Rect(left, top, left + celWidth, top + celHeight));
+		const bool globalPattern = (_resource->getUint8At(1) & 4) != 0;
+		const int patternLeft = globalPattern ? 0 : left;
+		const int patternTop = globalPattern || priority != 255 ? 0 : top;
+		for (int y = physicalClip.top; y < physicalClip.bottom; ++y) {
+			for (int x = physicalClip.left; x < physicalClip.right; ++x) {
+				const byte color = bitmap[(y - top) * celWidth + x - left];
+				if (color != clearKey && priority >= _screen->vectorGetPriority(x, y)) {
+					const byte mapped = _EGAmapping ? _EGAmapping[color] : color;
+					const byte output = _screen->gfxDriver()->convertMacSci0HiresPixel(getMappedColor(mapped, scaleSignal, palette, x, y), x - patternLeft, y - patternTop);
+					_screen->vectorPutPixel(x, y, drawMask, output, priority, 0);
+				}
+			}
+		}
+		return;
+	}
+
+	if (_screen->getUpscaledHires() == GFX_SCREEN_UPSCALED_480x300) {
+		// Low-resolution views keep script-space metrics and pixel expansion.
+		const int width = MIN<int>(clipRect.width(), celWidth);
+		const int height = MIN<int>(clipRect.height(), celHeight);
+		for (int y = 0; y < height; ++y) {
+			for (int x = 0; x < width; ++x) {
+				const byte color = bitmap[(clipRect.top - rect.top + y) * celWidth + clipRect.left - rect.left + x];
+				const int x2 = clipRectTranslated.left + x;
+				const int y2 = clipRectTranslated.top + y;
+				if (color != clearKey && priority >= _screen->getPriority(x2, y2)) {
+					const byte mapped = _EGAmapping ? _EGAmapping[color] : color;
+					_screen->putPixel(x2, y2, drawMask, getMappedColor(mapped, scaleSignal, palette, x2, y2), priority, 0);
+				}
+			}
+		}
+		return;
+	}
 
 	if (_embeddedPal)
 		// Merge view palette in...

@@ -27,6 +27,7 @@
 #include "sci/engine/state.h"
 #include "sci/engine/tts.h"
 #include "sci/graphics/screen.h"
+#include "sci/graphics/drivers/gfxdriver.h"
 #include "sci/graphics/palette16.h"
 #include "sci/graphics/coordadjuster.h"
 #include "sci/graphics/ports.h"
@@ -413,6 +414,8 @@ void GfxPicture::drawVectorData(const SciSpan<const byte> &data) {
 	byte EGApalettes[PIC_EGAPALETTE_TOTALSIZE] = {0};
 	byte EGApriority[PIC_EGAPRIORITY_SIZE] = {0};
 	bool isEGA = false;
+	const bool macMono = g_sci->getPlatform() == Common::kPlatformMacintosh &&
+						 _screen->getUpscaledHires() == GFX_SCREEN_UPSCALED_480x300 && _screen->gfxDriver()->numColors() == 2;
 	uint curPos = 0;
 	uint16 size;
 	byte pixel;
@@ -458,6 +461,8 @@ void GfxPicture::drawVectorData(const SciSpan<const byte> &data) {
 			pic_color = data[curPos++];
 			if (isEGA) {
 				pic_color = EGApalette[pic_color];
+				if (macMono)
+					pic_color = (pic_color & 15) * 17;
 				pic_color ^= pic_color << 4;
 			}
 			break;
@@ -616,14 +621,30 @@ void GfxPicture::drawVectorData(const SciSpan<const byte> &data) {
 					}
 					break;
 				case PIC_OPX_EGA_MONO0:
-					curPos += 41;
+					pixel = data[curPos++];
+					if (macMono && pixel == _EGApaletteNo)
+						memcpy(EGApalette, data.getUnsafeDataAt(curPos, PIC_EGAPALETTE_SIZE), PIC_EGAPALETTE_SIZE);
+					curPos += PIC_EGAPALETTE_SIZE;
 					break;
 				case PIC_OPX_EGA_MONO1:
+					pixel = data[curPos++];
+					if (macMono) {
+						if (pixel >= PIC_EGAPALETTE_SIZE) {
+							warning("Invalid Macintosh monochrome palette index %u", pixel);
+							return;
+						}
+						pic_color = (EGApalette[pixel] & 15) * 17;
+					}
+					break;
 				case PIC_OPX_EGA_MONO3:
-					curPos++;
+					pixel = data[curPos++];
+					if (macMono)
+						pic_color = (pixel & 15) * 17;
 					break;
 				case PIC_OPX_EGA_MONO2:
 				case PIC_OPX_EGA_MONO4:
+					if (macMono)
+						pic_color = 255;
 					break;
 				case PIC_OPX_EGA_EMBEDDED_VIEW:
 					vectorGetAbsCoordsNoMirror(data, curPos, x, y);

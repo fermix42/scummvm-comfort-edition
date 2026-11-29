@@ -112,6 +112,12 @@ const GameIdStrToEnum gameIdStrToEnum[] = {
 };
 
 Common::String customizeGuiOptions(Common::Path gamePath, Common::String guiOptions, Common::Platform platform, Common::String idStr, SciVersion version) {
+	// These early Macintosh games have a dedicated two-color renderer. Advertise
+	// it explicitly: their display drivers are not DOS .DRV files scanned below.
+	if (platform == Common::kPlatformMacintosh &&
+		(idStr == "hoyle1" || idStr == "hoyle2" || idStr == "sq3"))
+		guiOptions += GUIO_RENDERMACINTOSHBW;
+
 	struct RMode {
 		SciVersion min;
 		SciVersion max;

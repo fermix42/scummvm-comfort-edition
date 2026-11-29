@@ -25,6 +25,7 @@
 
 #include "sci/sci.h"
 #include "sci/event.h"
+#include "sci/graphics/macgui.h"
 #include "sci/console.h"
 #include "sci/engine/state.h"
 #include "sci/engine/tts.h"
@@ -205,6 +206,23 @@ SciEvent EventManager::getScummVMEvent() {
 	bool found;
 	do {
 		found = em->pollEvent(ev);
+		if (found && getMacSci0Gui() && getMacSci0Gui()->processEvent(ev)) {
+			if (getMacSci0Gui()->hasCommand()) {
+				// Wake the script's ordinary MenuSelect dispatch. The menu
+				// model supplies the actual command; no script state is changed.
+				ev.type = Common::EVENT_LBUTTONDOWN;
+				if (getMacSci0Gui()->hasEditCommand()) {
+					ev.type = Common::EVENT_KEYDOWN;
+					// Invalid/zero keys are discarded by SCI's event conversion.
+					// EditControl consumes this valid wake key with the queued edit
+					// action before ordinary character insertion.
+					ev.kbd = Common::KeyState(Common::KEYCODE_SPACE, ' ');
+				}
+				break;
+			}
+			found = false;
+			continue;
+		}
 	} while (found && ev.type == Common::EVENT_MOUSEMOVE);
 
 	Common::Point mousePos;

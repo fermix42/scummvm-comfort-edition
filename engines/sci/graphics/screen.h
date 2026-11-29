@@ -127,6 +127,7 @@ public:
 	void putHangulChar(Graphics::FontKorean *commonFont, int16 x, int16 y, uint16 chr, byte color);
 
 	int bitsGetDataSize(Common::Rect rect, byte mask);
+	Common::Rect bitsGetMapRect(Common::Rect rect);
 	void bitsSave(Common::Rect rect, byte mask, byte *memoryPtr);
 	void bitsGetRect(const byte *memoryPtr, Common::Rect *destRect);
 	void bitsRestore(const byte *memoryPtr);
@@ -418,7 +419,7 @@ public:
 	byte getPixel(byte *screen, int16 x, int16 y) {
 		switch (_upscaledHires) {
 		case GFX_SCREEN_UPSCALED_480x300: {
-			int offset = ((y * 3) / 2) * _width + ((y * 3) / 2);
+			int offset = ((y * 3) / 2) * _width + ((x * 3) / 2);
 
 			return screen[offset];
 			break;

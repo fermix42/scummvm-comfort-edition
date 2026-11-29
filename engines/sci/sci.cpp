@@ -25,6 +25,8 @@
 #include "common/translation.h"
 
 #include "engines/advancedDetector.h"
+#include "engines/ce_test_cli.h"
+#include "engines/metaengine.h"
 #include "engines/util.h"
 
 #include "sci/sci.h"
@@ -33,6 +35,8 @@
 #include "sci/event.h"
 
 #include "sci/engine/features.h"
+#include "sci/engine/mac_save_policy.h"
+#include "sci/engine/savegame.h"
 #include "sci/engine/guest_additions.h"
 #include "sci/engine/message.h"
 #include "sci/engine/object.h"
@@ -58,6 +62,7 @@
 #include "sci/graphics/macfont.h"
 #include "sci/graphics/maciconbar.h"
 #include "sci/graphics/menu.h"
+#include "sci/graphics/macgui.h"
 #include "sci/graphics/paint16.h"
 #include "sci/graphics/paint32.h"
 #include "sci/graphics/picture.h"
@@ -84,6 +89,158 @@
 namespace Sci {
 
 SciEngine *g_sci = nullptr;
+
+Common::JSONValue *SciEngine::testCLICommand(Common::JSONValue &request) {
+	if (!CETestCLI::active())
+		return CETestCLI::unsupported();
+	if (CETestCLI::stringField(request, "cmd") != "input" ||
+		CETestCLI::stringField(request, "kind") != "logical" ||
+		CETestCLI::stringField(request, "action") != "save_policy_probe")
+		return Engine::testCLICommand(request);
+	if (!hasMacSci0SavePolicy(getGameIdStr(), getPlatform()) || !_gamestate)
+		return CETestCLI::unsupported();
+	const int slot = CETestCLI::intField(request, "slot");
+	if (slot != -1 && slot != 0 && slot != 1 && slot != 99 && slot != 100)
+		return CETestCLI::error("invalid_probe_slot");
+	const Common::String operation = CETestCLI::stringField(request, "operation");
+	if (operation != "manual" && operation != "automatic" && operation != "script" && operation != "load")
+		return CETestCLI::error("invalid_probe_operation");
+	// Bypass only the CLI's generic slot prefilter to exercise the production
+	// entry points themselves. Successful writes still require a saveable game.
+	if ((operation == "manual" || operation == "script") && macSci0ManualSaveAllowed(getGameIdStr(), slot) &&
+		!canSaveGameStateCurrently())
+		return CETestCLI::error("save_load_not_allowed");
+	bool success;
+	if (operation == "script")
+		success = gamestate_save(_gamestate, slot, "CE save policy probe", "");
+	else if (operation == "load")
+		success = loadGameState(slot).getCode() == Common::kNoError;
+	else
+		success = saveGameState(slot, "CE save policy probe", operation == "automatic").getCode() == Common::kNoError;
+	return success ? CETestCLI::ok() : CETestCLI::error("save_policy_rejected");
+}
+
+Common::JSONValue *SciEngine::testCLIState() {
+	if (!CETestCLI::active() || !_gamestate || !_kernel || !_gfxScreen ||
+		!_gamestate->variables[VAR_GLOBAL] || _gamestate->variablesMax[VAR_GLOBAL] <= kGlobalVarNewRoomNo)
+		return CETestCLI::unsupported();
+	using namespace Common;
+	JSONObject state;
+	state["ok"] = new JSONValue(true);
+	if (hasMacSci0SavePolicy(getGameIdStr(), getPlatform())) {
+		JSONObject policy;
+		policy["autosave_slot"] = new JSONValue((long long)getAutosaveSlot());
+		policy["can_save"] = new JSONValue(canSaveGameStateCurrently());
+		JSONArray slots;
+		for (int slot : {-1, 0, 1, 99, 100}) {
+			JSONObject entry;
+			entry["slot"] = new JSONValue((long long)slot);
+			entry["manual_allowed"] = new JSONValue(getMetaEngine()->isSaveSlotAllowed(ConfMan.getActiveDomainName().c_str(), slot));
+			slots.push_back(new JSONValue(entry));
+		}
+		policy["slots"] = new JSONValue(slots);
+		state["save_policy"] = new JSONValue(policy);
+	}
+	state["sci_version"] = new JSONValue((long long)getSciVersion());
+	state["sci_version_name"] = new JSONValue(getSciVersionDesc(getSciVersion()));
+	state["room"] = new JSONValue((long long)_gamestate->currentRoomNumber());
+	state["room_object"] = new JSONValue(_gamestate->_segMan->getObjectName(_gamestate->variables[VAR_GLOBAL][kGlobalVarCurrentRoom]));
+	state["can_save_from_gmm"] = new JSONValue(canSaveGameStateCurrently());
+	state["can_load"] = new JSONValue(canLoadGameStateCurrently());
+	state["user_has_control"] = new JSONValue(_guestAdditions && _guestAdditions->userHasControl());
+	if (_features) {
+		JSONObject features;
+		features["do_sound"] = new JSONValue((long long)_features->detectedDoSoundType());
+		features["lofs"] = new JSONValue((long long)_features->detectedLofsType());
+		features["graphics"] = new JSONValue((long long)_features->detectedGfxFunctionsType());
+		state["features"] = new JSONValue(features);
+	}
+	state["script_width"] = new JSONValue((long long)_gfxScreen->getScriptWidth());
+	state["script_height"] = new JSONValue((long long)_gfxScreen->getScriptHeight());
+	state["display_width"] = new JSONValue((long long)_gfxScreen->getDisplayWidth());
+	state["color_count"] = new JSONValue((long long)_gfxScreen->gfxDriver()->numColors());
+	state["display_height"] = new JSONValue((long long)_gfxScreen->getDisplayHeight());
+	if (getMacSci0Gui())
+		state["mac_application"] = getMacSci0Gui()->testCLIState();
+	if (_gfxScreen->getUpscaledHires() == GFX_SCREEN_UPSCALED_480x300) {
+		uint32 mismatches = 0;
+		// Exercise script queries against the independently mapped physical
+		// coordinates on the real engine maps. No pixels or scripts are changed.
+		for (int16 y = 0; y < _gfxScreen->getScriptHeight(); ++y) {
+			for (int16 x = 0; x < _gfxScreen->getScriptWidth(); ++x) {
+				int16 px = x, py = y;
+				_gfxScreen->adjustToUpscaledCoordinates(py, px);
+				mismatches += _gfxScreen->getVisual(x, y) != _gfxScreen->vectorGetVisual(px, py);
+				mismatches += _gfxScreen->getPriority(x, y) != _gfxScreen->vectorGetPriority(px, py);
+				mismatches += _gfxScreen->getControl(x, y) != _gfxScreen->vectorGetControl(px, py);
+			}
+		}
+		state["map_query_checks"] = new JSONValue((long long)_gfxScreen->getScriptWidth() * _gfxScreen->getScriptHeight() * 3);
+		state["map_query_mismatches"] = new JSONValue((long long)mismatches);
+	}
+	if (_soundCmd)
+		state["music_type"] = new JSONValue((long long)_soundCmd->getMusicType());
+	if (_soundCmd)
+		state["sound"] = _soundCmd->testCLIState();
+	JSONArray actors;
+	if (_gfxAnimate) {
+		for (const auto &entry : _gfxAnimate->getTestCLICast()) {
+			if (actors.size() == 64)
+				break;
+			JSONObject actor;
+			actor["name"] = new JSONValue(_gamestate->_segMan->getObjectName(entry.object));
+			actor["view"] = new JSONValue((long long)entry.viewId);
+			actor["loop"] = new JSONValue((long long)entry.loopNo);
+			actor["cel"] = new JSONValue((long long)entry.celNo);
+			actor["x"] = new JSONValue((long long)entry.x);
+			actor["y"] = new JSONValue((long long)entry.y);
+			actors.push_back(new JSONValue(actor));
+		}
+	}
+	state["actors"] = new JSONValue(actors);
+	state["actors_source"] = new JSONValue("last completed animation cast; may persist after animation ends");
+	JSONArray menus;
+	if (_gfxMenu) {
+		for (const auto *entry : _gfxMenu->getTestCLIItems()) {
+			if (menus.size() == 64)
+				break;
+			JSONObject item;
+			item["menu"] = new JSONValue((long long)entry->menuId);
+			item["item"] = new JSONValue((long long)entry->id);
+			item["text"] = new JSONValue(entry->text);
+			item["enabled"] = new JSONValue(entry->enabled);
+			item["key"] = new JSONValue((long long)entry->keyPress);
+			item["modifiers"] = new JSONValue((long long)entry->keyModifier);
+			menus.push_back(new JSONValue(item));
+		}
+	}
+	state["menu_items"] = new JSONValue(menus);
+	if (_gfxMenu)
+		state["status_text"] = new JSONValue(_gfxMenu->getTestCLIStatus());
+	JSONArray texts;
+	if (_gfxText16) {
+		for (const auto &text : _gfxText16->getTestCLIText())
+			texts.push_back(new JSONValue(text));
+	}
+	state["text_draws"] = new JSONValue(texts);
+	JSONArray kernels;
+	for (uint i = 0; i < _kernel->getKernelNamesSize(); ++i)
+		kernels.push_back(new JSONValue(_kernel->getKernelName(i)));
+	state["kernel_names"] = new JSONValue(kernels);
+	// Raw bounded global values, never dereferenced as script pointers. These
+	// are observations, not inferred gameplay labels or writable test hooks.
+	JSONArray globals;
+	if (_gamestate->variables[0]) {
+		for (int i = 0; i < MIN(32, _gamestate->variablesMax[0]); ++i) {
+			JSONObject value;
+			value["segment"] = new JSONValue((long long)_gamestate->variables[0][i].getSegment());
+			value["offset"] = new JSONValue((long long)_gamestate->variables[0][i].getOffset());
+			globals.push_back(new JSONValue(value));
+		}
+	}
+	state["globals"] = new JSONValue(globals);
+	return new JSONValue(state);
+}
 
 SciEngine::SciEngine(OSystem *syst, const ADGameDescription *desc, SciGameId gameId) :
 	Engine(syst),
@@ -624,6 +781,8 @@ void SciEngine::initGraphics() {
 		_gfxMenu = new GfxMenu(_eventMan, _gamestate->_segMan, _gfxPorts, _gfxPaint16, _gfxText16, _gfxScreen, _gfxCursor);
 
 		_gfxMenu->reset();
+		if (getMacSci0Gui())
+			getMacSci0Gui()->clearDialogs();
 
 		_gfxPorts->init(_features->usesOldGfxFunctions(), _gfxPaint16, _gfxText16);
 		_gfxPaint16->init(_gfxAnimate, _gfxText16);
@@ -702,6 +861,8 @@ void SciEngine::runGame() {
 			_gamestate->_throttleLastTime = 0;
 			if (_gfxMenu)
 				_gfxMenu->reset();
+			if (getMacSci0Gui())
+				getMacSci0Gui()->clearDialogs();
 			_gamestate->abortScriptProcessing = kAbortNone;
 			_guestAdditions->reset();
 		} else if (_gamestate->abortScriptProcessing == kAbortLoadGame) {
@@ -1061,6 +1222,15 @@ void SciEngine::loadMacFonts() {
 	// Mac font support was added after these games were supported, so it's
 	// important to not require that fonts be present.
 	switch (getGameId()) {
+	case GID_HOYLE1:
+	case GID_HOYLE2:
+	case GID_SQ3:
+		_gfxMacFontManager = new GfxMacFontManager(nullptr, true);
+		if (!_gfxMacFontManager->hasFonts()) {
+			delete _gfxMacFontManager;
+			_gfxMacFontManager = nullptr;
+		}
+		break;
 	case GID_CASTLEBRAIN:
 	case GID_FREDDYPHARKAS:
 	// case GID_KQ5: // not supported yet

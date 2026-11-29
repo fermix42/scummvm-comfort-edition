@@ -34,6 +34,7 @@
 #include "sci/graphics/animate.h"
 #include "sci/graphics/text16.h"
 #include "sci/graphics/ports.h"
+#include "sci/graphics/macgui.h"
 
 namespace Sci {
 
@@ -119,7 +120,7 @@ void GfxPorts::init(bool usesOldGfxFunctions, GfxPaint16 *paint16, GfxText16 *te
 	default:
 		// For Mac games running with a height of 190, we do not have a menu bar
 		// so the top offset should be 0.
-		if (_screen->getHeight() == 190)
+		if (_screen->getScriptHeight() == 190)
 			offTop = 0;
 		break;
 	}
@@ -128,11 +129,13 @@ void GfxPorts::init(bool usesOldGfxFunctions, GfxPaint16 *paint16, GfxText16 *te
 	setPort(_wmgrPort);
 	// SCI0 games till kq4 (.502 - not including) did not adjust against _wmgrPort in kNewWindow
 	//  We leave _wmgrPort top at 0, so the adjustment won't get done
+	// Port bounds use script coordinates. SCI0 Mac screens have 300 physical
+	// rows, but the scripts and the upscaling table only cover 200 rows.
 	if (!_usesOldGfxFunctions) {
 		setOrigin(0, offTop);
-		_wmgrPort->rect.bottom = _screen->getHeight() - offTop;
+		_wmgrPort->rect.bottom = _screen->getScriptHeight() - offTop;
 	} else {
-		_wmgrPort->rect.bottom = _screen->getHeight();
+		_wmgrPort->rect.bottom = _screen->getScriptHeight();
 	}
 	_wmgrPort->rect.right = _screen->getScriptWidth();
 	_wmgrPort->rect.moveTo(0, 0);
@@ -159,6 +162,8 @@ void GfxPorts::init(bool usesOldGfxFunctions, GfxPaint16 *paint16, GfxText16 *te
 //  but in some games there are still windows active when restoring. Leaving those windows open
 //  would create all sorts of issues, that's why we remove them
 void GfxPorts::reset() {
+	if (getMacSci0Gui())
+		getMacSci0Gui()->clearDialogs();
 	setPort(_picWind);
 
 	// free everything after _picWind
@@ -234,6 +239,10 @@ reg_t GfxPorts::kernelNewWindow(Common::Rect dims, Common::Rect restoreRect, uin
 		wnd = addWindow(dims, nullptr, title, style, priority, false);
 	wnd->penClr = colorPen;
 	wnd->backClr = colorBack;
+	if (getMacSci0Gui() && !(style & (SCI_WINDOWMGR_STYLE_NOFRAME | SCI_WINDOWMGR_STYLE_USER))) {
+		wnd->penClr = 0;
+		wnd->backClr = _screen->getColorWhite();
+	}
 	drawWindow(wnd);
 
 	return make_reg(0, wnd->id);
@@ -498,11 +507,11 @@ void GfxPorts::drawWindow(Window *pWnd) {
 					_paint16->frameRect(r);
 				}
 				r.grow(-1);
-				if (getSciVersion() <= SCI_VERSION_0_LATE)
+				if (getSciVersion() <= SCI_VERSION_0_LATE && !getMacSci0Gui())
 					_paint16->fillRect(r, GFX_SCREEN_MASK_VISUAL, 8); // grey titlebar for SCI0
 				else
 					_paint16->fillRect(r, GFX_SCREEN_MASK_VISUAL, 0); // black titlebar for SCI01+
-				if (!pWnd->title.empty()) {
+				if (!pWnd->title.empty() && !getMacSci0Gui()) {
 					int16 oldcolor = getPort()->penClr;
 					penColor(_screen->getColorWhite());
 					_text16->Box(pWnd->title.c_str(), true, r, SCI_TEXT16_ALIGNMENT_CENTER, 0);
@@ -522,10 +531,19 @@ void GfxPorts::drawWindow(Window *pWnd) {
 
 		_paint16->bitsShow(pWnd->dims);
 	}
+	if (getMacSci0Gui()) {
+		Common::Rect rect = pWnd->dims;
+		rect.translate(_wmgrPort->left, _wmgrPort->top);
+		getMacSci0Gui()->setDialog(pWnd->id, rect, pWnd->title,
+								   !(wndStyle & (SCI_WINDOWMGR_STYLE_NOFRAME | SCI_WINDOWMGR_STYLE_USER)),
+								   !(wndStyle & SCI_WINDOWMGR_STYLE_TRANSPARENT));
+	}
 	setPort(oldport);
 }
 
 void GfxPorts::removeWindow(Window *pWnd, bool reanimate) {
+	if (getMacSci0Gui())
+		getMacSci0Gui()->removeDialog(pWnd->id);
 	setPort(_wmgrPort);
 	_paint16->bitsRestore(pWnd->hSaved1);
 	pWnd->hSaved1 = NULL_REG;

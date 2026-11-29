@@ -430,22 +430,19 @@ void GfxScreen::vectorPutLinePixel(int16 x, int16 y, byte drawMask, byte color, 
 
 // Special 480x300 Mac putPixel for vector line drawing, also draws an additional pixel below the actual one
 void GfxScreen::vectorPutLinePixel480x300(int16 x, int16 y, byte drawMask, byte color, byte priority, byte control) {
-	int offset = y * _width + x;
-
-	if (drawMask & GFX_SCREEN_MASK_VISUAL) {
-		// also set pixel below actual pixel
-		_visualScreen[offset] = color;
-		_visualScreen[offset + _width] = color;
-		_displayScreen[offset] = color;
-		_displayScreen[offset + _displayWidth] = color;
-	}
-	if (drawMask & GFX_SCREEN_MASK_PRIORITY) {
-		_priorityScreen[offset] = priority;
-		_priorityScreen[offset + _width] = priority;
-	}
-	if (drawMask & GFX_SCREEN_MASK_CONTROL) {
-		_controlScreen[offset] = control;
-		_controlScreen[offset + _width] = control;
+	if (x < 0 || x >= _width || y < 0 || y >= _height)
+		return;
+	// The line footprint includes the pixel below, clipped to the maps.
+	for (int row = y; row <= y + 1 && row < _height; ++row) {
+		const int offset = row * _width + x;
+		if (drawMask & GFX_SCREEN_MASK_VISUAL) {
+			_visualScreen[offset] = color;
+			_displayScreen[row * _displayWidth + x] = color;
+		}
+		if (drawMask & GFX_SCREEN_MASK_PRIORITY)
+			_priorityScreen[offset] = priority;
+		if (drawMask & GFX_SCREEN_MASK_CONTROL)
+			_controlScreen[offset] = control;
 	}
 }
 
@@ -485,8 +482,10 @@ byte GfxScreen::vectorIsFillMatch(int16 x, int16 y, byte screenMask, byte checkF
  * with flood fill, due to small difference in the Bresenham logic.
  */
 void GfxScreen::drawLine(Common::Point startPoint, Common::Point endPoint, byte color, byte priority, byte control) {
-	int16 maxWidth = _width - 1;
-	int16 maxHeight = _height - 1;
+	// Macintosh line coordinates are expanded below; clip their script-space
+	// endpoints before converting them to physical map coordinates.
+	int16 maxWidth = (_upscaledHires == GFX_SCREEN_UPSCALED_480x300 ? _scriptWidth : _width) - 1;
+	int16 maxHeight = (_upscaledHires == GFX_SCREEN_UPSCALED_480x300 ? _scriptHeight : _height) - 1;
 	// we need to clip values here, lsl3 room 620 background picture draws a line from 0, 199 t 320, 199
 	//  otherwise we would get heap corruption.
 	int16 left = CLIP<int16>(startPoint.x, 0, maxWidth);
@@ -603,9 +602,22 @@ void GfxScreen::putKanjiChar(Graphics::FontSJIS *commonFont, int16 x, int16 y, u
 	_gfxDrv->drawTextFontGlyph(_hiresGlyphBuffer, 16, x << 1, y << 1, 16, 16, 0xff, _paletteModsEnabled ? _paletteMods : nullptr, _paletteMapScreen);
 }
 
+Common::Rect GfxScreen::bitsGetMapRect(Common::Rect rect) {
+	// Unlike other hires modes, early Macintosh stores all three maps at
+	// physical resolution. Saved-map payloads must use that same rectangle.
+	if (_upscaledHires == GFX_SCREEN_UPSCALED_480x300) {
+		rect.left = _upscaledWidthMapping[rect.left];
+		rect.right = _upscaledWidthMapping[rect.right];
+		rect.top = _upscaledHeightMapping[rect.top];
+		rect.bottom = _upscaledHeightMapping[rect.bottom];
+	}
+	return rect;
+}
+
 int GfxScreen::bitsGetDataSize(Common::Rect rect, byte mask) {
 	int byteCount = sizeof(rect) + sizeof(mask);
-	int pixels = rect.width() * rect.height();
+	const Common::Rect mapRect = bitsGetMapRect(rect);
+	int pixels = mapRect.width() * mapRect.height();
 	if (mask & GFX_SCREEN_MASK_VISUAL) {
 		byteCount += pixels; // _visualScreen
 		if (!_upscaledHires) {
@@ -632,18 +644,19 @@ int GfxScreen::bitsGetDataSize(Common::Rect rect, byte mask) {
 void GfxScreen::bitsSave(Common::Rect rect, byte mask, byte *memoryPtr) {
 	memcpy(memoryPtr, (void *)&rect, sizeof(rect)); memoryPtr += sizeof(rect);
 	memcpy(memoryPtr, (void *)&mask, sizeof(mask)); memoryPtr += sizeof(mask);
+	const Common::Rect mapRect = bitsGetMapRect(rect);
 
 	if (mask & GFX_SCREEN_MASK_VISUAL) {
-		bitsSaveScreen(rect, _visualScreen, _width, memoryPtr);
+		bitsSaveScreen(mapRect, _visualScreen, _width, memoryPtr);
 		bitsSaveDisplayScreen(rect, _displayScreen, memoryPtr);
 		if (_paletteMapScreen)
 			bitsSaveDisplayScreen(rect, _paletteMapScreen, memoryPtr);
 	}
 	if (mask & GFX_SCREEN_MASK_PRIORITY) {
-		bitsSaveScreen(rect, _priorityScreen, _width, memoryPtr);
+		bitsSaveScreen(mapRect, _priorityScreen, _width, memoryPtr);
 	}
 	if (mask & GFX_SCREEN_MASK_CONTROL) {
-		bitsSaveScreen(rect, _controlScreen, _width, memoryPtr);
+		bitsSaveScreen(mapRect, _controlScreen, _width, memoryPtr);
 	}
 }
 
@@ -689,18 +702,19 @@ void GfxScreen::bitsRestore(const byte *memoryPtr) {
 
 	memcpy((void *)&rect, memoryPtr, sizeof(rect)); memoryPtr += sizeof(rect);
 	memcpy((void *)&mask, memoryPtr, sizeof(mask)); memoryPtr += sizeof(mask);
+	const Common::Rect mapRect = bitsGetMapRect(rect);
 
 	if (mask & GFX_SCREEN_MASK_VISUAL) {
-		bitsRestoreScreen(rect, memoryPtr, _visualScreen, _width);
+		bitsRestoreScreen(mapRect, memoryPtr, _visualScreen, _width);
 		bitsRestoreDisplayScreen(rect, memoryPtr, _displayScreen);
 		if (_paletteMapScreen)
 			bitsRestoreDisplayScreen(rect, memoryPtr, _paletteMapScreen);
 	}
 	if (mask & GFX_SCREEN_MASK_PRIORITY) {
-		bitsRestoreScreen(rect, memoryPtr, _priorityScreen, _width);
+		bitsRestoreScreen(mapRect, memoryPtr, _priorityScreen, _width);
 	}
 	if (mask & GFX_SCREEN_MASK_CONTROL) {
-		bitsRestoreScreen(rect, memoryPtr, _controlScreen, _width);
+		bitsRestoreScreen(mapRect, memoryPtr, _controlScreen, _width);
 	}
 }
 

@@ -64,6 +64,10 @@ public:
 	 *                       SCI_VERSION_1_EARLY / SCI_VERSION_1_LATE
 	 */
 	SciVersion detectDoSoundType();
+	// Read-only observations for the native controller; never trigger detection.
+	SciVersion detectedDoSoundType() const { return _doSoundType; }
+	SciVersion detectedLofsType() const { return _lofsType; }
+	SciVersion detectedGfxFunctionsType() const { return _gfxFunctionsType; }
 
 	/**
 	 * Autodetects the SetCursor type

@@ -25,6 +25,7 @@
 #include "common/unicode-bidi.h"
 
 #include "sci/sci.h"
+#include "sci/engine/mac_save_policy.h"
 #include "sci/engine/file.h"
 #include "sci/engine/kernel.h"
 #include "sci/engine/savegame.h"
@@ -358,12 +359,13 @@ void listSavegames(Common::Array<SavegameDesc> &saves) {
 	for (Common::StringArray::const_iterator iter = saveNames.begin(); iter != saveNames.end(); ++iter) {
 		const Common::String &filename = *iter;
 
-		// exclude new game and autosave slots, except for QFG3/4,
-		//  whose autosave should appear as a normal saved game
+		// Retain internal-slot filtering except for games exposing slot zero
+		// as a regular save, including the scoped Macintosh no-autosave policy.
 		if (g_sci->getGameId() != GID_QFG3 &&
 			g_sci->getGameId() != GID_QFG4) {
 			const int id = strtol(filename.end() - 3, nullptr, 10);
-			if (id == kNewGameId || id == kAutoSaveId) {
+			if (id == kNewGameId || (id == kAutoSaveId &&
+									 !hasMacSci0SavePolicy(g_sci->getGameIdStr(), g_sci->getPlatform()))) {
 				continue;
 			}
 		}

@@ -22,6 +22,7 @@
 #include "common/config-manager.h"
 #include "audio/audiostream.h"
 #include "audio/mixer.h"
+#include "engines/ce_test_cli.h"
 #include "sci/resource/resource.h"
 #include "sci/sound/audio.h"
 #include "sci/sound/music.h"
@@ -34,6 +35,32 @@
 #include "sci/engine/selector.h"
 
 namespace Sci {
+
+Common::JSONValue *SoundCommandParser::testCLIState() const {
+	if (!CETestCLI::active() || !_music)
+		return CETestCLI::unsupported();
+	using namespace Common;
+	StackLock lock(_music->_mutex);
+	JSONObject state;
+	state["ok"] = new JSONValue(true);
+	state["version"] = new JSONValue((long long)_soundVersion);
+	state["enabled"] = new JSONValue(_music->soundGetSoundOn() != 0);
+	state["master_volume"] = new JSONValue((long long)_music->soundGetMasterVolume());
+	JSONArray tracks;
+	for (auto i = _music->getPlayListStart(); i != _music->getPlayListEnd() && tracks.size() < 32; ++i) {
+		const MusicEntry &entry = **i;
+		JSONObject track;
+		track["resource"] = new JSONValue((long long)entry.resourceId);
+		track["status"] = new JSONValue((long long)entry.status);
+		track["ticker"] = new JSONValue((long long)entry.ticker);
+		track["signal"] = new JSONValue((long long)entry.signal);
+		track["loop"] = new JSONValue((long long)entry.loop);
+		track["pause_count"] = new JSONValue((long long)entry.pauseCounter);
+		tracks.push_back(new JSONValue(track));
+	}
+	state["tracks"] = new JSONValue(tracks);
+	return new JSONValue(state);
+}
 
 enum SoundFlags {
 	kSoundFlagFixedPriority = 2,

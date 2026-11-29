@@ -25,11 +25,67 @@
 #include "graphics/macgui/macfontmanager.h"
 #include "graphics/macgui/macwindowmanager.h"
 #include "sci/graphics/macfont.h"
+#include "sci/sci.h"
+#include "sci/resource/resource.h"
+#include "sci/graphics/scifont.h"
+#include "graphics/surface.h"
 
 namespace Sci {
 
-GfxMacFontManager::GfxMacFontManager(Common::MacResManager *macExecutable) :
-	_defaultFont(nullptr) {
+// Adapt the native-size control face from the installed SCI resources to the
+// shared Font API. The existing SCI decoder owns all glyph interpretation.
+class MacSciControlFont : public Graphics::Font {
+public:
+	MacSciControlFont(ResourceManager *resMan, GfxScreen *screen, GuiResourceId id) : _font(resMan, screen, id) {}
+	int getFontHeight() const override { return _font.getHeight(); }
+	int getFontAscent() const override { return _font.getHeight(); }
+	int getFontLeading() const override { return 0; }
+	int getMaxCharWidth() const override {
+		int width = 0;
+		for (uint16 i = 0; i < _font.getCharCount(); ++i)
+			width = MAX<int>(width, _font.getCharWidth(i));
+		return width;
+	}
+	int getCharWidth(uint32 chr) const override { return chr < _font.getCharCount() ? _font.getCharWidth(chr) : 0; }
+	void drawChar(Graphics::Surface *surface, uint32 chr, int x, int y, uint32 color) const override {
+		const int width = getCharWidth(chr);
+		const int height = getFontHeight();
+		if (!width || !height)
+			return;
+		Common::Array<byte> glyph(width * height, 0);
+		_font.drawToBuffer(chr, 0, 0, 1, false, glyph.data(), width, height);
+		for (int row = 0; row < height; ++row)
+			for (int column = 0; column < width; ++column) {
+				if (!glyph[row * width + column] || x + column < 0 || y + row < 0 || x + column >= surface->w || y + row >= surface->h)
+					continue;
+				byte *pixel = static_cast<byte *>(surface->getBasePtr(x + column, y + row));
+				if (surface->format.bytesPerPixel == 1)
+					*pixel = color;
+				else if (surface->format.bytesPerPixel == 2)
+					WRITE_UINT16(pixel, color);
+				else if (surface->format.bytesPerPixel == 4)
+					WRITE_UINT32(pixel, color);
+			}
+	}
+
+private:
+	mutable GfxFontFromResource _font;
+};
+
+GfxMacFontManager::GfxMacFontManager(Common::MacResManager *macExecutable, bool earlyMac) : _defaultFont(nullptr), _earlyMac(earlyMac) {
+	if (earlyMac) {
+		_usesSystemFonts = false;
+		_macFontManager = new Graphics::MacFontManager(Graphics::kWMModeForceMacFonts, Common::EN_ANY);
+		const bool adventure = g_sci->getGameId() == GID_SQ3;
+		const int family = adventure ? Graphics::kMacFontMonaco : Graphics::kMacFontSystem;
+		const Graphics::Font *small = _macFontManager->getFont(Graphics::MacFont(family, adventure ? 6 : 9));
+		const Graphics::Font *medium = _macFontManager->getFont(Graphics::MacFont(family, adventure ? 9 : 12));
+		if (small && medium) {
+			_defaultFont = new MacFontItem{small, medium};
+			_macFonts.setVal(0, _defaultFont);
+		}
+		return;
+	}
 
 	if (macExecutable != nullptr) {
 		// Load fonts from mac executable.
@@ -75,6 +131,8 @@ GfxMacFontManager::~GfxMacFontManager() {
 		delete it->_value;
 	}
 	delete _macFontManager;
+	for (auto font : _resourceFonts)
+		delete font;
 }
 
 // The font mapping table is a small binary resource with id 128 and type `ftbl`
@@ -152,13 +210,33 @@ bool GfxMacFontManager::usesSystemFonts() {
 }
 
 const Graphics::Font *GfxMacFontManager::getSmallFont(GuiResourceId sciFontId) {
+	ensureEarlyFont(sciFontId);
 	MacFontItem *item = _macFonts.getValOrDefault(sciFontId, _defaultFont);
 	return item->smallFont;
 }
 
 const Graphics::Font *GfxMacFontManager::getLargeFont(GuiResourceId sciFontId) {
+	ensureEarlyFont(sciFontId);
 	MacFontItem *item = _macFonts.getValOrDefault(sciFontId, _defaultFont);
 	return item->largeFont;
+}
+
+void GfxMacFontManager::ensureEarlyFont(GuiResourceId sciFontId) {
+	if (!_earlyMac || _macFonts.contains(sciFontId))
+		return;
+	if (sciFontId == 4 && g_sci->getResMan()->testResource(ResourceId(kResourceTypeFont, sciFontId))) {
+		Graphics::Font *font = new MacSciControlFont(g_sci->getResMan(), g_sci->_gfxScreen, sciFontId);
+		_resourceFonts.push_back(font);
+		_macFonts.setVal(sciFontId, new MacFontItem{font, font});
+		return;
+	}
+	Resource *resource = g_sci->getResMan()->findResource(ResourceId(kResourceTypeFont, sciFontId), false);
+	const bool smallText = resource && resource->size() >= 6 && resource->getUint16SE32At(4) <= 6;
+	const int family = smallText ? Graphics::kMacFontMonaco : Graphics::kMacFontSystem;
+	const Graphics::Font *small = _macFontManager->getFont(Graphics::MacFont(family, smallText ? 6 : 9));
+	const Graphics::Font *medium = _macFontManager->getFont(Graphics::MacFont(family, smallText ? 9 : 12));
+	if (small && medium)
+		_macFonts.setVal(sciFontId, new MacFontItem{small, medium});
 }
 
 } // End of namespace Sci

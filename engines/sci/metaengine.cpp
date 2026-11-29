@@ -35,6 +35,8 @@
 #include "sci/dialogs.h"
 #include "sci/engine/features.h"
 #include "sci/engine/guest_additions.h"
+#include "sci/engine/mac_save_policy.h"
+#include "sci/graphics/macgui.h"
 #include "sci/engine/kernel.h"
 #include "sci/engine/savegame.h"
 #include "sci/engine/script.h"
@@ -207,6 +209,8 @@ public:
 	SaveStateDescriptor querySaveMetaInfos(const char *target, int slot) const override;
 	// Disable autosave (see mirrored method in sci.h for detailed explanation)
 	int getAutosaveSlot() const override { return -1; }
+	bool isSaveSlotAllowed(const char *target, int slot) const override;
+	bool hasMacSavePolicy(const char *target, Common::String *game = nullptr) const;
 
 	// A fallback detection method. This is not ideal as all detection lives in MetaEngine, but
 	// here fb detection has many engine dependencies.
@@ -271,6 +275,7 @@ SaveStateList SciMetaEngine::listSaves(const char *target) const {
 	filenames = saveFileMan->listSavefiles(pattern);
 
 	SaveStateList saveList;
+	const bool macPolicy = hasMacSavePolicy(target);
 	bool hasAutosave = false;
 	for (Common::StringArray::const_iterator file = filenames.begin(); file != filenames.end(); ++file) {
 		// Obtain the last 3 digits of the filename, since they correspond to the save slot
@@ -286,6 +291,8 @@ SaveStateList SciMetaEngine::listSaves(const char *target) const {
 					continue;
 				}
 				SaveStateDescriptor descriptor(this, slotNr, meta.name);
+				if (macPolicy)
+					descriptor.setWriteProtectedFlag(!isSaveSlotAllowed(target, slotNr));
 
 				if (slotNr == 0) {
 					// ScummVM auto-save slot (note however, that autosave support is currently revoked)
@@ -298,7 +305,7 @@ SaveStateList SciMetaEngine::listSaves(const char *target) const {
 		}
 	}
 
-	if (!hasAutosave) {
+	if (!hasAutosave && !macPolicy) {
 		SaveStateDescriptor descriptor(this, 0, _("(Autosave)"));
 		descriptor.setLocked(true);
 		saveList.push_back(descriptor);
@@ -310,9 +317,14 @@ SaveStateList SciMetaEngine::listSaves(const char *target) const {
 }
 
 SaveStateDescriptor SciMetaEngine::querySaveMetaInfos(const char *target, int slotNr) const {
+	const bool macPolicy = hasMacSavePolicy(target);
+	if (macPolicy && !macSci0LoadSlotAllowed(slotNr))
+		return SaveStateDescriptor();
 	const Common::String fileName = Common::String::format("%s.%03d", target, slotNr);
 	Common::InSaveFile *in = g_system->getSavefileManager()->openForLoading(fileName);
 	SaveStateDescriptor descriptor(this, slotNr, "");
+	if (macPolicy)
+		descriptor.setWriteProtectedFlag(!isSaveSlotAllowed(target, slotNr));
 
 	if (in) {
 		SavegameMetadata meta;
@@ -359,22 +371,56 @@ SaveStateDescriptor SciMetaEngine::querySaveMetaInfos(const char *target, int sl
 		return descriptor;
 	}
 	// Return empty descriptor
+	if (macPolicy)
+		descriptor.setDeletableFlag(false);
 	return descriptor;
+}
+
+bool SciMetaEngine::hasMacSavePolicy(const char *target, Common::String *game) const {
+	Common::String gameId = ConfMan.get("gameid", target);
+	Common::Platform platform = Common::parsePlatform(ConfMan.get("platform", target));
+	if (g_engine && g_engine->getMetaEngine() == this && ConfMan.getActiveDomainName() == target) {
+		const SciEngine *engine = static_cast<const SciEngine *>(g_engine);
+		gameId = engine->getGameIdStr();
+		platform = engine->getPlatform();
+	}
+	if (game)
+		*game = gameId;
+	return hasMacSci0SavePolicy(gameId, platform);
+}
+
+bool SciMetaEngine::isSaveSlotAllowed(const char *target, int slot) const {
+	Common::String game;
+	return !hasMacSavePolicy(target, &game) || macSci0ManualSaveAllowed(game, slot);
 }
 
 int SciMetaEngine::getMaximumSaveSlot() const { return 99; }
 
 bool SciMetaEngine::removeSaveState(const char *target, int slot) const {
+	if (hasMacSavePolicy(target) && !macSci0LoadSlotAllowed(slot))
+		return false;
 	Common::String fileName = Common::String::format("%s.%03d", target, slot);
 	return g_system->getSavefileManager()->removeSavefile(fileName);
 }
 
 Common::Error SciEngine::loadGameState(int slot) {
+	if (hasMacSci0SavePolicy(getGameIdStr(), getPlatform())) {
+		if (!macSci0LoadSlotAllowed(slot))
+			return Common::kReadingFailed;
+		bool found = false;
+		for (const auto &save : getMetaEngine()->listSaves(ConfMan.getActiveDomainName().c_str()))
+			found |= save.getSaveSlot() == slot;
+		if (!found)
+			return Common::kReadingFailed;
+	}
 	_gamestate->_delayedRestoreGameId = slot;
 	return Common::kNoError;
 }
 
 Common::Error SciEngine::saveGameState(int slot, const Common::String &desc, bool isAutosave) {
+	if (hasMacSci0SavePolicy(getGameIdStr(), getPlatform()) &&
+		(isAutosave || !macSci0ManualSaveAllowed(getGameIdStr(), slot) || !canSaveGameStateCurrently()))
+		return Common::kWritingFailed;
 	const char *version = "";
 	_soundCmd->pauseAll(false); // unpause music (we can't have it paused during save)
 	const bool res = gamestate_save(_gamestate, slot, desc, version);
@@ -398,10 +444,10 @@ bool SciEngine::canLoadGameStateCurrently(Common::U32String *msg) {
 }
 
 bool SciEngine::canSaveGameStateCurrently(Common::U32String *msg) {
-	return
-		_features->canSaveFromGMM() &&
-		!_gamestate->executionStackBase &&
-		_guestAdditions->userHasControl();
+	return (!getMacSci0Gui() || !getMacSci0Gui()->hasModalWindow()) &&
+		   _features->canSaveFromGMM() &&
+		   !_gamestate->executionStackBase &&
+		   _guestAdditions->userHasControl();
 }
 
 } // End of namespace Sci

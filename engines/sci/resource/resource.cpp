@@ -2757,6 +2757,16 @@ void ResourceManager::detectSciVersion() {
 
 		if (oldDecompressors) {
 			// It's either SCI_VERSION_0_LATE or SCI_VERSION_01
+			// Hoyle 1 Macintosh omits vocab.999, but retains the SCI0 kernel
+			// family. Its vocab.900 happens to pass the SCI1 parser-vocabulary
+			// heuristic below. Select the interpreter generation here so that
+			// kernel names, graphics feature detection and the Mac sound driver
+			// remain consistent, rather than remapping individual kernel slots.
+			if (g_sci && g_sci->getPlatform() == Common::kPlatformMacintosh &&
+				g_sci->getGameId() == GID_HOYLE1) {
+				g_sciVersion = SCI_VERSION_0_LATE;
+				return;
+			}
 
 			// We first check for SCI1 vocab.999
 			if (testResource(ResourceId(kResourceTypeVocab, 999))) {
@@ -3099,6 +3109,12 @@ Common::String ResourceManager::findSierraGameId() {
 // Executables that we currently don't use are commented out.
 Common::Path ResourceManager::getMacExecutableName() const {
 	switch (g_sci->getGameId()) {
+	case GID_HOYLE1:
+		return "Hoyle"; // monochrome patterns
+	case GID_HOYLE2:
+		return "Hoyle2"; // monochrome patterns
+	case GID_SQ3:
+		return "SQ3";                                   // monochrome patterns
 	case GID_CASTLEBRAIN: return "Castle of Dr. Brain"; // fonts, splash screen
 	case GID_FREDDYPHARKAS: return "Freddy Pharkas"; // fonts, icon bar, menu, splash screen
 	//case GID_HOYLE4: return "Hoyle"; // menu, splash screen

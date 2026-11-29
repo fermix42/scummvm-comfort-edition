@@ -43,6 +43,7 @@ SCI_GFXDRV_DCL2(SCI1_EGA);
 SCI_GFXDRV_DCL2(SCI1_VGAGreyScale);
 SCI_GFXDRV_DCL2(SCI0_CGA);
 SCI_GFXDRV_DCL2(SCI0_CGABW);
+SCI_GFXDRV_DCL2(MacSci0Mono);
 SCI_GFXDRV_DCL2(SCI0_Hercules);
 SCI_GFXDRV_DCL2(SCI0_PC98Gfx8Colors);
 SCI_GFXDRV_DCL2(SCI1_PC98Gfx8Colors);
@@ -75,6 +76,7 @@ struct GfxDriverInfo {
 
 static const GfxDriverInfo _gfxDriverInfos[] = {
 	// Selected modes
+	{Common::kRenderMacintoshBW, Common::kPlatformMacintosh, SCI_VERSION_0_EARLY, SCI_VERSION_0_LATE, GID_ALL, Common::UNK_LANG, kUnused, INITPROCS2(MacSci0Mono), 0},
 	{Common::kRenderEGA, Common::kPlatformUnknown, SCI_VERSION_1_EARLY, SCI_VERSION_1_1, GID_ALL, Common::UNK_LANG, kUnused, INITPROCS2(SCI1_EGA), 0},
 	{Common::kRenderVGAGrey, Common::kPlatformUnknown, SCI_VERSION_1_EARLY, SCI_VERSION_1_1, GID_ALL, Common::UNK_LANG, kUnused, INITPROCS2(SCI1_VGAGreyScale), 0},
 	{Common::kRenderCGA, Common::kPlatformUnknown, SCI_VERSION_0_EARLY, SCI_VERSION_1_EGA_ONLY, GID_ALL, Common::UNK_LANG, kUnused, INITPROCS2(SCI0_CGA), 0},
@@ -118,8 +120,8 @@ Common::RenderMode getRenderMode() {
 	// Also set default mode if undithering is enabled for a 16 colors game and the render mode is not set to CGA, Hercules
 	// or PC-98 8 colors.
 	if (lang == Common::KO_KOR || (undither && version <= SCI_VERSION_1_EGA_ONLY && selectedMode != Common::kRenderCGA &&
-		selectedMode != Common::kRenderCGA_BW && selectedMode != Common::kRenderHercA && selectedMode != Common::kRenderHercG && selectedMode != Common::kRenderPC98_8c))
-			result = Common::kRenderDefault;
+								   selectedMode != Common::kRenderCGA_BW && selectedMode != Common::kRenderMacintoshBW && selectedMode != Common::kRenderHercA && selectedMode != Common::kRenderHercG && selectedMode != Common::kRenderPC98_8c))
+		result = Common::kRenderDefault;
 
 	if (result == Common::kRenderDefault)
 		return result;

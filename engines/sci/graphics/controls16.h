@@ -80,6 +80,12 @@ private:
 	Common::Rect _texteditCursorRect;
 	bool _texteditCursorVisible;
 	uint32 _texteditBlinkTime;
+	reg_t _macEditObject = NULL_REG;
+	uint16 _macSelectionAnchor = 0;
+	Common::String _macClipboard;
+	Common::String _macUndoText;
+	uint16 _macUndoCursor = 0;
+	bool _macCanUndo = false;
 };
 
 } // End of namespace Sci

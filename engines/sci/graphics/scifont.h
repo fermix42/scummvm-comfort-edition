@@ -61,11 +61,10 @@ public:
 	GuiResourceId getResourceId() override;
 	uint8 getHeight() override;
 	uint8 getCharWidth(uint16 chr) override;
+	uint16 getCharCount() const { return _numChars; }
 	void draw(uint16 chr, int16 top, int16 left, byte color, bool greyedOutput) override;
-#ifdef ENABLE_SCI32
-	// SCI2/2.1 equivalent
+	// Also used by native Macintosh control-font surfaces.
 	void drawToBuffer(uint16 chr, int16 top, int16 left, byte color, bool greyedOutput, byte *buffer, int16 width, int16 height) override;
-#endif
 
 private:
 	uint8 getCharHeight(uint16 chr) override;

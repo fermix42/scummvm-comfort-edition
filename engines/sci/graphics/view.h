@@ -98,6 +98,7 @@ private:
 
 	Common::Array<LoopInfo> _loop;
 	bool _embeddedPal;
+	bool _macSci0Hires;
 	Palette _viewPalette;
 
 	SciSpan<const byte> _EGAmapping;

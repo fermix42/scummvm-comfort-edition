@@ -92,6 +92,7 @@ public:
 	bool isFastCastEnabled() {
 		return _fastCastEnabled;
 	}
+	const AnimateArray &getTestCLICast() const { return _lastCastData; }
 
 	uint32 _endingBlinkNext[2] = {0, 0};
 	uint32 _endingBlinkEnd[2] = {0, 0};

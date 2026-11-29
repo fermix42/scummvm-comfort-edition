@@ -103,6 +103,13 @@ void SciMusic::init() {
 	if (platform == Common::kPlatformPC98)
 		deviceFlags |= MDT_PC98;
 
+	// Early Macintosh sound resources target the Mac0 sample synthesizer.
+	// Auto selection must not route them through General MIDI mapping merely
+	// because a MIDI device is available on the host. Keep explicit choices.
+	if (platform == Common::kPlatformMacintosh && getSciVersion() <= SCI_VERSION_0_LATE &&
+		ConfMan.get("music_driver") == "auto")
+		deviceFlags = MDT_ADLIB;
+
 	uint32 dev = MidiDriver::detectDevice(deviceFlags);
 	_musicType = MidiDriver::getMusicType(dev);
 

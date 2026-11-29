@@ -38,6 +38,7 @@
 #include "sci/engine/state.h"
 #include "sci/engine/message.h"
 #include "sci/engine/savegame.h"
+#include "sci/engine/mac_save_policy.h"
 #include "sci/engine/selector.h"
 #include "sci/engine/vm_types.h"
 #include "sci/engine/script.h"	// for SCI_OBJ_EXPORTS and SCI_OBJ_SYNONYMS
@@ -1276,6 +1277,9 @@ void SegManager::reconstructClones() {
 #pragma mark -
 
 bool gamestate_save(EngineState *s, int saveId, const Common::String &savename, const Common::String &version) {
+	if (hasMacSci0SavePolicy(g_sci->getGameIdStr(), g_sci->getPlatform()) &&
+		!macSci0ManualSaveAllowed(g_sci->getGameIdStr(), saveId))
+		return false;
 	Common::SaveFileManager *saveFileMan = g_sci->getSaveFileManager();
 	const Common::String filename = g_sci->getSavegameName(saveId);
 
@@ -1300,7 +1304,7 @@ bool gamestate_save(EngineState *s, int saveId, const Common::String &savename, 
 	}
 
 	delete saveStream;
-	if (g_sci->isSQ5TrashTalkin()) {
+	if (g_sci->isSQ5TrashTalkin() || hasMacSci0SavePolicy(g_sci->getGameIdStr(), g_sci->getPlatform())) {
 		// SCI bypasses Engine::saveGameState, including its CE session hook.
 		Common::CEAchievements().recordSaveCreated(filename, saveId, savename);
 		Common::CEAchievements().savePopupStateForSave(filename);
@@ -1338,6 +1342,11 @@ bool gamestate_save(EngineState *s, Common::WriteStream *fh, const Common::Strin
 extern int showScummVMDialog(const Common::U32String &message, const Common::U32String &altButton = Common::U32String(), bool alignCenter = true);
 
 void gamestate_afterRestoreFixUp(EngineState *s, int savegameId) {
+	if (hasMacSci0SavePolicy(g_sci->getGameIdStr(), g_sci->getPlatform()) && s->abortScriptProcessing == kAbortLoadGame) {
+		const Common::String filename = g_sci->getSavegameName(savegameId);
+		Common::CEAchievements().loadPopupStateForSave(filename);
+		Common::CEAchievements().recordSaveLoaded(filename, savegameId);
+	}
 	if (g_sci->isSQ5TrashTalkin() && s->abortScriptProcessing == kAbortLoadGame) {
 		const Common::String filename = g_sci->getSavegameName(savegameId);
 		const bool hasSession = !Common::CEAchievements().getSavePlaythroughForFile(filename).empty();
@@ -1500,6 +1509,8 @@ void gamestate_afterRestoreFixUp(EngineState *s, int savegameId) {
 }
 
 bool gamestate_restore(EngineState *s, int saveId) {
+	if (hasMacSci0SavePolicy(g_sci->getGameIdStr(), g_sci->getPlatform()) && !macSci0LoadSlotAllowed(saveId))
+		return false;
 	Common::SaveFileManager *saveFileMan = g_sci->getSaveFileManager();
 	const Common::String filename = g_sci->getSavegameName(saveId);
 	Common::SeekableReadStream *saveStream = saveFileMan->openForLoading(filename);

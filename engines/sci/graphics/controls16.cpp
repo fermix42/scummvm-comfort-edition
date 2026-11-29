@@ -39,6 +39,7 @@
 #include "sci/graphics/screen.h"
 #include "sci/graphics/text16.h"
 #include "sci/graphics/controls16.h"
+#include "sci/graphics/macgui.h"
 
 namespace Sci {
 
@@ -172,6 +173,23 @@ void GfxControls16::kernelTexteditChange(reg_t controlObject, reg_t eventObject)
 	text = _segMan->getString(textReference);
 
 	uint16 oldCursorPos = cursorPos;
+	MacSci0Gui *mac = getMacSci0Gui();
+	if (mac) {
+		// Some SCI0 dialogs drive EditControl directly without redrawing the
+		// field with the selected style. Refresh its actual hit bounds here too.
+		Common::Rect bounds = g_sci->_gfxCompare->getNSRect(controlObject);
+		bounds.translate(_ports->_curPort->left, _ports->_curPort->top);
+		mac->setEditBounds(bounds);
+	}
+	const Common::String originalText = text;
+	bool keepAnchor = true;
+	bool undoAction = false;
+	if (mac && _macEditObject != controlObject) {
+		_macEditObject = controlObject;
+		_macSelectionAnchor = cursorPos;
+		_macCanUndo = false;
+	}
+	_macSelectionAnchor = MIN<uint16>(_macSelectionAnchor, text.size());
 
 	if (!eventObject.isNull()) {
 		uint16 textSize = text.size();
@@ -184,6 +202,83 @@ void GfxControls16::kernelTexteditChange(reg_t controlObject, reg_t eventObject)
 		case kSciEventKeyDown:
 			eventKey = readSelectorValue(_segMan, eventObject, SELECTOR(message));
 			modifiers = readSelectorValue(_segMan, eventObject, SELECTOR(modifiers));
+			if (mac) {
+				keepAnchor = false;
+				Common::String command = mac->takeEditCommand();
+				if (modifiers & kSciKeyModCtrl) {
+					const uint16 key = eventKey > 0 && eventKey < 27 ? eventKey + 96 : eventKey;
+					if (key == 'a')
+						command = "Select All";
+					if (key == 'x')
+						command = "Cut";
+					if (key == 'c')
+						command = "Copy";
+					if (key == 'v')
+						command = "Paste";
+					if (key == 'z')
+						command = "Undo";
+				}
+				uint16 first = MIN(cursorPos, _macSelectionAnchor);
+				uint16 last = MAX(cursorPos, _macSelectionAnchor);
+				if (command == "caret-position" || command == "selection-position") {
+					_text16->SetFont(readSelectorValue(_segMan, controlObject, SELECTOR(font)));
+					int width = 0;
+					cursorPos = 0;
+					while (cursorPos < text.size()) {
+						const int next = _text16->GetFont()->getCharWidth((byte)text[cursorPos]);
+						if (mac->editMouseOffset() < width + next / 2)
+							break;
+						width += next;
+						++cursorPos;
+					}
+					if (command == "caret-position")
+						_macSelectionAnchor = cursorPos;
+					keepAnchor = true;
+					eventKey = 0;
+					textChanged = true;
+				} else if (!command.empty()) {
+					if ((command.equalsIgnoreCase("Copy") || command.equalsIgnoreCase("Cut")) && first != last)
+						_macClipboard = text.substr(first, last - first);
+					if (command.equalsIgnoreCase("Select All")) {
+						_macSelectionAnchor = 0;
+						cursorPos = text.size();
+						keepAnchor = true;
+					} else if (command.equalsIgnoreCase("Undo") && _macCanUndo) {
+						Common::String previous = _macUndoText;
+						uint16 previousCursor = _macUndoCursor;
+						_macUndoText = text;
+						_macUndoCursor = cursorPos;
+						text = previous;
+						cursorPos = previousCursor;
+						undoAction = true;
+					} else if (command.equalsIgnoreCase("Cut") || command.equalsIgnoreCase("Clear") || command.equalsIgnoreCase("Paste")) {
+						text = text.substr(0, first) + text.substr(last);
+						cursorPos = first;
+						if (command.equalsIgnoreCase("Paste")) {
+							Common::String inserted = _macClipboard.substr(0, maxChars - MIN<uint>(maxChars, text.size()));
+							text.insertString(inserted, cursorPos);
+							cursorPos += inserted.size();
+						}
+					} else if (command.equalsIgnoreCase("Copy")) {
+						keepAnchor = true;
+					}
+					eventKey = 0;
+					textChanged = true;
+				} else if ((eventKey == kSciKeyLeft || eventKey == kSciKeyRight) && (modifiers & kSciKeyModShift)) {
+					keepAnchor = true;
+				} else if (first != last && (eventKey == kSciKeyLeft || eventKey == kSciKeyRight)) {
+					cursorPos = eventKey == kSciKeyLeft ? first : last;
+					eventKey = 0;
+					textChanged = true;
+				} else if (first != last && (eventKey == kSciKeyBackspace || eventKey == kSciKeyDelete || (eventKey > 31 && eventKey < 256 && !(modifiers & kSciKeyModCtrl)))) {
+					text = text.substr(0, first) + text.substr(last);
+					cursorPos = first;
+					textSize = text.size();
+					textChanged = true;
+					if (eventKey == kSciKeyBackspace || eventKey == kSciKeyDelete)
+						eventKey = 0;
+				}
+			}
 			switch (eventKey) {
 			case kSciKeyBackspace:
 				if (cursorPos > 0) {
@@ -256,6 +351,11 @@ void GfxControls16::kernelTexteditChange(reg_t controlObject, reg_t eventObject)
 		textChanged = g_sci->getVocabulary()->checkAltInput(text, cursorPos);
 	}
 
+	if (mac) {
+		if (!keepAnchor)
+			_macSelectionAnchor = cursorPos;
+		mac->setEditState(_ports->_curPort->id, !text.empty(), _macSelectionAnchor != cursorPos, !_macClipboard.empty(), _macCanUndo);
+	}
 	if (textChanged) {
 		GuiResourceId oldFontId = _text16->GetFontId();
 		GuiResourceId fontId = readSelectorValue(_segMan, controlObject, SELECTOR(font));
@@ -283,6 +383,16 @@ void GfxControls16::kernelTexteditChange(reg_t controlObject, reg_t eventObject)
 			// Note: the following checkAltInput call might make the text
 			// too wide to fit, but SSCI fails to check that too.
 		}
+		if (mac) {
+			if (!keepAnchor)
+				_macSelectionAnchor = cursorPos;
+			if (text != originalText && !undoAction) {
+				_macUndoText = originalText;
+				_macUndoCursor = oldCursorPos;
+				_macCanUndo = true;
+			}
+			mac->setEditState(_ports->_curPort->id, !text.empty(), _macSelectionAnchor != cursorPos, !_macClipboard.empty(), _macCanUndo);
+		}
 		if (g_sci->getVocabulary())
 			g_sci->getVocabulary()->checkAltInput(text, cursorPos);
 		texteditCursorErase();
@@ -290,6 +400,21 @@ void GfxControls16::kernelTexteditChange(reg_t controlObject, reg_t eventObject)
 		_text16->Box(text.c_str(), false, rect, SCI_TEXT16_ALIGNMENT_LEFT, -1);
 		_paint16->bitsShow(rect);
 		texteditCursorDraw(rect, text.c_str(), cursorPos);
+		if (mac && _macSelectionAnchor != cursorPos) {
+			Common::Rect selection = rect;
+			selection.right = selection.left;
+			const uint16 first = MIN(cursorPos, _macSelectionAnchor);
+			const uint16 last = MAX(cursorPos, _macSelectionAnchor);
+			for (uint i = 0; i < text.size(); ++i) {
+				const int width = _text16->_font->getCharWidth((byte)text[i]);
+				if (i < first)
+					selection.left += width;
+				if (i < last)
+					selection.right += width;
+			}
+			_paint16->invertRect(selection);
+			_paint16->bitsShow(selection);
+		}
 		_text16->SetFont(oldFontId);
 		// Write back string
 		_segMan->strcpy_(textReference, text.c_str());
@@ -303,6 +428,8 @@ void GfxControls16::kernelTexteditChange(reg_t controlObject, reg_t eventObject)
 	}
 
 	writeSelectorValue(_segMan, controlObject, SELECTOR(cursor), cursorPos);
+	if (mac)
+		mac->setEditText(text);
 }
 
 int GfxControls16::getPicNotValid() {
@@ -312,6 +439,9 @@ int GfxControls16::getPicNotValid() {
 }
 
 void GfxControls16::kernelDrawButton(Common::Rect rect, reg_t obj, const char *text, uint16 languageSplitter, int16 fontId, int16 style, bool hilite) {
+	Common::Rect macRect = rect;
+	macRect.grow(1);
+	macRect.translate(_ports->_curPort->left, _ports->_curPort->top);
 	g_sci->_tts->button(text);
 
 	if (!hilite) {
@@ -387,6 +517,8 @@ void GfxControls16::kernelDrawButton(Common::Rect rect, reg_t obj, const char *t
 		}
 		_paint16->bitsShow(rect);
 	}
+	if (getMacSci0Gui())
+		getMacSci0Gui()->setButton(_ports->_curPort->id, macRect, (style & SCI_CONTROLS_STYLE_SELECTED) != 0);
 }
 
 void GfxControls16::kernelDrawText(Common::Rect rect, reg_t obj, const char *text, uint16 languageSplitter, int16 fontId, TextAlignment alignment, int16 style, bool hilite) {
@@ -430,6 +562,12 @@ void GfxControls16::kernelDrawText(Common::Rect rect, reg_t obj, const char *tex
 }
 
 void GfxControls16::kernelDrawTextEdit(Common::Rect rect, reg_t obj, const char *text, uint16 languageSplitter, int16 fontId, int16 mode, int16 style, int16 cursorPos, int16 maxChars, bool hilite) {
+	if (getMacSci0Gui() && (style & SCI_CONTROLS_STYLE_SELECTED)) {
+		getMacSci0Gui()->setEditState(_ports->_curPort->id, text && *text, false, !_macClipboard.empty(), _macCanUndo);
+		Common::Rect bounds = rect;
+		bounds.translate(_ports->_curPort->left, _ports->_curPort->top);
+		getMacSci0Gui()->setEditBounds(bounds);
+	}
 	Common::Rect textRect = rect;
 	uint16 oldFontId = _text16->GetFontId();
 

@@ -311,7 +311,7 @@ void GfxTransitions::copyRectToScreen(const Common::Rect &rect, bool blackoutFla
 			Common::Rect upscaledRect = rect;
 			_screen->adjustToUpscaledCoordinates(upscaledRect.top, upscaledRect.left);
 			_screen->adjustToUpscaledCoordinates(upscaledRect.bottom, upscaledRect.right);
-			_screen->gfxDriver()->clearRect(rect);
+			_screen->gfxDriver()->clearRect(upscaledRect);
 		}
 	}
 }
