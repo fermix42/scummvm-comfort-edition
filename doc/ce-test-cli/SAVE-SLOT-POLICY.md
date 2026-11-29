@@ -30,6 +30,9 @@ MacVenture, Gooka, Operation Stealth (Cine), and Castle Master (Freescape).
 
 ## Common contract for engines with autosave
 
+- The shared Load chooser opens at the first entry (slot 0 when present), in
+  both list and grid views, regardless of its remembered position. The Save
+  chooser continues to restore its remembered position.
 - Slot 0 belongs to autosave. Manual choices start at 1, except Snatcher,
   whose slots 1–4 belong to its original game service.
 - `MetaEngine::isSaveSlotAllowed()` declares writable manual slots. The shared

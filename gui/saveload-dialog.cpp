@@ -1173,8 +1173,8 @@ void SaveLoadChooserSimple::updateSelection(bool redraw) {
 void SaveLoadChooserSimple::open() {
 	SaveLoadChooserDialog::open();
 
-	// Scroll the list to the last used entry.
-	_list->scrollTo(ConfMan.getInt("gui_saveload_last_pos"));
+	// Always show the first load entry; remember position only in save mode.
+	_list->scrollTo(_saveMode ? ConfMan.getInt("gui_saveload_last_pos") : 0);
 }
 
 void SaveLoadChooserSimple::close() {
@@ -1410,9 +1410,9 @@ void SaveLoadChooserGrid::open() {
 	listSaves();
 	_resultString.clear();
 
-	// Load information to restore the last page the user had open.
+	// Restore the last page only in save mode. Loading starts at slot 0.
 	assert(_entriesPerPage != 0);
-	const uint lastPos = ConfMan.getInt("gui_saveload_last_pos");
+	const uint lastPos = _saveMode ? ConfMan.getInt("gui_saveload_last_pos") : 0;
 	const uint listSize = _saveList.size();
 	uint bestMatch = 0;
 	uint diff = 0xFFFFFFFF;
