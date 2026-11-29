@@ -11,10 +11,12 @@ from test_kq2_atarist import enter_game
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     for n in ('exe','extra','game','artifacts','original'):ap.add_argument('--'+n,type=Path,required=True)
+    ap.add_argument('--reference-game',type=Path,help='Validated raw IMG pair for identity checks when --game contains STX files')
     a=ap.parse_args();a.artifacts.mkdir(parents=True,exist_ok=False)
     original=json.loads(a.original.read_text());assert original['result']=='PASS' and original['original_interpreter_sha256']==IDENTITY
     assert not any((a.original.parent/n).exists() for n in ('INVALID.txt','INCOMPLETE.txt'))
-    disks=[(a.game/f'kq2st{i}.img').read_bytes() for i in (1,2)];assert [hashlib.sha256(x).hexdigest() for x in disks]==original['disk_sha256']
+    reference=a.reference_game or a.game
+    disks=[(reference/f'kq2st{i}.img').read_bytes() for i in (1,2)];assert [hashlib.sha256(x).hexdigest() for x in disks]==original['disk_sha256']
     rows=[];types=['logic','picture','view','sound'];c=Client(a.exe.resolve(),a.artifacts/'run',a.extra.resolve())
     try:
         c.launch(a.game.resolve(),'atari','kq2','agi');enter_game(c)

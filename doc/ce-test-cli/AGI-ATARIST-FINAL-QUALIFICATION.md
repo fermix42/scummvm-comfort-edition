@@ -201,3 +201,37 @@ two required images and the compiled fallback font. Clean build zero warnings/
 errors. Test updated in place;only its executable and stale detection extra/description
 metadata changed. All saves/session data and other preferences verified unchanged;release
 unchanged. Previous qualification/regression receipts retain their own hashes.
+
+
+## Direct original STX support (F77)
+
+The original canonical A/B STX pair is now a stable detection entry. Both names,
+standard5000-byte MD5 fingerprints and365328-byte sizes are required. STX is not
+added to generic DOS fallback. The earlyST loader reads only the two files named
+by its matched descriptor,so extra images cannot override the fingerprinted
+pair. Existing IMG support remains. See [runtime files](AGI-ATARIST-FILES.md).
+
+The audited sector-only Pasti3 layout is decoded once into owned in-memory disk
+streams. Directory,resource,dictionary and inventory reads share these streams.
+No disk conversion,generated IMG,cache or asset writes occur. This does not add
+general fuzzy/protection STX emulation or ZIP launching. The source dump's omitted
+unused last track is padded exactly as in the validated extractor;no valid game
+resource refers there.
+
+Final candidate `d771db05e1757fe9eefcb7cb8650ae69e5bd36a3c669467f581af7a0b6f3432e`
+passes all437 original-derived raw resource comparisons through STX and another
+437 through IMG,with zero differences. Native STX-only parser/tracked save/load,
+foreign-image exclusion,missing/mismatched pair detection,and malformed later
+track rejection on each disk pass. Full unskipped intro/original-derived YM,
+existing IMG-save cold restore/swim/ocean/shore continuation,DOS11 and475 debug/
+release+4CE+62Snatcher pass. Clean final build zero warnings/errors.
+
+A pre-fix STX-only detection failure is retained. First candidate12ac resource/
+intro receipts keep their own identity;an early malformed test raced engine init
+and is explicitly incomplete. Final rejection checks wait for loader diagnostics.
+`test_kq2_atarist_stx.py` reproduces the native cases;the original corpus runner
+accepts `--reference-game` for a private raw reference while launching STX.
+
+The existing owner Test executable is updated and tested with STX. All other
+existing Test files,including configured paths,profile,saves and session sidecars,
+were hashed unchanged. Source STX bytes and release installation remain unchanged.

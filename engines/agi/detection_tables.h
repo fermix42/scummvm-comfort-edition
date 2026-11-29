@@ -434,6 +434,13 @@ static const AGIGameDescription gameDescriptions[] = {
 		Common::EN_ANY, 0x1120, GF_KQ2_ST_10, GID_KQ2, Common::kPlatformAtariST,
 		GType_V1, GAMEOPTIONS_DEFAULT, ADGF_NO_FLAGS),
 
+	// Original sector-only Pasti v3 STX pair; fingerprint both containers.
+	GAME_LVFPN2_FLAGS("kq2", "1.0 (STX disks)",
+		"King's_Quest_II_-_Romancing_the_Throne_(A).stx", "2cb6134b14fb4cfcea9db0635c78a5c6", 365328,
+		"King's_Quest_II_-_Romancing_the_Throne_(B).stx", "b2815ed4654ebf0f04f5adfe747fb7e3", 365328,
+		Common::EN_ANY, 0x1120, GF_KQ2_ST_10, GID_KQ2, Common::kPlatformAtariST,
+		GType_V1, GAMEOPTIONS_DEFAULT, ADGF_NO_FLAGS),
+
 	// King's Quest 2 (Mac) 2.0R 3/23/88
 	GAME_P("kq2", "2.0R 1988-03-23", "cbdb0083317c8e7cfb7ac35da4bc7fdc", 0x2440, GID_KQ2, Common::kPlatformMacintosh),
 

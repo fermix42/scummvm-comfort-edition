@@ -2992,6 +2992,59 @@
         "Previous finite VM/corpus checks missed this cross-room dormant script command;owner reproduction is a newly covered integration gap",
         "Only Test executable updated;profile,saves,session metadata and release unchanged;older broader receipts retain prior identities"
       ]
+    },
+    {
+      "id": "F77",
+      "contract": "Direct read-only STX loading for the fingerprinted original KQ2 ST pair",
+      "work_package": 8,
+      "original_status": "Original-derived437-resource reference verified dynamically inF49;STX container adapter is native integration",
+      "ce_status": "Verified direct STX/IMG resource equivalence and native integration",
+      "compiled_before": {
+        "executable_sha256": "98f179968d460e334da8b3365f8820fe3ecdaf932fda1500edf8fc82e118f4fb",
+        "effect": "STX-only original pair cannot be identified;native detection warning captured"
+      },
+      "compiled_after": {
+        "executable_sha256": "d771db05e1757fe9eefcb7cb8650ae69e5bd36a3c669467f581af7a0b6f3432e",
+        "STX_resources": 437,
+        "IMG_resources": 437,
+        "resource_mismatches": 0,
+        "coverage": [
+          "STX-only parser and tracked save/load",
+          "Unmatched parseable third image cannot override detected pair",
+          "Missing B and unknown fingerprint rejected by detector",
+          "Malformed later tracks in A/B rejected by actual loader",
+          "Fullunskippedintro/original-derivedYM trace",
+          "Existing IMG-save cold load and swim/ocean15/shore22 roundtrip using STX",
+          "DOS11 gameplay/save-load",
+          "475CxxTest debug/release+4CE+62Snatcher",
+          "Installed Test STX startup and preservation hashes"
+        ]
+      },
+      "implementation": "Pair filenames,standard5000-byte MD5 and size fingerprints select exactST feature;STX excluded from generic DOS fallback. Sector-onlyPasti3 decoded once to owned in-memory streams;all directory/resource/dictionary/inventory reads use them. Loader selects only files named by matched descriptor and requires both disks. No generated IMG/cache files.",
+      "detector": {
+        "md5_bytes": 5000,
+        "file_size_each": 365328,
+        "diskA_md5": "2cb6134b14fb4cfcea9db0635c78a5c6",
+        "diskB_md5": "b2815ed4654ebf0f04f5adfe747fb7e3"
+      },
+      "evidence": [
+        "Private stx-before/summary.json",
+        "Private stx-final-pair-validation/summary.json",
+        "Private stx-final-resources/summary.json",
+        "Private stx-final-raw-resources/summary.json",
+        "Private stx-final-intro/summary.json",
+        "Private stx-final-swim/summary.json",
+        "Private stx-final-DOS/summary.json",
+        "Private stx-final-unit-tests.log",
+        "Private owner-stx-refresh/summary.json"
+      ],
+      "limitations": [
+        "Only original canonical A/B names and fingerprinted sector-onlyPasti3 layout;not general STX/fuzzy/protection emulation or ZIP launching",
+        "Known omitted unused track79 is zero padding as in audited extractor;no valid resource references it",
+        "First malformed-case harness raced launch acknowledgement before engine initialization;retained incomplete,final harness waits for actual loader rejection",
+        "Older fullintro/resource receipt12ac belongs to earlier pair-selection candidate;final receipts keep d771 identity",
+        "Only existing Test executable updated;profile,saves,sessions,sourceimages and release unchanged"
+      ]
     }
   ],
   "contracts": [

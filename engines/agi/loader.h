@@ -117,6 +117,7 @@ private:
 class AgiLoader_v1 : public AgiLoader {
 public:
 	AgiLoader_v1(AgiEngine *vm) : AgiLoader(vm) {}
+	~AgiLoader_v1() override;
 
 	void init() override;
 	int loadDirs() override;
@@ -126,6 +127,7 @@ public:
 
 private:
 	Common::Array<Common::String> _imageFiles;
+	Common::Array<Common::SeekableReadStream *> _disks;
 	Common::Array<AgiDiskVolume> _volumes;
 	AgiDir _logDir;
 	AgiDir _picDir;
@@ -139,7 +141,7 @@ private:
 	static bool readInitDirV1(Common::SeekableReadStream &stream, byte index, AgiDir &agid);
 	static bool readInitDirV2001(Common::SeekableReadStream &stream, byte index, AgiDir &agid);
 
-	bool loadDir(AgiDir *dir, Common::File &disk, uint32 dirOffset, uint32 dirLength);
+	bool loadDir(AgiDir *dir, Common::SeekableReadStream &disk, uint32 dirOffset, uint32 dirLength);
 };
 
 class AgiLoader_v2 : public AgiLoader {

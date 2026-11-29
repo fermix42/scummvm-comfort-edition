@@ -21,6 +21,7 @@
 
 #include "agi/agi.h"
 #include "agi/disk_image.h"
+#include "agi/detection.h"
 #include "agi/loader.h"
 #include "agi/words.h"
 
@@ -29,14 +30,18 @@
 
 namespace Agi {
 
+AgiLoader_v1::~AgiLoader_v1() {
+	for (auto *disk : _disks) delete disk;
+}
+
 // AgiLoader_v1 reads PC Booter floppy disk images.
 //
 // - King's Quest II           V1      2 disks
 // - The Black Cauldron        V1      2 disks
 // - Donald Duck's Playground  V2.001  1 disk
 //
-// All disks are 360k. The only supported image format is "raw". There are no
-// headers, footers, or metadata. Each image file must be exactly 368,640 bytes.
+// Logical disks are 360k. PC games use raw images; fingerprinted early Atari
+// ST KQ2 also accepts its sector-only Pasti v3 STX pair, decoded in memory.
 //
 // The disks do not use a standard file system. Instead, file locations are
 // stored in an INITDIR structure at a fixed location. The interpreter version
@@ -51,10 +56,28 @@ namespace Agi {
 // file inside disk one, hashes LOGDIR, and matches against the detection table.
 
 void AgiLoader_v1::init() {
+	for (auto *disk : _disks) delete disk;
+	_disks.clear(); _imageFiles.clear(); _volumes.clear();
 	// build sorted array of files with image extensions
 	Common::Array<Common::Path> imageFiles;
 	FileMap fileMap;
-	getPotentialDiskImages(pcDiskImageExtensions, ARRAYSIZE(pcDiskImageExtensions), imageFiles, fileMap);
+	if (_vm->isKQ2AtariST10())
+		getPotentialDiskImages(stDiskImageExtensions, ARRAYSIZE(stDiskImageExtensions), imageFiles, fileMap);
+	else
+		getPotentialDiskImages(pcDiskImageExtensions, ARRAYSIZE(pcDiskImageExtensions), imageFiles, fileMap);
+	if (_vm->isKQ2AtariST10()) {
+		// Use precisely the detector's matched pair, not another otherwise
+		// parseable disk in the same folder (including mixed IMG/STX installs).
+		Common::Array<Common::Path> matched;
+		for (const auto &path : imageFiles) {
+			for (int n = 0; n < 2; ++n) {
+				if (path.baseName().equalsIgnoreCase(_vm->_gameDescription->desc.filesDescriptions[n].fileName)) {
+					matched.push_back(path); break;
+				}
+			}
+		}
+		imageFiles = matched;
+	}
 
 	// find disk one by reading potential images until successful
 	uint diskOneIndex;
@@ -73,11 +96,10 @@ void AgiLoader_v1::init() {
 		} else {
 			success = readDiskOneV2001(*stream, vol0Offset);
 		}
-		delete stream;
-
 		if (success) {
 			debugC(3, kDebugLevelResources, "AgiLoader_v1: disk one found: %s", imageFile.baseName().c_str());
 			_imageFiles.push_back(imageFile.baseName());
+			_disks.push_back(stream);
 			if (_vm->getVersion() < 0x2001) {
 				// the first disk contains volumes 0 and 1.
 				// there is no volume offset, resource
@@ -91,6 +113,7 @@ void AgiLoader_v1::init() {
 			}
 			break;
 		}
+		delete stream;
 	}
 
 	// if disk one wasn't found, we're done
@@ -119,17 +142,17 @@ void AgiLoader_v1::init() {
 		// read resource header
 		uint16 magic = stream->readUint16BE();
 		byte volume = stream->readByte();
-		delete stream;
-
 		if (magic == 0x1234 && volume == 2) {
 			debugC(3, kDebugLevelResources, "AgiLoader_v1: disk two found: %s", imageFile.baseName().c_str());
 			_imageFiles.push_back(imageFile.baseName());
+			_disks.push_back(stream);
 			_volumes.push_back(AgiDiskVolume(_imageFiles.size() - 1, 0));
 			break;
 		}
+		delete stream;
 	}
 
-	if (imageFiles.size() < 2) {
+	if (_disks.size() < 2) {
 		warning("AviLoader_v1: disk two not found");
 	}
 }
@@ -256,15 +279,11 @@ bool AgiLoader_v1::readInitDirV2001(Common::SeekableReadStream &stream, byte ind
 
 int AgiLoader_v1::loadDirs() {
 	// if init didn't find disks then fail
-	if (_imageFiles.empty()) {
+	if (_disks.empty() || (_vm->isKQ2AtariST10() && _disks.size() != 2)) {
 		return errFilesNotFound;
 	}
 
-	// open disk one
-	Common::File disk;
-	if (!disk.open(Common::Path(_imageFiles[0]))) {
-		return errBadFileOpen;
-	}
+	Common::SeekableReadStream &disk = *_disks[0];
 
 	// load each directory
 	bool success = true;
@@ -275,7 +294,7 @@ int AgiLoader_v1::loadDirs() {
 	return success ? errOK : errBadResource;
 }
 
-bool AgiLoader_v1::loadDir(AgiDir *dir, Common::File &disk, uint32 dirOffset, uint32 dirLength) {
+bool AgiLoader_v1::loadDir(AgiDir *dir, Common::SeekableReadStream &disk, uint32 dirOffset, uint32 dirLength) {
 	// seek to directory on disk
 	disk.seek(dirOffset);
 
@@ -327,12 +346,8 @@ uint8 *AgiLoader_v1::loadVolumeResource(AgiDir *agid) {
 		return nullptr;
 	}
 
-	Common::File disk;
 	int diskIndex = _volumes[agid->volume].disk;
-	if (!disk.open(Common::Path(_imageFiles[diskIndex]))) {
-		warning("AgiLoader_v1: unable to open disk image: %s", _imageFiles[diskIndex].c_str());
-		return nullptr;
-	}
+	Common::SeekableReadStream &disk = *_disks[diskIndex];
 
 	// seek to resource and validate header
 	int offset = _volumes[agid->volume].offset + agid->offset;
@@ -361,10 +376,7 @@ int AgiLoader_v1::loadObjects() {
 		return errOK;
 	}
 
-	Common::File disk;
-	if (!disk.open(Common::Path(_imageFiles[0]))) {
-		return errBadFileOpen;
-	}
+	Common::SeekableReadStream &disk = *_disks[0];
 
 	disk.seek(_objects.offset);
 	return _vm->loadObjects(disk, _objects.len);
@@ -376,10 +388,7 @@ int AgiLoader_v1::loadWords() {
 		return errOK;
 	}
 
-	Common::File disk;
-	if (!disk.open(Common::Path(_imageFiles[0]))) {
-		return errBadFileOpen;
-	}
+	Common::SeekableReadStream &disk = *_disks[0];
 
 	Common::SeekableSubReadStream words(&disk, _words.offset, _words.offset + _words.len);
 	return _vm->_words->loadDictionary_v1(words);

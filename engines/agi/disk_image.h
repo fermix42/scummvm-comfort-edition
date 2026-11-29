@@ -33,6 +33,8 @@ namespace Agi {
 
 // Disk image detection requires that image files have a known extension
 static const char * const pcDiskImageExtensions[] = { ".ima", ".img" };
+// Only used by the fingerprinted early KQ2 ST interpreter, never DOS fallback.
+static const char * const stDiskImageExtensions[] = { ".ima", ".img", ".stx" };
 
 #define PC_DISK_SIZE                     (2 * 40 * 9 * 512)
 #define PC_DISK_POSITION(h,t,s,o)        (((((h + (t * 2)) * 9) + (s - 1)) * 512) + o)
