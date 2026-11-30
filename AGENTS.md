@@ -42,6 +42,12 @@ campaigns or release administration between routine development iterations.
 
 ### Authorized commits and pushes
 
+Owner-authored CE development does not routinely require pull requests. Use the
+established local development, testing, authorized commit and official-release
+workflow. Pull requests remain appropriate for external contributions or
+specifically authorized branch integrations. This adds no mandatory approval or
+review process.
+
 Do not commit without current owner authorization. When authorized, perform
 appropriate final local checks, update the authoritative unreleased ledger
 [doc/ce-release/PENDING.md](doc/ce-release/PENDING.md) and commit only the approved
