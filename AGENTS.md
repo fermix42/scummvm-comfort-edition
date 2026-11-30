@@ -11,6 +11,14 @@ autonomous work with truthful provenance. Follow the workspace publication polic
 keep private research and paths out of public updates. All existing instructions
 below remain in force.
 
+## Pull requests
+
+Owner-authored CE development does not routinely require pull requests. Use the
+established local development, testing, authorized commit and official-release
+workflow. Pull requests remain appropriate for external contributions or
+specifically authorized branch integrations. This adds no mandatory approval or
+review process.
+
 ## Building ScummVM
 
 This local checkout is intentionally not built from the ambient shell `PATH`.
