@@ -7,9 +7,12 @@ Every session, agent and delegated task must read and follow
 formatting, naming, portability and subsystem commit conventions. Run the documented
 changed-line check before committing; review rules that tools cannot prove.
 Keep cleanup coherent and preserve compatibility. CE permits AI-assisted and
-autonomous work with truthful provenance. Follow the workspace publication policy;
-keep private research and paths out of public updates. All existing instructions
-below remain in force.
+autonomous work with truthful provenance. Follow the standing
+[publication policy](doc/ce-development/GITHUB-PUBLICATION-POLICY.md), including
+sections 1 and 5 on permitted engineering reporting and review. Keep private
+research materials, substantive reference findings and
+local paths out of public updates unless specifically authorized under that
+policy. All existing instructions below remain in force.
 
 ## Policy authority and workflow
 
@@ -17,7 +20,8 @@ This file is authoritative for CE development workflow, approval and release
 initiation. Workspace AGENTS.md supplies the local environment and fixed paths.
 [STANDARDS.md](doc/ce-development/STANDARDS.md) governs engineering quality;
 [PUBLICATION.md](doc/ce-release/PUBLICATION.md) governs official release mechanics;
-the workspace GITHUB-PUBLICATION-POLICY.md governs public/private boundaries.
+[GITHUB-PUBLICATION-POLICY.md](doc/ce-development/GITHUB-PUBLICATION-POLICY.md)
+governs public/private boundaries; the workspace policy entry point forwards here.
 Historical plans, acceptance records and earlier scoped authorizations are
 historical evidence, not active workflow or commit/deployment authority. Current
 subsystem fidelity, save compatibility, storage and licensing requirements remain

@@ -69,6 +69,11 @@ when releasing another source, rather than claiming they shipped.
 
 ## Accepted policy reconciliation
 
+- Clarify permitted administrative progress, CE implementation, build and
+  sanitized native-test reporting when private research informs the work.
+  Require statement-specific publication objections while preserving private
+  materials, substantive reference findings and automatic review controls.
+  Internal contributor policy only; no separate player release-note bullet.
 - Preserve the owner test-build iteration workflow, require approval for ordinary
   commits and keep official-release initiation explicit; maintain this unreleased
   ledger and synchronize both installations after official publication.

@@ -76,6 +76,9 @@ four-space indentation); licensing, review and commit requirements still apply.
 This document governs engineering quality. Repository AGENTS.md is authoritative
 for development workflow, approval and release initiation. PUBLICATION.md governs
 release mechanics. Historical audits are evidence, not universal iteration gates.
+Public engineering reporting follows the standing
+[publication policy](GITHUB-PUBLICATION-POLICY.md),
+including its sections 1 and 5 on evidence classes, permitted reporting and review.
 
 ## Commits and verification
 
