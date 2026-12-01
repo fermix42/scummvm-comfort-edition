@@ -157,7 +157,7 @@ void Parallaction::pauseEngineIntern(bool pause) {
 	}
 }
 
-void Parallaction::updateView() {
+void Parallaction::updateView(uint32 frameStart) {
 
 	if ((g_engineFlags & kEnginePauseJobs) && (_input->_inputMode != Input::kInputModeInventory)) {
 		return;
@@ -165,7 +165,24 @@ void Parallaction::updateView() {
 
 	_gfx->animatePalette();
 	_gfx->updateScreen();
-	_system->delayMillis(30);
+	if (getGameType() == GType_BRA && (getPlatform() == Common::kPlatformAmiga || getPlatform() == Common::kPlatformDOS)) {
+		// BRA advances scripts at 10 Hz on Amiga and about 18.2 Hz on DOS.
+		// Include input, scripts and rendering
+		// in the frame budget, and do not run catch-up ticks after a slow frame.
+		const uint32 frameDuration = getPlatform() == Common::kPlatformAmiga ? 100 : 55;
+		static_cast<Parallaction_br *>(this)->_atSavePoint = true;
+		uint32 elapsed = _system->getMillis() - frameStart;
+		while (elapsed < frameDuration && !shouldQuit()) {
+			_input->updateCursor();
+			elapsed = _system->getMillis() - frameStart;
+			if (elapsed < frameDuration)
+				_system->delayMillis(MIN<uint32>(10, frameDuration - elapsed));
+			elapsed = _system->getMillis() - frameStart;
+		}
+		static_cast<Parallaction_br *>(this)->_atSavePoint = false;
+	} else {
+		_system->delayMillis(30);
+	}
 }
 
 void Parallaction::pauseJobs() {
@@ -302,7 +319,19 @@ void Parallaction::runGameFrame(int event) {
 }
 
 void Parallaction::runGame() {
+	const uint32 frameStart = _system->getMillis();
+	if (getGameType() == GType_BRA && static_cast<SaveLoad_br *>(_saveLoad)->isRestoring()) {
+		// Defer resource replacement until the caller's menu callbacks return.
+		cleanupGui();
+		_gfx->freeDialogueObjects();
+		_input->resetAfterLoad();
+		changeLocation();
+	}
+	if (getGameType() == GType_BRA)
+		static_cast<Parallaction_br *>(this)->_atSavePoint = true;
 	int event = _input->updateInput();
+	if (getGameType() == GType_BRA)
+		static_cast<Parallaction_br *>(this)->_atSavePoint = false;
 	if (shouldQuit())
 		return;
 
@@ -331,7 +360,7 @@ void Parallaction::runGame() {
 		return;
 
 	// change this to endFrame?
-	updateView();
+	updateView(frameStart);
 }
 
 //	displays transition before a new location

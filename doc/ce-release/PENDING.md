@@ -45,6 +45,14 @@ when releasing another source, rather than claiming they shipped.
   recovery input cannot affect later probe interactions.
 - Snatcher: clarify resource lifetime through scoped ownership and initialize
   inactive scene/encounter storage while retaining save and timing compatibility.
+- The Big Red Adventure (DOS and Amiga): implement CE snapshot saving and
+  loading through the game menu and shared chooser, including safe periodic
+  autosaves in slot 0, manual slots 1–99, metadata and play-session ownership.
+  Preserve legacy manual slot-zero snapshots and reject malformed snapshots.
+  Correct animation pacing, keep the cursor responsive between script ticks,
+  stabilize equal-depth dialogue drawing and correct opening balloon text color.
+  Native save/restore and chooser qualification covers the opening and first
+  playable room; this does not establish full-game or original-save compatibility.
 
 ## Meaningful engineering improvements
 

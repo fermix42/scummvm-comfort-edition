@@ -497,6 +497,8 @@ public:
 	void setScrollPosY(int scrollY);
 	// return current scroll position
 	void getScrollPos(Common::Point &p);
+	bool isScrolling() const { return _requestedHScrollSteps || _requestedVScrollSteps; }
+	void stopScrolling() { _requestedHScrollSteps = _requestedVScrollSteps = 0; }
 
 	// init
 	Gfx(Parallaction* vm);

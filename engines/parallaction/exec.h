@@ -108,6 +108,7 @@ public:
 	void run(CommandList &list, ZonePtr z = ZonePtr());
 	void runSuspended();
 	void suspend();
+	bool isBusy() const { return _running || _suspendedCtxt._valid; }
 };
 
 class CommandExec_ns : public CommandExec {
@@ -198,6 +199,8 @@ protected:
 public:
 	void runScripts(ProgramList::iterator first, ProgramList::iterator last);
 	ProgramExec();
+	uint16 getModCounter() const { return _modCounter; }
+	void setModCounter(uint16 value) { _modCounter = value; }
 };
 
 class ProgramExec_ns : public ProgramExec {

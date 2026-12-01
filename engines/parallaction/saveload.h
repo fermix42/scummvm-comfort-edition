@@ -22,6 +22,9 @@
 #ifndef PARALLACTION_SAVELOAD_H
 #define PARALLACTION_SAVELOAD_H
 
+#include "common/error.h"
+#include "common/stream.h"
+
 namespace Parallaction {
 
 struct Character;
@@ -70,12 +73,22 @@ public:
 };
 
 class SaveLoad_br : public SaveLoad {
-//	Parallaction_br *_vm;
+	Parallaction_br *_vm;
+	struct State;
+	State *_restore;
 	void doLoadGame(uint16 slot) override;
 	void doSaveGame(uint16 slot, const char* name) override;
 
 public:
-	SaveLoad_br(Parallaction_br *vm, Common::SaveFileManager *saveFileMan) : SaveLoad(saveFileMan, "bra") { }
+	SaveLoad_br(Parallaction_br *vm, Common::SaveFileManager *saveFileMan) : SaveLoad(saveFileMan, "bra"), _vm(vm), _restore(nullptr) {}
+	~SaveLoad_br() override;
+	bool saveGame() override;
+	bool loadGame() override;
+	Common::Error save(Common::WriteStream *stream);
+	Common::Error load(Common::SeekableReadStream *stream);
+	bool isRestoring() const { return _restore != nullptr; }
+	void restorePersistentState();
+	void finishRestore();
 
 	void getGamePartProgress(bool *complete, int size) override;
 	void setPartComplete(const char *part) override;

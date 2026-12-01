@@ -193,6 +193,16 @@ bool compareZ(const GfxObj* a1, const GfxObj* a2) {
 
 void Gfx::sortScene() {
 	debugC(3, kDebugGraphics, "Gfx::sortScene()");
+	if (_vm->getGameType() == GType_BRA && (_vm->getPlatform() == Common::kPlatformAmiga || _vm->getPlatform() == Common::kPlatformDOS)) {
+		// Preserve draw-list order for equal depths, including repeated dialogue
+		// redraws. Reordering tied body parts makes overlapping necks flicker.
+		for (uint i = 1; i < _sceneObjects.size(); ++i) {
+			for (uint j = i; j > 0 && compareZ(_sceneObjects[j], _sceneObjects[j - 1]); --j) {
+				SWAP(_sceneObjects[j], _sceneObjects[j - 1]);
+			}
+		}
+		return;
+	}
 	GfxObjArray::iterator first = _sceneObjects.begin();
 	GfxObjArray::iterator last = _sceneObjects.end();
 

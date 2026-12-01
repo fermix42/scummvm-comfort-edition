@@ -64,10 +64,25 @@ MacVenture, Gooka, Operation Stealth (Cine), and Castle Master (Freescape).
 | Macintosh Hoyle I | Disabled | None (setup/preferences only) | Snapshot writes rejected by normal API and script backend; original setup files retained |
 | Macintosh Hoyle II | Disabled | None (setup/preferences only) | Snapshot writes rejected by normal API and script backend; original preference formats retained |
 | Macintosh SQ3 | Disabled | 0–99 | Slot 0 is manual; no fake Autosave row. Shared CE chooser with either original-dialog preference; legacy filenames and formats retained |
+| The Big Red Adventure / Parallaction (DOS, Amiga) | 0 | 1–99 | Shared CE chooser from the game menu and normal APIs; legacy manual slot 0 stays loadable and protected by the framework overwrite warning; versioned CE snapshots retain the bra.### filename convention; internal slot 999 is not a manual destination |
 
 Nox is an intentional exception, not an autosave-reservation example. Its
 engine and meta-engine both return -1 for the autosave slot. This audit does
 not enable Nox autosave or change either saved mode.
+
+BRA's former save/load callbacks were unimplemented. Its CE snapshot backend
+supports framework autosaving to slot 0 at stable gameplay polling points. Manual
+saves require normal gameplay outside dialogue, movement, scrolling, pending
+actions and script-disabled save regions. Both chooser preferences use the shared
+CE chooser. The backend rejects out-of-range writes, manual writes to slot 0 and
+automatic writes to other slots before opening a file. Automatic saving also
+requires unpaused gameplay outside the game menu and active script callbacks.
+A bounded, checksummed decoder validates the snapshot before scheduling
+scene restoration; restoration does not replay location-entry commands. Successful
+normal save/load APIs retain the shared play-session ownership hooks. This is a
+new ScummVM snapshot format, not support for original-interpreter save files.
+Nippon Safes' existing payload format and internal completion file are retained;
+this BRA implementation does not qualify Nippon's save backend.
 
 The three early Macintosh SCI targets retain SCI's disabled framework autosave;
 internal dialog loops are not safe automatic-save points. They must not display
@@ -94,6 +109,50 @@ invokes production save/load entry points; it does not assign game state.
 overwrite, cancel and restore with either original-dialog preference. Grid
 qualification uses the existing GUI-scale setting in an isolated profile.
 Native validation of these additions is recorded separately below.
+
+BRA regression tools: `test_bra_save_policy.py` uses normal game input to collect
+an inventory item, then checks manual slots 1/99, reserved and out-of-range
+rejection, real periodic autosave, metadata, ownership, non-destructive autosave restore,
+corrupt/checksum/truncated/foreign-platform rejection and cold restore.
+`test_bra_save_chooser.py` exercises the actual game menu and shared list/grid
+choosers with either original-dialog preference, including empty and occupied
+reserved slot zero, manual overwrite, cancellation, autosave restore and list deletion. The bounded native
+`save_policy_probe` invokes production APIs; it accepts only -1/0/1/99/100/999
+and does not assign game state. Runtime qualification is scoped to the opening
+and first playable room, not a complete walkthrough of every part.
+
+### BRA autosave validation — November 30, 2026
+
+The Release build passed with zero warnings/errors. DOS and Amiga passed real
+periodic autosave creation, reserved-slot manual rejection, automatic destination
+bounds, autosave metadata and session ownership. Loading slot 0 restored inventory
+and position without changing its payload, including a cold restart. Legacy manual
+slot-zero snapshots remained loadable, protected and unchanged; the normal pending
+autosave warning appeared and cancellation preserved the file.
+
+All eight platform/view/dialog-preference chooser combinations passed empty and
+occupied reserved-slot protection, slot-one saving and overwrite, cancellation
+and autosave restore. List views also passed deletion of the test-created autosave.
+Malformed snapshot rejection and manual cold restores passed alongside these checks.
+Changed-line standards and the portable-storage source contract passed. Private
+receipts bind this candidate's executable identity; qualification remains scoped
+to the opening and first playable room, rather than every scene or game part.
+
+### BRA manual-save baseline — November 30, 2026
+
+The clean-environment Release build passed with zero warnings/errors. Both DOS
+and Amiga passed manual boundary saves, automatic/out-of-range rejection with
+unchanged file inventories, occupied-slot protection, metadata, restored inventory
+and position, play-session ownership and cold restores. Invalid headers, checksum
+damage, truncated payloads and foreign-platform snapshots were rejected without
+changing gameplay or save payloads. All eight platform/view/dialog-preference
+chooser combinations passed manual-zero save, overwrite, cancellation and
+restore; the four list combinations also passed deletion of the test-created
+manual zero. Configured periodic autosave created no files. Reserved-autosave
+rows and autosave creation are inapplicable because autosave is disabled.
+The portable-storage source contract and a Nippon Safes startup smoke passed.
+Private receipts bind the executable tested and installed in CE Test; this is
+not an original-interpreter save-format or full-game compatibility claim.
 
 ### Macintosh SCI0 validation — November 29, 2026
 

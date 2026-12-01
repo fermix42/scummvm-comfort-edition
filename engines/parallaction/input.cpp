@@ -31,6 +31,20 @@
 
 namespace Parallaction {
 
+void Input::resetAfterLoad() {
+	stopHovering();
+	_hasDelayedAction = false;
+	_delayedActionZone.reset();
+	_hasKeyPressEvent = false;
+	_mouseButtons = kMouseNone;
+	_pendingEvents.clear();
+	_activeItem._id = 0;
+	_activeItem._index = 0;
+	_inputMode = kInputModeGame;
+	setMouseState(MOUSE_ENABLED_SHOW);
+	setArrowCursor();
+}
+
 #define MOUSEARROW_WIDTH_NS		16
 #define MOUSEARROW_HEIGHT_NS		16
 
@@ -92,6 +106,17 @@ Input::~Input() {
 	delete _donnaCursor;
 }
 
+void Input::updateCursor() {
+	Common::Event event;
+	while (_vm->_system->getEventManager()->pollEvent(event)) {
+		// Keep gameplay input for readInput(), without waiting to move the cursor.
+		_pendingEvents.push(event);
+		if (event.type == Common::EVENT_MOUSEMOVE)
+			setCursorPos(event.mouse);
+	}
+	_vm->_system->updateScreen();
+}
+
 // FIXME: the engine has 3 event loops. The following routine hosts the main one,
 // and it's called from 8 different places in the code. There exist 2 more specialised
 // loops which could possibly be merged into this one with some effort in changing
@@ -106,7 +131,10 @@ void Input::readInput() {
 	_hasKeyPressEvent = false;
 
 	Common::EventManager *eventMan = _vm->_system->getEventManager();
-	while (eventMan->pollEvent(e)) {
+	while (!_pendingEvents.empty() || eventMan->pollEvent(e)) {
+		const bool queuedEvent = !_pendingEvents.empty();
+		if (queuedEvent)
+			e = _pendingEvents.pop();
 		updateMousePos = true;
 
 		switch (e.type) {
@@ -141,7 +169,10 @@ void Input::readInput() {
 			break;
 
 		}
-
+		// Menus need to observe a press before its release, even if both arrived
+		// during the same script tick.
+		if (queuedEvent && _mouseButtons != kMouseNone)
+			break;
 	}
 
 	if (updateMousePos) {

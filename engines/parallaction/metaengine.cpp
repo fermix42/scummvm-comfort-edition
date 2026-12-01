@@ -81,6 +81,9 @@ public:
 
 	SaveStateList listSaves(const char *target) const override;
 	int getMaximumSaveSlot() const override;
+	int getAutosaveSlot() const override { return ConfMan.hasKey("gameid") && ConfMan.get("gameid") == "bra" ? 0 : -1; }
+	bool isSaveSlotAllowed(const char *target, int slot) const override { return slot >= (ConfMan.get("gameid", target) == "bra" ? 1 : 0) && slot <= 99; }
+	SaveStateDescriptor querySaveMetaInfos(const char *target, int slot) const override;
 	bool removeSaveState(const char *target, int slot) const override;
 	Common::String getSavegameFile(int saveGameIdx, const char *target) const override {
 		if (!target)
@@ -94,15 +97,19 @@ public:
 };
 
 bool ParallactionMetaEngine::hasFeature(MetaEngineFeature f) const {
-	return
-		(f == kSupportsListSaves) ||
-		(f == kSimpleSavesNames) ||
-		(f == kSupportsDeleteSave);
+	return (f == kSupportsListSaves) ||
+		   (f == kSimpleSavesNames) ||
+		   (f == kSavesSupportMetaInfo) ||
+		   (f == kSavesSupportThumbnail) ||
+		   (f == kSavesSupportCreationDate) ||
+		   (f == kSavesSupportPlayTime) ||
+		   (f == kSupportsDeleteSave);
 }
 
 bool Parallaction::Parallaction::hasFeature(EngineFeature f) const {
-	return
-		(f == kSupportsReturnToLauncher);
+	return (f == kSupportsReturnToLauncher) ||
+		   (getGameType() == GType_BRA &&
+			(f == kSupportsSavingDuringRuntime || f == kSupportsLoadingDuringRuntime));
 }
 
 Common::Error ParallactionMetaEngine::createInstance(OSystem *syst, Engine **engine, const Parallaction::PARALLACTIONGameDescription *gd) const {
@@ -189,10 +196,15 @@ SaveStateList ParallactionMetaEngine::listSaves(const char *target) const {
 
 	SaveStateList saveList;
 	for (Common::StringArray::const_iterator file = filenames.begin(); file != filenames.end(); ++file) {
-		// Obtain the last 2 digits of the filename, since they correspond to the save slot
-		int slotNum = atoi(file->c_str() + file->size() - 2);
+		int slotNum = atoi(file->c_str() + file->size() - 3);
 
 		if (slotNum >= 0 && slotNum <= 99) {
+			if (ConfMan.get("gameid", target) == "bra") {
+				SaveStateDescriptor desc = querySaveMetaInfos(target, slotNum);
+				if (desc.getSaveSlot() >= 0)
+					saveList.push_back(desc);
+				continue;
+			}
 			Common::InSaveFile *in = saveFileMan->openForLoading(*file);
 			if (in) {
 				Common::String saveDesc = in->readLine();
@@ -209,7 +221,39 @@ SaveStateList ParallactionMetaEngine::listSaves(const char *target) const {
 
 int ParallactionMetaEngine::getMaximumSaveSlot() const { return 99; }
 
+SaveStateDescriptor ParallactionMetaEngine::querySaveMetaInfos(const char *target, int slot) const {
+	if (slot < 0 || slot > 99)
+		return SaveStateDescriptor();
+	Common::ScopedPtr<Common::InSaveFile> file(g_system->getSavefileManager()->openForLoading(getSavegameFile(slot, target)));
+	if (!file) {
+		if (slot == 0 && ConfMan.get("gameid", target) == "bra") {
+			SaveStateDescriptor desc(this, slot, "Autosave");
+			desc.setAutosave(true);
+			desc.setWriteProtectedFlag(true);
+			desc.setDeletableFlag(false);
+			return desc;
+		}
+		return SaveStateDescriptor();
+	}
+	if (ConfMan.get("gameid", target) != "bra")
+		return SaveStateDescriptor(this, slot, file->readLine());
+	if (file->readUint32BE() != MKTAG('B', 'R', 'C', 'E') || file->readUint16LE() != 1)
+		return SaveStateDescriptor();
+	ExtendedSavegameHeader header;
+	if (!readSavegameHeader(file.get(), &header, false))
+		return SaveStateDescriptor();
+	SaveStateDescriptor desc(this, slot);
+	parseSavegameHeader(&header, &desc);
+	desc.setThumbnail(header.thumbnail);
+	desc.setAutosave(header.isAutosave);
+	desc.setWriteProtectedFlag(slot == 0);
+	desc.setDeletableFlag(true);
+	return desc;
+}
+
 bool ParallactionMetaEngine::removeSaveState(const char *target, int slot) const {
+	if (slot < 0 || slot > 99)
+		return false;
 	return g_system->getSavefileManager()->removeSavefile(getSavegameFile(slot, target));
 }
 

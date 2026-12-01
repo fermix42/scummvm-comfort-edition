@@ -349,6 +349,7 @@ public:
 	}
 
 	bool hasFeature(EngineFeature f) const override;
+	int getAutosaveSlot() const override { return -1; }
 	void pauseEngineIntern(bool pause) override;
 
 	// info
@@ -409,7 +410,7 @@ protected:
 	void	runCommentFrame();
 	void	enterCommentMode(ZonePtr z);
 	void	exitCommentMode();
-	void	updateView();
+	void updateView(uint32 frameStart);
 	void	drawAnimation(AnimationPtr anim);
 	void	drawZone(ZonePtr zone);
 	void	updateZones();
@@ -586,6 +587,7 @@ private:
 #define NUM_ZONES	100
 
 class Parallaction_br : public Parallaction {
+	friend class SaveLoad_br;
 
 public:
 	Parallaction_br(OSystem* syst, const PARALLACTIONGameDescription *gameDesc);
@@ -593,6 +595,19 @@ public:
 
 	Common::Error init() override;
 	Common::Error go() override;
+	bool canSaveGameStateCurrently(Common::U32String *msg = nullptr) override;
+	int getAutosaveSlot() const override { return 0; }
+	bool canSaveAutosaveCurrently() override;
+	bool _atSavePoint;
+	bool canLoadGameStateCurrently(Common::U32String *msg = nullptr) override;
+	Common::Error saveGameState(int slot, const Common::String &desc, bool isAutosave = false) override;
+	Common::Error loadGameState(int slot) override;
+	Common::Error saveGameStream(Common::WriteStream *stream, bool isAutosave = false) override;
+	Common::Error loadGameStream(Common::SeekableReadStream *stream) override;
+	Common::String getSaveStateName(int slot) const override;
+	bool _savingEnabled;
+	Common::JSONValue *testCLIState() override;
+	Common::JSONValue *testCLICommand(Common::JSONValue &request) override;
 
 public:
 	void parseLocation(const char* name) override;

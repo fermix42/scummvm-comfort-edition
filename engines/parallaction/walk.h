@@ -89,6 +89,7 @@ public:
 	void setCharacterPath(AnimationPtr a, uint16 x, uint16 y);
 	void setFollowerPath(AnimationPtr a, uint16 x, uint16 y);
 	void stopFollower();
+	bool isWalking() const { return _character._active || _follower._active; }
 
 	void walk();
 };

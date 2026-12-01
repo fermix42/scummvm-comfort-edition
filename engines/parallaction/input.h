@@ -22,7 +22,9 @@
 #ifndef PARALLACTION_INPUT_H
 #define PARALLACTION_INPUT_H
 
+#include "common/events.h"
 #include "common/keyboard.h"
+#include "common/queue.h"
 
 #include "parallaction/objects.h"
 #include "parallaction/inventory.h"
@@ -64,6 +66,7 @@ class Input {
 
 	Common::Point	_mousePos;
 	uint16	_mouseButtons;
+	Common::Queue<Common::Event> _pendingEvents;
 
 	ZonePtr			_hoverZone;
 
@@ -109,6 +112,9 @@ public:
 	InventoryItem	_activeItem;
 
 	void	readInput();
+	void updateCursor();
+	bool hasDelayedAction() const { return _hasDelayedAction; }
+	void resetAfterLoad();
 	int	updateInput();
 	void	trackMouse(ZonePtr z);
 	void	waitForButtonEvent(uint32 buttonEventMask, int32 timeout = -1);

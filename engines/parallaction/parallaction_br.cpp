@@ -53,6 +53,10 @@ Parallaction_br::Parallaction_br(OSystem* syst, const PARALLACTIONGameDescriptio
 	_countersNames = nullptr;
 	_callables = nullptr;
 	_walker = nullptr;
+	_savingEnabled = true;
+	_atSavePoint = false;
+	_ferrcycleMode = 0;
+	_location._name[0] = '\0';
 }
 
 Common::Error Parallaction_br::init() {
@@ -289,6 +293,8 @@ void Parallaction_br::changeLocation() {
 		g_globalFlags = 0;
 		cleanInventory(true);
 		Common::strcpy_s(_characterName1, "null");
+		_char.setName("null");
+		_savingEnabled = true;
 
 		_part = _nextPart;
 
@@ -318,9 +324,20 @@ void Parallaction_br::changeLocation() {
 	}
 
 	freeLocation(false);
+	SaveLoad_br *saveLoad = static_cast<SaveLoad_br *>(_saveLoad);
+	if (saveLoad->isRestoring())
+		saveLoad->restorePersistentState();
 	// load new location
 	Common::strlcpy(_location._name, _newLocationName.c_str(), 100);
 	parseLocation(_location._name);
+	if (saveLoad->isRestoring()) {
+		saveLoad->finishRestore();
+		_soundManI->stopAllSfx();
+		_soundMan->execute(SC_PLAYMUSIC);
+		_newLocationName.clear();
+		_nextPart = -1;
+		return;
+	}
 
 	if (_location._startPosition.x != -1000) {
 		_char._ani->setFoot(_location._startPosition);
