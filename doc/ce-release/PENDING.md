@@ -37,6 +37,10 @@ when releasing another source, rather than claiming they shipped.
   compatibility limits rather than claiming every Macintosh title is qualified.
 - Macintosh SCI16 music options: expose Authentic, Enhanced and Enhanced Stereo
   native modes, preserving automatic defaults and existing configuration behavior.
+- Eye of the Beholder II: fix original Amiga save import detection, ignore unused
+  level-state bits and restore the current map before converting the save.
+  Native import and cold-load checks pass on Amiga, DOS, PC-98 and FM Towns;
+  the owner confirmed the Amiga import fix in the CE test build (issue #19).
 - Macintosh SCI save/restore: apply CE's reserved-autosave/manual-slot contract,
   improve the native save chooser and retain non-destructive cold restores.
 - Macintosh resource handling: clarify ownership and bound monochrome resource

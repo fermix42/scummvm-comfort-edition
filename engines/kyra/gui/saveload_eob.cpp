@@ -720,9 +720,11 @@ Common::String EoBCoreEngine::readOriginalSaveFile(const Common::Path &file) {
 	int8 testStr = test.readSByte();
 	test.seek(66);
 	int8 testChr = test.readSByte();
-	test.seek(_flags.gameID == GI_EOB1 ? 39 : 61);
+	test.seek(_flags.gameID == GI_EOB1 ? 39 : 70);
 	uint32 exp = test.readUint32LE();
-	test.seek(_flags.gameID == GI_EOB1 ? 61 : 27);
+	// EOB II Amiga aligns hit points after the character's attributes.
+	// Offset 27 is inside the name and cannot identify this padding byte.
+	test.seek(_flags.gameID == GI_EOB1 ? 61 : 47);
 	bool padding = !test.readByte();
 	test.seek(0);
 
@@ -840,6 +842,8 @@ Common::String EoBCoreEngine::readOriginalSaveFile(const Common::Path &file) {
 	_currentDirection = in.readUint16();
 	_itemInHand = in.readSint16();
 	_hasTempDataFlags = (_flags.gameID == GI_EOB1) ? in.readUint16() : in.readUint32();
+	// Only playable levels have map resources; original saves may set unused bits.
+	_hasTempDataFlags &= (_flags.gameID == GI_EOB1) ? 0xFFF : 0xFFFF;
 	_partyEffectFlags = (_flags.gameID == GI_EOB1) ? in.readUint16() : in.readUint32();
 	_hasTempDataMapFlags = 0;
 
@@ -981,6 +985,7 @@ Common::String EoBCoreEngine::readOriginalSaveFile(const Common::Path &file) {
 
 	delete[] cmpData;
 
+	_curBlockFile = getBlockFileName(_currentLevel, 0);
 	restoreBlockTempData(_currentLevel);
 
 	in.skip(3);
