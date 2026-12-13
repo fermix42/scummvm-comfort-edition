@@ -62,9 +62,7 @@ static const BorderName g_borderNames[] = {
 };
 
 Common::String windowTypeName(MVWindowType windowType) {
-	int i = 0;
-	while (g_borderNames[i].type != kNoType) {
-		i++;
+	for (uint i = 0; g_borderNames[i].type != kNoType; ++i) {
 		if (g_borderNames[i].type == windowType) {
 			return g_borderNames[i].name;
 		}

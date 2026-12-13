@@ -48,23 +48,25 @@ typedef uint32 ContainerHeader;
 class Container {
 
 public:
-	Container(const Common::Path &filename);
+	Container(const Common::Path &filename, bool amiga = false);
+	bool isAmiga() const { return _amiga; }
 	~Container();
 
 public:
-	/**
-	* Must be called before retrieving an object.
-	*/
+	uint32 getItemCount() const { return _numObjs; }
+
+	/** Return the declared item length; reject indices outside the container. */
 	uint32 getItemByteSize(uint32 id);
 
-	/**
-	* getItemByteSize should be called before this one
-	*/
+	/** Return an independently owned stream bounded to the item's bytes. */
 	Common::SeekableReadStream *getItem(uint32 id);
 
 protected:
 
 	bool _simplified;
+	bool _amiga;
+	bool _soundOffsets;
+	Common::Array<uint32> _offsets;
 
 	uint _lenObjs; // In the case of simple container, length of an object
 	uint _numObjs;

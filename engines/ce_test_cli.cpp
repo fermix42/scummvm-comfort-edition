@@ -271,7 +271,9 @@ static JSONValue *input(JSONValue &req) {
 		if (!req.hasChild("x") || !req.hasChild("y") || !req.child("x")->isIntegerNumber() || !req.child("y")->isIntegerNumber())
 			return error("invalid_coordinates");
 		int x = intField(req, "x", -1), y = intField(req, "y", -1);
-		if (x < 0 || y < 0 || x >= g_system->getWidth() || y >= g_system->getHeight())
+		const int width = g_gui.isActive() ? g_system->getOverlayWidth() : g_system->getWidth();
+		const int height = g_gui.isActive() ? g_system->getOverlayHeight() : g_system->getHeight();
+		if (x < 0 || y < 0 || x >= width || y >= height)
 			return error("invalid_coordinates");
 		event.mouse = Point(x, y);
 		event.type = EVENT_MOUSEMOVE;
@@ -286,6 +288,8 @@ static JSONValue *input(JSONValue &req) {
 			if (b != 1 && b != 2)
 				return unsupported();
 			event.type = b == 1 ? (down ? EVENT_LBUTTONDOWN : EVENT_LBUTTONUP) : (down ? EVENT_RBUTTONDOWN : EVENT_RBUTTONUP);
+			event.mouseButtonTimestamp = g_system->getMillis();
+			event.hasMouseButtonTimestamp = true;
 		} else if (kind == "mouse_wheel") {
 			const int direction = intField(req, "direction", 0);
 			if (direction != -1 && direction != 1)
@@ -315,7 +319,7 @@ static JSONValue *dispatch(JSONValue &req) {
 		o["ok"] = new JSONValue(true);
 		put(o, "protocol", "ce-test-cli/1");
 		put(o, "lifecycle", "one game per process; fresh process for restart");
-		put(o, "commands", "launch inspect status capabilities input advance wait assert resource_messages saves save load session_create session_select storage screenshot storage_probe quit");
+		put(o, "commands", "launch inspect status capabilities input advance wait assert resource_messages macventure_coverage macventure_frames macventure_objects macventure_sound_assets macventure_certificate_fixture saves save load session_create session_select storage screenshot storage_probe quit");
 		o["engine_adapter"] = g_engine ? g_engine->testCLIState() : unsupported();
 		return new JSONValue(o);
 	}
@@ -323,7 +327,7 @@ static JSONValue *dispatch(JSONValue &req) {
 		s_eof = true;
 		return ok();
 	}
-	if (cmd == "resource_messages" || cmd == "agi_fixtures")
+	if (cmd == "resource_messages" || cmd == "agi_fixtures" || cmd == "macventure_coverage" || cmd == "macventure_frames" || cmd == "macventure_objects" || cmd == "macventure_sound_assets" || cmd == "macventure_certificate_fixture")
 		return g_engine ? g_engine->testCLICommand(req) : error("not_running");
 	if (cmd != "input" && cmd != "assert" && cmd != "session_create" && cmd != "session_select" && cmd != "saves" && cmd != "save" && cmd != "load" && cmd != "storage" && cmd != "screenshot" && cmd != "storage_probe")
 		return error("unknown_command");
@@ -498,6 +502,12 @@ bool prepare(StringArray &arguments) {
 			delete req;
 			continue;
 		}
+		if (req->hasChild("save_slot") && (!req->child("save_slot")->isIntegerNumber() ||
+										   req->child("save_slot")->asIntegerNumber() < 0 || req->child("save_slot")->asIntegerNumber() > 999)) {
+			reply(req, error("invalid_save_slot"));
+			delete req;
+			continue;
+		}
 		const String config = s_root + "/profile.ini";
 		if (!root.getChild("profile.ini").exists()) {
 			WriteStream *stream = root.getChild("profile.ini").createWriteStream();
@@ -551,6 +561,8 @@ bool prepare(StringArray &arguments) {
 		arguments.push_back("--no-console");
 		if (!configuredMusic)
 			arguments.push_back("--music-driver=" + musicDriver);
+		if (req->hasChild("save_slot"))
+			arguments.push_back(String::format("--save-slot=%d", intField(*req, "save_slot")));
 		arguments.push_back("cli-game");
 		s_pending = req;
 		s_started = g_system->getMillis();

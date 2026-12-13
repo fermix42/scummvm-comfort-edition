@@ -29,18 +29,27 @@
  */
 
 #include "common/system.h"
+#include "common/algorithm.h"
+#include "engines/ce_test_cli.h"
 
+#include "macventure/amiga_text.h"
+#include "macventure/amiga_geometry.h"
+#include "macventure/amiga_calendar.h"
 #include "macventure/macventure.h"
 #include "macventure/script.h"
 #include "macventure/world.h"
 #include "macventure/container.h"
+#include "macventure/wordops.h"
 
 namespace MacVenture {
 
 ScriptEngine::ScriptEngine(MacVentureEngine *engine, World *world) {
 	_engine = engine;
 	_world = world;
-	_scripts = new Container(_engine->getFilePath(kFilterPathID));
+	_fibonacciValue = 0;
+	_scriptFailed = false;
+	_collectCoverage = CETestCLI::active();
+	_scripts = new Container(_engine->getFilePath(kFilterPathID), _engine->isAmiga());
 #ifdef MACVENTURE_TRACE_BUILD
 	_traceScriptID = 0;
 	_traceOffset = 0;
@@ -66,6 +75,7 @@ bool ScriptEngine::cancelPendingDialogResult() {
 }
 
 bool ScriptEngine::runControl(ControlAction action, ObjID source, ObjID destination, Common::Point delta) {
+	_scriptFailed = false;
 	EngineFrame frame;
 	frame.action = action;
 	frame.src = source;
@@ -89,7 +99,19 @@ bool ScriptEngine::runControl(ControlAction action, ObjID source, ObjID destinat
 bool ScriptEngine::resume(bool execAll) {
 	debugC(3, kMVDebugScript, "Resume Script");
 	while (_frames.size()) {
+		if (_engine->isAmiga() && _engine->isSessionEnding()) {
+			_frames.clear();
+			return false;
+		}
 		bool fail = execFrame(execAll);
+		if (_engine->isAmiga() && _engine->isSessionEnding()) {
+			_frames.clear();
+			return false;
+		}
+		if (_scriptFailed) {
+			_frames.clear();
+			return false;
+		}
 		if (fail) {
 			return true;
 		}
@@ -133,7 +155,14 @@ bool ScriptEngine::execFrame(bool execAll) {
 	// Do scripts in the family of player (ObjID 1)
 	if (frame->haltedInFamily || doFamily) { // We have to do the family or we were stuck here
 		frame->haltedInFamily = false;
-		Common::Array<ObjID> family = _world->getFamily(_world->getObjAttr(1, kAttrParentObject), false);
+		Common::Array<ObjID> family;
+		if (_engine->isAmiga()) {
+			if (doFamily)
+				frame->family = _world->getFamily(_world->getObjAttr(1, kAttrParentObject), false);
+			family = frame->family;
+		} else {
+			family = _world->getFamily(_world->getObjAttr(1, kAttrParentObject), false);
+		}
 		for (uint32 i = frame->familyIdx; i < family.size(); i++) {
 			if (doFamily) {
 				fail = loadScript(frame, family[i]);
@@ -160,7 +189,7 @@ bool ScriptEngine::execFrame(bool execAll) {
 		}
 	}
 
-	int highest = 0;
+	uint16 highest = 0;
 	uint localHigh = 0;
 	do { // Saved function calls
 		highest = 0;
@@ -185,6 +214,13 @@ bool ScriptEngine::execFrame(bool execAll) {
 }
 
 bool ScriptEngine::loadScript(EngineFrame *frame, uint32 scriptID) {
+	if (_scriptFailed)
+		return false;
+	if (scriptID >= _scripts->getItemCount()) {
+		warning("MacVenture: Invalid script %u", scriptID);
+		_scriptFailed = true;
+		return false;
+	}
 	if (_diagnosticCalls.size() == 128)
 		_diagnosticCalls.remove_at(0);
 	_diagnosticCalls.push_back(Common::String::format("script=%u action=%d source=%u target=%u bytes=%u",
@@ -285,12 +321,71 @@ Common::JSONValue *ScriptEngine::diagnosticState() {
 	return new JSONValue(result);
 }
 
+Common::JSONValue *ScriptEngine::coverageState() const {
+	using namespace Common;
+	JSONObject result;
+	result["ok"] = new JSONValue(true);
+	result["scope"] = new JSONValue("cumulative dispatch offsets and branch decisions for this engine instance; not reachability or fidelity proof");
+	result["instructions"] = new JSONValue((long long)_coverage.instructions());
+	result["bitmap_bytes"] = new JSONValue((long long)_coverage.bytes());
+	result["truncated"] = new JSONValue(_coverage.truncated());
+	result["dispatch_truncated"] = new JSONValue(_coverage.dispatchTruncated());
+	result["branches_truncated"] = new JSONValue(_coverage.branchesTruncated());
+	result["branch_record_bytes"] = new JSONValue((long long)_coverage.branchBytes());
+	JSONArray opcodes;
+	for (uint i = 0; i < 256; ++i)
+		opcodes.push_back(new JSONValue((long long)_coverage.opcodeCount(i)));
+	result["opcode_counts"] = new JSONValue(opcodes);
+	JSONArray scripts;
+	const char hex[] = "0123456789abcdef";
+	for (uint32 id = 0; id < ScriptCoverage::kScriptLimit; ++id) {
+		if (!_coverage.offsets().contains(id))
+			continue;
+		const auto &bitmap = _coverage.offsets().getVal(id);
+		if (bitmap.empty())
+			continue;
+		JSONObject entry;
+		entry["script"] = new JSONValue((long long)id);
+		String bits;
+		for (byte value : bitmap) {
+			bits += hex[value >> 4];
+			bits += hex[value & 15];
+		}
+		entry["offset_bitmap_lsb0"] = new JSONValue(bits);
+		scripts.push_back(new JSONValue(entry));
+	}
+	result["scripts"] = new JSONValue(scripts);
+	Array<uint32> keys;
+	for (const auto &entry : _coverage.branches())
+		keys.push_back(entry._key);
+	Common::sort(keys.begin(), keys.end());
+	JSONArray branches;
+	for (uint32 key : keys) {
+		const ScriptCoverage::Branch &branch = _coverage.branches().getVal(key);
+		JSONObject entry;
+		entry["script"] = new JSONValue((long long)(key >> 16));
+		entry["offset"] = new JSONValue((long long)(key & 0xffff));
+		entry["opcode"] = new JSONValue((long long)branch.opcode);
+		entry["fallthrough"] = new JSONValue((long long)branch.fallthrough);
+		entry["target"] = new JSONValue((long long)branch.target);
+		entry["taken_count"] = new JSONValue((long long)branch.takenCount);
+		entry["fallthrough_count"] = new JSONValue((long long)branch.fallthroughCount);
+		branches.push_back(new JSONValue(entry));
+	}
+	result["branches"] = new JSONValue(branches);
+	return new JSONValue(result);
+}
+
 bool ScriptEngine::runFunc(EngineFrame *frame) {
 	ScriptAsset &script = frame->scripts.front();
 	EngineState *state = &frame->state;
 	byte op;
-	while (script.hasNext()) {
+	while (script.hasNext() && !_scriptFailed) {
+		if (_engine->isAmiga() && _engine->isSessionEnding())
+			return true;
 		op = script.fetch();
+		if (_collectCoverage)
+			_coverage.record(script.getId(), script.getIP() - 1, op);
 		debugC(4, kMVDebugScript, "Running operation %d", op);
 #ifdef MACVENTURE_TRACE_BUILD
 		_traceScriptID = script.getId();
@@ -573,7 +668,7 @@ bool ScriptEngine::runFunc(EngineFrame *frame) {
 				break;
 			case 0xd9: //sleep
 				opd9SLEEP(state, frame);
-				return true;
+				break;
 			case 0xda: //click to continue
 				opdaCLICK(state, frame);
 				return true;
@@ -585,13 +680,17 @@ bool ScriptEngine::runFunc(EngineFrame *frame) {
 				break;
 			case 0xdd: //run text queue
 				opddRTQ(state, frame);
+				if (_engine->isAmiga() && _engine->isConsoleWriteSuspended())
+					return true;
 				break;
 			case 0xde: //update screen
 				opdeUPSC(state, frame);
-				return true;
+				if (!_engine->isAmiga() || _engine->isScriptConsumerPending())
+					return true;
+				break;
 			case 0xdf: //flash main window
 				opdfFMAI(state, frame);
-				return true;
+				break;
 			case 0xe0: //cache graphic and object
 				ope0CHGR(state, frame);
 				break;
@@ -609,6 +708,8 @@ bool ScriptEngine::runFunc(EngineFrame *frame) {
 				break;
 			case 0xe5: //wait for event to finish
 				ope5WEV(state, frame);
+				if (!_engine->isAmiga() && _engine->isWaitingForSound())
+					return true;
 				break;
 			case 0xe6: //get fibonacci (joke)
 				ope6GFIB(state, frame);
@@ -619,6 +720,10 @@ bool ScriptEngine::runFunc(EngineFrame *frame) {
 			default:
 				op00NOOP(op);
 			}
+		}
+		if (state->failed() || script.failed()) {
+			warning("MacVenture: Invalid stack or instruction in script %u at %u", script.getId(), script.getIP());
+			_scriptFailed = true;
 		}
 	}
 	return false;
@@ -645,11 +750,12 @@ int16 ScriptEngine::sumChildrenAttr(int16 obj, int16 attr, bool recursive) {
 	return sum;
 }
 
-void ScriptEngine::ensureNonzeroDivisor(int16 divisor, byte opcode) {
-	// TODO: Untested, since that occasion rarely comes up.
-	if (divisor == 0) {
-		error("SCRIPT: Attempt to divide by 0 in operation %x", opcode);
-	}
+bool ScriptEngine::ensureNonzeroDivisor(uint16 divisor, byte opcode) {
+	if (divisor)
+		return true;
+	warning("MacVenture: Zero divisor in opcode %02x", opcode);
+	_scriptFailed = true;
+	return false;
 }
 
 #ifdef MACVENTURE_TRACE_BUILD
@@ -754,9 +860,9 @@ void ScriptEngine::op8bSGLO(EngineState *state, EngineFrame *frame, ScriptAsset 
 }
 
 void ScriptEngine::op8cRAND(EngineState *state, EngineFrame *frame, ScriptAsset *script) {
-	int16 max = state->pop();
-	int16 value = max > 0 ? _engine->randBetween(0, max - 1) : 0;
-	value = _engine->adjustRandomValue(script->getId(), max, value);
+	uint16 max = state->pop();
+	int16 value = int16(_engine->randomForScript(max));
+	value = _engine->adjustRandomValue(script->getId(), int16(max), value);
 	state->push(value);
 #ifdef MACVENTURE_TRACE_BUILD
 	traceScriptEvent("script.random", frame, state, "max=%d result=%d stack=%s", max, value, state->formatStack().c_str());
@@ -771,9 +877,16 @@ void ScriptEngine::op8dCOPY(EngineState *state, EngineFrame *frame) {
 
 void ScriptEngine::op8eCOPYN(EngineState *state, EngineFrame *frame) {
 	int16 n = state->pop();
+	if (state->failed())
+		return;
+	if (n < 0) {
+		warning("MacVenture: Negative COPYN count");
+		_scriptFailed = true;
+		return;
+	}
 	int16 offs = n - 1;
 	int16 val;
-	while (n) {
+	while (n > 0 && !state->failed()) {
 		val = state->peek(offs);
 		state->push(val);
 		n--;
@@ -788,7 +901,7 @@ void ScriptEngine::op8fSWAP(EngineState *state, EngineFrame *frame) {
 }
 
 void ScriptEngine::op90SWAPN(EngineState *state, EngineFrame *frame) {
-	int16 idx = state->pop();
+	int16 idx = stackWordIndex(uint16(state->pop()));
 	int16 a = state->peek(idx);
 	int16 b = state->peek(0);
 	state->poke(idx, b);
@@ -805,7 +918,7 @@ void ScriptEngine::op92COPYP(EngineState *state, EngineFrame *frame) {
 }
 
 void ScriptEngine::op93COPYPN(EngineState *state, EngineFrame *frame) {
-	int16 idx = state->pop();
+	int16 idx = stackWordIndex(uint16(state->pop()));
 	int16 val = state->peek(idx);
 	state->push(val);
 }
@@ -822,6 +935,8 @@ void ScriptEngine::op94SHUFF(EngineState *state, EngineFrame *frame) {
 void ScriptEngine::op95SORT(EngineState *state, EngineFrame *frame) {
 	int16 step = neg16(state->pop());
 	int16 num = neg16(state->pop());
+	if (!ensureNonzeroDivisor(num, 0x95))
+		return;
 	step %= num;
 	if (step < 0) {
 		step += num;
@@ -872,24 +987,28 @@ void ScriptEngine::op9aMUL(EngineState *state, EngineFrame *frame) {
 }
 
 void ScriptEngine::op9bDIV(EngineState *state, EngineFrame *frame) {
-	int16 b = state->pop();
-	int16 a = state->pop();
-	ensureNonzeroDivisor(b, 0x9b);
-	state->push(a / b);
+	uint16 b = state->pop();
+	uint16 a = state->pop();
+	if (!ensureNonzeroDivisor(b, 0x9b))
+		return;
+	state->push(wordQuotient(a, b));
 }
 
 void ScriptEngine::op9cMOD(EngineState *state, EngineFrame *frame) {
-	int16 b = state->pop();
-	int16 a = state->pop();
+	uint16 b = state->pop();
+	uint16 a = state->pop();
+	if (!ensureNonzeroDivisor(b, 0x9c))
+		return;
 	state->push(a % b);
 }
 
 void ScriptEngine::op9dDMOD(EngineState *state, EngineFrame *frame) {
-	int16 b = state->pop();
-	int16 a = state->pop();
-	ensureNonzeroDivisor(b, 0x9d);
+	uint16 b = state->pop();
+	uint16 a = state->pop();
+	if (!ensureNonzeroDivisor(b, 0x9d))
+		return;
 	state->push(a % b);
-	state->push(a / b);
+	state->push(wordQuotient(a, b));
 }
 
 void ScriptEngine::op9eABS(EngineState *state, EngineFrame *frame) {
@@ -984,12 +1103,18 @@ void ScriptEngine::opacEQ(EngineState *state, EngineFrame *frame) {
 }
 
 void ScriptEngine::opadEQS(EngineState *state, EngineFrame *frame) {
-	Common::String b = _world->getText(state->pop(), 0, 0); // HACK, these destinations might be wrong
-	Common::String a = _world->getText(state->pop(), 0, 0);
-	state->push((a == b) ? 1 : 0);
+	Common::String b = _engine->getComparisonText(state->pop());
+	Common::String a = _engine->getComparisonText(state->pop());
+	state->push((_engine->isAmiga() ? compareAmigaText(a, b, false) : equalRomanText(a, b)) ? 1 : 0);
 }
 
 void ScriptEngine::opaeCONT(EngineState *state, EngineFrame *frame) {
+	if (_engine->isAmiga()) {
+		const Common::String needle = _engine->getComparisonText(state->pop());
+		const Common::String haystack = _engine->getComparisonText(state->pop());
+		state->push(compareAmigaText(haystack, needle, true) ? 1 : 0);
+		return;
+	}
 	Common::String needle = _world->getText(state->pop(), 0, 0);
 	needle.toLowercase();
 	Common::String haystack = _world->getText(state->pop(), 0, 0);
@@ -998,88 +1123,108 @@ void ScriptEngine::opaeCONT(EngineState *state, EngineFrame *frame) {
 }
 
 void ScriptEngine::opafCONTW(EngineState *state, EngineFrame *frame) {
+	if (_engine->isAmiga()) {
+		const Common::String needle = _engine->getComparisonText(state->pop());
+		const Common::String haystack = _engine->getComparisonText(state->pop());
+		state->push(compareAmigaText(haystack, needle, true, _engine->isDejaVu()) ? 1 : 0);
+		return;
+	}
 	Common::String needle = _world->getText(state->pop(), 0, 0);
 	needle.toLowercase();
 	Common::String haystack = _world->getText(state->pop(), 0, 0);
 	haystack.toLowercase();
-	state->push(haystack.contains(needle) ? 1 : 0);
+	state->push(containsWord(haystack, needle) ? 0xFFFF : 0);
+}
+
+void ScriptEngine::applyBranch(EngineState *state, ScriptAsset *script, uint32 offset, byte opcode, int16 delta, bool taken) {
+	const uint32 fallthrough = script->getIP();
+	if (taken)
+		script->branch(delta);
+	if (_collectCoverage && !state->failed() && !script->failed())
+		_coverage.recordBranch(script->getId(), offset, opcode, fallthrough, delta, taken);
 }
 
 void ScriptEngine::opb0BRA(EngineState *state, EngineFrame *frame, ScriptAsset *script) {
+	const uint32 offset = script->getIP() - 1;
 	int16 val = script->fetch();
 	val <<= 8;
 	val = val | script->fetch();
 	val = neg16(val);
-	script->branch(val);
+	applyBranch(state, script, offset, 0xb0, val, true);
 #ifdef MACVENTURE_TRACE_BUILD
 	traceBranch("script.branch", frame, state, val, true, script->getIP());
 #endif
 }
 
 void ScriptEngine::opb1BRAB(EngineState *state, EngineFrame *frame, ScriptAsset *script) {
+	const uint32 offset = script->getIP() - 1;
 	int16 val = script->fetch();
 	val = neg8(val);
-	script->branch(val);
+	applyBranch(state, script, offset, 0xb1, val, true);
 #ifdef MACVENTURE_TRACE_BUILD
 	traceBranch("script.branch.byte", frame, state, val, true, script->getIP());
 #endif
 }
 
 void ScriptEngine::opb2BEQ(EngineState *state, EngineFrame *frame, ScriptAsset *script) {
+	const uint32 offset = script->getIP() - 1;
 	int16 val = script->fetch();
 	val <<= 8;
 	val = val | script->fetch();
 	val = neg16(val);
 	int16 b = state->pop();
-	if (b != 0) {
-		script->branch(val);
-	}
+	applyBranch(state, script, offset, 0xb2, val, b != 0);
 #ifdef MACVENTURE_TRACE_BUILD
 	traceBranch("script.branch.eq", frame, state, val, b != 0, script->getIP());
 #endif
 }
 
 void ScriptEngine::opb3BEQB(EngineState *state, EngineFrame *frame, ScriptAsset *script) {
+	const uint32 offset = script->getIP() - 1;
 	int16 val = script->fetch();
 	val = neg8(val);
 	int16 b = state->pop();
-	if (b != 0) {
-		script->branch(val);
-	}
+	applyBranch(state, script, offset, 0xb3, val, b != 0);
 #ifdef MACVENTURE_TRACE_BUILD
 	traceBranch("script.branch.eq.byte", frame, state, val, b != 0, script->getIP());
 #endif
 }
 
 void ScriptEngine::opb4BNE(EngineState *state, EngineFrame *frame, ScriptAsset *script) {
+	const uint32 offset = script->getIP() - 1;
 	int16 val = script->fetch();
 	val <<= 8;
 	val = val | script->fetch();
 	val = neg16(val);
 	int16 b = state->pop();
-	if (b == 0) {
-		script->branch(val);
-	}
+	applyBranch(state, script, offset, 0xb4, val, b == 0);
 #ifdef MACVENTURE_TRACE_BUILD
 	traceBranch("script.branch.ne", frame, state, val, b == 0, script->getIP());
 #endif
 }
 
 void ScriptEngine::opb5BNEB(EngineState *state, EngineFrame *frame, ScriptAsset *script) {
+	const uint32 offset = script->getIP() - 1;
 	int16 val = script->fetch();
 	val = neg8(val);
 	int16 b = state->pop();
-	if (b == 0) {
-		script->branch(val);
-	}
+	applyBranch(state, script, offset, 0xb5, val, b == 0);
 #ifdef MACVENTURE_TRACE_BUILD
 	traceBranch("script.branch.ne.byte", frame, state, val, b == 0, script->getIP());
 #endif
 }
 
 void ScriptEngine::opb6CLAT(EngineState *state, EngineFrame *frame) {
-	int16 rank = state->pop();
+	uint16 rank = state->pop();
 	int16 func = state->pop();
+	if (state->failed())
+		return;
+	const uint16 limit = _engine->getDeferredCallLimit();
+	if (limit && frame->saves.size() >= limit) {
+		warning("MacVenture: Deferred call limit exceeded");
+		_scriptFailed = true;
+		return;
+	}
 	func = _engine->adjustQueuedScript(func);
 	frame->saves.push_back(FunCall(func, rank));
 #ifdef MACVENTURE_TRACE_BUILD
@@ -1096,14 +1241,14 @@ void ScriptEngine::opb7CCA(EngineState *state, EngineFrame *frame) {
 }
 
 void ScriptEngine::opb8CLOW(EngineState *state, EngineFrame *frame) {
-	int16 hi = state->pop();
+	uint16 hi = state->pop();
 	for (uint i = 0; i < frame->saves.size(); i++)
 		if (frame->saves[i].rank <= hi)
 			frame->saves[i].rank = 0;
 }
 
 void ScriptEngine::opb9CHI(EngineState *state, EngineFrame *frame) {
-	int16 lo = state->pop();
+	uint16 lo = state->pop();
 	for (uint i = 0; i < frame->saves.size(); i++) {
 		if (frame->saves[i].rank >= lo) {
 			frame->saves[i].rank = 0;
@@ -1112,8 +1257,8 @@ void ScriptEngine::opb9CHI(EngineState *state, EngineFrame *frame) {
 }
 
 void ScriptEngine::opbaCRAN(EngineState *state, EngineFrame *frame) {
-	int16 hi = state->pop();
-	int16 lo = state->pop();
+	uint16 hi = state->pop();
+	uint16 lo = state->pop();
 	for (uint i = 0; i < frame->saves.size(); i++) {
 		if (frame->saves[i].rank >= lo &&
 			frame->saves[i].rank <= hi) {
@@ -1145,6 +1290,13 @@ bool ScriptEngine::opbbFORK(EngineState *state, EngineFrame *frame) {
 
 bool ScriptEngine::opbcCALL(EngineState *state, EngineFrame *frame, ScriptAsset &script) {
 	int16 id = state->pop();
+	// Skip the complete Amiga torch burn step, including its expiry effects.
+	if (_engine->isAmiga() && state->size() >= 2 &&
+		_engine->shouldPreserveAmigaInitialTorch(script.getId(), id, state->peek(1), state->peek(0))) {
+		state->pop();
+		state->pop();
+		return false;
+	}
 	uint popCount = _engine->skipScriptCallStackPopCount(script.getId(), id);
 	if (popCount) {
 		while (popCount-- && state->size())
@@ -1155,8 +1307,6 @@ bool ScriptEngine::opbcCALL(EngineState *state, EngineFrame *frame, ScriptAsset 
 		return false;
 	}
 
-	ScriptAsset newfun = ScriptAsset(id, _scripts);
-	ScriptAsset current = script;
 	debugC(2, kMVDebugScript, "Call function: %d", id);
 #ifdef MACVENTURE_TRACE_BUILD
 	traceScriptEvent("script.call.begin", frame, state, "target=%d stack=%s", id, state->formatStack().c_str());
@@ -1190,7 +1340,9 @@ void ScriptEngine::opbeSWOB(EngineState *state, EngineFrame *frame) {
 	ObjID from = state->pop();
 	ObjID to = state->pop();
 	_engine->enqueueObject(kUpdateWindow, from, to);
-	_world->setObjAttr(to, kAttrContainerOpen, _world->getObjAttr(from, 6));
+	if (_engine->isAmiga())
+		return;
+	// Game scripts set the destination open state before swapping objects.
 	_world->setObjAttr(from, kAttrContainerOpen, 0);
 	Common::Array<ObjID> children = _world->getChildren(from, true);
 	for (uint i = 0; i < children.size(); i++) {
@@ -1269,15 +1421,20 @@ void ScriptEngine::opc8PLAW(EngineState *state, EngineFrame *frame) {
 }
 
 void ScriptEngine::opc9WAIT(EngineState *state, EngineFrame *frame) {
-	_engine->enqueueSound(kSoundWait, 0);
+	_engine->enqueueSound(kSoundStop, 0);
 }
 
 void ScriptEngine::opcaTIME(EngineState *state, EngineFrame *frame) {
 	TimeDate t;
-	g_system->getTimeAndDate(t);
+	if (_engine->isAmiga()) {
+		g_system->getTimeAndDateRounded(t);
+		t = amigaCalendarWords(t, _engine->isDejaVu() || _engine->isUninvited());
+	} else {
+		g_system->getTimeAndDate(t);
+	}
 
-	int year = 1900 + t.tm_year;
-	int month = 1 + t.tm_mon;
+	int year = (_engine->isAmiga() ? 0 : 1900) + t.tm_year;
+	int month = (_engine->isAmiga() ? 0 : 1) + t.tm_mon;
 
 	state->push(year);
 	state->push(month);
@@ -1291,7 +1448,12 @@ void ScriptEngine::opcaTIME(EngineState *state, EngineFrame *frame) {
 
 void ScriptEngine::opcbDAY(EngineState *state, EngineFrame *frame) {
 	TimeDate t;
-	g_system->getTimeAndDate(t);
+	if (_engine->isAmiga()) {
+		g_system->getTimeAndDateRounded(t);
+		t = amigaCalendarWords(t, _engine->isDejaVu() || _engine->isUninvited());
+	} else {
+		g_system->getTimeAndDate(t);
+	}
 
 	int weekday = 1 + t.tm_wday;
 	weekday = _engine->adjustWeekday(weekday);
@@ -1318,11 +1480,11 @@ void ScriptEngine::opcdNCHLD(EngineState *state, EngineFrame *frame) {
 }
 
 void ScriptEngine::opceVERS(EngineState *state, EngineFrame *frame) {
-	state->push(86); // Engine version is irrelevant. Like this in the original.
+	state->push(_engine->isAmiga() ? (_engine->isDejaVu() ? 3 : 4) : 86);
 }
 
 void ScriptEngine::opcfPSCE(EngineState *state, EngineFrame *frame) {
-	state->push(0); // Any value greater than 0 indicates "Release".
+	state->push(_engine->getScenario());
 }
 
 void ScriptEngine::opd0P1(EngineState *state, EngineFrame *frame) {
@@ -1331,6 +1493,12 @@ void ScriptEngine::opd0P1(EngineState *state, EngineFrame *frame) {
 
 void ScriptEngine::opd1GOBD(EngineState *state, EngineFrame *frame) {
 	int16 obj = state->pop();
+	if (_engine->isAmiga()) {
+		const uint32 dimensions = _engine->getAmigaObjectDimensions(obj);
+		state->push(amigaSignedWord(uint16(dimensions)));
+		state->push(amigaSignedWord(uint16(dimensions >> 16)));
+		return;
+	}
 	Common::Rect bounds = _engine->getObjBounds(obj);
 	state->push(bounds.width());
 	state->push(bounds.height());
@@ -1361,7 +1529,7 @@ void ScriptEngine::opd4RELC(EngineState *state, EngineFrame *frame) {
 void ScriptEngine::opd5DLOG(EngineState *state, EngineFrame *frame) {
 	int16 txt = state->pop();
 	if (_engine->showTextEntry(txt, frame->src, frame->dest)) {
-		state->push(0xFF);
+		state->push(_engine->isAmiga() ? 1 : 0xFF);
 	} else {
 		state->push(0x00);
 	}
@@ -1372,7 +1540,7 @@ void ScriptEngine::opd5DLOG(EngineState *state, EngineFrame *frame) {
 
 void ScriptEngine::opd6ACMD(EngineState *state, EngineFrame *frame) {
 	ControlAction action = (ControlAction)state->pop();
-	_engine->selectControl(action);
+	_engine->activateScriptControl(action);
 #ifdef MACVENTURE_TRACE_BUILD
 	traceScriptEvent("script.control.select", frame, state, "action=%d stack=%s", action, state->formatStack().c_str());
 #endif
@@ -1394,17 +1562,14 @@ void ScriptEngine::opd8WIN(EngineState *state, EngineFrame *frame) {
 
 void ScriptEngine::opd9SLEEP(EngineState *state, EngineFrame *frame) {
 	int16 ticks = state->pop();
-	if (ticks > 0)
-		g_system->delayMillis((ticks * 1000) / 60);
-	_engine->preparedToRun();
+	_engine->waitForTicks(ticks);
 #ifdef MACVENTURE_TRACE_BUILD
 	traceScriptEvent("script.sleep", frame, state, "ticks=%d stack=%s", ticks, state->formatStack().c_str());
 #endif
 }
 
 void ScriptEngine::opdaCLICK(EngineState *state, EngineFrame *frame) {
-	_engine->updateState(false);
-	_engine->clickToContinue();
+	_engine->pauseForConsole();
 #ifdef MACVENTURE_TRACE_BUILD
 	traceScriptEvent("script.click_to_continue", frame, state, "stack=%s", state->formatStack().c_str());
 #endif
@@ -1433,7 +1598,8 @@ void ScriptEngine::opddRTQ(EngineState *state, EngineFrame *frame) {
 
 void ScriptEngine::opdeUPSC(EngineState *state, EngineFrame *frame) {
 	_engine->updateState(true);
-	_engine->preparedToRun();
+	if (!_engine->isAmiga())
+		_engine->preparedToRun();
 #ifdef MACVENTURE_TRACE_BUILD
 	traceScriptEvent("script.update_screen", frame, state, "stack=%s", state->formatStack().c_str());
 #endif
@@ -1441,33 +1607,32 @@ void ScriptEngine::opdeUPSC(EngineState *state, EngineFrame *frame) {
 
 void ScriptEngine::opdfFMAI(EngineState *state, EngineFrame *frame) {
 	int16 ticks = state->pop();
-	if (ticks > 0)
-		g_system->delayMillis((ticks * 1000) / 60);
-	_engine->revert();
+	_engine->flashMain(ticks);
 #ifdef MACVENTURE_TRACE_BUILD
 	traceScriptEvent("script.flash_main", frame, state, "ticks=%d stack=%s", ticks, state->formatStack().c_str());
 #endif
 }
 
 void ScriptEngine::ope0CHGR(EngineState *state, EngineFrame *frame) {
-	state->pop();
+	_engine->cacheGraphic(uint16(state->pop()));
 }
 
 void ScriptEngine::ope1CHSO(EngineState *state, EngineFrame *frame) {
-	state->pop();
+	_engine->cacheSound(uint16(state->pop()));
 }
 
 void ScriptEngine::ope2MDIV(EngineState *state, EngineFrame *frame) {
-	int16 b = state->pop();
-	int16 a = state->pop();
-	a *= b;
-	int16 c = state->pop();
-	ensureNonzeroDivisor(c, 0xe2);
-	a /= c;
-	state->push(a);
+	uint16 b = state->pop();
+	uint16 a = state->pop();
+	uint16 c = state->pop();
+	if (!ensureNonzeroDivisor(c, 0xe2))
+		return;
+	state->push(wordQuotient(uint32(a) * b, c));
 }
 
 void ScriptEngine::ope3UPOB(EngineState *state, EngineFrame *frame) {
+	if (_engine->isAmiga() && _engine->isUninvited())
+		return;
 	int16 obj = state->pop();
 	_world->updateObj(obj);
 #ifdef MACVENTURE_TRACE_BUILD
@@ -1476,21 +1641,20 @@ void ScriptEngine::ope3UPOB(EngineState *state, EngineFrame *frame) {
 }
 
 void ScriptEngine::ope4PLEV(EngineState *state, EngineFrame *frame) {
-	state->push(0);
+	state->push(!_engine->isAmiga() && _engine->isSoundPlaying() ? 1 : 0);
 }
 
 void ScriptEngine::ope5WEV(EngineState *state, EngineFrame *frame) {
-	op00NOOP(0xe5);
+	if (!_engine->isAmiga())
+		_engine->waitForSound();
 }
 
 void ScriptEngine::ope6GFIB(EngineState *state, EngineFrame *frame) {
-	state->push(0);
-	op00NOOP(0xe6);
+	state->push(_fibonacciValue);
 }
 
 void ScriptEngine::ope7CFIB(EngineState *state, EngineFrame *frame) {
-	state->pop();
-	op00NOOP(0xe7);
+	_fibonacciValue = fibonacciWord(state->pop());
 }
 
 void ScriptEngine::op00NOOP(byte op) {
@@ -1503,14 +1667,20 @@ ScriptAsset::ScriptAsset(ObjID id, Container *container) {
 	_id = id;
 	_container = container;
 	_ip = 0x0;
+	_failed = false;
 	loadInstructions();
 }
 
 void ScriptAsset::reset() {
 	_ip = 0x0;
+	_failed = false;
 }
 
 uint8 ScriptAsset::fetch() {
+	if (!hasNext()) {
+		_failed = true;
+		return 0;
+	}
 	uint8 ins = _instructions[_ip];
 	_ip++;
 	return ins;
@@ -1521,7 +1691,13 @@ bool ScriptAsset::hasNext() {
 }
 
 void ScriptAsset::branch(int16 amount) {
-	_ip += amount;
+	const int64 target = int64(_ip) + amount;
+	if (target < 0 || uint64(target) > _instructions.size()) {
+		_failed = true;
+		_ip = _instructions.size();
+		return;
+	}
+	_ip = uint32(target);
 }
 
 ObjID ScriptAsset::getId() {

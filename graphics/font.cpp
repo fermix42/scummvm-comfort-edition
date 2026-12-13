@@ -154,17 +154,20 @@ template<class StringType>
 struct WordWrapper {
 	Common::Array<StringType> &lines;
 	Common::Array<bool> &lineContinuation;
+	Common::Array<uint32> *sourceOffsets;
 	int actualMaxLineWidth;
 
-	WordWrapper(Common::Array<StringType> &l, Common::Array<bool> &lC) : lines(l), lineContinuation(lC), actualMaxLineWidth(0) {
+	WordWrapper(Common::Array<StringType> &l, Common::Array<bool> &lC, Common::Array<uint32> *offsets) : lines(l), lineContinuation(lC), sourceOffsets(offsets), actualMaxLineWidth(0) {
 	}
 
-	void add(StringType &line, bool &wordContinuation, int &w) {
+	void add(StringType &line, bool &wordContinuation, int &w, uint32 sourceOffset) {
 		if (actualMaxLineWidth < w)
 			actualMaxLineWidth = w;
 
 		lines.push_back(line);
 		lineContinuation.push_back(wordContinuation);
+		if (sourceOffsets)
+			sourceOffsets->push_back(sourceOffset);
 
 		line.clear();
 		wordContinuation = false;
@@ -174,13 +177,15 @@ struct WordWrapper {
 	void clear() {
 		lines.clear();
 		lineContinuation.clear();
+		if (sourceOffsets)
+			sourceOffsets->clear();
 		actualMaxLineWidth = 0;
 	}
 };
 
 template<class StringType>
-int wordWrapTextImpl(const Font &font, const StringType &str, int maxWidth, Common::Array<StringType> &lines, Common::Array<bool> &lineContinuation, int initWidth, uint32 mode) {
-	WordWrapper<StringType> wrapper(lines, lineContinuation);
+int wordWrapTextImpl(const Font &font, const StringType &str, int maxWidth, Common::Array<StringType> &lines, Common::Array<bool> &lineContinuation, int initWidth, uint32 mode, Common::Array<uint32> *sourceOffsets = nullptr) {
+	WordWrapper<StringType> wrapper(lines, lineContinuation, sourceOffsets);
 	StringType line;
 	StringType tmpStr;
 	bool wordContinuation = false;
@@ -260,8 +265,11 @@ int wordWrapTextImpl(const Font &font, const StringType &str, int maxWidth, Comm
 
 		last = 0;
 		tmpWidth = 0;
+		uint32 lineStart = 0;
+		uint32 pendingStart = 0;
 
 		for (typename StringType::const_iterator x = str.begin(); x != str.end(); ++x) {
+			const uint32 sourcePosition = uint32(x - str.begin());
 			typename StringType::unsigned_type c = *x;
 
 			// Convert Windows and Mac line breaks into plain \n
@@ -293,11 +301,13 @@ int wordWrapTextImpl(const Font &font, const StringType &str, int maxWidth, Comm
 
 				tmpStr.clear();
 				tmpWidth = 0;
+				pendingStart = sourcePosition;
 
 				// If we encounter a line break (\n), or if the new space would
 				// cause the line to overflow: start a new line
 				if (((mode & kWordWrapOnExplicitNewLines) && c == '\n') || wouldExceedWidth) {
-					wrapper.add(line, wordContinuation, lineWidth);
+					wrapper.add(line, wordContinuation, lineWidth, lineStart);
+					lineStart = uint32(x - str.begin()) + 1;
 					continue;
 				}
 			}
@@ -309,10 +319,14 @@ int wordWrapTextImpl(const Font &font, const StringType &str, int maxWidth, Comm
 				// If line is empty, then we are looking at a word
 				// which exceeds the maximum line width.
 				if (lineWidth > 0) {
-					wrapper.add(line, wordContinuation, lineWidth);
+					wrapper.add(line, wordContinuation, lineWidth, lineStart);
 					// Trim left side
 					while (tmpStr.size() && Common::isSpace(tmpStr[0])) {
 						tmpStr.deleteChar(0);
+						if (pendingStart + 1 < str.size() && str[pendingStart] == '\r' && str[pendingStart + 1] == '\n')
+							pendingStart += 2;
+						else
+							++pendingStart;
 						// This is not very fast, but it is the simplest way to
 						// assure we do not mess something up because of kerning.
 						tmpWidth = font.getStringWidth(tmpStr);
@@ -324,14 +338,19 @@ int wordWrapTextImpl(const Font &font, const StringType &str, int maxWidth, Comm
 
 						tmpWidth += currentCharWidth + font.getKerningOffset(0, c);
 						tmpStr += c;
+						lineStart = pendingStart = sourcePosition;
 						continue;
 					}
+					lineStart = pendingStart;
 				} else {
 					wordContinuation = true;
-					wrapper.add(tmpStr, wordContinuation, tmpWidth);
+					wrapper.add(tmpStr, wordContinuation, tmpWidth, pendingStart);
+					lineStart = pendingStart = sourcePosition;
 				}
 			}
 
+			if (tmpStr.empty())
+				pendingStart = sourcePosition;
 			tmpWidth += w;
 			tmpStr += c;
 		}
@@ -340,7 +359,7 @@ int wordWrapTextImpl(const Font &font, const StringType &str, int maxWidth, Comm
 		line += tmpStr;
 		lineWidth += tmpWidth;
 		if (lineWidth > 0) {
-			wrapper.add(line, wordContinuation, lineWidth);
+			wrapper.add(line, wordContinuation, lineWidth, lineStart);
 		}
 	} while ((mode & kWordWrapEvenWidthLines)
 	         && (targetMaxLineWidth > maxWidth));
@@ -572,6 +591,10 @@ int Font::wordWrapText(const Common::U32String &str, int maxWidth, Common::Array
 
 int Font::wordWrapText(const Common::U32String &str, int maxWidth, Common::Array<Common::U32String> &lines, Common::Array<bool> &lineContinuation, int initWidth, uint32 mode) const {
 	return wordWrapTextImpl(*this, str, maxWidth, lines, lineContinuation, initWidth, mode);
+}
+
+int Font::wordWrapText(const Common::U32String &str, int maxWidth, Common::Array<Common::U32String> &lines, Common::Array<bool> &lineContinuation, Common::Array<uint32> &sourceOffsets, int initWidth, uint32 mode) const {
+	return wordWrapTextImpl(*this, str, maxWidth, lines, lineContinuation, initWidth, mode, &sourceOffsets);
 }
 
 TextAlign convertTextAlignH(TextAlign alignH, bool rtl) {

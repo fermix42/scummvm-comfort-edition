@@ -34,7 +34,7 @@ MacVenture, Gooka, Operation Stealth (Cine), and Castle Master (Freescape).
   both list and grid views, regardless of its remembered position. The Save
   chooser continues to restore its remembered position.
 - Slot 0 belongs to autosave. Manual choices start at 1, except Snatcher,
-  whose slots 1–4 belong to its original game service.
+  whose slots 1â€“4 belong to its original game service.
 - `MetaEngine::isSaveSlotAllowed()` declares writable manual slots. The shared
   `gui/saveload-dialog.cpp` uses that policy and protected metadata to show a
   labeled reserved row with Save disabled. Both list and grid use this policy.
@@ -50,21 +50,25 @@ MacVenture, Gooka, Operation Stealth (Cine), and Castle Master (Freescape).
 - Existing save bytes, session ownership and legacy filenames are preserved.
   Existing manual saves in a newly reserved slot remain loadable; the normal
   framework warning protects them from an automatic overwrite.
+- Save choosers retain occupied slots owned by another Play Session as locked
+  entries. Filtering a session must not expose another session's file as an
+  empty writable slot or allocate it for a new grid save. Load filtering remains
+  separate from this protection; existing flat native slot ranges do not change.
 
 | Engine/path | Autosave | Manual slots | Notes |
 |---|---:|---:|---|
-| AGI | 0 | 1–999 | Both original and modern chooser; ST registry/movement saves use format 15, read legacy 12/13/14 with explicit missing-history fallback; other AGI formats unchanged |
-| Snatcher | 0 | 5–99 | Slots 1–4 remain internal; existing migration unchanged |
-| MacVenture | 0 | 1–999 | Existing slot policy and guard, completed metadata/bounds |
-| Gooka | 0 | 1–99 | Added explicit policy and normal-API guard |
-| Operation Stealth / Cine | 0 | 1–99 | Original picker already excluded 0; modern/API aligned |
-| Castle Master / Freescape | 0 | 1–99 | Session banks, load handles and legacy .000/.999 preserved |
-| Nox Classic | Disabled | 1–2 | Original two-slot policy retained |
-| Nox Modern | Disabled | 0–999 | Slot 0 is a normal manual slot; no autosave exists |
+| AGI | 0 | 1â€“999 | Both original and modern chooser; ST registry/movement saves use format 15, read legacy 12/13/14 with explicit missing-history fallback; other AGI formats unchanged |
+| Snatcher | 0 | 5â€“99 | Slots 1â€“4 remain internal; existing migration unchanged |
+| MacVenture | 0 | 1â€“999 | Existing slot policy and metadata; snapshots require a stable world with no suspended scripts, queued work, active sound, About presentation or pending input; saving and loading are rejected during window movement or resizing; a versioned CE tail preserves random and interface state, including Amiga character scrolling and proportional controls, while retaining the legacy world prefix and earlier tail versions; failed writes do not create ownership metadata |
+| Gooka | 0 | 1â€“99 | Added explicit policy and normal-API guard |
+| Operation Stealth / Cine | 0 | 1â€“99 | Original picker already excluded 0; modern/API aligned |
+| Castle Master / Freescape | 0 | 1â€“99 | Session banks, load handles and legacy .000/.999 preserved |
+| Nox Classic | Disabled | 1â€“2 | Original two-slot policy retained |
+| Nox Modern | Disabled | 0â€“999 | Slot 0 is a normal manual slot; no autosave exists |
 | Macintosh Hoyle I | Disabled | None (setup/preferences only) | Snapshot writes rejected by normal API and script backend; original setup files retained |
 | Macintosh Hoyle II | Disabled | None (setup/preferences only) | Snapshot writes rejected by normal API and script backend; original preference formats retained |
-| Macintosh SQ3 | Disabled | 0–99 | Slot 0 is manual; no fake Autosave row. Shared CE chooser with either original-dialog preference; legacy filenames and formats retained |
-| The Big Red Adventure / Parallaction (DOS, Amiga) | 0 | 1–99 | Shared CE chooser from the game menu and normal APIs; legacy manual slot 0 stays loadable and protected by the framework overwrite warning; versioned CE snapshots retain the bra.### filename convention; internal slot 999 is not a manual destination |
+| Macintosh SQ3 | Disabled | 0â€“99 | Slot 0 is manual; no fake Autosave row. Shared CE chooser with either original-dialog preference; legacy filenames and formats retained |
+| The Big Red Adventure / Parallaction (DOS, Amiga) | 0 | 1â€“99 | Shared CE chooser from the game menu and normal APIs; legacy manual slot 0 stays loadable and protected by the framework overwrite warning; versioned CE snapshots retain the bra.### filename convention; internal slot 999 is not a manual destination |
 
 Nox is an intentional exception, not an autosave-reservation example. Its
 engine and meta-engine both return -1 for the autosave slot. This audit does
@@ -93,7 +97,7 @@ and preference file operations remain intact. Compatible existing snapshot
 files are not deleted or renamed and retain load/delete access.
 
 The scoped policy hook and filename-based backend apply bounds before I/O;
-Hoyle snapshot writes are refused, and SQ3 manual destinations are 0–99.
+Hoyle snapshot writes are refused, and SQ3 manual destinations are 0â€“99.
 The original-dialog preference routes these targets to the shared CE chooser
 instead of enabling an unchecked write path. Other SCI platforms and generations
 keep their existing behavior. Successful SQ3 saves/loads invoke the shared CE
@@ -121,7 +125,7 @@ reserved slot zero, manual overwrite, cancellation, autosave restore and list de
 and does not assign game state. Runtime qualification is scoped to the opening
 and first playable room, not a complete walkthrough of every part.
 
-### BRA autosave validation — November 30, 2026
+### BRA autosave validation â€” November 30, 2026
 
 The Release build passed with zero warnings/errors. DOS and Amiga passed real
 periodic autosave creation, reserved-slot manual rejection, automatic destination
@@ -138,7 +142,7 @@ Changed-line standards and the portable-storage source contract passed. Private
 receipts bind this candidate's executable identity; qualification remains scoped
 to the opening and first playable room, rather than every scene or game part.
 
-### BRA manual-save baseline — November 30, 2026
+### BRA manual-save baseline â€” November 30, 2026
 
 The clean-environment Release build passed with zero warnings/errors. Both DOS
 and Amiga passed manual boundary saves, automatic/out-of-range rejection with
@@ -154,7 +158,7 @@ The portable-storage source contract and a Nippon Safes startup smoke passed.
 Private receipts bind the executable tested and installed in CE Test; this is
 not an original-interpreter save-format or full-game compatibility claim.
 
-### Macintosh SCI0 validation — November 29, 2026
+### Macintosh SCI0 validation â€” November 29, 2026
 
 The required clean-environment Release build passed with zero warnings/errors.
 Native checks passed all three scoped target policies, including 51 rejected
@@ -207,6 +211,10 @@ path or game-state editor.
 
 `test_standard_save_policy.py` exercises real manual saves, rejection of slot
 0, periodic autosaving, metadata and loading through normal engine APIs.
+`test_macventure_save_chooser.py` exercises real list/grid input for foreign
+Play Session slot protection, allocation, own-slot overwrite, cancellation,
+reserved manual slot zero and bounded overlay coordinates. Its coverage is
+scoped to stable opening gameplay; it does not establish original equivalence.
 `test_kq2_atarist_modern_slots.py` additionally exercises actual modern chooser
 activation for empty and occupied slot 0, then saves through slot 1 in that
 chooser. `test_kq2_atarist_saves.py` covers keys, the original chooser and cold
@@ -237,3 +245,25 @@ after success; the base Engine implementation is bypassed by these overrides.
 This adds no slot-policy or payload-format change. F75 records the pre-fix
 missing sidecars and corrected executable identity. Existing slot0,chooser,
 cold-save and DOS11 regressions pass alongside the session test.
+
+### Amiga MacVenture native dirty-state handoff
+
+Amiga death clears the game-level unsaved prompt flag when its deferred
+requester becomes ready, after pending console work. D7 alone preserves dirty
+state. Successful Amiga loading clears the old flag before the restored-room
+open setter; that setter can mark the game dirty even when the room was already
+open. Macintosh retains clean-after-load behavior. Failed loads return before
+either mutation. These boundaries preserve save bytes, slot permissions, autosave
+ownership and the prohibition on dead-world snapshots. Native qualification of
+these changes is pending; they do not establish complete menu or failure handling.
+
+Successful Amiga state replacement also discards pending gameplay input before
+publication and at the final load boundary. The event manager collects once per
+boundary and preserves system/global events in queue order; failed loads do not
+reach these boundaries. Native transition qualification of this addition is pending.
+
+Amiga manual saves attempted through the game chooser report backend failure with
+Retry/Cancel. Retry selects a destination again; cancel retains the unsaved flag.
+Chooser cancellation before an attempt remains separate from a failed write.
+Autosaves continue through the normal backend without this modal recovery loop.
+Focused native failure-injection qualification is pending.

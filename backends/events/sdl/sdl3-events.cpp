@@ -614,6 +614,7 @@ void SdlEventSource::preprocessFingerMotion(SDL_Event *event) {
 }
 
 bool SdlEventSource::pollEvent(Common::Event &event) {
+	event.hasMouseButtonTimestamp = false;
 	finishSimulatedMouseClicks();
 
 	// In case we still need to send a key up event for a key down from a
@@ -692,6 +693,7 @@ bool SdlEventSource::pollEvent(Common::Event &event) {
 }
 
 bool SdlEventSource::dispatchSDLEvent(SDL_Event &ev, Common::Event &event) {
+	event.hasMouseButtonTimestamp = false;
 	switch (ev.type) {
 	case SDL_EVENT_KEY_DOWN:
 		return handleKeyDown(ev, event);

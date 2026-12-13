@@ -337,6 +337,12 @@ public:
 	 * line in lines contains a splitted word.
 	 */
 	int wordWrapText(const Common::U32String &str, int maxWidth, Common::Array<Common::U32String> &lines, Common::Array<bool> &lineContinuation, int initWidth = 0, uint32 mode = kWordWrapOnExplicitNewLines) const;
+	/**
+	 * Also append each output line's starting character offset in @p str.
+	 * Offsets refer to the original Unicode string, including whitespace omitted
+	 * by wrapping and both characters of CRLF line endings.
+	 */
+	int wordWrapText(const Common::U32String &str, int maxWidth, Common::Array<Common::U32String> &lines, Common::Array<bool> &lineContinuation, Common::Array<uint32> &sourceOffsets, int initWidth = 0, uint32 mode = kWordWrapOnExplicitNewLines) const;
 
 	/**
 	 * Scales the single gylph at @p chr the given the @p scale and the pointer @p grayScaleMap to the grayscale array. It fills @p scaleSurface surface 

@@ -89,7 +89,7 @@ private:
 	struct KernPair {
 		byte _firstChar;
 		byte _secondChar;
-		uint16 _distance;
+		int16 _distance;
 	};
 
 	struct KernEntry {

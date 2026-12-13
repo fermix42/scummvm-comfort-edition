@@ -279,6 +279,8 @@ public:
 
 	const Common::Rect &getInnerDimensions() override { return _innerDims; }
 	ManagedSurface *getBorderSurface() override { return &_borderSurface; }
+	/** Whether a window move or resize is waiting for its button release. */
+	bool hasPendingInteraction() const { return _beingDragged || _beingResized; }
 
 	/**
 	 * Centers the window using the dimensions of the parent window manager, or undoes this; does

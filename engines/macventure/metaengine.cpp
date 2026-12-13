@@ -31,6 +31,46 @@
 namespace MacVenture {
 
 static const ADExtraGuiOptionsMap optionsList[] = {
+	{GAMEOPTION_UNINVITED_DISABLE_POSSESSION,
+	 {_s("Disable possession timer"),
+	  _s("Prevent turn-based possession warnings and death in Amiga Uninvited"),
+	  "uninvited_disable_possession",
+	  false,
+	  0,
+	  0,
+	  kExtraGuiOptionFlagCheat}},
+	{GAMEOPTION_UNINVITED_TURN_COUNTER,
+	 {_s("Turn counter"),
+	  _s("Show the current turn count during Amiga Uninvited play"),
+	  "uninvited_turn_counter",
+	  false,
+	  0,
+	  0,
+	  kExtraGuiOptionFlagCheat}},
+	{GAMEOPTION_DEJA_VU2_TURN_COUNTER,
+	 {_s("Turn counter"),
+	  _s("Show the current turn count during Amiga Deja Vu II play"),
+	  "deja_vu2_turn_counter",
+	  false,
+	  0,
+	  0,
+	  kExtraGuiOptionFlagCheat}},
+	{GAMEOPTION_SHADOWGATE_TURN_COUNTER,
+	 {_s("Turn counter"),
+	  _s("Show the current turn count during Amiga Shadowgate play"),
+	  "shadowgate_turn_counter",
+	  false,
+	  0,
+	  0,
+	  kExtraGuiOptionFlagCheat}},
+	{GAMEOPTION_SHADOWGATE_ETERNAL_INITIAL_TORCH,
+	 {_s("Eternal starting torch"),
+	  _s("Keep the initial torch burning indefinitely in Amiga Shadowgate"),
+	  "shadowgate_eternal_initial_torch",
+	  false,
+	  0,
+	  0,
+	  kExtraGuiOptionFlagCheat}},
 	{GAMEOPTION_DEJA_VU_FREEZE_POLICE_TIMER,
 	 {_s("Freeze police timer"),
 	  _s("Prevent the police arrest timer from reaching the game-over state in Deja Vu"),
@@ -157,6 +197,15 @@ protected:
 };
 
 bool MacVentureMetaEngine::isAdvancedExtraGuiOptionAllowedForTarget(const Common::String &target, const ADExtraGuiOptionsMap &entry) const {
+	if (!strcmp(entry.guioFlag, GAMEOPTION_UNINVITED_TURN_COUNTER) ||
+		!strcmp(entry.guioFlag, GAMEOPTION_UNINVITED_DISABLE_POSSESSION))
+		return ConfMan.get("gameid", target) == "uninvited" && ConfMan.get("platform", target) == "amiga";
+	if (!strcmp(entry.guioFlag, GAMEOPTION_DEJA_VU2_TURN_COUNTER))
+		return ConfMan.get("gameid", target) == "deja_vu2" && ConfMan.get("platform", target) == "amiga";
+	if (!strcmp(entry.guioFlag, GAMEOPTION_SHADOWGATE_ETERNAL_INITIAL_TORCH) ||
+		!strcmp(entry.guioFlag, GAMEOPTION_SHADOWGATE_TURN_COUNTER))
+		return ConfMan.get("gameid", target) == "shadowgate" && ConfMan.get("platform", target) == "amiga";
+
 	const bool isDejaVuOption =
 		!strcmp(entry.guioFlag, GAMEOPTION_DEJA_VU_FREEZE_POLICE_TIMER) ||
 		!strcmp(entry.guioFlag, GAMEOPTION_DEJA_VU_RIG_SLOT_MACHINE) ||

@@ -218,7 +218,13 @@ bool MacFontFamily::load(Common::SeekableReadStream &stream) {
 				int16 d;
 				f = _ffKernEntries[i]._kernPairs[j]._firstChar  = stream.readByte();
 				s = _ffKernEntries[i]._kernPairs[j]._secondChar = stream.readByte();
-				d = _ffKernEntries[i]._kernPairs[j]._distance   = stream.readSint16BE();
+				d = stream.readSint16BE();
+				// Some FONDs (including System 7 Palatino) use sign-magnitude
+				// negatives. Follow Apple's Technical Note 26 sanity check;
+				// the FOND version alone does not identify the encoding.
+				if (d < -28673) // Signed 0x8fff, just below -7 in 4.12 format.
+					d = -(d & 0x7fff);
+				_ffKernEntries[i]._kernPairs[j]._distance = d;
 
 				_ffKernEntries[i]._kernTable[(f << 8) | s] = d;
 			}
@@ -360,7 +366,7 @@ bool MacFONTFont::loadFont(Common::SeekableReadStream &stream, MacFontFamily *fa
 	}
 
 	_data._defaultChar.kerningOffset = _data._kernMax + stream.readByte();
-	_data._defaultChar.width = _data._kernMax + stream.readByte();
+	_data._defaultChar.width = stream.readByte();
 
 	if (_data._fontType & kFontTypeGlyphWidthTable) {
 		warning("Skipping glyph-width table");
@@ -537,7 +543,7 @@ MacFONTFont *MacFONTFont::scaleFont(const MacFONTFont *src, int newSize, int sla
 	data._leading = (int)((float)src->_data._leading * scale);
 
 	data._family = src->_data._family;
-	data._size = src->_data._size;
+	data._size = newSize;
 	data._style = src->_data._style;
 
 	data._glyphs.resize(src->_data._glyphs.size());

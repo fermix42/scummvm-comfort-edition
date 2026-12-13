@@ -29,8 +29,10 @@
 
 #include "macventure/text.h"
 
+#include "common/ustr.h"
+
 namespace MacVenture {
-TextAsset::TextAsset(MacVentureEngine *engine, ObjID objid, ObjID source, ObjID target, Container *container, bool isOld, const HuffmanLists *huffman) {
+TextAsset::TextAsset(MacVentureEngine *engine, ObjID objid, ObjID source, ObjID target, Container *container, bool isOld, const HuffmanLists *huffman, uint depth) {
 	_id = objid;
 	_sourceObj = source;
 	_targetObj = target;
@@ -38,6 +40,11 @@ TextAsset::TextAsset(MacVentureEngine *engine, ObjID objid, ObjID source, ObjID 
 	_huffman = huffman;
 	_isOld = isOld;
 	_engine = engine;
+	_depth = depth;
+	if (_depth >= 32) {
+		warning("MacVenture: Text nesting limit reached at asset %u", _id);
+		return;
+	}
 
 	if (_isOld) {
 		decodeOld();
@@ -48,72 +55,67 @@ TextAsset::TextAsset(MacVentureEngine *engine, ObjID objid, ObjID source, ObjID 
 
 void TextAsset::decodeOld() {
 	Common::SeekableReadStream *res = _container->getItem(_id);
-	uint16 strLen = res->readUint16BE();
-	Common::BitStream32BELSB stream(res, DisposeAfterUse::YES);
-	char *str = new char[strLen + 1];
+	if (!res || res->size() < 2) {
+		delete res;
+		warning("MacVenture: Missing old text asset %u", _id);
+		return;
+	}
+	Common::BitStream8MSB stream(res, DisposeAfterUse::YES);
+	const uint16 tokenCount = stream.getBits<16>();
 	bool lowercase = false;
-	char c = ' ';
-	for (uint16 i = 0; i < strLen; i++) {
-		char val = stream.getBits<5>();
-		if (val == 0x0) { // Space
-			c = ' ';
-		} else if (val >= 0x1 && val <= 0x1A) {
-			if (lowercase) { // Ascii a-z
-				c = val + 0x60;
-			} else { // Ascii A-Z
-				c = val + 0x40;
-			}
+	_decoded.clear();
+	for (uint16 i = 0; i < tokenCount; ++i) {
+		if (stream.size() - stream.pos() < 5) {
+			warning("MacVenture: Truncated old text asset %u", _id);
+			return;
+		}
+		const byte val = stream.getBits<5>();
+		if (val == 0) {
+			_decoded += ' ';
+		} else if (val <= 0x1A) {
+			_decoded += char(val + (lowercase ? 0x60 : 0x40));
 			lowercase = true;
 		} else if (val == 0x1B) {
-			if (lowercase) {
-				c = '.';
-			} else {
-				c = ',';
-			}
+			_decoded += lowercase ? '.' : ',';
 			lowercase = true;
 		} else if (val == 0x1C) {
-			if (lowercase) {
-				c = '\'';
-			} else {
-				c = '"';
-			}
+			_decoded += lowercase ? '\'' : '"';
 			lowercase = true;
-		} else if (val == 0x1D) { // Composite
+		} else if (val == 0x1D) {
+			if (stream.size() - stream.pos() < 16)
+				return;
 			ObjID subval = stream.getBits<16>();
-			Common::String child;
 			if (subval & 0x8000) {
-				// Composite object id
-				subval ^= 0xFFFF;
-				child = getNoun(subval);
+				_decoded += getNoun(subval ^ 0xFFFF);
 			} else {
-				// Just another id
-				// HACK, see below in getNoun()
-				child = *TextAsset(_engine, subval, _sourceObj, _targetObj, _container, _isOld, _huffman).decode();
-			}
-			if (child.size() > 0) {
-				c = '?'; // HACK Will fix later, should append
+				TextAsset child(_engine, subval, _sourceObj, _targetObj, _container, _isOld, _huffman, _depth + 1);
+				_decoded += *child.decode();
 			}
 			lowercase = true;
 		} else if (val == 0x1E) {
-			c = stream.getBits<8>();
+			if (stream.size() - stream.pos() < 8)
+				return;
+			const char literal = stream.getBits<8>();
+			if (_engine->isAmiga() && !literal)
+				_decoded.append(&literal, &literal + 1);
+			else
+				_decoded += Common::String(Common::U32String(&literal, 1, _engine->isAmiga() ? Common::kLatin1 : Common::kMacRoman));
 			lowercase = true;
-		} else if (val == 0x1F) {
-			lowercase = !lowercase;
 		} else {
-			warning("Unrecognized char in old text %d, pos %d", _id, i);
+			lowercase = !lowercase;
 		}
-		str[i] = c;
 	}
-
-	str[strLen] = '\0';
-	debugC(3, kMVDebugText, "Decoded string [%d] (old encoding): %s", _id, str);
-	_decoded = Common::String(str);
-	delete[] str;
+	debugC(3, kMVDebugText, "Decoded string [%d] (old encoding): %s", _id, _decoded.c_str());
 }
 
 void TextAsset::decodeHuffman() {
 	_decoded = Common::String("");
 	Common::SeekableReadStream *res = _container->getItem(_id);
+	if (!res || res->size() == 0) {
+		delete res;
+		warning("MacVenture: Missing Huffman text asset %u", _id);
+		return;
+	}
 	Common::BitStream8MSB stream(res, DisposeAfterUse::YES);
 	uint16 strLen = 0;
 	if (stream.getBit()) {
@@ -145,8 +147,8 @@ void TextAsset::decodeHuffman() {
 		} else if (symbol == 2) { // Composite
 			if (stream.getBit()) { // TextID
 				ObjID embedId = stream.getBits<15>();
-			
-				TextAsset embedded(_engine, embedId, _sourceObj, _targetObj, _container, _isOld, _huffman);
+
+				TextAsset embedded(_engine, embedId, _sourceObj, _targetObj, _container, _isOld, _huffman, _depth + 1);
 				_decoded += *embedded.decode();
 			} else { //Composite obj string
 				ObjID embedId = stream.getBits<8>();
@@ -173,7 +175,7 @@ Common::String TextAsset::getNoun(ObjID subval) {
 		name = _engine->getNoun(idx);
 	} else {
 		// HACK, there should be a pool of assets or something like in the GUI
-		name = *TextAsset(_engine, obj, _sourceObj, _targetObj, _container, _isOld, _huffman).decode();
+		name = *TextAsset(_engine, obj, _sourceObj, _targetObj, _container, _isOld, _huffman, _depth + 1).decode();
 		switch (subval & 3) {
 		case 2:
 			name = _engine->getPrefixString(0, obj) + name;
@@ -185,10 +187,64 @@ Common::String TextAsset::getNoun(ObjID subval) {
 			break;
 		}
 	}
+	if (_engine->isAmiga()) {
+		if (!name.empty() && (subval & 4) && name[0] >= 'a' && name[0] <= 'z')
+			name.setChar(name[0] - ('a' - 'A'), 0);
+		return name;
+	}
 	if (name.size() && (subval & 4)) {
-		Common::String tmp = name;
-		name.toUppercase();
-		name.replace(1, name.size() - 1, tmp, 1, tmp.size() - 1);
+		Common::U32String characters(name);
+		uint32 first = characters[0];
+		// Macintosh noun casing uses a limited repertoire, not Unicode folding.
+		if (first >= 'a' && first <= 'z') {
+			first -= 'a' - 'A';
+		} else {
+			switch (first) {
+			case 0x00e0:
+				first = 0x00c0;
+				break;
+			case 0x00e4:
+				first = 0x00c4;
+				break;
+			case 0x00e3:
+				first = 0x00c3;
+				break;
+			case 0x00e5:
+				first = 0x00c5;
+				break;
+			case 0x00e7:
+				first = 0x00c7;
+				break;
+			case 0x00e9:
+				first = 0x00c9;
+				break;
+			case 0x00f1:
+				first = 0x00d1;
+				break;
+			case 0x00f6:
+				first = 0x00d6;
+				break;
+			case 0x00f5:
+				first = 0x00d5;
+				break;
+			case 0x00fc:
+				first = 0x00dc;
+				break;
+			case 0x00e6:
+				first = 0x00c6;
+				break;
+			case 0x00f8:
+				first = 0x00d8;
+				break;
+			case 0x0153:
+				first = 0x0152;
+				break;
+			default:
+				break;
+			}
+		}
+		characters[0] = first;
+		name = Common::String(characters);
 	}
 
 	return name;

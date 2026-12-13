@@ -660,8 +660,18 @@ void SaveLoadChooserDialog::filterSavesForSelectedPlaythrough() {
 	for (int i = (int)_saveList.size() - 1; i >= 0; --i) {
 		const int slot = _saveList[i].getSaveSlot();
 		const Common::String savePlaythrough = Common::CEAchievements().getSavePlaythroughForTargetSlot(_target, slot, _metaEngine->getSavegameFile(slot, _target.c_str()));
-		if (savePlaythrough != _selectedPlaythroughClientId)
+		if (savePlaythrough == _selectedPlaythroughClientId)
+			continue;
+		if (_saveMode) {
+			if (!_metaEngine->isSaveSlotAllowed(_target.c_str(), slot))
+				continue;
+			// Filtering must not turn another session's occupied slot into a
+			// writable gap or make the grid allocate it as a new save.
+			_saveList[i].setDescription(_("Used by another Play Session").encode());
+			_saveList[i].setLocked(true);
+		} else {
 			_saveList.remove_at(i);
+		}
 	}
 }
 
@@ -813,12 +823,16 @@ void SaveLoadChooserDialog::deleteSelectedPlaythrough() {
 }
 
 void SaveLoadChooserDialog::activate(int slot, const Common::String &description) {
-	if (!_saveList.empty() && slot < int(_saveList.size())) {
-		const SaveStateDescriptor &desc = _saveList[slot];
-		if (_saveMode)
-			_resultString = description.empty() ? desc.getDescription() : description;
-		setResult(desc.getSaveSlot());
-	}
+	if (slot < 0 || slot >= int(_saveList.size()))
+		return;
+	const SaveStateDescriptor &selected = _saveList[slot];
+	if (selected.getLocked() || (_saveMode && selected.getWriteProtectedFlag()))
+		return;
+	if (_saveMode && !_metaEngine->isSaveSlotAllowed(_target.c_str(), selected.getSaveSlot()))
+		return;
+	if (_saveMode)
+		_resultString = description.empty() ? selected.getDescription() : description;
+	setResult(selected.getSaveSlot());
 	close();
 }
 

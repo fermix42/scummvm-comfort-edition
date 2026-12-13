@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Compile the production MacVenture cursor against a recording GUI/timer.
 Exercises border clicks, timer expiry, double clicks, content clicks and drags.
 """
@@ -10,6 +11,7 @@ header=r'''
 #undef NDEBUG
 #include <cassert>
 #include <cstdio>
+using uint64 = unsigned long long;
 namespace Common {
 struct Point { int x=0,y=0; Point(){} Point(int a,int b):x(a),y(b){} };
 enum {EVENT_MOUSEMOVE,EVENT_LBUTTONDOWN,EVENT_LBUTTONUP,KBD_SHIFT=1};
@@ -29,11 +31,12 @@ enum ClickState {kCursorIdle,kCursorSCStart,kCursorSCDrag,kCursorDCStart,kCursor
 enum CursorInput {kButtonDownCol,kButtonUpCol,kTickCol,kCursorInputCount};
 struct Gui {int selections=0,singles=0,doubles=0;
 bool isContentPoint(Common::Point p){return p.x>=10&&p.x<110&&p.y>=10&&p.y<110;}
+uint64 contentTarget(Common::Point p){return p.x<60?1:2;}
 void select(Common::Point p,bool,bool){if(isContentPoint(p))++selections;}
 void handleSingleClick(){++singles;} void handleDoubleClick(){++doubles;}
 };
-class Cursor { public: Cursor(Gui*);~Cursor();void tick();bool processEvent(const Common::Event&);Common::Point getPos();bool canSelectDraggable();
-private:void changeState(CursorInput);void executeStateIn();void executeStateOut();Gui*_gui;Common::Point _pos;ClickState _state;bool _shiftPressed;};
+class Cursor { public: Cursor(Gui*);~Cursor();void reset();void tick();bool processEvent(const Common::Event&);Common::Point getPos();bool canSelectDraggable();
+private:void changeState(CursorInput);void executeStateIn();void executeStateOut();Gui*_gui;Common::Point _pos;uint64 _clickTarget;ClickState _state;bool _shiftPressed;};
 }
 '''
 (out/'macventure/gui.h').write_text(header)
@@ -57,7 +60,11 @@ int main(){
  {Gui g;Cursor c(&g);click(c,20,20);click(c);g_system->timer.fire();assert(g.selections==1&&g.doubles==0&&g.singles==0);}
  {Gui g;Cursor c(&g);send(c,Common::EVENT_LBUTTONDOWN,20,20);g_system->timer.fire();assert(c.canSelectDraggable());send(c,Common::EVENT_LBUTTONUP);assert(g.singles==1);}
  {Gui g;Cursor c(&g);for(auto p:{Common::Point(9,20),Common::Point(110,20),Common::Point(20,9),Common::Point(20,110)}){click(c,p.x,p.y);click(c,p.x,p.y);}assert(g.selections==0&&g.doubles==0);}
- puts("PASS: six production cursor gesture regressions");
+ {Gui g;Cursor c(&g);click(c,20,20);click(c,80,20);assert(g.selections==2&&g.doubles==0);}
+ {Gui g;Cursor c(&g);click(c,20,20);click(c,80,20);click(c,80,20);assert(g.selections==2&&g.doubles==1);}
+ {Gui g;{Cursor c(&g);click(c,20,20);assert(g_system->timer.proc);}assert(!g_system->timer.proc);}
+ {Gui g;Cursor c(&g);click(c,20,20);c.reset();assert(!g_system->timer.proc);click(c,20,20);assert(g.selections==2&&g.doubles==0);}
+ puts("PASS: ten production cursor gesture regressions");
 }
 '''.replace('PRODUCTION_CURSOR',cursor_source.as_posix())
 harness=harness.replace('#include "macventure/gui.h"','#include <initializer_list>\n#include "macventure/gui.h"',1)

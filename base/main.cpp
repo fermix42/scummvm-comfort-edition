@@ -898,7 +898,10 @@ extern "C" int scummvm_main(int argc, const char * const argv[]) {
 
 			// Discard any command line options. It's unlikely that the user
 			// wanted to apply them to *all* games ever launched.
-			ConfMan.getDomain(Common::ConfigManager::kTransientDomain)->clear();
+			if (chainedGame != ConfMan.getActiveDomainName())
+				ConfMan.getDomain(Common::ConfigManager::kTransientDomain)->clear();
+			else
+				ConfMan.removeKey("save_slot", Common::ConfigManager::kTransientDomain);
 
 			if (!chainedGame.empty()) {
 				if (saveSlot != -1) {

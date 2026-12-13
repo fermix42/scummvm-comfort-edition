@@ -84,7 +84,10 @@ void MacTextCanvas::chopChunk(const Common::U32String &str, int *curLinePtr, int
 	int w = getLineWidth(curLine, true);
 	D(9, "** chopChunk before wrap \"%s\"", Common::toPrintable(str.encode()).c_str());
 
-	chunk->getFont()->wordWrapText(str, maxWidth, text, lineContinuations, w);
+	uint32 wrapMode = kWordWrapOnExplicitNewLines;
+	if (_macText && _macText->isTextEditMode())
+		wrapMode |= kWordWrapAllowTrailingWhitespace;
+	chunk->getFont()->wordWrapText(str, maxWidth, text, lineContinuations, w, wrapMode);
 
 	for (int i = 0; i < (int)text.size(); i++) {
 		D(9, "Line Continuations [%d] : %d", i, lineContinuations[i]);
@@ -746,20 +749,23 @@ void MacTextCanvas::render(int from, int to, ManagedSurface *target, uint32 fill
 			}
 
 			int x1 = xOffset;
+			// TextEdit wraps the source and clips trailing separator spaces;
+			// those spaces must not replace visible text with an ellipsis.
+			const bool useEllipsis = !_macText || !_macText->isTextEditMode();
 
 			if (_text[i].chunks[j].plainByteMode()) {
 				Common::String str = _text[i].chunks[j].getEncodedText();
 
 				if (!bboxesOnly)
-					_text[i].chunks[j].getFont()->drawString(surface, str, xOffset, _text[i].y + yOffset, w, target ? fillColor : _text[i].chunks[j].fgcolor, kTextAlignLeft, 0, true);
+					_text[i].chunks[j].getFont()->drawString(surface, str, xOffset, _text[i].y + yOffset, w, target ? fillColor : _text[i].chunks[j].fgcolor, kTextAlignLeft, 0, useEllipsis);
 
 				xOffset += _text[i].chunks[j].getFont()->getStringWidth(str);
 			} else {
 				if (!bboxesOnly) {
 					if (_wm->_language == Common::HE_ISR)
-						_text[i].chunks[j].getFont()->drawString(surface, convertBiDiU32String(_text[i].chunks[j].text, Common::BIDI_PAR_RTL), xOffset, _text[i].y + yOffset, w, target ? fillColor : _text[i].chunks[j].fgcolor, kTextAlignLeft, 0, true);
+						_text[i].chunks[j].getFont()->drawString(surface, convertBiDiU32String(_text[i].chunks[j].text, Common::BIDI_PAR_RTL), xOffset, _text[i].y + yOffset, w, target ? fillColor : _text[i].chunks[j].fgcolor, kTextAlignLeft, 0, useEllipsis);
 					else
-						_text[i].chunks[j].getFont()->drawString(surface, convertBiDiU32String(_text[i].chunks[j].text), xOffset, _text[i].y + yOffset, w, target ? fillColor : _text[i].chunks[j].fgcolor, kTextAlignLeft, 0, true);
+						_text[i].chunks[j].getFont()->drawString(surface, convertBiDiU32String(_text[i].chunks[j].text), xOffset, _text[i].y + yOffset, w, target ? fillColor : _text[i].chunks[j].fgcolor, kTextAlignLeft, 0, useEllipsis);
 				}
 				xOffset += _text[i].chunks[j].getFont()->getStringWidth(_text[i].chunks[j].text);
 			}

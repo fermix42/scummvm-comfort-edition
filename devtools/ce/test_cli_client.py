@@ -42,7 +42,12 @@ def desktop_observation(pid):
 
 
 class Client:
-    def __init__(self, exe, root, extra, offscreen=False, transcript=None, capture_audio=False):
+    def __init__(self, exe, root, extra, offscreen=False, transcript=None, capture_audio=False,
+                 startup_slot=None):
+        # Exercise the normal command-line restore path on cold launches.
+        if startup_slot is not None and (type(startup_slot) is not int or not 0 <= startup_slot <= 999):
+            raise ValueError('startup_slot must be an integer from 0 to 999')
+        self.startup_slot = startup_slot
         self.root = pathlib.Path(root).resolve()
         self.root.mkdir(parents=True, exist_ok=True)
         self.events = queue.Queue()
@@ -116,7 +121,9 @@ class Client:
         return result
 
     def launch(self, path, platform, game='monkey4', engine='grim', music_driver='null'):
-        return self.command('launch', path=str(path), platform=platform, game=game, engine=engine, music_driver=music_driver)
+        fields = {'save_slot': self.startup_slot} if self.startup_slot is not None else {}
+        return self.command('launch', path=str(path), platform=platform, game=game, engine=engine,
+                            music_driver=music_driver, **fields)
 
     def press(self, action, frames=3):
         self.command('input', kind='logical', action=action, phase='down')

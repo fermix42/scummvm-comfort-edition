@@ -41,8 +41,7 @@
 
 namespace Audio {
 
-Paula::Paula(bool stereo, int rate, uint interruptFreq, FilterMode filterMode, int periodScaleDivisor) :
-		_stereo(stereo), _rate(rate), _periodScale((double)kPalPaulaClock / (rate * periodScaleDivisor)), _intFreq(interruptFreq), _mutex(g_system->getMixer()->mutex()) {
+Paula::Paula(bool stereo, int rate, uint interruptFreq, FilterMode filterMode, int periodScaleDivisor, uint32 periodClock) : _stereo(stereo), _rate(rate), _periodScale((double)periodClock / (rate * periodScaleDivisor)), _intFreq(interruptFreq), _mutex(g_system->getMixer()->mutex()) {
 
 	_filterState.mode      = filterMode;
 	_filterState.ledFilter = false;

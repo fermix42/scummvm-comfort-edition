@@ -247,6 +247,8 @@ void MacText::init(uint32 fgcolor, uint32 bgcolor, int maxWidth, TextAlign textA
 	_selectionIsDirty = false;
 
 	_scrollPos = 0;
+	_allowBlankBelow = false;
+	_textEditMode = false;
 	_editable = false;
 	_selectable = false;
 
@@ -262,7 +264,7 @@ void MacText::init(uint32 fgcolor, uint32 bgcolor, int maxWidth, TextAlign textA
 	_cursorState = false;
 	_cursorOff = false;
 
-	_cursorRow = getLineCount() - 1;
+	_cursorRow = MAX(0, getLineCount() - 1);
 	_cursorCol = _canvas.getLineCharWidth(_cursorRow);
 
 	_cursorRect = new Common::Rect(0, 0, 1, 1);
@@ -404,7 +406,13 @@ void MacText::setMaxWidth(int maxWidth) {
 	for (int i = 0; i < _cursorRow; ++i)
 		absoluteCharOffset += _canvas.getLineCharWidth(i);
 	absoluteCharOffset += _cursorCol;
-	_canvas.setMaxWidth(maxWidth, _defaultFormatting);
+	if (_textEditMode) {
+		_canvas._maxWidth = maxWidth;
+		_canvas._text.clear();
+		_canvas.splitString(_str, -1, _defaultFormatting);
+	} else {
+		_canvas.setMaxWidth(maxWidth, _defaultFormatting);
+	}
 
 	// restore the cursor pos
 	_cursorRow = 0;
@@ -795,20 +803,24 @@ void MacText::setEditable(bool editable) {
 	}
 }
 
+void MacText::setDimensions(const Common::Rect &bounds) {
+	MacWidget::setDimensions(bounds);
+	_composeSurface->create(bounds.width(), bounds.height(), _wm->_pixelformat);
+	_charBoxMaskSurface->create(bounds.width(), bounds.height(), PixelFormat::createFormatCLUT8());
+	_charBoxMaskSurface->clear(0);
+	_glyphMaskSurface->create(bounds.width(), bounds.height(), PixelFormat::createFormatCLUT8());
+	_glyphMaskSurface->clear(0);
+	_contentIsDirty = true;
+	_fullRefresh = true;
+}
+
 void MacText::resize(int w, int h) {
 	if (_canvas._surface->w == w && _canvas._surface->h == h)
 		return;
 
 	setMaxWidth(w);
-	if (_composeSurface->w != w || _composeSurface->h != h) {
-		delete _composeSurface;
-		_composeSurface = new ManagedSurface(w, h, _wm->_pixelformat);
-		_dims.right = _dims.left + w;
-		_dims.bottom = _dims.top + h;
-
-		_contentIsDirty = true;
-		_fullRefresh = true;
-	}
+	if (_composeSurface->w != w || _composeSurface->h != h)
+		setDimensions(Common::Rect(_dims.left, _dims.top, _dims.left + w, _dims.top + h));
 }
 
 void MacText::appendText(const Common::U32String &str, int fontId, int fontSize, int fontSlant, bool skipAdd) {
@@ -836,7 +848,7 @@ void MacText::appendText(const Common::U32String &str, int fontId, int fontSize,
 	if (!skipAdd)
 		_str += strWithFont;
 
-	appendText_(strWithFont, oldLen);
+	appendText_(strWithFont, oldLen, !skipAdd);
 }
 
 void MacText::appendText(const Common::U32String &str, const Font *font, uint16 r, uint16 g, uint16 b, bool skipAdd) {
@@ -856,29 +868,34 @@ void MacText::appendText(const Common::U32String &str, const Font *font, uint16 
 	if (!skipAdd)
 		_str += strWithFont;
 
-	appendText_(strWithFont, oldLen);
+	appendText_(strWithFont, oldLen, !skipAdd);
 }
 
-void MacText::appendText_(const Common::U32String &strWithFont, uint oldLen) {
+void MacText::appendText_(const Common::U32String &strWithFont, uint oldLen, bool sourceUpdated) {
 	clearChunkInput();
 
 	Common::U32String finalText = strWithFont;
 
-    if (_addInputPadding && _editable && strWithFont.lastChar() != '\n')
+	if (!_textEditMode && _addInputPadding && _editable && strWithFont.lastChar() != '\n')
 		finalText += '\n';
 
-	_canvas.splitString(finalText, -1, _defaultFormatting);
+	if (_textEditMode) {
+		_canvas._text.clear();
+		_canvas.splitString(sourceUpdated ? _str : _str + strWithFont, -1, _defaultFormatting);
+	} else {
+		_canvas.splitString(finalText, -1, _defaultFormatting);
+	}
 	recalcDims();
 
-	_canvas.render(oldLen - 1, _canvas._text.size());
+	_canvas.render(_textEditMode ? 0 : int(oldLen) - 1, _canvas._text.size());
 
 	_contentIsDirty = true;
 
 	if (_editable) {
 		_scrollPos = MAX<int>(0, getTextHeight() - getDimensions().height());
 
-		short paddingLines = _addInputPadding ? 1 : 0;
-        _cursorRow = MAX<int>(getLineCount() - 1 - paddingLines, 0);
+		short paddingLines = _addInputPadding && !_textEditMode ? 1 : 0;
+		_cursorRow = MAX<int>(getLineCount() - 1 - paddingLines, 0);
 		_cursorCol = _canvas.getLineCharWidth(_cursorRow);
 
 		updateCursorPos();
@@ -894,10 +911,15 @@ void MacText::appendTextDefault(const Common::U32String &str, bool skipAdd) {
 	if (!skipAdd) {
 		_str += strWithFont;
 	}
-	_canvas.splitString(strWithFont, -1, _defaultFormatting);
+	if (_textEditMode) {
+		_canvas._text.clear();
+		_canvas.splitString(skipAdd ? _str + strWithFont : _str, -1, _defaultFormatting);
+	} else {
+		_canvas.splitString(strWithFont, -1, _defaultFormatting);
+	}
 	recalcDims();
 
-	_canvas.render(oldLen - 1, _canvas._text.size());
+	_canvas.render(_textEditMode ? 0 : int(oldLen) - 1, _canvas._text.size());
 }
 
 void MacText::appendTextDefault(const Common::String &str, bool skipAdd) {
@@ -1576,8 +1598,8 @@ bool MacText::processEvent(Common::Event &event) {
 	if (event.type == Common::EVENT_LBUTTONDOWN) {
 		bool active = _active;
 		_wm->setActiveWidget(this);
-		if (active == true) {
-			// inactive -> active switching, we don't start marking the selection, because we have initial selection
+		if (active || !_editable) {
+			// Editable fields retain their initial selection on activation.
 			startMarking(event.mouse.x, event.mouse.y);
 		}
 
@@ -1624,6 +1646,90 @@ bool MacText::processEvent(Common::Event &event) {
 	return false;
 }
 
+bool MacText::getSourceLineStarts(const Common::U32String &source, Common::Array<uint32> &starts) {
+	if (_canvas._maxWidth <= 0)
+		return false;
+	for (uint32 character : source) {
+		if (character == 0 || character == 1)
+			return false;
+	}
+	const Font *font = nullptr;
+	for (auto &line : _canvas._text) {
+		for (auto &chunk : line.chunks) {
+			if (!chunk.text.empty()) {
+				font = chunk.getFont();
+				break;
+			}
+		}
+		if (font)
+			break;
+	}
+	if (!font)
+		font = _defaultFormatting.getFont();
+	if (!font)
+		return false;
+
+	Common::Array<Common::U32String> lines;
+	Common::Array<uint32> offsets;
+	uint32 start = 0;
+	while (true) {
+		uint32 end = start;
+		while (end < source.size() && source[end] != '\r' && source[end] != '\n')
+			++end;
+		const Common::U32String paragraph = source.substr(start, end - start);
+		Common::Array<Common::U32String> wrapped;
+		Common::Array<bool> continuations;
+		Common::Array<uint32> localOffsets;
+		uint32 wrapMode = kWordWrapOnExplicitNewLines;
+		if (_textEditMode)
+			wrapMode |= kWordWrapAllowTrailingWhitespace;
+		font->wordWrapText(paragraph, _canvas._maxWidth, wrapped, continuations, localOffsets, 0, wrapMode);
+		if (wrapped.empty()) {
+			lines.push_back(paragraph);
+			offsets.push_back(start);
+		} else {
+			for (uint i = 0; i < wrapped.size(); ++i) {
+				lines.push_back(wrapped[i]);
+				offsets.push_back(start + localOffsets[i]);
+			}
+		}
+		if (end == source.size())
+			break;
+		start = end + 1;
+		if (source[end] == '\r' && start < source.size() && source[start] == '\n')
+			++start;
+		if (start == source.size()) {
+			if (source.lastChar() == '\n') {
+				lines.push_back(Common::U32String());
+				offsets.push_back(start);
+			}
+			break;
+		}
+	}
+	if (lines.size() != _canvas._text.size())
+		return false;
+	for (uint i = 0; i < lines.size(); ++i) {
+		if (lines[i] != getTextChunk(i, 0, i, -1, false, false))
+			return false;
+	}
+	if (!source.empty() && source.lastChar() != '\n')
+		offsets.push_back(source.size());
+	if (source.empty())
+		offsets.resize(1);
+	starts = offsets;
+	return true;
+}
+
+int MacText::getMaxScroll(int viewHeight) {
+	if (_textEditMode && _allowBlankBelow) {
+		uint rows = _canvas._text.size();
+		if (rows > 1 && !_canvas.getLineCharWidth(rows - 1) && _canvas._text[rows - 2].paragraphEnd)
+			--rows;
+		return rows > 1 ? getLineY(rows - 2) : 0;
+	}
+	return MAX<int>(0, getTextHeight() - (_allowBlankBelow ? kConScrollStep : viewHeight));
+}
+
 void MacText::scroll(int delta) {
 	// disable the scroll for auto expand text
 	// should be amend to check the text type. e.g. auto expand type, fixed type, scroll type.
@@ -1634,10 +1740,7 @@ void MacText::scroll(int delta) {
 
 	_scrollPos += delta * kConScrollStep;
 
-	if (_editable)
-		_scrollPos = CLIP<int>(_scrollPos, 0, MacText::getTextHeight() - kConScrollStep);
-	else
-		_scrollPos = CLIP<int>(_scrollPos, 0, MAX<int>(0, MacText::getTextHeight() - getDimensions().height()));
+	_scrollPos = CLIP<int>(_scrollPos, 0, getMaxScroll(_editable ? kConScrollStep : getDimensions().height()));
 
 	undrawCursor();
 	_cursorY -= (_scrollPos - oldScrollPos);

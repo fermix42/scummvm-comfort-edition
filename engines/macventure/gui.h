@@ -33,6 +33,7 @@
 #include "graphics/macgui/macwindowmanager.h"
 #include "graphics/macgui/macwindow.h"
 #include "graphics/macgui/macmenu.h"
+#include "graphics/macgui/macfontmanager.h"
 
 #include "graphics/font.h"
 
@@ -44,7 +45,9 @@
 #include "macventure/prebuilt_dialogs.h"
 #include "macventure/dialog.h"
 #include "macventure/controls.h"
+#include "macventure/frame_observer.h"
 #include "macventure/windows.h"
+#include "macventure/platform_gui.h"
 
 namespace MacVenture {
 
@@ -54,11 +57,13 @@ class MacVentureEngine;
 typedef uint32 ObjID;
 
 class Cursor;
+class AboutPlayer;
 class ConsoleText;
 class CommandButton;
 class ImageAsset;
 class Dialog;
 struct InventoryCallbackStruct;
+struct SaveExtras;
 
 BorderBounds borderBounds(MVWindowType type);
 Graphics::BorderOffsets borderOffsets(MVWindowType type);
@@ -78,7 +83,11 @@ enum MenuAction {
 	kMenuActionCleanUp,
 	kMenuActionMessUp,
 
-	kMenuActionCommand
+	kMenuActionCommand,
+	kMenuActionFontFirst = 0x100,
+	kMenuActionFontLast = kMenuActionFontFirst + 8,
+	kMenuActionSizeFirst = 0x200,
+	kMenuActionSizeLast = kMenuActionSizeFirst + 23
 };
 
 struct DraggedObj {
@@ -90,7 +99,7 @@ struct DraggedObj {
 	bool hasMoved;
 };
 
-class Gui {
+class Gui : public PlatformGui {
 
 public:
 	Gui(MacVentureEngine *engine, Common::MacResManager *resman);
@@ -101,20 +110,28 @@ public:
 	void draw();
 	void markRedraw();
 	void drawMenu();
+	Common::JSONValue *diagnosticState();
+	void observePresentedScene(uint32 millis);
+	Common::JSONValue *sceneFrameState() const { return _sceneFrames.snapshot(); }
 	void drawTitle();
 
-	void loadDiploma();
+	bool loadDiploma();
 
 	void clearControls();
 	bool processEvent(Common::Event &event);
 	void handleMenuAction(MenuAction action);
 	void updateWindow(WindowReference winID, bool containerOpen);
-	void invertWindowColors(WindowReference winID);
+	bool invertWindowColors(WindowReference winID);
 
 	WindowReference createInventoryWindow(ObjID objRef);
-	bool tryCloseWindow(WindowReference winID);
+	bool tryCloseWindow(WindowReference winID, bool animate = false);
 	bool tryCloseWindowRec(WindowReference winID, bool runControl = false);
-	void resetWindows(); // Close and destroy inventory and main game windows
+	void resetWindows();
+	bool hasPendingInteraction() const;
+	void cancelInteraction();
+	void captureSaveExtras(SaveExtras &state);
+	/** Restore validated window layout, ordering, focus and console state. */
+	void restoreSaveExtras(const SaveExtras &state);
 	void closeAllWindows();
 
 	void highlightExitButton(ObjID objID);
@@ -136,13 +153,16 @@ public:
 	bool processInventoryEvents(WindowReference ref, WindowClick click, Common::Event &event);
 
 	const WindowData& getWindowData(WindowReference reference);
-	Graphics::MacWindow *findWindow(WindowReference reference);
+	Graphics::MacWindow *findWindow(WindowReference reference) const;
 
 	Graphics::MacWindowManager *getMacWindowManager() { return &_wm; }
 	const Graphics::Font& getCurrentFont();
+	uint getDesktopWidth() const { return _screen.w; }
+	uint setConsoleFont(uint16 font, uint16 size, uint firstRow);
 
 	// Clicks
 	bool isContentPoint(Common::Point point);
+	uint64 contentTarget(Common::Point point);
 	void select(Common::Point cursorPosition, bool shiftPressed, bool isDoubleClick);
 	void handleSingleClick();
 	void handleDoubleClick();
@@ -151,12 +171,14 @@ public:
 	void bringToFront(WindowReference window);
 	void setWindowTitle(WindowReference winID, const Common::String &string);
 	void updateWindowInfo(WindowReference ref, ObjID objID, const Common::Array<ObjID> &children);
+	void initializeInventoryScroll(WindowReference ref);
 	void ensureInventoryOpen(WindowReference reference, ObjID id);
 
 	void addChild(WindowReference target, ObjID child);
 	void removeChild(WindowReference target, ObjID child);
 
 	void clearDraggedObjects();
+	void animateObject(ObjID object);
 
 	void clearExits();
 	void unselectExits();
@@ -164,9 +186,14 @@ public:
 	void resetExitBackgroundPattern();
 
 	Common::String getConsoleText() const;
+	uint32 getConsoleTextSize() const { return _consoleHistory.size(); }
 	void setConsoleText(const Common::String &text);
 
-	void printText(const Common::String &text);
+	uint appendConsoleText(const Common::U32String &text, bool startBlock);
+	bool appendConsoleReturn();
+	uint32 getConsoleCharacterCount() const;
+	uint getConsoleRowAtCharacter(uint32 character);
+	uint getConsoleFirstVisibleRow();
 	void scrollConsoleToRow(uint row);
 	uint getConsoleRowCount();
 	uint getConsoleVisibleRows();
@@ -181,6 +208,7 @@ public:
 	void setTextInput(const Common::String &str);
 	void cancelTextInput();
 	void closeDialog();
+	void deferDialogAction(DialogAction action);
 
 	void loadGame();
 	void saveGame();
@@ -191,6 +219,11 @@ public:
 	void drawTurnCounterOverlay();
 
 private:
+	Dialog *createNewGameConfirmation();
+	void initializeFontMenus();
+	void updateFontMenuChecks();
+	Common::Point minimumInventoryScroll(WindowReference ref);
+	void clampInventoryScroll(WindowReference ref);
 	bool decodeStartupScreen();
 	bool decodeTitleScreen();
 	bool displayTitleScreenAndWait(uint32 ms);
@@ -205,6 +238,7 @@ private: // Attributes
 	Common::MacResManager *_resourceManager;
 
 	Graphics::ManagedSurface _screen;
+	SceneFrameObserver _sceneFrames;
 	Graphics::MacWindowManager _wm;
 
 	WindowReference _activeWinRef;
@@ -230,6 +264,11 @@ private: // Attributes
 
 	Graphics::MacMenu *_menu;
 	Dialog *_dialog;
+	bool _aboutPlaying;
+	AboutPlayer *_aboutPlayer = nullptr;
+	Graphics::MacFont _consoleFont;
+	Common::String _consoleHistory;
+	DialogAction _pendingDialogAction;
 
 	Container *_graphics;
 	Common::HashMap<ObjID, ImageAsset*> _assets;
@@ -238,6 +277,8 @@ private: // Attributes
 	Common::Rect _diplomaNameBounds;
 	uint16 _diplomaFontId;
 	uint16 _diplomaFontSize;
+	uint32 _diplomaCaretTime;
+	bool _diplomaCaretVisible;
 
 	Common::Array<DraggedObj> _draggedObjects;
 	Common::Array<Graphics::ManagedSurface> _draggedSurfaces;
@@ -247,6 +288,10 @@ private: // Attributes
 	ConsoleText *_consoleText;
 
 	bool _needsRedraw;
+	bool _menusContinuation;
+	WindowReference _closeBoxPressedWindow;
+	ObjID _closeBoxPressedObject;
+	WindowReference _closeBoxReleasedWindow;
 
 	WindowReference _lassoWinRef;
 	Common::Point _lassoStart;
@@ -273,7 +318,10 @@ private: // Methods
 	// Drawers
 	void drawWindows();
 	void drawCommandsWindow();
-	void drawDiplomaWindow();
+	void drawDiplomaWindow(bool drawCaret = true);
+	Common::Rect diplomaCaretBounds();
+	void resetDiplomaCaret();
+	void updateDiplomaCaret();
 	void drawMainGameWindow();
 	void drawSelfWindow();
 	void drawInventories();
@@ -281,6 +329,12 @@ private: // Methods
 	void drawConsoleWindow();
 
 	void drawDraggedObjects();
+	bool objectScreenBounds(ObjID object, Common::Rect &bounds);
+	void animateOutline(Common::Point origin, const Common::Rect &target, bool expanding);
+	uint32 _snapEffects = 0;
+	uint32 _closeEffects = 0;
+	uint32 _outlineFrames = 0;
+	Common::Array<Common::Rect> _lastOutlineFrames;
 	void drawObjectsInWindow(const WindowData &targetData, Graphics::ManagedSurface *surface);
 	void drawWindowTitle(WindowReference target, Graphics::ManagedSurface *surface);
 	void drawDialog();
@@ -293,18 +347,17 @@ private: // Methods
 	WindowData& findWindowData(WindowReference reference);
 
 	// Utils
-	void checkSelect(const WindowData &data, Common::Point pos, const Common::Rect &clickRect, WindowReference ref, bool shiftPressed, bool isDoubleClick);
-	bool canBeSelected(ObjID obj, const Common::Rect &clickRect, WindowReference ref);
-	bool isRectInsideObject(Common::Rect target, ObjID obj);
+	void checkSelect(const WindowData &data, Common::Point pos, const Common::Point &clickPoint, WindowReference ref, bool shiftPressed, bool isDoubleClick);
+	bool canBeSelected(ObjID obj, const Common::Point &clickPoint, WindowReference ref);
+	bool isPointInsideObject(Common::Point point, ObjID obj);
 	void selectDraggable(ObjID child, WindowReference origin, Common::Point startPos);
 	void handleDragRelease(bool shiftPressed, bool isDoubleClick);
 	Common::Rect calculateLassoRect(Graphics::MacWindow *win);
-	Common::Rect calculateClickRect(Common::Point clickPos, Common::Rect windowBounds);
+	Common::Point calculateClickPoint(Common::Point clickPos, Common::Rect windowBounds);
 	Common::Point localizeTravelledDistance(Common::Point point, WindowReference origin, WindowReference target);
 	void removeInventoryWindow(WindowReference ref);
 
 	void ensureAssetLoaded(ObjID obj);
-
 };
 
 struct InventoryCallbackStruct {
@@ -335,6 +388,7 @@ public:
 	Cursor(Gui *gui);
 	~Cursor();
 
+	void reset();
 	void tick();
 	bool processEvent(const Common::Event &event);
 	Common::Point getPos();
@@ -351,6 +405,7 @@ private:
 	Gui *_gui;
 
 	Common::Point _pos;
+	uint64 _clickTarget;
 	ClickState _state;
 	bool _shiftPressed;
 };

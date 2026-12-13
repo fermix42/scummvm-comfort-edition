@@ -293,6 +293,53 @@ void DefaultEventManager::pushEvent(const Common::Event &event) {
 		_artificialEventSource.addEvent(event);
 }
 
+void DefaultEventManager::purgeGameplayEvents() {
+	_dispatcher.dispatch();
+	Common::Queue<Common::Event> filteredQueue;
+	while (!_eventQueue.empty()) {
+		const Common::Event event = _eventQueue.pop();
+		if (Common::isMouseEvent(event))
+			_mousePos = event.mouse;
+		switch (event.type) {
+		case Common::EVENT_LBUTTONDOWN:
+			_buttonState |= LBUTTON;
+			break;
+		case Common::EVENT_LBUTTONUP:
+			_buttonState &= ~LBUTTON;
+			break;
+		case Common::EVENT_RBUTTONDOWN:
+			_buttonState |= RBUTTON;
+			break;
+		case Common::EVENT_RBUTTONUP:
+			_buttonState &= ~RBUTTON;
+			break;
+		case Common::EVENT_KEYDOWN:
+		case Common::EVENT_KEYUP:
+			_modifierState = event.kbd.flags;
+			break;
+		default:
+			break;
+		}
+		if (Common::isMouseEvent(event))
+			continue;
+		switch (event.type) {
+		case Common::EVENT_KEYDOWN:
+		case Common::EVENT_KEYUP:
+		case Common::EVENT_CUSTOM_ENGINE_ACTION_START:
+		case Common::EVENT_CUSTOM_ENGINE_ACTION_END:
+		case Common::EVENT_CUSTOM_ENGINE_ACTION_AXIS:
+		case Common::EVENT_JOYAXIS_MOTION:
+		case Common::EVENT_JOYBUTTON_DOWN:
+		case Common::EVENT_JOYBUTTON_UP:
+			break;
+		default:
+			filteredQueue.push(event);
+			break;
+		}
+	}
+	_eventQueue = filteredQueue;
+}
+
 void DefaultEventManager::purgeMouseEvents() {
 	_dispatcher.dispatch();
 

@@ -11,6 +11,7 @@ TESTS        := $(srcdir)/test/common/*.h \
 	$(srcdir)/test/audio/*.h \
 	$(srcdir)/test/math/*.h \
 	$(srcdir)/test/image/*.h \
+	$(srcdir)/test/engines/macventure/*.h \
 	$(srcdir)/test/backends/platform/sdl/window-layout.h
 TEST_LIBS    :=
 

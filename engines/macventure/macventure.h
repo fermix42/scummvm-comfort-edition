@@ -35,13 +35,18 @@
 #include "common/system.h"
 #include "common/debug.h"
 #include "common/random.h"
+#include "common/mutex.h"
 #include "common/macresman.h"
 #include "common/compression/huffman.h"
 #include "common/savefile.h"
+#include "common/events.h"
+#include "common/queue.h"
 
 #include "gui/debugger.h"
 
 #include "macventure/debug.h"
+#include "macventure/macrandom.h"
+#include "macventure/amigarandom.h"
 #include "macventure/gui.h"
 #include "macventure/world.h"
 #include "macventure/hufflists.h"
@@ -50,6 +55,7 @@
 #include "macventure/controls.h"
 #include "macventure/windows.h"
 #include "macventure/sound.h"
+#include "macventure/tick_clock.h"
 
 struct ADGameDescription;
 
@@ -63,10 +69,17 @@ struct ADGameDescription;
 #define GAMEOPTION_PATCH_DEJA_VU_EXPANDED_DESKTOP GUIO_GAMEOPTIONS8
 #define GAMEOPTION_DEJA_VU_NON_SUNDAY GUIO_GAMEOPTIONS9
 #define GAMEOPTION_DEJA_VU_TURN_COUNTER GUIO_GAMEOPTIONS10
+#define GAMEOPTION_SHADOWGATE_ETERNAL_INITIAL_TORCH GUIO_GAMEOPTIONS11
+#define GAMEOPTION_SHADOWGATE_TURN_COUNTER GUIO_GAMEOPTIONS12
+#define GAMEOPTION_UNINVITED_TURN_COUNTER GUIO_GAMEOPTIONS13
+#define GAMEOPTION_DEJA_VU2_TURN_COUNTER GUIO_GAMEOPTIONS14
+#define GAMEOPTION_UNINVITED_DISABLE_POSSESSION GUIO_GAMEOPTIONS15
 
 namespace MacVenture {
 
 class SaveFileManager;
+class AmigaResources;
+class PlatformGui;
 
 class Console;
 class World;
@@ -139,6 +152,12 @@ public:
 	Common::Array<uint8> _commands;    // command buttons
 };
 
+enum SaveLoadDialogResult {
+	kSaveLoadCanceled,
+	kSaveLoadSucceeded,
+	kSaveLoadFailed
+};
+
 enum GameState {
 	kGameStateInit,
 	kGameStatePlaying,
@@ -188,7 +207,7 @@ struct QueuedText {
 enum SoundQueueID {
 	kSoundPlay = 1,
 	kSoundPlayAndWait = 2,
-	kSoundWait = 3
+	kSoundStop = 3
 };
 
 struct QueuedSound {
@@ -238,8 +257,13 @@ public:
 
 	Common::Error run() override;
 	Common::JSONValue *diagnosticState() override;
+	Common::JSONValue *testCLIState() override;
+	Common::JSONValue *testCLICommand(Common::JSONValue &request) override;
 
+	/** Run the shared chooser; return true only after a successful save or load. */
 	bool scummVMSaveLoadDialog(bool isSave);
+	SaveLoadDialogResult runSaveLoadDialog(bool isSave);
+	void resumeDeathAfterCanceledLoad();
 	bool canLoadGameStateCurrently(Common::U32String *msg = nullptr) override;
 	bool canSaveGameStateCurrently(Common::U32String *msg = nullptr) override;
 	Common::Error loadGameState(int slot) override;
@@ -252,6 +276,11 @@ public:
 	void resetInternals();
 	void resetGui();
 	void refreshScreen();
+	/** Present pending drawing without the normal idle-loop frame pacing. */
+	void presentScreen();
+	/** Present and finish a tick wait without dispatching game input. */
+	void waitForTicks(int16 ticks);
+	void flashMain(int16 ticks);
 
 	// datafiles.cpp
 	void loadDataBundle();
@@ -260,16 +289,22 @@ public:
 	void requestQuit();
 	void requestUnpause();
 	void selectControl(ControlAction action);
+	void activateScriptControl(ControlAction action);
 	void refreshReady();
 	void preparedToRun();
+	bool isConsoleWriteSuspended() const;
+	bool isScriptConsumerPending() const { return _enginePaused || _textEntryPending || _waitingForSound; }
+	bool isSessionEnding() const { return _gameState == kGameStateQuitting || shouldQuit(); }
 	void gameChanged();
+	bool hasUnsavedChanges() const { return _gameChanged; }
 	void winGame();
 	void loseGame();
 	void showLoseGameDialogIfReady();
-	void clickToContinue();
+	void clickToContinue(bool scroll = true);
+	void pauseForConsole();
+	bool finishConsoleBlock();
 
 	void updateState(bool pause);
-	void revert();
 
 	void enqueueObject(ObjectQueueID type, ObjID objID, ObjID target = 0);
 	void enqueueText(TextQueueID type, ObjID target, ObjID source, ObjID text);
@@ -277,7 +312,9 @@ public:
 
 	void runObjQueue();
 	void printTexts();
+	void appendConsoleChunk(const Common::String &text);
 	void playSounds(bool pause);
+	void playConsoleFeedback();
 	void focusPendingWindow();
 
 	Item removeOutlier(Layout &layout, bool flag, Common::Rect rect);
@@ -288,15 +325,24 @@ public:
 	void unselectAll();
 	void selectObject(ObjID objID);
 	void handleObjectSelect(ObjID objID, WindowReference win, bool shiftPressed, bool isDoubleClick);
+	/** Install Amiga selection feedback before a possible pointer capture. */
+	bool beginAmigaObjectPress(ObjID object, WindowReference window, bool modified, bool doubleClick, bool allowCapture);
+	bool beginAmigaSourcePress(ObjID object, bool modified, bool doubleClick, bool allowCapture);
+	void finishAmigaObjectPress(bool modified);
+	void finishAmigaRectangleSelection(WindowReference window, const Common::Array<ObjID> &objects, bool modified, bool doubleClick);
+	bool isAmigaCommandCapturePending() const;
+	bool isAmigaDestinationPending() const { return isAmiga() && _selectedControl && _destObject == 0xffff && !_currentSelection.empty(); }
 	void handleObjectDrop(ObjID objID, Common::Point delta, ObjID newParent);
 	void setDeltaPoint(Common::Point newPos);
 	void focusObjectWindow(ObjID objID);
 	void updateWindow(WindowReference winID);
+	void forceAmigaMainUpdate(ObjID object);
 
 	bool showTextEntry(ObjID text, ObjID srcObj, ObjID destObj);
 	void setTextInput(const Common::String &content);
 	void cancelTextInput();
 	Common::String getUserInput();
+	Common::String getComparisonText(ObjID text);
 
 	// Data retrieval
 	Common::Path getDiplomaFileName();
@@ -309,7 +355,13 @@ public:
 	bool isOldText() const;
 	const HuffmanLists *getDecodingHuffman() const;
 	uint32 randBetween(uint32 min, uint32 max);
+	uint16 randomWordForSound();
+	uint16 randomForScript(uint16 bound);
+	uint32 getRandomSeed() const;
+	uint16 getRandomKind() const;
+	void pauseEngineIntern(bool pause) override;
 	uint32 getInvolvedObjects();
+	uint32 getInvolvedObjects(ControlAction control);
 	int findObjectInArray(ObjID objID, const Common::Array<ObjID> &list);
 	uint getPrefixNdx(ObjID obj);
 	Common::String getPrefixString(uint flag, ObjID obj);
@@ -317,17 +369,37 @@ public:
 	ScriptEngine *getScriptEngine() const { return _scriptEngine; }
 	Common::Array<ObjID> &getSelectedObjects() { return _selectedObjs; }
 	GameState getGameState() const { return _gameState; }
+	uint16 getScenario() const;
+	bool isSoundPlaying() const;
+	void waitForSound();
+	bool isWaitingForSound() const { return _waitingForSound; }
+	/** Modifier state captured when the current input event was polled. */
+	int getInputModifiers() const { return _inputModifiers; }
+	bool isAmigaInputFromMainPort() const { return _amigaInputFromMainPort; }
+	bool isAmigaSoundInputBlocked() const;
+	void cacheGraphic(ObjID object);
+	void cacheSound(ObjID sound);
 
 	Common::String getConsoleText() const;
 	void setConsoleText(const Common::String &text);
 	void markConsoleTextRestored();
+	void changeConsoleFont(uint16 font, uint16 size);
 	uint16 clampGlobalValue(uint32 attrID, uint16 value) const;
 	int16 adjustGlobalValue(uint32 scriptID, ControlAction action, uint32 globalID, int16 oldValue, int16 value) const;
 	int16 adjustRandomValue(uint32 scriptID, int16 max, int16 value) const;
 	int16 adjustQueuedScript(uint32 scriptID) const;
 	int16 adjustScriptResult(uint32 scriptID, ControlAction action, ObjID source, ObjID destination, int16 result) const;
 	uint skipScriptCallStackPopCount(uint32 currentScriptID, int16 targetScriptID) const;
+	bool shouldPreserveAmigaInitialTorch(uint32 currentScriptID, int16 targetScriptID, int16 objectID, int16 globalID) const;
+	bool isAmiga() const;
+	const AmigaResources &getAmigaResources() const { return *_amigaResources; }
 	bool isDejaVu() const;
+	bool isDejaVu2() const;
+	bool isShadowgate() const;
+	bool isUninvited() const;
+	bool usesBreadthFirstChildren() const;
+	/** Return the deferred-entry bound for a matched interpreter variant, or zero. */
+	uint16 getDeferredCallLimit() const;
 	void checkDejaVuAchievementScript(uint32 scriptID, ControlAction action, ObjID source, ObjID destination);
 	void checkDejaVuAchievementText(ObjID textID, ObjID source, ObjID destination);
 	void checkDejaVuAchievementObjectChange(ObjID objID, uint32 attrID, int16 oldValue, int16 newValue);
@@ -349,6 +421,11 @@ public:
 
 	// Encapsulation HACK
 	Common::Rect getObjBounds(ObjID objID);
+	uint32 getAmigaObjectDimensions(ObjID objID);
+	/** Native move eligibility tests signed leading words, including negative coordinates. */
+	bool isAmigaMovePositionAllowed(ObjID object, Common::Point delta);
+	/** Apply title-specific Amiga command gates without changing Macintosh policy. */
+	bool isAmigaCommandSourceEligible(ObjID object);
 	uint getOverlapPercent(ObjID one, ObjID other);
 
 	WindowReference getObjWindow(ObjID objID);
@@ -357,9 +434,14 @@ public:
 	Common::Point getDeltaPoint();
 	ObjID getDestObject();
 	ControlAction getSelectedControl();
+	/** Return the command retained for the current batch, including suspension. */
+	ControlAction getExecutingControl() const;
+	bool isCommandInProgress() const { return _commandInProgress; }
 	bool shouldUseExpandedDesktop() const;
 	bool shouldShowDejaVuTurnCounter() const;
 	int getDejaVuTurnCount();
+	bool shouldShowAmigaTurnCounter() const;
+	int getAmigaTurnCount();
 	int adjustWeekday(int weekday) const;
 	int getDesktopWidth() const { return _desktopWidth; }
 	int getDesktopHeight() const { return _desktopHeight; }
@@ -372,6 +454,7 @@ private:
 	void processEvents();
 
 	bool runScriptEngine();
+	bool finishAmigaCommandOutput();
 	void endGame();
 	void updateControls();
 	void resetVars();
@@ -411,10 +494,17 @@ private: // Attributes
 
 	const ADGameDescription *_gameDescription;
 	Common::RandomSource *_rnd;
+	MacRandom _macRandom;
+	AmigaRandom _amigaRandom;
+	uint16 _randomKind;
+	Common::Mutex _randomMutex;
 
 	Common::MacResManager *_resourceManager;
 
-	Gui *_gui;
+	PlatformGui *_gui;
+	AmigaResources *_amigaResources = nullptr;
+	ObjID _textSource = 0;
+	ObjID _textTarget = 0;
 	World *_world;
 	ScriptEngine *_scriptEngine;
 
@@ -431,6 +521,7 @@ private: // Attributes
 
 	// Engine state
 	GameState _gameState;
+	bool _deathRequesterPending = false;
 	GlobalSettings *_globalSettings;
 	HuffmanLists *_textHuffman;
 	bool _oldTextEncoding;
@@ -440,27 +531,65 @@ private: // Attributes
 	bool _clickToContinue;
 	bool _enginePaused;
 	bool _textEntryPending;
+	bool _waitingForSound;
+	struct DeferredAmigaInput {
+		Common::Event event;
+		int modifiers;
+		bool fromMainPort;
+	};
+	Common::Queue<DeferredAmigaInput> _amigaDeferredInput;
+	bool _amigaInputFromMainPort = false;
+	int _inputModifiers = 0;
 	WindowReference _pendingWindowFocus;
 	uint32 _nextFrameTime;
+	MacTickClock _tickClock;
 	uint _consoleRowsSincePause;
 	uint _consolePageStartRow;
 	int _desktopWidth;
 	int _desktopHeight;
 
 	Common::Array<QueuedObject> _objQueue;
+	struct ObjectQueueObservation {
+		uint32 sequence;
+		QueuedObject request;
+		bool selection;
+		WindowReference window;
+		uint pending;
+		uint selected;
+	};
+	Common::Array<ObjectQueueObservation> _objectQueueObservations;
+	uint32 _objectQueueObservationSerial = 0;
+	void observeObjectQueue(const QueuedObject &request, bool selection = false, WindowReference window = kNoWindow);
 	Common::Array<QueuedObject> _inQueue;
 	Common::Array<QueuedSound> _soundQueue;
+	struct SoundSubmissionObservation {
+		ObjID cue;
+		SoundQueueID type;
+		uint32 sceneHash;
+		uint32 paletteHash;
+		uint32 presentationSequence;
+		bool sceneAvailable;
+	};
+	Common::Array<SoundSubmissionObservation> _soundSubmissionObservations;
+	void observeSoundSubmission(const QueuedSound &request);
+	uint32 _soundQueueGeneration = 0;
 	Common::Array<QueuedText> _textQueue;
 
 	// Selections
 	ObjID _destObject;
 	ControlAction _selectedControl;
+	ControlAction _executingControl;
+	bool _commandInProgress;
+	bool _amigaFinishingCommand = false;
 	Common::Array<ObjID> _currentSelection;
 	Common::Array<ObjID> _selectedObjs;
 	Common::Point _deltaPoint;
 	Common::String _userInput;
 
-	Common::String _currentConsoleText;
+	uint32 _consolePendingCharacters = 0;
+	bool _consolePaging = false;
+	bool _consoleExplicitPause = false;
+	bool _consoleExplicitAfterWrite = false;
 };
 
 

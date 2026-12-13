@@ -279,6 +279,7 @@ Common::KeyCode SdlEventSource::SDLToOSystemKeycode(const SDL_Keycode key) {
 }
 
 bool SdlEventSource::pollEvent(Common::Event &event) {
+	event.hasMouseButtonTimestamp = false;
 	// If the screen changed, send an Common::EVENT_SCREEN_CHANGED
 	int screenID = g_system->getScreenChangeID();
 	if (screenID != _lastScreenID) {
@@ -304,6 +305,7 @@ bool SdlEventSource::pollEvent(Common::Event &event) {
 }
 
 bool SdlEventSource::dispatchSDLEvent(SDL_Event &ev, Common::Event &event) {
+	event.hasMouseButtonTimestamp = false;
 	switch (ev.type) {
 	case SDL_KEYDOWN:
 		return handleKeyDown(ev, event);

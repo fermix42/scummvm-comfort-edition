@@ -61,6 +61,7 @@
 #include "graphics/cursorman.h"
 #include "graphics/renderer.h"
 
+#include <chrono>
 #include <time.h>	// for getTimeAndDate()
 
 #ifdef USE_DETECTLANG
@@ -916,6 +917,28 @@ void OSystem_SDL::getTimeAndDate(TimeDate &td, bool skipRecord) const {
 	td.tm_year = t.tm_year;
 	td.tm_wday = t.tm_wday;
 
+#ifdef ENABLE_EVENTRECORDER
+	g_eventRec.processTimeAndDate(td, skipRecord);
+#endif
+}
+
+void OSystem_SDL::getTimeAndDateRounded(TimeDate &td, bool skipRecord) const {
+	// Round one wall-clock sample before localtime, preserving timezone/DST rules.
+	const auto current = std::chrono::system_clock::now();
+	auto whole = std::chrono::time_point_cast<std::chrono::seconds>(current);
+	if (whole > current)
+		whole -= std::chrono::seconds(1);
+	if (current - whole >= std::chrono::microseconds(500000))
+		whole += std::chrono::seconds(1);
+	const time_t civil = std::chrono::system_clock::to_time_t(whole);
+	const struct tm value = *localtime(&civil);
+	td.tm_sec = value.tm_sec;
+	td.tm_min = value.tm_min;
+	td.tm_hour = value.tm_hour;
+	td.tm_mday = value.tm_mday;
+	td.tm_mon = value.tm_mon;
+	td.tm_year = value.tm_year;
+	td.tm_wday = value.tm_wday;
 #ifdef ENABLE_EVENTRECORDER
 	g_eventRec.processTimeAndDate(td, skipRecord);
 #endif

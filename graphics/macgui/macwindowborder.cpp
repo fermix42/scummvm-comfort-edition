@@ -60,6 +60,7 @@ MacWindowBorder::MacWindowBorder() {
 	_borderOffsets.resizeButtonHeight = 0;
 	_borderOffsets.upperScrollHeight = 0;
 	_borderOffsets.lowerScrollHeight = 0;
+	_borderOffsets.titlePadding = 0;
 
 	_borderType = 0;
 
@@ -211,7 +212,8 @@ void MacWindowBorder::drawTitle(ManagedSurface *g, int titleOffset, int minWidth
 	if (titleWidth > maxWidth)
 		titleWidth = maxWidth;
 
-	font->drawString(g, _title, titleOffset + 4, titleY + yOff, titleWidth, titleColor);
+	const int padding = getOffset().titlePadding > 0 ? getOffset().titlePadding / 2 : 4;
+	font->drawString(g, _title, titleOffset + padding, titleY + yOff, titleWidth, titleColor);
 }
 
 void MacWindowBorder::setBorderType(int type) {
@@ -239,6 +241,7 @@ void MacWindowBorder::loadBorder(Common::SeekableReadStream &file, uint32 flags,
 	offsets.resizeButtonHeight = 0;
 	offsets.upperScrollHeight = 0;
 	offsets.lowerScrollHeight = 0;
+	offsets.titlePadding = 0;
 
 	loadBorder(file, flags, offsets);
 }
@@ -285,6 +288,7 @@ void MacWindowBorder::setBorder(Graphics::ManagedSurface *surface, uint32 flags,
 	offsets.resizeButtonHeight = 0;
 	offsets.upperScrollHeight = 0;
 	offsets.lowerScrollHeight = 0;
+	offsets.titlePadding = 0;
 	setBorder(surface, flags, offsets);
 }
 

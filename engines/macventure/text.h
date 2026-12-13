@@ -39,7 +39,7 @@ class MacVentureEngine;
 
 class TextAsset {
 public:
-	TextAsset(MacVentureEngine *engine, ObjID objid, ObjID source, ObjID target, Container *container, bool isOld, const HuffmanLists *huffman);
+	TextAsset(MacVentureEngine *engine, ObjID objid, ObjID source, ObjID target, Container *container, bool isOld, const HuffmanLists *huffman, uint depth = 0);
 	~TextAsset() {}
 
 	const Common::String *decode() {
@@ -61,6 +61,7 @@ private:
 	ObjID _sourceObj;
 	const HuffmanLists *_huffman;
 	bool _isOld;
+	uint _depth;
 
 	Common::String _decoded;
 

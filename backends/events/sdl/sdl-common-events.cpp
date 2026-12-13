@@ -158,6 +158,16 @@ bool SdlEventSource::handleMouseMotion(SDL_Event &ev, Common::Event &event) {
 }
 
 bool SdlEventSource::handleMouseButtonDown(SDL_Event &ev, Common::Event &event) {
+	// Preserve queue residence time when translating the backend clock.
+#if SDL_VERSION_ATLEAST(3, 0, 0)
+	event.mouseButtonTimestamp = g_system->getMillis() - uint32((SDL_GetTicksNS() - ev.button.timestamp) / 1000000);
+	event.hasMouseButtonTimestamp = true;
+#elif SDL_VERSION_ATLEAST(2, 0, 0)
+	event.mouseButtonTimestamp = g_system->getMillis() - uint32(SDL_GetTicks() - ev.button.timestamp);
+	event.hasMouseButtonTimestamp = true;
+#else
+	event.hasMouseButtonTimestamp = false;
+#endif
 	if (ev.button.button == SDL_BUTTON_LEFT)
 		event.type = Common::EVENT_LBUTTONDOWN;
 	else if (ev.button.button == SDL_BUTTON_RIGHT)
@@ -187,6 +197,7 @@ bool SdlEventSource::handleMouseButtonDown(SDL_Event &ev, Common::Event &event) 
 }
 
 bool SdlEventSource::handleMouseButtonUp(SDL_Event &ev, Common::Event &event) {
+	event.hasMouseButtonTimestamp = false;
 	if (ev.button.button == SDL_BUTTON_LEFT)
 		event.type = Common::EVENT_LBUTTONUP;
 	else if (ev.button.button == SDL_BUTTON_RIGHT)

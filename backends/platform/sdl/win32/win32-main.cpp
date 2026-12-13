@@ -35,6 +35,7 @@
 #include <io.h>
 
 #include "backends/platform/sdl/win32/win32.h"
+#include "backends/platform/sdl/win32/test-cli-diagnostics.h"
 #include "backends/platform/sdl/win32/win32_wrapper.h"
 #include "backends/plugins/win32/win32-provider.h"
 #include "base/main.h"
@@ -169,6 +170,7 @@ int main(int argc, char *argv[]) {
 			return 64;
 		CETestCLI::activate(readCLI, writeCLI, root, offscreen);
 		SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX);
+		Win32::configureTestCLIDiagnostics();
 		SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
 		if (!offscreen) {
 			SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);

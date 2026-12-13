@@ -46,9 +46,19 @@ static const ClickState _transitionTable[kCursorStateCount][kCursorInputCount] =
 Cursor::Cursor(Gui *gui) {
 	_gui = gui;
 	_state = kCursorIdle;
+	_clickTarget = 0;
 	_shiftPressed = false;
 }
-Cursor::~Cursor() {}
+Cursor::~Cursor() {
+	reset();
+}
+
+void Cursor::reset() {
+	g_system->getTimerManager()->removeTimerProc(&cursorTimerHandler);
+	_state = kCursorIdle;
+	_clickTarget = 0;
+	_shiftPressed = false;
+}
 
 void Cursor::tick() {
 	changeState(kTickCol);
@@ -69,6 +79,12 @@ bool Cursor::processEvent(const Common::Event &event) {
 			_state = kCursorIdle;
 			return false;
 		}
+		const uint64 target = _gui->contentTarget(_pos);
+		if (_state == kCursorDCStart && target != _clickTarget) {
+			g_system->getTimerManager()->removeTimerProc(&cursorTimerHandler);
+			_state = kCursorIdle;
+		}
+		_clickTarget = target;
 		_shiftPressed = (g_system->getEventManager()->getModifierState() & Common::KBD_SHIFT) != 0;
 		changeState(kButtonDownCol);
 		return true;

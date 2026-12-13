@@ -91,6 +91,11 @@ public:
 	virtual Common::Point calculateOffset();
 	void setActive(bool active) override;
 	void setEditable(bool editable);
+	void setDimensions(const Common::Rect &bounds) override;
+	void setSelectable(bool selectable) {
+		_selectable = selectable;
+		_focusable = _editable || selectable;
+	}
 	void setInputPadding(bool enable){ _addInputPadding = enable; }
 
 	void setColors(uint32 fg, uint32 bg) override;
@@ -138,7 +143,7 @@ private:
 	MacFontRun getTextChunks(int start, int end);
 	void setTextChunks(int start, int end, int param, void (*callback)(MacFontRun &, int));
 
-	void appendText_(const Common::U32String &strWithFont, uint oldLen);
+	void appendText_(const Common::U32String &strWithFont, uint oldLen, bool sourceUpdated);
 	void deletePreviousCharInternal(int *row, int *col);
 	void insertTextFromClipboard();
 	MacFontRun getFgColor();
@@ -193,6 +198,16 @@ public:
 	void setSelRange(int selStart, int selEnd);
 
 	void scroll(int delta);
+	void setAllowBlankBelow(bool allow) { _allowBlankBelow = allow; }
+	/** Source-based reflow and TextEdit scrolling for read-only documents. */
+	void setTextEditMode(bool enabled) { _textEditMode = enabled; }
+	bool isTextEditMode() const { return _textEditMode; }
+	/** Map uniform plain source to rendered rows, followed by its end sentinel.
+	 * Reject unsupported formatting or a layout mismatch without changing output.
+	 */
+	bool getSourceLineStarts(const Common::U32String &source, Common::Array<uint32> &starts);
+	/** Scroll range for a viewport, optionally leaving space below the final line. */
+	int getMaxScroll(int viewHeight);
 
 	// Markdown
 public:
@@ -234,6 +249,8 @@ protected:
 	const MacFont *_macFont;
 
 	bool _fixedDims;
+	bool _allowBlankBelow;
+	bool _textEditMode;
 	bool _scrollBar;
 	MacWindowBorder _scrollBorder;
 	ManagedSurface _borderSurface;

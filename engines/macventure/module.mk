@@ -1,6 +1,10 @@
 MODULE := engines/macventure
 
 MODULE_OBJS := \
+	about.o \
+	amiga_resources.o \
+	amiga_original.o \
+	amiga_gui.o \
 	container.o \
 	controls.o \
 	cursor.o \

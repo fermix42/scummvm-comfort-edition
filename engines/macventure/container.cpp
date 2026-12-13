@@ -27,9 +27,10 @@
  * Used with explicit permission from the author
  */
 
-#include "common/macresman.h"
-
 #include "macventure/container.h"
+
+#include "common/macresman.h"
+#include "common/memstream.h"
 
 namespace MacVenture {
 
@@ -48,7 +49,9 @@ static uint32 peekLengthWord(Common::SeekableReadStream *stream) {
 	return ((uint32)bytes[0] << 24) | ((uint32)bytes[1] << 16) | ((uint32)bytes[2] << 8) | bytes[3];
 }
 
-Container::Container(const Common::Path &filename) {
+Container::Container(const Common::Path &filename, bool amiga) {
+	_amiga = amiga;
+	_soundOffsets = false;
 	_filename = filename;
 
 	if (!_file.open(_filename)) {
@@ -56,6 +59,8 @@ Container::Container(const Common::Path &filename) {
 	}
 
 	_res = Common::MacResManager::openFileOrDataFork(_filename);
+	if (!_res || _res->size() < 4 || _res->size() > 0x7fffffff)
+		error("CONTAINER: Invalid data fork");
 	_header = _res->readUint32BE();
 	_simplified = false;
 
@@ -67,19 +72,43 @@ Container::Container(const Common::Path &filename) {
 		_lens.push_back(0);
 	}
 
+	if (_amiga && filename.baseName().hasPrefix("sounds.")) {
+		const uint32 table = _header & 0x7fffffff;
+		if (!(_header & 0x80000000) || table < 4 || uint64(table) + 2 > uint64(_res->size()))
+			error("CONTAINER: Invalid Amiga sound index");
+		_res->seek(table);
+		_numObjs = _res->readUint16BE();
+		if (!_numObjs || uint64(table) + 2 + uint64(_numObjs) * 4 != uint64(_res->size()))
+			error("CONTAINER: Truncated Amiga sound index");
+		for (uint i = 0; i < _numObjs; ++i) {
+			const uint32 offset = _res->readUint32BE();
+			if (offset < 4 || offset > table || (i && offset < _offsets.back()))
+				error("CONTAINER: Invalid Amiga sound extent");
+			_offsets.push_back(offset);
+		}
+		_offsets.push_back(table);
+		_soundOffsets = true;
+		return;
+	}
 	if (!(_header & 0x80000000)) {
 		// Is simplified container
 		_simplified = true;
-		int dataLen = _res->size() - sizeof(_header);
+		const uint32 dataLen = uint32(_res->size()) - sizeof(_header);
 		_lenObjs = _header;
-		_numObjs = dataLen / _lenObjs;
+		if (!_lenObjs || (!_amiga && dataLen % _lenObjs))
+			error("CONTAINER: Invalid fixed item size");
+		_numObjs = _amiga ? uint16(uint32(_res->size()) / _lenObjs) : dataLen / _lenObjs;
 	} else {
 		_header &= 0x7fffffff;
+		if (_header < 4 || uint64(_header) + 0x30 > uint64(_res->size()))
+			error("CONTAINER: Invalid table offset");
 		_res->seek(_header, SEEK_SET);
 		_numObjs = _res->readUint16BE();
 
 		for (uint i = 0; i < 15; ++i) {
 			_huff[i] = _res->readUint16BE();
+			if (i && _huff[i] < _huff[i - 1])
+				error("CONTAINER: Unsorted length codes");
 		}
 
 		for (uint i = 0; i < 16; ++i) {
@@ -91,6 +120,8 @@ Container::Container(const Common::Path &filename) {
 		if ((_numObjs % 64) > 0) {
 			numGroups++;
 		}
+		if (uint64(_header) + 0x30 + numGroups * 6 > uint64(_res->size()))
+			error("CONTAINER: Truncated group table");
 
 		for (uint i = 0; i < numGroups; ++i) {
 			ItemGroup group = {};
@@ -107,6 +138,9 @@ Container::Container(const Common::Path &filename) {
 			b2 = _res->readByte();
 			b3 = _res->readByte();
 			group.offset = (b1 << 16) + (b2 << 8) + (b3 << 0);
+			if (uint64(_header) * 8 + group.bitOffset >= uint64(_res->size()) * 8)
+				error("CONTAINER: Invalid length offset");
+			uint64 dataEnd = uint64(group.offset) + sizeof(_header);
 
 			// Place the bit reader in the correct position
 			// group.bitOffset indicates the offset from the start of the subHeader
@@ -138,7 +172,9 @@ Container::Container(const Common::Path &filename) {
 
 				uint32 bitSize = _lens[x];
 				const uint32 codeBits = (bitSize & 0xF) + ((bitSize >> 4) ? (bitSize >> 4) - 1 : 0);
-				if (_res->pos() * 8 + bits + codeBits > _res->size() * 8)
+				const int64 codeEnd = _res->pos() * 8 + bits + codeBits;
+				const bool shortFinalCode = codeEnd > _res->size() * 8;
+				if (shortFinalCode && (!_amiga || i * 64 + j + 1 != _numObjs || codeEnd - _res->size() * 8 > 7))
 					error("CONTAINER: Truncated length code");
 				bits += bitSize & 0xF;
 				if (bits & 0x10) {
@@ -163,6 +199,9 @@ Container::Container(const Common::Path &filename) {
 					}
 				}
 				group.lengths[j] = length;
+				dataEnd += length;
+				if (dataEnd > _header || (shortFinalCode && dataEnd != _header))
+					error("CONTAINER: Item exceeds data region");
 				debugC(4, kMVDebugContainer, "Load legth of object %d:%d is %d", i, j, length);
 			}
 			_groups.push_back(group);
@@ -180,8 +219,15 @@ Container::~Container() {
 }
 
 uint32 Container::getItemByteSize(uint32 id) {
+	if (id >= _numObjs)
+		error("CONTAINER: Invalid item index");
+	if (_soundOffsets)
+		return _offsets[id + 1] - _offsets[id];
 	if (_simplified) {
-		return _lenObjs;
+		const uint64 offset = 4 + uint64(id) * _lenObjs;
+		if (offset >= uint64(_res->size()))
+			return 0;
+		return MIN<uint32>(_lenObjs, uint32(_res->size() - offset));
 	} else {
 		uint32 groupID = (id >> 6);
 		uint32 objectIndex = id & 0x3f; // Index within the group
@@ -190,7 +236,12 @@ uint32 Container::getItemByteSize(uint32 id) {
 }
 
 Common::SeekableReadStream *Container::getItem(uint32 id) {
-	if (_simplified) {
+	const uint32 size = getItemByteSize(id);
+	if (!size)
+		return new Common::MemoryReadStream(nullptr, 0);
+	if (_soundOffsets) {
+		_res->seek(_offsets[id]);
+	} else if (_simplified) {
 		_res->seek((id * _lenObjs) + sizeof(_header), SEEK_SET);
 	} else {
 		uint32 groupID = (id >> 6);
@@ -203,9 +254,7 @@ Common::SeekableReadStream *Container::getItem(uint32 id) {
 		_res->seek(_groups[groupID].offset + offset + sizeof(_header), SEEK_SET);
 	}
 
-	// HACK Should Limit the size of the stream returned
-	Common::SeekableReadStream *res = _res->readStream(_res->size() - _res->pos() + 1);
-	return res;
+	return _res->readStream(size);
 }
 
 

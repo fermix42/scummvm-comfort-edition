@@ -69,6 +69,7 @@ static const byte loadBits[] = {
 };
 
 ImageAsset::ImageAsset(ObjID original, Container *container) {
+	_amiga = container->isAmiga();
 	_id = (original * 2);
 	_mask = (original * 2) + 1;
 
@@ -81,19 +82,26 @@ ImageAsset::ImageAsset(ObjID original, Container *container) {
 
 	_container = container;
 	decodePPIC(_id, _imgData, imgBitHeight, imgBitWidth, imgRowBytes);
+	_planes = _decodedPlanes;
+	if (_amiga)
+		imgBitWidth /= 4;
 	_imgRowBytes = imgRowBytes;
 	_imgBitWidth = imgBitWidth;
 	_imgBitHeight = imgBitHeight;
 
-	if (_container->getItemByteSize(_mask)) {
+	if ((!_amiga || _mask < _container->getItemCount()) && _container->getItemByteSize(_mask)) {
 		decodePPIC(_mask, _maskData, maskBitHeight, maskBitWidth, maskRowBytes);
+		_maskPlanes = _decodedPlanes;
 	}
 	_maskRowBytes = maskRowBytes;
-	_maskBitWidth = maskBitWidth;
+	_maskBitWidth = _amiga ? maskBitWidth / 4 : maskBitWidth;
 	_maskBitHeight = maskBitHeight;
 }
 
 ImageAsset::ImageAsset(Common::SeekableReadStream *stream) {
+	_id = 0;
+	_mask = 0;
+	_container = nullptr;
 	uint imgRowBytes = 0;
 	uint imgBitWidth = 0;
 	uint imgBitHeight = 0;
@@ -102,13 +110,63 @@ ImageAsset::ImageAsset(Common::SeekableReadStream *stream) {
 	uint maskBitHeight = 0;
 
 	decodePPIC(stream, _imgData, imgBitHeight, imgBitWidth, imgRowBytes);
+	_planes = _decodedPlanes;
+	if (_amiga)
+		imgBitWidth /= 4;
 	_imgRowBytes = imgRowBytes;
 	_imgBitWidth = imgBitWidth;
 	_imgBitHeight = imgBitHeight;
 
 	_maskRowBytes = maskRowBytes;
-	_maskBitWidth = maskBitWidth;
+	_maskBitWidth = _amiga ? maskBitWidth / 4 : maskBitWidth;
 	_maskBitHeight = maskBitHeight;
+}
+
+ImageAsset::ImageAsset(Common::SeekableReadStream *stream, uint width, uint height)
+	: _id(0), _mask(0), _container(nullptr), _imgRowBytes(0), _imgBitWidth(0), _imgBitHeight(0),
+	  _maskRowBytes(0), _maskBitWidth(0), _maskBitHeight(0) {
+	// MacPaint stores a 576-pixel canvas in independently packed 72-byte rows.
+	bool valid = stream && width && width <= 576 && height && height <= 720 && stream->size() >= 512;
+	if (valid) {
+		valid = stream->readUint32BE() <= 3;
+		stream->seek(512);
+		_imgData.resize(72 * height);
+	}
+	for (uint y = 0; valid && y < height; ++y) {
+		uint count = 0;
+		while (valid && count < 72) {
+			if (stream->pos() >= stream->size()) {
+				valid = false;
+				break;
+			}
+			const byte code = stream->readByte();
+			if (code == 128)
+				continue;
+			const uint length = code < 128 ? code + 1 : 257 - code;
+			const uint inputLength = code < 128 ? length : 1;
+			if (length > 72 - count || stream->size() - stream->pos() < inputLength) {
+				valid = false;
+				break;
+			}
+			if (code < 128) {
+				stream->read(&_imgData[y * 72 + count], length);
+			} else {
+				const byte value = stream->readByte();
+				for (uint i = 0; i < length; ++i)
+					_imgData[y * 72 + count + i] = value;
+			}
+			count += length;
+		}
+	}
+	delete stream;
+	if (valid) {
+		_imgRowBytes = 72;
+		_imgBitWidth = width;
+		_imgBitHeight = height;
+	} else {
+		_imgData.clear();
+		warning("MacVenture: Invalid MacPaint image");
+	}
 }
 
 ImageAsset::~ImageAsset() {
@@ -119,6 +177,7 @@ void ImageAsset::decodePPIC(Common::SeekableReadStream *baseStream, Common::Arra
 	Common::BitStream8MSB stream(baseStream);
 
 	uint8 mode = stream.getBits<3>();
+	_decodedPlanes = _amiga ? stream.getBits<2>() + 1 : 1;
 	int w, h;
 	if (stream.getBit()) {
 		h = stream.getBits<10>();
@@ -162,6 +221,28 @@ void ImageAsset::decodePPIC(Common::SeekableReadStream *baseStream, Common::Arra
 }
 
 void ImageAsset::decodePPIC(ObjID id, Common::Array<byte> &data, uint &bitHeight, uint &bitWidth, uint &rowBytes) {
+	if (_container->isAmiga()) {
+		data.clear();
+		rowBytes = bitHeight = bitWidth = 0;
+		// An acyclic chain visits at most the number of items in the container.
+		// Bound traversal without recreating the original recursive stack hazard.
+		for (uint remaining = _container->getItemCount(); remaining; --remaining) {
+			if (id >= _container->getItemCount())
+				break;
+			const uint32 size = _container->getItemByteSize(id);
+			if (size < 2)
+				return;
+			Common::SeekableReadStream *stream = _container->getItem(id);
+			if (size != 2) {
+				decodePPIC(stream, data, bitHeight, bitWidth, rowBytes);
+				return;
+			}
+			id = stream->readUint16BE();
+			delete stream;
+		}
+		warning("Invalid Amiga graphic alias chain");
+		return;
+	}
 	ObjID realID = id;
 	uint32 size = _container->getItemByteSize(id);
 	if (size < 2) {
@@ -263,14 +344,17 @@ void ImageAsset::decodePPIC3(Common::BitStream8MSB &stream, Common::Array<byte> 
 
 void ImageAsset::decodeHuffGraphic(const PPICHuff &huff, Common::BitStream8MSB &stream, Common::Array<byte> &data, uint bitHeight, uint bitWidth, uint rowBytes) {
 	byte flags = 0;
-	_walkRepeat = 0;
-	_walkLast = 0;
+	_huffDecoder.reset();
 	if (bitWidth & 3) {
 		flags = stream.getBits<5>();
 	} else {
 		flags = stream.getBits<4>() << 1;
 	}
 
+	if (_amiga && (flags & 16)) {
+		decodePPIC0(stream, data, bitHeight, bitWidth, rowBytes);
+		return;
+	}
 	byte odd = 0;
 	byte blank = bitWidth & 0xf;
 	if (blank) {
@@ -279,7 +363,7 @@ void ImageAsset::decodeHuffGraphic(const PPICHuff &huff, Common::BitStream8MSB &
 		blank = 2 - (blank >> 1);
 	}
 
-	uint16 pos = 0;
+	uint32 pos = 0;
 	for (uint y = 0; y < bitHeight; y++) {
 		uint16 x = 0;
 		for (; x < bitWidth >> 3; x++) {
@@ -342,68 +426,50 @@ void ImageAsset::decodeHuffGraphic(const PPICHuff &huff, Common::BitStream8MSB &
 		}
 	}
 	if (flags & 4) {
-		uint16 delta = rowBytes * 4;
-		if (flags & 2) {
-			delta *= 2;
-		}
-		pos = 0;
-		uint q = delta;
-		for (uint i = 0; i < bitHeight * rowBytes - delta; i++) {
-			data[q] ^= data[pos];
-			q++;
-			pos++;
-		}
+		applyPPICVerticalPredictor(data, rowBytes, bitHeight, (flags & 2) ? 8 : 4, _amiga);
 	}
 }
 
 byte ImageAsset::walkHuff(const PPICHuff &huff, Common::BitStream8MSB &stream) {
-	if (_walkRepeat) {
-		_walkRepeat--;
-		_walkLast = ((_walkLast << 8) & 0xFF00) | (_walkLast >> 8);
-		return _walkLast & 0xFF;
-	}
-	if (stream.pos() + 16 > stream.size()) {
-#ifdef MACVENTURE_TRACE_BUILD
-		warning("MACVENTURE_TRACE image.walk_huff.eof pos=%u size=%u", stream.pos(), stream.size());
-#endif
-		_walkLast = 0;
-		return 0;
-	}
-	uint16 dw = stream.peekBits<16>();
-	uint16 i = 0;
-	for (;i < 16; i++) {
-		if (huff.masks[i + 1] > dw) {
-			break;
-		}
-	}
-	stream.skip(huff.lens[i]);
-	uint8 val = huff.symbols[i];
-	if (val == 0xFF) {
-		if (!stream.getBit()) {
-			_walkLast &= 0xFF;
-			_walkLast |= _walkLast << 8;
-		}
-		_walkRepeat = stream.getBits<3>();
-		if (_walkRepeat < 3) {
-			_walkRepeat <<= 4;
-			_walkRepeat |= stream.getBits<4>();
-			if (_walkRepeat < 8) {
-				_walkRepeat <<= 8;
-				_walkRepeat |= stream.getBits<8>();
-			}
-		}
-		_walkRepeat -= 2;
-		_walkLast = ((_walkLast << 8) & 0xFF00) | (_walkLast >> 8);
-		return _walkLast & 0xFF;
-	} else {
-		_walkLast <<= 8;
-		_walkLast |= val;
-		_walkLast &= 0xFFFF;
-	}
-	return val;
+	return _huffDecoder.read(huff, stream);
 }
 
 void ImageAsset::blitInto(Graphics::ManagedSurface *target, int x, int y, BlitMode mode) {
+	if (_amiga) {
+		const bool hasImage = !_imgData.empty();
+		const bool hasMask = mode != kBlitDirect && !_maskData.empty();
+		const Common::Point bounds = getBoundsSize(false);
+		for (int py = 0; py < bounds.y; ++py) {
+			for (int px = 0; px < bounds.x; ++px) {
+				const int dx = x + px, dy = y + py;
+				if (dx < 0 || dy < 0 || dx >= target->w || dy >= target->h)
+					continue;
+				byte imageNibble = 0;
+				if (hasImage) {
+					const byte packed = _imgData[py * _imgRowBytes + px / 2];
+					imageNibble = (px & 1) ? packed & 15 : packed >> 4;
+				}
+				const byte color = amigaBitmapColor(imageNibble);
+				byte *destination = static_cast<byte *>(target->getBasePtr(dx, dy));
+				if (_amigaBitmapStyle == kAmigaOccupancyBitmap && hasImage) {
+					if (mode == kBlitDirect || imageNibble)
+						*destination = (color & ((1U << _planes) - 1)) ^ (mode == kBlitXOR ? 15 : 0);
+					continue;
+				}
+				byte maskColor = 0;
+				// Permit owned row padding, but never read a missing mask row.
+				if (hasMask && py < _maskBitHeight && uint(px / 2) < _maskRowBytes) {
+					const byte packed = _maskData[py * _maskRowBytes + px / 2];
+					maskColor = amigaBitmapColor((px & 1) ? packed & 15 : packed >> 4);
+				}
+				const bool maskSelection = _amigaBitmapStyle != kAmigaDejaVuBitmap || (px < _maskBitWidth && py < _maskBitHeight);
+				*destination = amigaBitmapPixel(*destination, color, maskColor, _planes, _maskPlanes,
+												hasImage, hasMask, mode == kBlitXOR, maskSelection);
+			}
+		}
+		return;
+	}
+
 	if (mode == kBlitDirect) {
 		blitDirect(target, x, y, _imgData, _imgBitHeight, _imgBitWidth, _imgRowBytes);
 	} else if (mode < kBlitXOR) {
@@ -438,11 +504,22 @@ void ImageAsset::blitInto(Graphics::ManagedSurface *target, int x, int y, BlitMo
 }
 
 bool ImageAsset::isPointInside(Common::Point point) {
-	if (point.x >= _maskBitWidth || point.y >= _maskBitHeight) {
+	if (point.x < 0 || point.y < 0)
 		return false;
+	if (_amiga && _amigaBitmapStyle == kAmigaOccupancyBitmap && !_imgData.empty()) {
+		if (point.x >= _imgBitWidth || point.y >= _imgBitHeight)
+			return false;
+		const byte packed = _imgData[point.y * _imgRowBytes + point.x / 2];
+		return ((point.x & 1) ? packed & 15 : packed >> 4) != 0;
 	}
-	if (_maskData.empty()) {
+	if (_maskData.empty())
+		return point.x < getWidth() && point.y < getHeight();
+
+	if (point.x >= _maskBitWidth || point.y >= _maskBitHeight)
 		return false;
+	if (_amiga) {
+		const byte packed = _maskData[point.y * _maskRowBytes + point.x / 2];
+		return ((point.x & 1) ? packed & 15 : packed >> 4) != 0;
 	}
 	// We see if the point lands on the mask.
 	uint pix = _maskData[(point.y * _maskRowBytes) + (point.x >> 3)] & (1 << (7 - (point.x & 7)));
@@ -453,6 +530,9 @@ bool ImageAsset::isRectInside(Common::Rect rect) {
 	if (_maskData.empty()) {
 		return (rect.width() > 0 && rect.height() > 0);
 	}
+	rect.clip(Common::Rect(_maskBitWidth, _maskBitHeight));
+	if (rect.isEmpty())
+		return false;
 
 	for (int y = rect.top; y < rect.top + rect.height(); y++) {
 		uint bmpofs = y * _maskRowBytes;
@@ -479,6 +559,12 @@ int ImageAsset::getHeight() {
 		return 0;
 	}
 	return MAX(0, (int)_imgBitHeight);
+}
+
+Common::Point ImageAsset::getBoundsSize(bool preferMask) const {
+	if (!_maskData.empty() && (preferMask || _imgData.empty()))
+		return Common::Point(_maskBitWidth, _maskBitHeight);
+	return Common::Point(_imgBitWidth, _imgBitHeight);
 }
 
 void ImageAsset::blitDirect(Graphics::ManagedSurface *target, int ox, int oy, const Common::Array<byte> &data, uint bitHeight, uint bitWidth, uint rowBytes) {

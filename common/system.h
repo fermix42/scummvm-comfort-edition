@@ -1597,6 +1597,15 @@ public:
 	virtual void getTimeAndDate(TimeDate &td, bool skipRecord = false) const = 0;
 
 	/**
+	 * Get local civil time rounded to the nearest second, with half seconds up.
+	 * Backends without fractional civil-clock acquisition retain their existing
+	 * whole-second precision. Recording applies to the resulting civil fields.
+	 */
+	virtual void getTimeAndDateRounded(TimeDate &td, bool skipRecord = false) const {
+		getTimeAndDate(td, skipRecord);
+	}
+
+	/**
 	 * Return the timer manager singleton.
 	 *
 	 * For more information, see @ref TimerManager.

@@ -122,7 +122,7 @@ public:
 	uint32 _tfgcolor = 0;
 	uint32 _tbgcolor = 0;
 	bool _macFontMode = true;
-	MacText *_macText;
+	MacText *_macText = nullptr;
 	MacFontRun _defaultFormatting;
 	ImageArchive _imageArchive;
 

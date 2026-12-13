@@ -70,6 +70,7 @@ class SaveGame {
 public:
 	SaveGame(MacVentureEngine *engine, Common::SeekableReadStream *res);
 	~SaveGame();
+	bool isValid() const { return _valid; }
 
 	Attribute getAttr(ObjID objID, uint32 attrID);
 	void setAttr(uint32 attrID, ObjID objID, Attribute value);
@@ -86,12 +87,12 @@ public:
 private:
 	void loadGroups(MacVentureEngine *engine, Common::SeekableReadStream *res);
 	void loadGlobals(MacVentureEngine *engine, Common::SeekableReadStream *res);
-	void loadText(MacVentureEngine *engine, Common::SeekableReadStream *res);
 
 private:
 	Common::Array<AttributeGroup> _groups;
 	Common::Array<uint16> _globals;
 	Common::String _text;
+	bool _valid;
 };
 
 class World {
@@ -118,13 +119,13 @@ public:
 	Common::Array<ObjID> getFamily(ObjID objID, bool recursive);
 	Common::Array<ObjID> getChildren(ObjID objID, bool recursive);
 
-	void loadGameFrom(Common::InSaveFile *file);
+	/** Take ownership of a fully validated snapshot. */
+	void loadGameFrom(SaveGame *snapshot);
 	void saveGameInto(Common::OutSaveFile *file);
 
 private:
-	bool intersects(ObjID objID, Common::Rect rect);
-
 	void calculateObjectRelations();
+	bool isValidParentChange(ObjID child, ObjID newParent) const;
 	void setParent(ObjID child, ObjID newParent);
 
 private:

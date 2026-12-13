@@ -91,7 +91,7 @@ def source_errors(path, before, after, formatter):
         if not guard and not test_suite:
             errors.append('New header needs a unique uppercase subsystem/file guard')
     # A small, unambiguous subset; architectural portability still needs review.
-    hazard = re.compile(r'\b(?:windows\.h|fopen|CreateFileA|CreateFileW|strdup)\b')
+    hazard = re.compile(r'^\s*#\s*include\s*[<"](?i:windows\.h)[>"]|\b(?:fopen|CreateFileA|CreateFileW|strdup)\b')
     for first, last in ranges:
         for index in range(first - 1, last):
             if hazard.search(lines[index]) and path.parts[0] == 'engines':

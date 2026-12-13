@@ -631,6 +631,7 @@ void SdlEventSource::preprocessFingerMotion(SDL_Event *event) {
 }
 
 bool SdlEventSource::pollEvent(Common::Event &event) {
+	event.hasMouseButtonTimestamp = false;
 	if (CETestCLI::active()) {
 		SDL_Event ignored;
 		while (SDL_PollEvent(&ignored)) {
@@ -717,6 +718,7 @@ bool SdlEventSource::pollEvent(Common::Event &event) {
 }
 
 bool SdlEventSource::dispatchSDLEvent(SDL_Event &ev, Common::Event &event) {
+	event.hasMouseButtonTimestamp = false;
 	switch (ev.type) {
 	case SDL_KEYDOWN:
 		return handleKeyDown(ev, event);

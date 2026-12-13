@@ -29,87 +29,83 @@
 
 #include "common/system.h"
 
-#include "graphics/macgui/mactext.h"
-
 #include "macventure/dialog.h"
+
+#include "common/formats/json.h"
+#include "common/ptr.h"
+#include "graphics/macgui/mactext.h"
 #include "macventure/gui.h"
 
 namespace MacVenture {
 
+static bool hasDialogBytes(Common::SeekableReadStream &stream, uint32 count) {
+	return stream.pos() >= 0 && uint64(stream.pos()) + count <= uint64(stream.size());
+}
 
-Dialog::Dialog(Gui *gui, Common::MacResManager *resourceManager, uint16 resID) {
-	_gui = gui;
-
-	Common::SeekableReadStream *stream = resourceManager->getResource(MKTAG('D', 'L', 'O', 'G'), resID);
-
-	_bounds.top = stream->readUint16BE();
-	_bounds.left = stream->readUint16BE();
-	_bounds.bottom = stream->readUint16BE();
-	_bounds.right = stream->readUint16BE();
-
-	stream->readUint16BE(); // def
-
-	stream->readByte(); // vis?
-	stream->readByte(); // padding
-	stream->readByte(); // close
-	stream->readByte(); // padding
-	stream->readUint32BE(); // refcon
-
-	uint16 itemList = stream->readUint16BE();
-	byte titleLength = stream->readByte();
-	char *str = new char[titleLength + 1];
-	if (titleLength > 0) {
-		stream->read(str, titleLength);
-	}
-	str[titleLength] = '\0';
-	delete[] str;
-	str = nullptr;
-	delete stream;
-
-	stream = resourceManager->getResource(MKTAG('D', 'I', 'T', 'L'), itemList);
-	uint numItems = stream->readUint16BE() + 1;
-	for (uint i = 0; i < numItems; i++) {
-		stream->readUint32BE(); // reserved
-		PrebuiltDialogElement element;
-		element.action = kDANone;
-		element.title = "";
-		element.top = stream->readUint16BE();
-		element.left = stream->readUint16BE();
-		element.height = stream->readUint16BE() - element.top;
-		element.width = stream->readUint16BE() - element.left;
-		element.type = (PrebuiltElementType)stream->readByte();
-
-		titleLength = stream->readByte();
-		if (titleLength > 0) {
-			str = new char[titleLength + 1];
-			stream->read(str, titleLength);
-			str[titleLength] = '\0';
-			element.title = str;
-		}
-		if (titleLength & 1)
-			stream->readByte(); // align
-		switch (element.type & 0x7f) {
+Dialog::Dialog(Gui *gui, Common::MacResManager *resourceManager, uint16 resID, const Common::String &substitution) : _gui(gui), _valid(false) {
+	Common::ScopedPtr<Common::SeekableReadStream> resource(resourceManager->getResource(MKTAG('D', 'L', 'O', 'G'), resID));
+	const bool alert = !resource;
+	if (alert)
+		resource.reset(resourceManager->getResource(MKTAG('A', 'L', 'R', 'T'), resID));
+	if (!resource || !hasDialogBytes(*resource, alert ? 12 : 21))
+		return;
+	const int16 top = resource->readSint16BE();
+	const int16 left = resource->readSint16BE();
+	const int16 bottom = resource->readSint16BE();
+	const int16 right = resource->readSint16BE();
+	if (right <= left || bottom <= top || int(right) - left > 4096 || int(bottom) - top > 4096)
+		return;
+	_bounds = Common::Rect(left, top, right, bottom);
+	_bounds.translate((int(gui->getDesktopWidth()) - kScreenWidth) / 2, 0);
+	if (!alert)
+		resource->skip(10);
+	const uint16 itemList = resource->readUint16BE();
+	resource.reset(resourceManager->getResource(MKTAG('D', 'I', 'T', 'L'), itemList));
+	if (!resource || !hasDialogBytes(*resource, 2))
+		return;
+	const uint32 count = uint32(resource->readUint16BE()) + 1;
+	if (count > 64)
+		return;
+	for (uint32 item = 0; item < count; ++item) {
+		if (!hasDialogBytes(*resource, 14))
+			return;
+		resource->skip(4);
+		const int16 itemTop = resource->readSint16BE();
+		const int16 itemLeft = resource->readSint16BE();
+		const int16 itemBottom = resource->readSint16BE();
+		const int16 itemRight = resource->readSint16BE();
+		const byte type = resource->readByte() & 0x7F;
+		const byte length = resource->readByte();
+		if (!hasDialogBytes(*resource, length + (length & 1)) || itemRight < itemLeft || itemBottom < itemTop)
+			return;
+		if (itemLeft < 0 || itemTop < 0 || itemRight > _bounds.width() || itemBottom > _bounds.height())
+			return;
+		Common::String text;
+		for (uint i = 0; i < length; ++i)
+			text += char(resource->readByte());
+		if (length & 1)
+			resource->skip(1);
+		const uint placeholder = text.find("^0");
+		if (placeholder != Common::String::npos)
+			text.replace(placeholder, 2, substitution);
+		const Common::Point position(itemLeft, itemTop);
+		const uint width = itemRight - itemLeft;
+		const uint height = itemBottom - itemTop;
+		switch (type) {
 		case 4:
-			element.type = kDEButton;
-			addPrebuiltElement(element);
+			addButton(text, kDANone, position, width, height);
 			break;
 		case 8:
-			element.type = kDEPlainText;
-			addPrebuiltElement(element);
+			addText(text, position, width, height);
 			break;
-		case 0x10:
-			element.type = kDETextInput;
-			addPrebuiltElement(element);
+		case 16:
+			addTextInput(position, width, height);
 			break;
 		default:
 			break;
 		}
-		if (str) {
-			delete[] str;
-			str = nullptr;
-		}
 	}
-	delete stream;
+	_valid = true;
 }
 
 Dialog::Dialog(Gui *gui, Common::Point pos, uint width, uint height) :
@@ -122,6 +118,8 @@ Dialog::Dialog(Gui *gui, PrebuiltDialogs prebuilt, const Common::String &title) 
 	for (int i = 0; dialog.elements[i].type != kDEEnd; i++) {
 		addPrebuiltElement(dialog.elements[i], title);
 	}
+	if (prebuilt == kSpeakDialog)
+		setKeyboardActions(kDASubmit, kDACloseDialog);
 }
 
 Dialog::~Dialog() {
@@ -133,31 +131,22 @@ Dialog::~Dialog() {
 void Dialog::handleDialogAction(DialogElement *trigger, DialogAction action) {
 	switch(action) {
 	case kDACloseDialog:
-		_gui->cancelTextInput();
-		_gui->closeDialog();
-		break;
 	case kDASubmit:
-		_gui->setTextInput(_userInput);
-		_gui->closeDialog();
+		_gui->deferDialogAction(action);
 		break;
 	case kDASaveAs:
-		_gui->saveGame();
-		_gui->closeDialog();
-		break;
 	case kDALoadGame:
-		_gui->loadGame();
-		_gui->closeDialog();
-		break;
 	case kDANewGame:
-		_gui->newGame();
-		_gui->closeDialog();
-		break;
 	case kDAQuit:
-		_gui->quitGame();
-		_gui->closeDialog();
+		_gui->deferDialogAction(action);
 		break;
 	case kDAPrintDiploma:
 		_gui->printDiploma();
+		break;
+	case kDAConfirmNewSave:
+	case kDAConfirmNewDiscard:
+	case kDAConfirmNewCancel:
+		_gui->deferDialogAction(action);
 		break;
 	default:
 		break;
@@ -173,12 +162,56 @@ const Graphics::Font &Dialog::getFont() {
 }
 
 bool Dialog::processEvent(Common::Event event) {
+	if (event.type == Common::EVENT_KEYDOWN) {
+		DialogAction action = kDANone;
+		if (event.kbd.keycode == Common::KEYCODE_RETURN)
+			action = _defaultAction;
+		else if (event.kbd.keycode == Common::KEYCODE_ESCAPE)
+			action = _cancelAction;
+		if (action != kDANone) {
+			handleDialogAction(nullptr, action);
+			return true;
+		}
+	}
 	for (Common::Array<DialogElement*>::iterator it = _elements.begin(); it != _elements.end(); it++) {
 		if ((*it)->processEvent(this, event)) {
 			return true;
 		}
 	}
 	return false;
+}
+
+void Dialog::setKeyboardActions(DialogAction defaultAction, DialogAction cancelAction) {
+	_defaultAction = defaultAction;
+	_cancelAction = cancelAction;
+}
+
+Common::JSONValue *Dialog::diagnosticState() {
+	using namespace Common;
+	JSONObject state;
+	state["x"] = new JSONValue((long long)_bounds.left);
+	state["y"] = new JSONValue((long long)_bounds.top);
+	state["width"] = new JSONValue((long long)_bounds.width());
+	state["height"] = new JSONValue((long long)_bounds.height());
+	state["default_action"] = new JSONValue((long long)_defaultAction);
+	state["cancel_action"] = new JSONValue((long long)_cancelAction);
+	JSONArray elements;
+	for (auto *element : _elements) {
+		if (elements.size() == 64)
+			break;
+		const Rect &bounds = element->getBounds();
+		JSONObject item;
+		item["action"] = new JSONValue((long long)element->getAction());
+		item["text"] = new JSONValue(U32String(element->getText(), Common::kMacRoman).substr(0, 256).encode());
+		item["x"] = new JSONValue((long long)(_bounds.left + bounds.left));
+		item["y"] = new JSONValue((long long)(_bounds.top + bounds.top));
+		item["width"] = new JSONValue((long long)bounds.width());
+		item["height"] = new JSONValue((long long)bounds.height());
+		elements.push_back(new JSONValue(item));
+	}
+	state["elements"] = new JSONValue(elements);
+	state["elements_truncated"] = new JSONValue(_elements.size() > 64);
+	return new JSONValue(state);
 }
 
 void Dialog::addButton(Common::String title, MacVenture::DialogAction action, Common::Point position, uint width, uint height) {
@@ -202,6 +235,11 @@ void Dialog::draw() {
 	compose.frameRect(base, kColorBlack);
 	for (Common::Array<DialogElement*>::iterator it = _elements.begin(); it != _elements.end(); it++) {
 		(*it)->draw(this, compose);
+		if (_defaultAction != kDANone && (*it)->getAction() == _defaultAction) {
+			Common::Rect outline = (*it)->getBounds();
+			outline.grow(3);
+			compose.frameRect(outline, kColorBlack);
+		}
 	}
 
 	g_system->copyRectToScreen(compose.getPixels(), compose.pitch,
@@ -259,11 +297,15 @@ DialogElement::DialogElement(Dialog *dialog, Common::String title, DialogAction 
 	_bounds = Common::Rect(position.x, position.y, position.x + width, position.y + height);
 
 	Graphics::MacWindowManager *wm = dialog->getMacWindowManager();
-	_macText = new Graphics::MacText(Common::U32String(_text), wm, &dialog->getFont(), kColorBlack, kColorWhite, width, alignment);
+	_macText = new Graphics::MacText(Common::U32String(_text, Common::kMacRoman), wm, &dialog->getFont(), kColorBlack, kColorWhite, width, alignment);
 }
 
 bool DialogElement::processEvent(MacVenture::Dialog *dialog, Common::Event event) {
 	return doProcessEvent(dialog, event);
+}
+
+DialogElement::~DialogElement() {
+	delete _macText;
 }
 
 void DialogElement::draw(MacVenture::Dialog *dialog, Graphics::ManagedSurface &target) {
@@ -335,65 +377,54 @@ void DialogPlainText::doDraw(MacVenture::Dialog *dialog, Graphics::ManagedSurfac
 	_macText->drawToPoint(&target, Common::Point(_bounds.left, _bounds.top));
 }
 
-static void cursorTimerHandler(void *refCon);
-
-DialogTextInput::DialogTextInput(Dialog *dialog, Gui *gui, Common::Point position, uint width, uint height, Graphics::TextAlign alignment) :
-	DialogElement(dialog, "", kDANone, position, width, height, alignment), _gui(gui) {
-	_cursorPos = Common::Point(_bounds.left + 4, _bounds.top + _gui->getCurrentFont().getFontHeight() - 14);
-	_cursorState = false;
-	_cursorDirty = true;
-	_cursorRect = Common::Rect(0, 0, 1, getCursorHeight());
-	_cursorSurface = new Graphics::ManagedSurface(1, getCursorHeight());
-	_cursorSurface->fillRect(_cursorRect, kColorBlack);
-
-	g_system->getTimerManager()->installTimerProc(&cursorTimerHandler, 200000, this, "DialogTextWindowCursor");
+DialogTextInput::DialogTextInput(Dialog *dialog, Gui *, Common::Point position, uint width, uint height, Graphics::TextAlign alignment) : DialogElement(dialog, "", kDANone, position, width, height, alignment),
+																																		  _inputFont(Graphics::kMacFontSystem, 12), _selecting(false) {
+	delete _macText;
+	// DITL edit-text bounds describe the text viewport, not its frame.
+	_macText = new Graphics::MacText(nullptr, _bounds.left, _bounds.top,
+									 _bounds.width(), _bounds.height(), dialog->getMacWindowManager(), Common::U32String(),
+									 &_inputFont, kColorBlack, kColorWhite, _bounds.width(), alignment);
+	_macText->setAutoSelect(false);
+	_macText->setEditable(true);
+	_macText->setActive(true);
 }
 
 DialogTextInput::~DialogTextInput() {
-	delete _cursorSurface;
-	g_system->getTimerManager()->removeTimerProc(&cursorTimerHandler);
+	delete _macText;
+	_macText = nullptr;
 }
 
 bool DialogTextInput::doProcessEvent(Dialog *dialog, Common::Event event) {
-	if (event.type == Common::EVENT_KEYDOWN) {
-		switch (event.kbd.keycode) {
-		case Common::KEYCODE_RETURN:
-			dialog->handleDialogAction(this, kDASubmit);
-			return true;
-		case Common::KEYCODE_BACKSPACE:
-			if (!_text.empty()) {
-				_text.deleteLastChar();
-				dialog->setUserInput(_text);
-				updateCursorPos();
-				return true;
-			}
-			break;
-		default:
-			if (event.kbd.ascii >= 0x20 && event.kbd.ascii <= 0x7f) {
-				_text += (char)event.kbd.ascii;
-				dialog->setUserInput(_text);
-				updateCursorPos();
-				return true;
-			}
-			break;
+	if (event.type == Common::EVENT_KEYDOWN && event.kbd.keycode == Common::KEYCODE_RETURN) {
+		dialog->handleDialogAction(this, kDASubmit);
+		return true;
+	}
+	if (Common::isMouseEvent(event)) {
+		dialog->localize(event.mouse);
+		if (event.type == Common::EVENT_LBUTTONDOWN) {
+			if (!_bounds.contains(event.mouse))
+				return false;
+			_selecting = true;
+		} else if (!_selecting && !_bounds.contains(event.mouse)) {
+			return false;
 		}
 	}
-	return false;
+	const bool handled = _macText->processEvent(event);
+	if (event.type == Common::EVENT_LBUTTONUP)
+		_selecting = false;
+	if (handled) {
+		_text = _macText->getPlainText().encode(Common::kMacRoman);
+		dialog->setUserInput(_text);
+	}
+	return handled;
 }
 
-void DialogTextInput::doDraw(MacVenture::Dialog *dialog, Graphics::ManagedSurface &target) {
-	_cursorDirty = false;
-
-	target.fillRect(_bounds, kColorWhite);
-	target.frameRect(_bounds, kColorBlack);
-	dialog->getFont().drawString(&target, _text, _bounds.left, _bounds.top, _bounds.width(), kColorBlack);
-
-	if (_cursorState && _cursorPos.x < _bounds.right)
-		target.blitFrom(*_cursorSurface, _cursorRect, _cursorPos);
-}
-
-int DialogTextInput::getCursorHeight() const {
-	return _gui->getCurrentFont().getFontHeight();
+void DialogTextInput::doDraw(Dialog *, Graphics::ManagedSurface &target) {
+	Common::Rect frame(_bounds);
+	frame.grow(3);
+	target.fillRect(frame, kColorWhite);
+	target.frameRect(frame, kColorBlack);
+	_macText->draw(&target, true);
 }
 
 void Dialog::calculateBoundsFromPrebuilt(const PrebuiltDialogBounds &bounds) {
@@ -402,25 +433,6 @@ void Dialog::calculateBoundsFromPrebuilt(const PrebuiltDialogBounds &bounds) {
 		bounds.top,
 		bounds.right,
 		bounds.bottom);
-}
-
-static void cursorTimerHandler(void *refCon) {
-	DialogTextInput *w = (DialogTextInput *)refCon;
-
-	w->_cursorState = !w->_cursorState;
-	w->_cursorDirty = true;
-}
-
-void DialogTextInput::updateCursorPos() {
-	_cursorPos.x = _bounds.left + _gui->getCurrentFont().getStringWidth(_text); 
-	_cursorPos.y = _bounds.top + _gui->getCurrentFont().getFontHeight() - getCursorHeight();
-	_cursorPos.y += _text.empty() ? 3 : 0;
-	_cursorDirty = true;
-}
-
-void DialogTextInput::undrawCursor() {
-	_cursorState = false;
-	_cursorDirty = true;
 }
 
 } // End of namespace MacVenture

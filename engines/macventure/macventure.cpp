@@ -34,12 +34,21 @@
 #include "common/error.h"
 #include "common/config-manager.h"
 #include "common/str-enc.h"
+#include "common/translation.h"
+#include "audio/mixer.h"
 #include "engines/advancedDetector.h"
 #include "engines/achievements.h"
 #include "engines/ce_achievements.h"
+#include "engines/ce_test_cli.h"
 #include "engines/util.h"
+#include "gui/message.h"
 
 #include "macventure/macventure.h"
+#include "macventure/amiga_resources.h"
+#include "macventure/amiga_original.h"
+#include "macventure/amiga_geometry.h"
+#include "macventure/amiga_gui.h"
+#include "macventure/wordops.h"
 
 // To move
 #include "common/file.h"
@@ -67,6 +76,13 @@ enum {
 	kDejaVuGunScript = 870,
 	kDejaVuGunConsumeAmmoScript = 663,
 	kDejaVuGunConsumeAmmoStackArgs = 4,
+	kDejaVuAmigaSlotMachineFirstLossScript = 913,
+	kDejaVuAmigaSlotMachineScript = 914,
+	kDejaVuAmigaSewerAlligatorSpawnScript = 956,
+	kDejaVuAmigaGunScript = 869,
+	kDejaVuAmigaGunConsumeAmmoScript = 662,
+	kDejaVuAmigaMoveValidationScript = 769,
+	kDejaVuAmigaMuggerScript = 883,
 	kDejaVuMoveValidationScript = 771,
 	kDejaVuMoveCapacityFailure = 15,
 	kDejaVuTrenchCoatObject = 389,
@@ -179,6 +195,7 @@ static Common::String escapeTraceString(const Common::String &text) {
 MacVentureEngine::MacVentureEngine(OSystem *syst, const ADGameDescription *gameDesc) : Engine(syst) {
 	_gameDescription = gameDesc;
 	_rnd = new Common::RandomSource("macventure");
+	_randomKind = isAmiga() ? 2 : 1;
 
 	_resourceManager = nullptr;
 	_globalSettings = nullptr;
@@ -193,10 +210,15 @@ MacVentureEngine::MacVentureEngine(OSystem *syst, const ADGameDescription *gameD
 	_textHuffman = nullptr;
 
 	_soundManager = nullptr;
+	_waitingForSound = false;
 
 	_dataBundle = nullptr;
 
 	_nextFrameTime = 0;
+	_selectedControl = kNoCommand;
+	_executingControl = kNoCommand;
+	_commandInProgress = false;
+	_gameChanged = false;
 	_textEntryPending = false;
 	_pendingWindowFocus = kNoWindow;
 	_desktopWidth = kScreenWidth;
@@ -206,7 +228,11 @@ MacVentureEngine::MacVentureEngine(OSystem *syst, const ADGameDescription *gameD
 }
 
 MacVentureEngine::~MacVentureEngine() {
+	unmountAmigaOriginalData();
+	delete _amigaResources;
 	debug("MacVenture::~MacVentureEngine()");
+	delete _soundManager;
+	_soundManager = nullptr;
 
 	if (_rnd)
 		delete _rnd;
@@ -241,9 +267,6 @@ MacVentureEngine::~MacVentureEngine() {
 	if (_textHuffman)
 		delete _textHuffman;
 
-	if (_soundManager)
-		delete _soundManager;
-
 	if (_dataBundle)
 		delete _dataBundle;
 }
@@ -253,7 +276,10 @@ Common::Error MacVentureEngine::run() {
 #ifdef MACVENTURE_TRACE_BUILD
 	traceRuntime("engine.run.begin", "game=%s", getGameFileName());
 #endif
-	if (shouldUseExpandedDesktop()) {
+	if (isAmiga()) {
+		_desktopWidth = 320;
+		_desktopHeight = 200;
+	} else if (shouldUseExpandedDesktop()) {
 		_desktopWidth = 768;
 		_desktopHeight = 512;
 	} else {
@@ -276,9 +302,24 @@ Common::Error MacVentureEngine::run() {
 	traceRuntime("engine.init.begin", "gamePath=%s", _gamePath.getPath().toString().c_str());
 #endif
 
-	_resourceManager = new Common::MacResManager();
-	if (!_resourceManager->open(getGameFileName()))
-		error("ENGINE: Could not open %s as a resource fork", getGameFileName());
+	if (isAmiga()) {
+		_amigaResources = new AmigaResources();
+		if (!_amigaResources->load())
+			return Common::Error(Common::kReadingFailed, _amigaResources->failure());
+		Common::String failure;
+		if (!mountAmigaOriginalData(_gamePath, _gameDescription->gameId, failure))
+			return Common::Error(Common::kReadingFailed, failure);
+		if (!AmigaGui::validateResources(failure))
+			return Common::Error(Common::kReadingFailed, failure);
+		_globalSettings = new GlobalSettings();
+		_amigaResources->apply(*_globalSettings);
+		_oldTextEncoding = !loadTextHuffman();
+		if (isDejaVu2() && _oldTextEncoding)
+			return Common::Error(Common::kReadingFailed, "Cannot read the text decoder table from the original Amiga game interpreter.");
+	} else {
+		_resourceManager = new Common::MacResManager();
+		if (!_resourceManager->open(getGameFileName()))
+			error("ENGINE: Could not open %s as a resource fork", getGameFileName());
 #ifdef MACVENTURE_TRACE_BUILD
 	traceRuntime("engine.resource_manager.opened", "game=%s", getGameFileName());
 #endif
@@ -318,13 +359,18 @@ Common::Error MacVentureEngine::run() {
 #ifdef MACVENTURE_TRACE_BUILD
 	traceRuntime("engine.data_bundle.loaded", "bundle=%p", (const void *)_dataBundle);
 #endif
+	}
 
 	// Big class instantiation
-	_gui = new Gui(this, _resourceManager);
+	_gui = isAmiga() ? static_cast<PlatformGui *>(new AmigaGui(this)) : new Gui(this, _resourceManager);
+	if (ConfMan.getInt("save_slot") < 0)
+		_gui->drawStartup();
 #ifdef MACVENTURE_TRACE_BUILD
 	traceRuntime("engine.gui.created", "gui=%p", (const void *)_gui);
 #endif
 	_world = new World(this, _resourceManager);
+	if (isAmiga())
+		static_cast<AmigaGui *>(_gui)->initializeSelfScroll(getObjPosition(1));
 #ifdef MACVENTURE_TRACE_BUILD
 	traceRuntime("engine.world.created", "world=%p", (const void *)_world);
 #endif
@@ -357,7 +403,7 @@ Common::Error MacVentureEngine::run() {
 		traceRuntime("engine.title.after", "state=%d", _gameState);
 #endif
 	}
-	selectControl(kStartOrResume);
+	selectControl(directSaveSlotLoading >= 0 ? kNoCommand : kStartOrResume);
 #ifdef MACVENTURE_TRACE_BUILD
 	traceRuntime("engine.initial_control.selected", "control=%d", _selectedControl);
 #endif
@@ -375,35 +421,49 @@ Common::Error MacVentureEngine::run() {
 	traceRuntime("engine.self_window.update.after", "obj=1");
 #endif
 
-	while (_gameState != kGameStateQuitting) {
+	while (_gameState != kGameStateQuitting && !shouldQuit()) {
+		_gui->processPendingMenuAction();
 		processEvents();
+		if (_waitingForSound && !isSoundPlaying()) {
+			_waitingForSound = false;
+			_prepared = true;
+		}
 
 		if (!_enginePaused && _gameState != kGameStateQuitting && !_gui->isDialogOpen()) {
 
-			if (_prepared) {
+			if (_prepared && !_waitingForSound && !isAmigaCommandCapturePending()) {
 				_prepared = false;
 
-				bool busy = _cmdReady || _halted;
+				bool busy = _cmdReady || _halted || (isAmiga() && _amigaFinishingCommand);
 				if (busy)
 					_gui->setWaitCursor(true);
 
-				if (!_halted)
+				if (!_halted && (!isAmiga() || !_amigaFinishingCommand))
 					updateState(false);
 
-				if (_cmdReady || _halted) {
+				if (isAmiga() && _amigaFinishingCommand) {
+					_amigaFinishingCommand = finishAmigaCommandOutput();
+					_paused = _amigaFinishingCommand;
+				} else if (_cmdReady || _halted) {
 					_halted = false;
 					if (runScriptEngine()) {
 						_halted = true;
 						_paused = true;
 					} else {
 						_paused = false;
-						updateState(true);
-						updateControls();
-						updateExits();
+						if (isAmiga()) {
+							_amigaFinishingCommand = finishAmigaCommandOutput();
+							_paused = _amigaFinishingCommand;
+						} else {
+							updateState(true);
+							finishConsoleBlock();
+							updateControls();
+							updateExits();
+						}
 					}
 				}
 
-				if (_gameState == kGameStateLosing)
+				if (_gameState == kGameStateLosing && !_deathRequesterPending)
 					showLoseGameDialogIfReady();
 
 				if (busy)
@@ -413,6 +473,8 @@ Common::Error MacVentureEngine::run() {
 				_gui->markRedraw();
 			}
 		}
+		if (!_enginePaused && canSaveGameStateCurrently())
+			handleAutoSave();
 		refreshScreen();
 	}
 
@@ -422,24 +484,158 @@ Common::Error MacVentureEngine::run() {
 	return Common::kNoError;
 }
 
+Common::JSONValue *MacVentureEngine::testCLICommand(Common::JSONValue &request) {
+	if (CETestCLI::active() && isAmiga() && _gui && request.hasChild("cmd") && request.child("cmd")->isString() &&
+		request.child("cmd")->asString() == "macventure_certificate_fixture") {
+		if (!canSaveGameStateCurrently())
+			return CETestCLI::error("presentation_busy");
+		if (!_gui->loadDiploma())
+			return CETestCLI::error("certificate_resource_unavailable");
+		_gui->markRedraw();
+		refreshScreen();
+		Common::JSONObject result;
+		result["ok"] = new Common::JSONValue(true);
+		result["scope"] = new Common::JSONValue("certificate_presentation_fixture");
+		result["gameplay_completion"] = new Common::JSONValue(false);
+		return new Common::JSONValue(result);
+	}
+	if (CETestCLI::active() && request.hasChild("cmd") && request.child("cmd")->isString() &&
+		request.child("cmd")->asString() == "macventure_objects") {
+		if (!_world || !_globalSettings)
+			return CETestCLI::error("not_initialized");
+		if (_globalSettings->_numObjects > 2048)
+			return CETestCLI::error("inspection_limit");
+		Common::JSONArray objects;
+		for (uint i = 0; i < _globalSettings->_numObjects; ++i) {
+			Common::JSONObject object;
+			object["id"] = new Common::JSONValue((long long)i);
+			if (isAmiga() && _gui && request.hasChild("graphics") && request.child("graphics")->isBool() && request.child("graphics")->asBool()) {
+				const Common::Point size = _gui->getObjMeasures(i);
+				object["bitmap_width"] = new Common::JSONValue((long long)size.x);
+				object["bitmap_height"] = new Common::JSONValue((long long)size.y);
+			}
+			object["name"] = new Common::JSONValue(Common::U32String(_world->getText(i, 0, 0)).substr(0, 256).encode());
+			objects.push_back(new Common::JSONValue(object));
+		}
+		Common::JSONObject result;
+		result["ok"] = new Common::JSONValue(true);
+		result["objects"] = new Common::JSONValue(objects);
+		return new Common::JSONValue(result);
+	}
+	if (CETestCLI::active() && isAmiga() && _soundManager && request.hasChild("cmd") && request.child("cmd")->isString() &&
+		request.child("cmd")->asString() == "macventure_sound_assets") {
+		if (_soundManager->isPlaying())
+			return CETestCLI::error("audio_busy");
+		return _soundManager->decodedAssetsState();
+	}
+	if (CETestCLI::active() && _gui && request.hasChild("cmd") && request.child("cmd")->isString() &&
+		request.child("cmd")->asString() == "macventure_frames")
+		return _gui->sceneFrameState();
+	if (CETestCLI::active() && _scriptEngine && request.hasChild("cmd") && request.child("cmd")->isString() &&
+		request.child("cmd")->asString() == "macventure_coverage")
+		return _scriptEngine->coverageState();
+	return Engine::testCLICommand(request);
+}
+
+Common::JSONValue *MacVentureEngine::testCLIState() {
+	if (!CETestCLI::active())
+		return CETestCLI::unsupported();
+	if (!_world || !_globalSettings || !_gui || !_scriptEngine)
+		return CETestCLI::error("not_initialized");
+	// Bound resource-driven arrays before exposing the existing read-only snapshot.
+	if (_globalSettings->_numObjects > 2048 || _globalSettings->_numGlobals > 1024 ||
+		_globalSettings->_numAttributes > 64)
+		return CETestCLI::error("inspection_limit");
+	return diagnosticState();
+}
+
 Common::JSONValue *MacVentureEngine::diagnosticState() {
 	using namespace Common;
 	JSONObject state;
 	state["available"] = new JSONValue(_world && _globalSettings);
 	state["game_state"] = new JSONValue((long long)_gameState);
+	state["deferred_call_limit"] = new JSONValue((long long)getDeferredCallLimit());
 	state["selected_action"] = new JSONValue((long long)_selectedControl);
 	state["target_object"] = new JSONValue((long long)_destObject);
 	state["prepared"] = new JSONValue(_prepared);
+	if (_rnd)
+		state["random_seed"] = new JSONValue((long long)getRandomSeed());
+	state["random_kind"] = new JSONValue((long long)getRandomKind());
 	state["command_ready"] = new JSONValue(_cmdReady);
 	state["halted"] = new JSONValue(_halted);
 	state["halted_at_end"] = new JSONValue(_haltedAtEnd);
 	state["halted_in_selection"] = new JSONValue(_haltedInSelection);
 	state["click_to_continue"] = new JSONValue(_clickToContinue);
 	state["text_entry_pending"] = new JSONValue(_textEntryPending);
+	state["pending_interaction"] = new JSONValue(_gui && _gui->hasPendingInteraction());
+	state["sound_playing"] = new JSONValue(isSoundPlaying());
+	state["waiting_for_sound"] = new JSONValue(_waitingForSound);
 	state["pending_text_count"] = new JSONValue((long long)_textQueue.size());
+	JSONArray objectQueueEvents;
+	for (const auto &event : _objectQueueObservations) {
+		JSONObject entry;
+		entry["sequence"] = new JSONValue((long long)event.sequence);
+		entry["kind"] = new JSONValue(event.selection ? "selection" : "dequeue");
+		entry["type"] = new JSONValue((long long)event.request.id);
+		entry["object"] = new JSONValue((long long)event.request.object);
+		entry["target"] = new JSONValue((long long)event.request.target);
+		entry["parent"] = new JSONValue((long long)event.request.parent);
+		entry["x"] = new JSONValue((long long)event.request.x);
+		entry["y"] = new JSONValue((long long)event.request.y);
+		entry["exit_x"] = new JSONValue((long long)event.request.exitx);
+		entry["exit_y"] = new JSONValue((long long)event.request.exity);
+		entry["hidden"] = new JSONValue(event.request.hidden);
+		entry["offscreen"] = new JSONValue(event.request.offscreen);
+		entry["invisible"] = new JSONValue(event.request.invisible);
+		entry["window"] = new JSONValue((long long)event.window);
+		entry["pending"] = new JSONValue((long long)event.pending);
+		entry["selected"] = new JSONValue((long long)event.selected);
+		objectQueueEvents.push_back(new JSONValue(entry));
+	}
+	state["object_queue_events"] = new JSONValue(objectQueueEvents);
+	JSONArray soundSubmissions;
+	for (const auto &event : _soundSubmissionObservations) {
+		JSONObject entry;
+		entry["cue"] = new JSONValue((long long)event.cue);
+		entry["type"] = new JSONValue((long long)event.type);
+		entry["scene_available"] = new JSONValue(event.sceneAvailable);
+		entry["scene_hash"] = new JSONValue(Common::String::format("%08x", event.sceneHash));
+		entry["palette_hash"] = new JSONValue(Common::String::format("%08x", event.paletteHash));
+		entry["presentation_sequence"] = new JSONValue((long long)event.presentationSequence);
+		soundSubmissions.push_back(new JSONValue(entry));
+	}
+	state["sound_submissions"] = new JSONValue(soundSubmissions);
+	state["pending_text_bytes"] = new JSONValue((long long)0);
+	state["console_pending_characters"] = new JSONValue((long long)_consolePendingCharacters);
+	state["console_paging"] = new JSONValue(_consolePaging);
+	state["console_explicit_pause"] = new JSONValue(_consoleExplicitPause);
 	state["pending_object_count"] = new JSONValue((long long)_objQueue.size());
+	if (isAmiga()) {
+		JSONArray operations;
+		for (uint i = 0; i < MIN<uint>(_objQueue.size(), 64); ++i) {
+			const QueuedObject &queued = _objQueue[i];
+			JSONObject operation;
+			operation["type"] = new JSONValue((long long)queued.id);
+			operation["object"] = new JSONValue((long long)queued.object);
+			operation["target"] = new JSONValue((long long)queued.target);
+			operation["old_parent"] = new JSONValue((long long)queued.parent);
+			operation["old_x"] = new JSONValue((long long)amigaSignedWord(uint16(queued.x)));
+			operation["old_y"] = new JSONValue((long long)amigaSignedWord(uint16(queued.y)));
+			operation["old_exit_x"] = new JSONValue((long long)amigaSignedWord(uint16(queued.exitx)));
+			operation["old_exit_y"] = new JSONValue((long long)amigaSignedWord(uint16(queued.exity)));
+			operation["old_hidden"] = new JSONValue(queued.hidden);
+			operation["old_offscreen"] = new JSONValue(queued.offscreen);
+			operation["old_unclickable"] = new JSONValue(queued.invisible);
+			operations.push_back(new JSONValue(operation));
+		}
+		state["pending_object_operations"] = new JSONValue(operations);
+	}
+	state["pending_sound_count"] = new JSONValue((long long)_soundQueue.size());
+	state["save_allowed"] = new JSONValue(canSaveGameStateCurrently());
+	state["unsaved_changes"] = new JSONValue(_gameChanged);
 	const String console = _gui ? getConsoleText() : String();
-	state["console_tail"] = new JSONValue(console.size() > 16384 ? console.substr(console.size() - 16384) : console);
+	const String tail = console.size() > 16384 ? console.substr(console.size() - 16384) : console;
+	state["console_tail"] = new JSONValue(isAmiga() ? U32String(tail, kLatin1).encode(kUtf8) : tail);
 	JSONArray selection;
 	for (auto id : _currentSelection)
 		selection.push_back(new JSONValue((long long)id));
@@ -464,17 +660,68 @@ Common::JSONValue *MacVentureEngine::diagnosticState() {
 	}
 	if (_scriptEngine)
 		state["scripts"] = _scriptEngine->diagnosticState();
+	if (_soundManager)
+		state["sound_driver"] = _soundManager->diagnosticState();
+	if (_gui)
+		state["interface"] = _gui->diagnosticState();
 	return new JSONValue(state);
 }
 
-void MacVentureEngine::refreshScreen() {
+void MacVentureEngine::presentScreen() {
 	_gui->draw();
 	g_system->updateScreen();
+	const uint32 now = g_system->getMillis();
+	_tickClock.observe(now);
+	if (CETestCLI::active())
+		_gui->observePresentedScene(now);
+}
 
+void MacVentureEngine::refreshScreen() {
+	presentScreen();
 	uint32 now = g_system->getMillis();
 	if (now < _nextFrameTime)
 		g_system->delayMillis(_nextFrameTime - now);
 	_nextFrameTime = g_system->getMillis() + kFrameDelay;
+}
+
+void MacVentureEngine::waitForTicks(int16 ticks) {
+	const uint32 start = g_system->getMillis();
+	const uint32 duration = isAmiga() ? amigaDosDelayMillis(ticks) : _tickClock.waitMillis(start, ticks);
+	if (!duration)
+		return;
+	presentScreen();
+	while (_gameState != kGameStateQuitting) {
+		if (isAmiga() && isDejaVu() && static_cast<AmigaGui *>(_gui)->updateDisplayBeep()) {
+			g_system->updateScreen();
+			if (CETestCLI::active())
+				_gui->observePresentedScene(g_system->getMillis());
+		}
+		const uint32 elapsed = g_system->getMillis() - start;
+		if (elapsed >= duration)
+			break;
+		g_system->delayMillis(MIN<uint32>(duration - elapsed, 5));
+	}
+}
+
+void MacVentureEngine::flashMain(int16 ticks) {
+	presentScreen();
+	if (isAmiga() && isDejaVu()) {
+		static_cast<AmigaGui *>(_gui)->displayBeep();
+		g_system->updateScreen();
+		if (CETestCLI::active())
+			_gui->observePresentedScene(g_system->getMillis());
+		return;
+	}
+	const bool amigaRectangle = isAmiga() && !isDejaVu();
+	if (amigaRectangle && isUninvited())
+		ticks = 8;
+	if ((!amigaRectangle && ticks <= 0) || !_gui->invertWindowColors(kMainGameWindow))
+		return;
+	if (amigaRectangle)
+		presentScreen();
+	waitForTicks(ticks);
+	_gui->invertWindowColors(kMainGameWindow);
+	presentScreen();
 }
 
 void MacVentureEngine::newGame() {
@@ -483,12 +730,16 @@ void MacVentureEngine::newGame() {
 #endif
 	Common::CEAchievements().resetPopupState();
 	_world->startNewGame();
+	setConsoleText(Common::String());
 	reset();
 	setInitialFlags();
 	setNewGameState();
+	selectControl(kStartOrResume);
 }
 
 void MacVentureEngine::setInitialFlags(GameState gameState) {
+	_executingControl = kNoCommand;
+	_commandInProgress = false;
 	_paused = false;
 	_halted = false;
 	_cmdReady = false;
@@ -510,8 +761,62 @@ void MacVentureEngine::setNewGameState() {
 	_world->setObjAttr(playerParent, kAttrContainerOpen, 1);
 }
 
+bool MacVentureEngine::isAmiga() const {
+	return _gameDescription->platform == Common::kPlatformAmiga;
+}
+
 bool MacVentureEngine::isDejaVu() const {
 	return _gameDescription && Common::String(_gameDescription->gameId) == "deja_vu";
+}
+
+bool MacVentureEngine::isDejaVu2() const {
+	return _gameDescription && Common::String(_gameDescription->gameId) == "deja_vu2";
+}
+
+bool MacVentureEngine::isShadowgate() const {
+	return _gameDescription && Common::String(_gameDescription->gameId) == "shadowgate";
+}
+
+bool MacVentureEngine::isUninvited() const {
+	return _gameDescription && Common::String(_gameDescription->gameId) == "uninvited";
+}
+
+bool MacVentureEngine::usesBreadthFirstChildren() const {
+	if (isAmiga())
+		return !isDejaVu2();
+	if (!isUninvited() || _gameDescription->platform != Common::kPlatformMacintosh)
+		return false;
+	// Keep the scoped ordering correction separate from other interpreter revisions.
+	const char *md5 = _gameDescription->filesDescriptions[0].md5;
+	return md5 && !strcmp(md5, "20291feb9bce70a32979031631c42da1");
+}
+
+uint16 MacVentureEngine::getDeferredCallLimit() const {
+	if (_gameDescription->platform != Common::kPlatformMacintosh)
+		return 0;
+	const char *md5 = _gameDescription->filesDescriptions[0].md5;
+	if (!md5)
+		return 0;
+	if (isUninvited() && !strcmp(md5, "20291feb9bce70a32979031631c42da1"))
+		return 16;
+	if (!strcmp(md5, "0f4eb65cf369c6c75e4b991b986c34a2") &&
+		(isShadowgate() || !strcmp(_gameDescription->gameId, "deja_vu") ||
+		 !strcmp(_gameDescription->gameId, "deja_vu2")))
+		return 64;
+	return 0;
+}
+
+uint16 MacVentureEngine::getScenario() const {
+	const Common::String game = _gameDescription->gameId;
+	if (game == "deja_vu")
+		return 1;
+	if (game == "uninvited")
+		return 2;
+	if (game == "shadowgate")
+		return 3;
+	if (game == "deja_vu2")
+		return 4;
+	return 0;
 }
 
 bool MacVentureEngine::shouldFixDejaVuSpeechCancel() const {
@@ -522,6 +827,26 @@ bool MacVentureEngine::shouldFixDejaVuSpeechCancel() const {
 bool MacVentureEngine::shouldUseExpandedDesktop() const {
 	const Common::String domain = ConfMan.getActiveDomainName();
 	return isDejaVu() && ConfMan.getBool(kDejaVuPatchExpandedDesktopKey, domain);
+}
+
+bool MacVentureEngine::shouldShowAmigaTurnCounter() const {
+	if (!isAmiga())
+		return false;
+	if (!strcmp(_gameDescription->gameId, "shadowgate"))
+		return AchMan.shouldApplyCECheat("shadowgate_turn_counter");
+	if (!strcmp(_gameDescription->gameId, "uninvited"))
+		return AchMan.shouldApplyCECheat("uninvited_turn_counter");
+	if (!strcmp(_gameDescription->gameId, "deja_vu2"))
+		return AchMan.shouldApplyCECheat("deja_vu2_turn_counter");
+	return false;
+}
+
+int MacVentureEngine::getAmigaTurnCount() {
+	if (!isAmiga() || !_world ||
+		(strcmp(_gameDescription->gameId, "shadowgate") && strcmp(_gameDescription->gameId, "uninvited") && strcmp(_gameDescription->gameId, "deja_vu2")))
+		return 0;
+
+	return _world->getGlobal(4);
 }
 
 bool MacVentureEngine::shouldShowDejaVuTurnCounter() const {
@@ -547,6 +872,8 @@ int MacVentureEngine::adjustWeekday(int weekday) const {
 }
 
 void MacVentureEngine::cancelPendingCommand() {
+	_executingControl = kNoCommand;
+	_commandInProgress = false;
 	_currentSelection.clear();
 	_destObject = 0;
 	_selectedControl = kNoCommand;
@@ -759,11 +1086,33 @@ void MacVentureEngine::reset() {
 }
 
 void MacVentureEngine::resetInternals() {
+	_deathRequesterPending = false;
+	_amigaFinishingCommand = false;
+	_executingControl = kNoCommand;
+	_commandInProgress = false;
 	_gui->resetWindows();
 	_scriptEngine->reset();
 	_currentSelection.clear();
 	_objQueue.clear();
+	_inQueue.clear();
+	++_soundQueueGeneration;
+	_soundQueue.clear();
+	_amigaDeferredInput.clear();
+	_amigaInputFromMainPort = false;
+	_inputModifiers = 0;
+	_selectedObjs.clear();
+	_pendingWindowFocus = kNoWindow;
+	_userInput.clear();
+	_waitingForSound = false;
+	if (_soundManager)
+		_soundManager->stop();
 	_textQueue.clear();
+	_consolePendingCharacters = 0;
+	_consolePaging = false;
+	_consoleExplicitPause = false;
+	_consoleExplicitAfterWrite = false;
+	if (_gui)
+		_gui->endConsoleContinuation();
 	_consoleRowsSincePause = 0;
 	_consolePageStartRow = 0;
 	_textEntryPending = false;
@@ -793,24 +1142,82 @@ void MacVentureEngine::requestUnpause() {
 	_gameState = kGameStatePlaying;
 }
 
+void MacVentureEngine::activateScriptControl(ControlAction id) {
+	if (isAmiga())
+		_gui->setScriptControl(uint16(id));
+	else
+		selectControl(id);
+}
+
 void MacVentureEngine::selectControl(ControlAction id) {
 	debugC(2, kMVDebugMain, "Select control %x", id);
 	if (id == kClickToContinue) {
+		if (isAmiga() && isDejaVu())
+			static_cast<AmigaGui *>(_gui)->acceptConsoleContinuation();
+		if (_gui->usesSynchronousConsoleWriter()) {
+			if (_gui->isConsoleWriteSuspended())
+				_gui->advanceConsolePage();
+			if (!_gui->isConsoleWriteSuspended())
+				printTexts();
+			_consolePendingCharacters = 0;
+			_consolePaging = false;
+			if (_gui->isConsoleWriteSuspended()) {
+				clickToContinue(false);
+				return;
+			}
+			if (_consoleExplicitAfterWrite) {
+				_consoleExplicitAfterWrite = false;
+				clickToContinue(false);
+				return;
+			}
+		}
+		if (_gui->usesEncodedConsoleHistory()) {
+			const bool hadPendingPage = _gui->hasPendingConsoleOutput();
+			_gui->advanceConsolePage();
+			_consolePaging = _gui->hasPendingConsoleOutput();
+			if (_consolePaging) {
+				clickToContinue(false);
+				return;
+			}
+			// Showing the final page does not acknowledge the script's wait.
+			if (hadPendingPage && _consoleExplicitPause) {
+				_consoleExplicitPause = false;
+				clickToContinue(false);
+				return;
+			}
+		}
+		if (isAmiga() && !isDejaVu())
+			_consoleExplicitPause = false;
 		uint rowCount = _gui->getConsoleRowCount();
 		uint visibleRows = _gui->getConsoleVisibleRows();
-		uint pageRows = MAX<uint>(1, visibleRows - 1);
+		uint pageRows = MAX<uint>(1, visibleRows);
 #ifdef MACVENTURE_TRACE_BUILD
 		traceRuntime("control.continue", "rowCount=%u visibleRows=%u pageRows=%u pageStart=%u rowsSincePause=%u",
 					 rowCount, visibleRows, pageRows, _consolePageStartRow, _consoleRowsSincePause);
 #endif
-		if (_consolePageStartRow + visibleRows < rowCount) {
-			_consolePageStartRow = MIN<uint>(_consolePageStartRow + pageRows, rowCount > visibleRows ? rowCount - visibleRows : 0);
-			clickToContinue();
-			return;
+		if (_consolePaging) {
+			const uint lastLine = rowCount ? rowCount - 1 : 0;
+			if (lastLine > _consolePageStartRow && lastLine - _consolePageStartRow > visibleRows) {
+				_consolePageStartRow = MIN<uint>(_consolePageStartRow + pageRows, rowCount > 1 ? rowCount - 2 : 0);
+				_gui->scrollConsoleToPage(_consolePageStartRow);
+			}
+			_consoleRowsSincePause = lastLine > _consolePageStartRow ? lastLine - _consolePageStartRow : 0;
+			if (_consoleRowsSincePause > visibleRows) {
+				clickToContinue();
+				return;
+			}
+			_consolePaging = false;
+			if (_consoleExplicitPause) {
+				clickToContinue();
+				return;
+			}
 		}
 
 		_consoleRowsSincePause = 0;
 		_consolePageStartRow = rowCount;
+		_consoleExplicitPause = false;
+		_consoleExplicitAfterWrite = false;
+		_gui->endConsoleContinuation();
 		_clickToContinue = false;
 		_enginePaused = false;
 		_paused = true;
@@ -836,6 +1243,13 @@ void MacVentureEngine::refreshReady() {
 		_cmdReady = _currentSelection.size() != 0;
 		break;
 	case 2:
+		if (isAmiga() && _selectedControl != kStartOrResume) {
+			if (_destObject && _destObject != 0xffff)
+				_cmdReady = true;
+			else
+				_destObject = _currentSelection.empty() ? 0 : 0xffff;
+			break;
+		}
 		if (_destObject > 0) // We have a destination selected
 			_cmdReady = true;
 		break;
@@ -856,9 +1270,17 @@ void MacVentureEngine::winGame() {
 #ifdef MACVENTURE_TRACE_BUILD
 	traceRuntime("game.win", "state=%d", _gameState);
 #endif
-	_paused = true;
-	_gui->loadDiploma();
-	_gameState = kGameStateWinning;
+	if (isAmiga()) {
+		_paused = true;
+		_gameState = kGameStateWinning;
+	}
+	if (_gui->loadDiploma()) {
+		_paused = true;
+		_gameState = kGameStateWinning;
+	} else if (isAmiga()) {
+		GUI::MessageDialog(_("The game is complete, but its certificate could not be loaded."), _("Quit")).runModal();
+		requestQuit();
+	}
 }
 
 void MacVentureEngine::loseGame() {
@@ -867,34 +1289,118 @@ void MacVentureEngine::loseGame() {
 #endif
 	_paused = true;
 	_gameState = kGameStateLosing;
-	showLoseGameDialogIfReady();
+	if (!isAmiga())
+		showLoseGameDialogIfReady();
+}
+
+void MacVentureEngine::resumeDeathAfterCanceledLoad() {
+	if (isAmiga() && _gameState == kGameStateLosing)
+		_deathRequesterPending = true;
 }
 
 void MacVentureEngine::showLoseGameDialogIfReady() {
-	if (_clickToContinue || !_textQueue.empty() || !_currentConsoleText.empty() || _gui->isDialogOpen())
+	if (_clickToContinue || !_textQueue.empty() || _consolePendingCharacters || _gui->isDialogOpen())
 		return;
 
 #ifdef MACVENTURE_TRACE_BUILD
 	traceRuntime("game.lose.dialog", "state=%d", _gameState);
 #endif
+	if (isAmiga())
+		_gameChanged = false;
 	_gui->showPrebuiltDialog(kLoseGameDialog);
 }
 
-void MacVentureEngine::clickToContinue() {
+void MacVentureEngine::clickToContinue(bool scroll) {
 #ifdef MACVENTURE_TRACE_BUILD
 	traceRuntime("console.pause", "rowCount=%u visibleRows=%u pageStart=%u rowsSincePause=%u",
 				 _gui->getConsoleRowCount(), _gui->getConsoleVisibleRows(), _consolePageStartRow, _consoleRowsSincePause);
 #endif
-	_gui->scrollConsoleToRow(_consolePageStartRow);
+	if (scroll)
+		_gui->scrollConsoleToPage(_consolePageStartRow);
+	_gui->beginConsoleContinuation();
 	_clickToContinue = true;
 	_enginePaused = true;
 }
 
+void MacVentureEngine::pauseForConsole() {
+	updateState(false);
+	if (isAmiga() && isSessionEnding())
+		return;
+	if (_gui->usesSynchronousConsoleWriter()) {
+		_consolePendingCharacters = 0;
+		_consoleExplicitPause = true;
+		_consoleExplicitAfterWrite = _gui->isConsoleWriteSuspended();
+		clickToContinue(false);
+		return;
+	}
+	if (_gui->usesEncodedConsoleHistory()) {
+		_consolePendingCharacters = 0;
+		if (_gui->hasPendingConsoleOutput())
+			_gui->advanceConsolePage();
+		_consolePaging = _gui->hasPendingConsoleOutput();
+		_consoleExplicitPause = true;
+		clickToContinue(false);
+		return;
+	}
+	const bool hadText = _consolePendingCharacters != 0;
+	finishConsoleBlock();
+	_consoleExplicitPause = true;
+	if (!hadText)
+		_consolePageStartRow = _gui->getConsoleFirstVisibleRow();
+	clickToContinue(hadText);
+}
+
+bool MacVentureEngine::finishConsoleBlock() {
+	if (_gui->usesSynchronousConsoleWriter()) {
+		_consolePendingCharacters = 0;
+		_consolePaging = false;
+		const bool waiting = _gui->isConsoleWriteSuspended();
+		if (waiting)
+			clickToContinue(false);
+		return waiting;
+	}
+	if (_gui->usesEncodedConsoleHistory()) {
+		_consolePendingCharacters = 0;
+		// Present the first page before deciding whether continuation is needed.
+		if (_gui->hasPendingConsoleOutput())
+			_gui->advanceConsolePage();
+		_consolePaging = _gui->hasPendingConsoleOutput();
+		if (_consolePaging)
+			clickToContinue(false);
+		return _consolePaging;
+	}
+	if (!_consolePendingCharacters)
+		return false;
+	for (uint i = 0; i < 2; ++i) {
+		if (_gui->appendConsoleReturn())
+			++_consolePendingCharacters;
+	}
+	const uint32 length = _gui->getConsoleCharacterCount();
+	const uint32 start = length - MIN<uint32>(length, _consolePendingCharacters);
+	// A queue flush can finish only part of a command's response. Keep its
+	// current page until player input or a continuation starts another one.
+	if (!_consoleRowsSincePause)
+		_consolePageStartRow = _gui->getConsoleRowAtCharacter(start);
+	_consolePendingCharacters = 0;
+	const uint rows = _gui->getConsoleRowCount();
+	const uint lastLine = rows ? rows - 1 : 0;
+	_consoleRowsSincePause = lastLine > _consolePageStartRow ? lastLine - _consolePageStartRow : 0;
+	_gui->scrollConsoleToPage(_consolePageStartRow);
+	_consolePaging = _consoleRowsSincePause > _gui->getConsoleVisibleRows();
+#ifdef MACVENTURE_TRACE_BUILD
+	traceRuntime("console.finish", "characters=%u start=%u pageStart=%u rowCount=%u paging=%d",
+				 length, start, _consolePageStartRow, rows, _consolePaging);
+#endif
+	if (_consolePaging)
+		clickToContinue();
+	return _consolePaging;
+}
+
 void MacVentureEngine::enqueueObject(ObjectQueueID type, ObjID objID, ObjID target) {
-	QueuedObject obj;
+	QueuedObject obj = {};
 	obj.id = type;
 
-	if (type == kUpdateObject && isObjEnqueued(objID)) {
+	if (!isAmiga() && type == kUpdateObject && isObjEnqueued(objID)) {
 		return;
 	}
 
@@ -902,8 +1408,9 @@ void MacVentureEngine::enqueueObject(ObjectQueueID type, ObjID objID, ObjID targ
 		obj.target = target;
 	}
 
-	if (type != kHightlightExits) {
-		obj.object = objID;
+	if (type != kHightlightExits)
+		obj.object = isAmiga() && type == kFocusWindow ? uint16(objID) : objID;
+	if (type != kHightlightExits && (!isAmiga() || type != kFocusWindow)) {
 		obj.parent = _world->getObjAttr(objID, kAttrParentObject);
 		obj.x = _world->getObjAttr(objID, kAttrPosX);
 		obj.y = _world->getObjAttr(objID, kAttrPosY);
@@ -942,12 +1449,114 @@ void MacVentureEngine::enqueueSound(SoundQueueID type, ObjID target) {
 #endif
 }
 
+bool MacVentureEngine::isAmigaCommandCapturePending() const {
+	return isAmiga() && static_cast<AmigaGui *>(_gui)->hasPendingCommandCapture();
+}
+
+void MacVentureEngine::finishAmigaObjectPress(bool modified) {
+	if (!isAmiga() || isSessionEnding())
+		return;
+	modified = modified && (isDejaVu2() || isShadowgate());
+	if (!modified) {
+		if (getInvolvedObjects() == 1)
+			_cmdReady = true;
+		else if (!_destObject)
+			_destObject = 0xffff;
+	}
+	preparedToRun();
+}
+
+bool MacVentureEngine::beginAmigaObjectPress(ObjID object, WindowReference window, bool modified, bool doubleClick, bool allowCapture) {
+	if (!isAmiga() || isSessionEnding())
+		return false;
+	if (window == kExitsWindow)
+		window = kMainGameWindow;
+	if (!object)
+		object = _gui->getWindowData(window).objRef;
+	if (!object)
+		return false;
+
+	if (isAmigaDestinationPending()) {
+		selectPrimaryObject(object);
+		preparedToRun();
+		return false;
+	}
+	return beginAmigaSourcePress(object, modified, doubleClick, allowCapture);
+}
+
+bool MacVentureEngine::beginAmigaSourcePress(ObjID object, bool modified, bool doubleClick, bool allowCapture) {
+	if (!isAmiga() || isSessionEnding())
+		return false;
+	modified = modified && (isDejaVu2() || isShadowgate());
+	const int index = findObjectInArray(object, _currentSelection);
+	if (modified && index != -1) {
+		unselectObject(object);
+		preparedToRun();
+		return false;
+	}
+	if (!modified && doubleClick && index != -1 && _currentSelection.size() == 1) {
+		if (isDejaVu() || isUninvited()) {
+			unselectAll();
+			selectObject(object);
+		}
+		if (!_cmdReady) {
+			selectPrimaryObject(object);
+			setDeltaPoint(Common::Point(0, 0));
+			if (!_selectedControl) {
+				selectControl(kActivateObject);
+				_cmdReady = true;
+			}
+		}
+		preparedToRun();
+		return false;
+	}
+	if (!modified && index == -1)
+		unselectAll();
+	selectObject(object);
+	if (allowCapture && _world->isObjDraggable(object))
+		return true;
+	finishAmigaObjectPress(modified);
+	return false;
+}
+
+void MacVentureEngine::finishAmigaRectangleSelection(WindowReference window, const Common::Array<ObjID> &objects, bool modified, bool doubleClick) {
+	if (!isAmiga() || isSessionEnding())
+		return;
+	modified = modified && (isDejaVu2() || isShadowgate());
+	if (objects.empty()) {
+		const ObjID owner = _gui->getWindowData(window).objRef;
+		if (modified) {
+			selectObject(owner);
+			finishAmigaObjectPress(true);
+		} else {
+			if (isDejaVu2() || isShadowgate())
+				selectObject(owner);
+			beginAmigaSourcePress(owner, false, doubleClick, false);
+		}
+		return;
+	}
+	for (ObjID object : objects) {
+		if (modified && findObjectInArray(object, _currentSelection) != -1)
+			unselectObject(object);
+		else
+			selectObject(object);
+	}
+	finishAmigaObjectPress(modified);
+}
+
 void MacVentureEngine::handleObjectSelect(ObjID objID, WindowReference win, bool shiftPressed, bool isDoubleClick) {
 	if (win == kExitsWindow) {
 		win = kMainGameWindow;
 	}
 
 	const WindowData &windata = _gui->getWindowData(win);
+	const bool nativeDestination = isAmiga() && isDejaVu2() && _selectedControl && _selectedControl != kStartOrResume &&
+								   !_currentSelection.empty() && getInvolvedObjects() > 1 && _destObject == 0xffff;
+	if (nativeDestination) {
+		selectPrimaryObject(objID ? objID : windata.objRef);
+		preparedToRun();
+		return;
+	}
 
 	if (shiftPressed) {
 		if (objID == 0) {
@@ -963,7 +1572,8 @@ void MacVentureEngine::handleObjectSelect(ObjID objID, WindowReference win, bool
 			preparedToRun();
 		}
 	} else {
-		if (_selectedControl && _currentSelection.size() > 0 && getInvolvedObjects() > 1) {
+		if (_selectedControl && _currentSelection.size() > 0 && getInvolvedObjects() > 1 &&
+			(!isAmiga() || !isDejaVu2())) {
 			if (objID == 0) {
 				selectPrimaryObject(windata.objRef);
 			} else {
@@ -981,11 +1591,11 @@ void MacVentureEngine::handleObjectSelect(ObjID objID, WindowReference win, bool
 				if (currentObjectIndex == -1)
 					unselectAll();
 
-				if (isDoubleClick) {
+				if (isDoubleClick && (!isAmiga() || (currentObjectIndex != -1 && _currentSelection.size() == 1 && !_cmdReady))) {
 					selectObject(objID);
 					_destObject = objID;
 					setDeltaPoint(Common::Point(0, 0));
-					if (!_cmdReady) {
+					if (!_cmdReady && (!isAmiga() || !_selectedControl)) {
 						selectControl(kActivateObject);
 						_cmdReady = true;
 					}
@@ -993,6 +1603,8 @@ void MacVentureEngine::handleObjectSelect(ObjID objID, WindowReference win, bool
 					selectObject(objID);
 					if (getInvolvedObjects() == 1)
 						_cmdReady = true;
+					else if (isAmiga() && isDejaVu2() && getInvolvedObjects() == 2)
+						refreshReady();
 				}
 				preparedToRun();
 			}
@@ -1004,7 +1616,9 @@ void MacVentureEngine::handleObjectDrop(ObjID objID, Common::Point delta, ObjID 
 	_destObject = newParent;
 	setDeltaPoint(delta);
 	selectControl(kMoveObject);
-	refreshReady();
+	// A completed drop has a destination even when it is the desktop (zero).
+	// Let the game reject it and enqueue its normal snap-back response.
+	_cmdReady = !_currentSelection.empty();
 	preparedToRun();
 }
 
@@ -1015,15 +1629,30 @@ void MacVentureEngine::setDeltaPoint(Common::Point newPos) {
 	_deltaPoint = newPos;
 }
 
+void MacVentureEngine::forceAmigaMainUpdate(ObjID object) {
+	AmigaGui *gui = static_cast<AmigaGui *>(_gui);
+	gui->beginForcedMainUpdate();
+	enqueueObject(kFocusWindow, object);
+	runObjQueue();
+	updateWindow(kMainGameWindow);
+	presentScreen();
+	gui->finishForcedMainUpdate();
+	presentScreen();
+}
+
 void MacVentureEngine::updateWindow(WindowReference winID) {
 	_gui->updateWindow(winID, true);
 }
 
 bool MacVentureEngine::showTextEntry(ObjID text, ObjID srcObj, ObjID destObj) {
 	debugC(3, kMVDebugMain, "Showing speech dialog, asset %d from %d to %d", text, srcObj, destObj);
+	if (isAmiga()) {
+		_textSource = srcObj;
+		_textTarget = destObj;
+	}
 	Common::String title = _world->getText(text, srcObj, destObj);
 	_gui->getTextFromUser(title);
-	_textEntryPending = shouldFixDejaVuSpeechCancel();
+	_textEntryPending = true;
 
 	_prepared = false;
 	warning("Show text entry: not fully tested");
@@ -1034,12 +1663,14 @@ void MacVentureEngine::setTextInput(const Common::String &content) {
 	_textEntryPending = false;
 	_prepared = true;
 	_userInput = content;
+	if (isAmiga() && !_userInput.empty() && _userInput.lastChar() == ' ')
+		_userInput.deleteLastChar();
 	_clickToContinue = false;
 	_enginePaused = false;
 }
 
 void MacVentureEngine::cancelTextInput() {
-	if (!_textEntryPending || !shouldFixDejaVuSpeechCancel())
+	if (!_textEntryPending)
 		return;
 
 #ifdef MACVENTURE_TRACE_BUILD
@@ -1048,7 +1679,8 @@ void MacVentureEngine::cancelTextInput() {
 	_scriptEngine->cancelPendingDialogResult();
 #endif
 	_userInput.clear();
-	cancelPendingCommand();
+	if (!isAmiga() && shouldFixDejaVuSpeechCancel())
+		cancelPendingCommand();
 
 	_textEntryPending = false;
 	_prepared = true;
@@ -1059,11 +1691,17 @@ void MacVentureEngine::cancelTextInput() {
 #endif
 }
 
+Common::String MacVentureEngine::getComparisonText(ObjID text) {
+	return _world->getText(text, isAmiga() ? _textSource : 0, isAmiga() ? _textTarget : 0);
+}
+
 Common::String MacVentureEngine::getUserInput() {
 	return _userInput;
 }
 
 Common::Path MacVentureEngine::getDiplomaFileName() {
+	if (isAmiga())
+		return _amigaResources->path(isDejaVu() ? 10 : 9);
 	Common::SeekableReadStream *res;
 	res = _resourceManager->getResource(MKTAG('S', 'T', 'R', ' '), kDiplomaFilenameID);
 	if (!res)
@@ -1087,6 +1725,8 @@ Common::Path MacVentureEngine::getDiplomaFileName() {
 }
 
 Common::Path MacVentureEngine::getStartGameFileName() {
+	if (isAmiga())
+		return _amigaResources->path(0);
 	Common::SeekableReadStream *res;
 	res = _resourceManager->getResource(MKTAG('S', 'T', 'R', ' '), kStartGameFilenameID);
 	if (!res)
@@ -1129,9 +1769,16 @@ uint16 MacVentureEngine::clampGlobalValue(uint32 attrID, uint16 value) const {
 	return kDejaVuPoliceTimerMaxSafeValue;
 }
 
+bool MacVentureEngine::shouldPreserveAmigaInitialTorch(uint32 currentScriptID, int16 targetScriptID, int16 objectID, int16 globalID) const {
+	return isAmiga() && !strcmp(_gameDescription->gameId, "shadowgate") &&
+		   currentScriptID == 847 && targetScriptID == 846 && objectID == 483 && globalID == 64 &&
+		   AchMan.shouldApplyCECheat("shadowgate_eternal_initial_torch");
+}
+
 int16 MacVentureEngine::adjustGlobalValue(uint32 scriptID, ControlAction action, uint32 globalID, int16 oldValue, int16 value) const {
+	const uint32 muggerScript = isAmiga() ? kDejaVuAmigaMuggerScript : kDejaVuMuggerScript;
 	if (strcmp(_gameDescription->gameId, "deja_vu") ||
-		scriptID != kDejaVuMuggerScript ||
+		scriptID != muggerScript ||
 		action != kHit ||
 		globalID != kDejaVuMuggerCounterGlobal ||
 		oldValue != kDejaVuMuggerMaxSafeCounter ||
@@ -1149,11 +1796,13 @@ int16 MacVentureEngine::adjustGlobalValue(uint32 scriptID, ControlAction action,
 }
 
 int16 MacVentureEngine::adjustRandomValue(uint32 scriptID, int16 max, int16 value) const {
+	const uint32 slotMachineScript = isAmiga() ? kDejaVuAmigaSlotMachineScript : kDejaVuSlotMachineScript;
+	const uint32 alligatorScript = isAmiga() ? kDejaVuAmigaSewerAlligatorSpawnScript : kDejaVuSewerAlligatorSpawnScript;
 	if (strcmp(_gameDescription->gameId, "deja_vu")) {
 		return value;
 	}
 
-	if (scriptID == kDejaVuSlotMachineScript &&
+	if (scriptID == slotMachineScript &&
 		max == kDejaVuSlotMachineRollMax &&
 		AchMan.shouldApplyCECheat("deja_vu_rig_slot_machine")) {
 #ifdef MACVENTURE_TRACE_BUILD
@@ -1163,7 +1812,7 @@ int16 MacVentureEngine::adjustRandomValue(uint32 scriptID, int16 max, int16 valu
 		return kDejaVuSlotMachineWinningRoll;
 	}
 
-	if (scriptID == kDejaVuSewerAlligatorSpawnScript &&
+	if (scriptID == alligatorScript &&
 		max == kDejaVuSewerAlligatorRollMax &&
 		value == kDejaVuSewerAlligatorSpawnRoll &&
 		AchMan.shouldApplyCECheat("deja_vu_no_alligators")) {
@@ -1178,23 +1827,26 @@ int16 MacVentureEngine::adjustRandomValue(uint32 scriptID, int16 max, int16 valu
 }
 
 int16 MacVentureEngine::adjustQueuedScript(uint32 scriptID) const {
+	const uint32 firstLossScript = isAmiga() ? kDejaVuAmigaSlotMachineFirstLossScript : kDejaVuSlotMachineFirstLossScript;
+	const int16 slotMachineScript = isAmiga() ? kDejaVuAmigaSlotMachineScript : kDejaVuSlotMachineScript;
 	if (strcmp(_gameDescription->gameId, "deja_vu") ||
-		scriptID != kDejaVuSlotMachineFirstLossScript ||
+		scriptID != firstLossScript ||
 		!AchMan.shouldApplyCECheat("deja_vu_rig_slot_machine")) {
 		return scriptID;
 	}
 
 #ifdef MACVENTURE_TRACE_BUILD
 	const_cast<MacVentureEngine *>(this)->traceRuntime("cheat.rig_slot_machine.queue", "requestedScript=%u forcedScript=%u",
-													   scriptID, kDejaVuSlotMachineScript);
+													   scriptID, slotMachineScript);
 #endif
 
-	return kDejaVuSlotMachineScript;
+	return slotMachineScript;
 }
 
 int16 MacVentureEngine::adjustScriptResult(uint32 scriptID, ControlAction action, ObjID source, ObjID destination, int16 result) const {
+	const uint32 moveValidationScript = isAmiga() ? kDejaVuAmigaMoveValidationScript : kDejaVuMoveValidationScript;
 	if (strcmp(_gameDescription->gameId, "deja_vu") ||
-		scriptID != kDejaVuMoveValidationScript ||
+		scriptID != moveValidationScript ||
 		action != kMoveObject ||
 		destination != kDejaVuTrenchCoatObject ||
 		result != kDejaVuMoveCapacityFailure ||
@@ -1211,9 +1863,17 @@ int16 MacVentureEngine::adjustScriptResult(uint32 scriptID, ControlAction action
 }
 
 uint MacVentureEngine::skipScriptCallStackPopCount(uint32 currentScriptID, int16 targetScriptID) const {
+	// Suppress possession warnings and expiry without freezing other turn logic.
+	if (isAmiga() && !strcmp(_gameDescription->gameId, "uninvited") &&
+		currentScriptID == 1078 && targetScriptID == 1071 &&
+		AchMan.shouldApplyCECheat("uninvited_disable_possession"))
+		return 1;
+
+	const uint32 gunScript = isAmiga() ? kDejaVuAmigaGunScript : kDejaVuGunScript;
+	const int16 consumeAmmoScript = isAmiga() ? kDejaVuAmigaGunConsumeAmmoScript : kDejaVuGunConsumeAmmoScript;
 	if (strcmp(_gameDescription->gameId, "deja_vu") ||
-		currentScriptID != kDejaVuGunScript ||
-		targetScriptID != kDejaVuGunConsumeAmmoScript ||
+		currentScriptID != gunScript ||
+		targetScriptID != consumeAmmoScript ||
 		!AchMan.shouldApplyCECheat("deja_vu_unlimited_ammo")) {
 		return 0;
 	}
@@ -1227,10 +1887,54 @@ uint MacVentureEngine::skipScriptCallStackPopCount(uint32 currentScriptID, int16
 }
 
 // Private engine methods
-void MacVentureEngine::processEvents() {
-	Common::Event event;
+bool MacVentureEngine::isAmigaSoundInputBlocked() const {
+	if (!isAmiga())
+		return false;
+	if (_waitingForSound)
+		return true;
+	return !isDejaVu() && !_commandInProgress && !_clickToContinue &&
+		   !_gui->isDialogOpen() && !static_cast<AmigaGui *>(_gui)->ownsPointerInput() && isSoundPlaying();
+}
 
-	while (_eventMan->pollEvent(event)) {
+void MacVentureEngine::processEvents() {
+	if (_deathRequesterPending && _gameState != kGameStateLosing)
+		_deathRequesterPending = false;
+	if (_deathRequesterPending && !_clickToContinue && _textQueue.empty() && !_consolePendingCharacters && !_gui->isDialogOpen()) {
+		_deathRequesterPending = false;
+		showLoseGameDialogIfReady();
+	}
+	Common::Event event;
+	// Audio owns entry to the input pump, not each message already being drained.
+	const bool deferInput = isAmigaSoundInputBlocked();
+
+	while (true) {
+		if (isAmiga() && isSessionEnding()) {
+			_amigaDeferredInput.clear();
+			break;
+		}
+		if (!_amigaDeferredInput.empty() && !deferInput) {
+			const DeferredAmigaInput input = _amigaDeferredInput.pop();
+			event = input.event;
+			_inputModifiers = input.modifiers;
+			_amigaInputFromMainPort = input.fromMainPort;
+		} else {
+			if (!_eventMan->pollEvent(event))
+				break;
+			_inputModifiers = _eventMan->getModifierState();
+			_amigaInputFromMainPort = false;
+		}
+		if (deferInput && (Common::isMouseEvent(event) || event.type == Common::EVENT_KEYDOWN || event.type == Common::EVENT_KEYUP)) {
+			_amigaDeferredInput.push({event, _inputModifiers, true});
+			continue;
+		}
+		// Messages queued for game windows cannot operate a newly opened requester.
+		if (_amigaInputFromMainPort && _gui->isDialogOpen())
+			continue;
+		if (_deathRequesterPending && (Common::isMouseEvent(event) || event.type == Common::EVENT_KEYDOWN || event.type == Common::EVENT_KEYUP))
+			continue;
+		if (_waitingForSound && !isAmiga() &&
+			(Common::isMouseEvent(event) || event.type == Common::EVENT_KEYDOWN || event.type == Common::EVENT_KEYUP))
+			continue;
 		if (_gui->processEvent(event))
 			continue;
 
@@ -1243,10 +1947,40 @@ void MacVentureEngine::processEvents() {
 			break;
 		}
 	}
+	_amigaInputFromMainPort = false;
+}
+
+bool MacVentureEngine::isConsoleWriteSuspended() const {
+	return _gui->isConsoleWriteSuspended();
+}
+
+bool MacVentureEngine::finishAmigaCommandOutput() {
+	if (!isAmiga() || isSessionEnding())
+		return false;
+	// Selection feedback ends before output; command arguments survive paging.
+	if (!_amigaFinishingCommand)
+		toggleExits();
+	updateState(true);
+	if (isSessionEnding())
+		return false;
+	const bool waiting = finishConsoleBlock();
+	if (waiting)
+		return true;
+	updateControls();
+	updateExits();
+	_gui->finishConsoleCommand();
+	return false;
 }
 
 bool MacVenture::MacVentureEngine::runScriptEngine() {
+	if (isAmiga() && isConsoleWriteSuspended())
+		return true;
 	debugC(3, kMVDebugMain, "Running script engine");
+	if (!_commandInProgress) {
+		// Script activation changes the UI choice, not this command's arguments.
+		_executingControl = _selectedControl;
+		_commandInProgress = true;
+	}
 	if (_haltedAtEnd) {
 		_haltedAtEnd = false;
 		if (_scriptEngine->resume(false)) {
@@ -1263,23 +1997,27 @@ bool MacVenture::MacVentureEngine::runScriptEngine() {
 			return true;
 		}
 		updateState(true);
+		if ((!isAmiga() || isDejaVu()) && finishConsoleBlock())
+			return true;
 	}
 
 	while (!_currentSelection.empty()) {
 		ObjID obj = _currentSelection.front();
 		_currentSelection.remove_at(0);
-		if (isGameRunning() && _world->isObjActive(obj)) {
-			if (_scriptEngine->runControl(_selectedControl, obj, _destObject, _deltaPoint)) {
+		if (isGameRunning() && (isAmiga() ? isAmigaCommandSourceEligible(obj) : _world->isObjActive(obj))) {
+			if (_scriptEngine->runControl(_executingControl, obj, _destObject, _deltaPoint)) {
 				_haltedInSelection = true;
 				return true;
 			}
 			updateState(true);
+			if ((!isAmiga() || isDejaVu()) && finishConsoleBlock())
+				return true;
 		}
 	}
-	if (_selectedControl == 1) {
+	if (_executingControl == kStartOrResume) {
 		_gameChanged = false;
 	} else if (isGameRunning()) {
-		if (_scriptEngine->runControl(kTick, _selectedControl, _destObject, _deltaPoint)) {
+		if (_scriptEngine->runControl(kTick, _executingControl, _destObject, _deltaPoint)) {
 			_haltedAtEnd = true;
 			return true;
 		}
@@ -1293,9 +2031,17 @@ void MacVentureEngine::endGame() {
 
 void MacVentureEngine::updateState(bool pause) {
 	_prepared = false;
+	if (isAmiga() && isSessionEnding())
+		return;
 	runObjQueue();
-	printTexts();
+	if (isAmiga() && isSessionEnding())
+		return;
+	if (isAmiga())
+		presentScreen();
 	playSounds(pause);
+	if (isAmiga() && isSessionEnding())
+		return;
+	printTexts();
 }
 
 void MacVentureEngine::focusPendingWindow() {
@@ -1308,21 +2054,40 @@ void MacVentureEngine::focusPendingWindow() {
 	}
 }
 
-void MacVentureEngine::revert() {
-	_gui->invertWindowColors(kMainGameWindow);
-	preparedToRun();
+static uint objectQueuePriority(ObjectQueueID type, bool amiga) {
+	if (amiga) {
+		switch (type) {
+		case kSetToPlayerParent:
+			return 1;
+		case kHightlightExits:
+			return 6;
+		case kAnimateBack:
+			return 5;
+		default:
+			break;
+		}
+	}
+	return type;
+}
+
+void MacVentureEngine::observeObjectQueue(const QueuedObject &request, bool selection, WindowReference window) {
+	if (!CETestCLI::active())
+		return;
+	if (_objectQueueObservations.size() == 128)
+		_objectQueueObservations.remove_at(0);
+	_objectQueueObservations.push_back({++_objectQueueObservationSerial, request, selection, window, _objQueue.size(), _selectedObjs.size()});
 }
 
 void MacVentureEngine::runObjQueue() {
 #ifdef MACVENTURE_TRACE_BUILD
 	traceRuntime("queue.object.run.begin", "size=%u", (uint)_objQueue.size());
 #endif
-	while (!_objQueue.empty()) {
+	while (!_objQueue.empty() && (!isAmiga() || !isSessionEnding())) {
 		uint32 biggest = 0;
 		uint32 index = 0;
 		uint32 temp;
 		for (uint i = 0; i < _objQueue.size(); i++) {
-			temp = _objQueue[i].id;
+			temp = objectQueuePriority(_objQueue[i].id, isAmiga());
 			if (temp > biggest) {
 				biggest = temp;
 				index = i;
@@ -1330,6 +2095,7 @@ void MacVentureEngine::runObjQueue() {
 		}
 		QueuedObject obj = _objQueue[index];
 		_objQueue.remove_at(index);
+		observeObjectQueue(obj);
 #ifdef MACVENTURE_TRACE_BUILD
 		traceRuntime("queue.object.run.item", "type=%d obj=%u target=%u parent=%u pos=(%u,%u) remaining=%u",
 					 obj.id, obj.object, obj.target, obj.parent, obj.x, obj.y, (uint)_objQueue.size());
@@ -1351,7 +2117,7 @@ void MacVentureEngine::runObjQueue() {
 			reflectSwap(obj.object, obj.target);
 			break;
 		case 0xc:
-			_world->setObjAttr(_gui->getWindowData(kMainGameWindow).refcon, kAttrContainerOpen, 0);
+			_world->setObjAttr(_gui->getWindowData(kMainGameWindow).objRef, kAttrContainerOpen, 0);
 			_world->setObjAttr(_world->getObjAttr(1, kAttrParentObject), kAttrContainerOpen, 1);
 			break;
 		case 0xd:
@@ -1364,9 +2130,28 @@ void MacVentureEngine::runObjQueue() {
 			break;
 		}
 	}
+	if (isAmiga() && isSessionEnding()) {
+		_objQueue.clear();
+		return;
+	}
+	if (isAmiga())
+		static_cast<AmigaGui *>(_gui)->finishObjectUpdates();
 #ifdef MACVENTURE_TRACE_BUILD
 	traceRuntime("queue.object.run.end", "size=%u", (uint)_objQueue.size());
 #endif
+}
+
+void MacVentureEngine::appendConsoleChunk(const Common::String &text) {
+	Common::U32String characters(isAmiga() ? Common::String(text.c_str()) : text, Common::kUtf8);
+	for (auto &character : characters) {
+		if (character == '\r' && !isAmiga())
+			character = '\n';
+	}
+	if (characters.empty())
+		return;
+	const uint removedRows = _gui->appendConsoleText(characters, !_consolePendingCharacters);
+	_consolePageStartRow -= MIN<uint>(_consolePageStartRow, removedRows);
+	_consolePendingCharacters += characters.size();
 }
 
 void MacVentureEngine::printTexts() {
@@ -1374,10 +2159,8 @@ void MacVentureEngine::printTexts() {
 	traceRuntime("queue.text.run.begin", "size=%u", (uint)_textQueue.size());
 #endif
 	while (!_textQueue.empty()) {
-		if (_consoleRowsSincePause >= _gui->getConsoleVisibleRows()) {
-			clickToContinue();
+		if (_gui->isConsoleWriteSuspended())
 			return;
-		}
 		QueuedText text = _textQueue.front();
 		_textQueue.remove_at(0);
 		switch (text.id) {
@@ -1385,40 +2168,41 @@ void MacVentureEngine::printTexts() {
 #ifdef MACVENTURE_TRACE_BUILD
 			traceRuntime("queue.text.run.item", "type=number value=%u source=%u target=%u", text.asset, text.source, text.destination);
 #endif
-			_currentConsoleText += Common::String::format("%d", text.asset);
-			gameChanged();
+			appendConsoleChunk(Common::String::format("%d", text.asset));
+			if (!isAmiga())
+				gameChanged();
 			break;
 		case kTextNewLine: {
 #ifdef MACVENTURE_TRACE_BUILD
-			traceRuntime("queue.text.run.item", "type=newline buffered=\"%s\"", escapeTraceString(_currentConsoleText).c_str());
+			traceRuntime("queue.text.run.item", "type=newline pendingCharacters=%u", _consolePendingCharacters);
 #endif
-			uint rows = _gui->getConsoleRowCount();
-			if (_consoleRowsSincePause == 0)
-				_consolePageStartRow = rows > 0 ? rows - 1 : 0;
-			_gui->printText(_currentConsoleText);
-			_consoleRowsSincePause += _gui->getConsoleRowCount() - rows;
-			_currentConsoleText.clear();
-			gameChanged();
+			if (_gui->appendExplicitConsoleReturn() && (isAmiga() || _consolePendingCharacters))
+				++_consolePendingCharacters;
+			if (!isAmiga())
+				gameChanged();
 			break;
 		}
 		case kTextPlain: {
+			if (isAmiga()) {
+				_textSource = text.source;
+				_textTarget = text.destination;
+			}
 			Common::String renderedText = _world->getText(text.asset, text.source, text.destination);
 			checkDejaVuAchievementText(text.asset, text.source, text.destination);
 #ifdef MACVENTURE_TRACE_BUILD
 			traceRuntime("queue.text.run.item", "type=plain text=%u source=%u target=%u rendered=\"%s\"",
 						 text.asset, text.source, text.destination, escapeTraceString(renderedText).c_str());
 #endif
-			_currentConsoleText += renderedText;
+			appendConsoleChunk(renderedText);
 		}
-			gameChanged();
+			if (!isAmiga())
+				gameChanged();
 			break;
 		default:
 			break;
 		}
 	}
 
-	if (_consoleRowsSincePause > _gui->getConsoleVisibleRows())
-		clickToContinue();
 #ifdef MACVENTURE_TRACE_BUILD
 	traceRuntime("queue.text.run.end", "size=%u rowsSincePause=%u pageStart=%u rowCount=%u visibleRows=%u",
 				 (uint)_textQueue.size(), _consoleRowsSincePause, _consolePageStartRow,
@@ -1426,39 +2210,135 @@ void MacVentureEngine::printTexts() {
 #endif
 }
 
-void MacVentureEngine::playSounds(bool pause) {
-	int delay = 0;
-#ifdef MACVENTURE_TRACE_BUILD
-	traceRuntime("queue.sound.run.begin", "size=%u pause=%d", (uint)_soundQueue.size(), pause ? 1 : 0);
-#endif
-	while (!_soundQueue.empty()) {
-		QueuedSound item = _soundQueue.front();
-		_soundQueue.remove_at(0);
-#ifdef MACVENTURE_TRACE_BUILD
-		traceRuntime("queue.sound.run.item", "type=%d sound=%u remaining=%u", item.id, item.reference, (uint)_soundQueue.size());
-#endif
-		switch (item.id) {
-		case kSoundPlay:
-			_soundManager->playSound(item.reference);
-			break;
-		case kSoundPlayAndWait:
-			delay = _soundManager->playSound(item.reference);
-			break;
-		case kSoundWait:
-			// Empty in the original.
-			break;
-		default:
-			break;
+bool MacVentureEngine::isSoundPlaying() const {
+	return _soundManager && _soundManager->isPlaying();
+}
+
+void MacVentureEngine::waitForSound() {
+	if (isSoundPlaying()) {
+		_gui->cancelInteraction();
+		_waitingForSound = true;
+		_prepared = false;
+	}
+}
+
+void MacVentureEngine::cacheGraphic(ObjID object) {
+	if (object < _globalSettings->_numObjects)
+		_gui->getObjMeasures(object);
+}
+
+void MacVentureEngine::cacheSound(ObjID sound) {
+	_soundManager->cacheSound(sound);
+}
+
+void MacVentureEngine::observeSoundSubmission(const QueuedSound &request) {
+	if (!CETestCLI::active() || !isAmiga() || !_gui)
+		return;
+	SoundSubmissionObservation event = {};
+	event.cue = request.reference;
+	event.type = request.id;
+	event.sceneAvailable = static_cast<AmigaGui *>(_gui)->lastPresentedScene(event.sceneHash, event.paletteHash, event.presentationSequence);
+	if (_soundSubmissionObservations.size() == 64)
+		_soundSubmissionObservations.remove_at(0);
+	_soundSubmissionObservations.push_back(event);
+}
+
+void MacVentureEngine::playConsoleFeedback() {
+	if (!isAmiga() || !needsClickToContinue() || _waitingForSound || isSessionEnding())
+		return;
+	const uint32 generation = _soundQueueGeneration;
+	auto finishAudio = [this, generation]() {
+		_waitingForSound = true;
+		while (isSoundPlaying() && !isSessionEnding() && generation == _soundQueueGeneration) {
+			Common::Event event;
+			while (_eventMan->pollEvent(event)) {
+				if (Common::isMouseEvent(event) || event.type == Common::EVENT_KEYDOWN || event.type == Common::EVENT_KEYUP) {
+					// Keep occurrence timestamps and FIFO order without dispatching
+					// continuation input while the native-equivalent cue owns it.
+					_amigaDeferredInput.push({event, _eventMan->getModifierState(), false});
+				} else if (event.type == Common::EVENT_QUIT || event.type == Common::EVENT_RETURN_TO_LAUNCHER) {
+					_gameState = kGameStateQuitting;
+					break;
+				} else {
+					_gui->processEvent(event);
+				}
+			}
+			if (isSessionEnding() || generation != _soundQueueGeneration)
+				break;
+			refreshScreen();
+			g_system->delayMillis(5);
 		}
+		_waitingForSound = false;
+		if (isSessionEnding())
+			_amigaDeferredInput.clear();
+		return !isSessionEnding() && generation == _soundQueueGeneration;
+	};
+	if ((isDejaVu2() || isShadowgate()) && !finishAudio()) {
+		if (isSessionEnding())
+			_soundManager->stop();
+		return;
 	}
-	if (pause && delay > 0) {
-		warning("Sound pausing not yet tested. Pausing for %d", delay);
-		g_system->delayMillis(delay);
-		preparedToRun();
+	const int rate = g_system->getMixer()->getOutputRate();
+	// Portable steady-state cue duration; window activation is separate.
+	const uint32 frames = rate > 0 ? uint32((uint64(rate) * 140 + 999) / 1000) : 0;
+	if (_soundManager->startConsoleFeedback(frames) && !finishAudio() && isSessionEnding())
+		_soundManager->stop();
+}
+
+void MacVentureEngine::playSounds(bool) {
+	const uint32 generation = _soundQueueGeneration;
+	auto completeAudio = [this, generation]() {
+		_waitingForSound = isSoundPlaying();
+		if (_waitingForSound)
+			_gui->cancelInteraction();
+		while (_waitingForSound && _gameState != kGameStateQuitting && generation == _soundQueueGeneration) {
+			processEvents();
+			if (_gameState == kGameStateQuitting || generation != _soundQueueGeneration)
+				break;
+			refreshScreen();
+			if (!isSoundPlaying())
+				break;
+			g_system->delayMillis(5);
+		}
+		_waitingForSound = false;
+		return _gameState != kGameStateQuitting && generation == _soundQueueGeneration;
+	};
+
+	while (!_soundQueue.empty() && _gameState != kGameStateQuitting && generation == _soundQueueGeneration) {
+		const QueuedSound item = _soundQueue.front();
+		_soundQueue.remove_at(0);
+		if (item.id == kSoundStop) {
+			_soundManager->stop();
+			continue;
+		}
+		const uint repetitions = isAmiga() && isUninvited() && (item.reference == 3 || item.reference == 14)
+									 ? 3 + randomForScript(3)
+									 : 1;
+		bool submitted = true;
+		for (uint repeat = 0; repeat < repetitions; ++repeat) {
+			// Later interpreters retire prior requests before submitting another cue.
+			if (isAmiga() && !isDejaVu() && !completeAudio()) {
+				submitted = false;
+				break;
+			}
+			observeSoundSubmission(item);
+			_soundManager->playSound(item.reference);
+		}
+		if (!submitted)
+			break;
+		const bool sampledDejaVu = isAmiga() && isDejaVu() &&
+								   (item.reference == 0 || (item.reference >= 3 && item.reference <= 7));
+		const bool score = isAmiga() && ((isDejaVu() && (item.reference == 1 || item.reference == 2)) ||
+										 (isDejaVu2() && (item.reference == 4 || item.reference == 8)) ||
+										 (isShadowgate() && (item.reference == 15 || item.reference == 18)) ||
+										 (isUninvited() && item.reference == 11));
+		if ((item.id == kSoundPlayAndWait || sampledDejaVu || score) && !completeAudio())
+			break;
 	}
-#ifdef MACVENTURE_TRACE_BUILD
-	traceRuntime("queue.sound.run.end", "size=%u delay=%d", (uint)_soundQueue.size(), delay);
-#endif
+	if (_gameState == kGameStateQuitting) {
+		_soundQueue.clear();
+		_soundManager->stop();
+	}
 }
 
 Item MacVentureEngine::removeOutlier(Layout &layout, bool flag, Common::Rect rect) {
@@ -1468,7 +2348,7 @@ Item MacVentureEngine::removeOutlier(Layout &layout, bool flag, Common::Rect rec
 
 	for (int i = 0; i < (int)layout.size(); i++) {
 		Common::Rect childBounds = layout.at(i).bounds;
-		bool oob = (childBounds.bottom > rect.bottom || childBounds.top > rect.top);
+		bool oob = (childBounds.bottom > rect.bottom || childBounds.top < rect.top);
 		if (flag)
 			oob = !oob;
 		if (first && oob) {
@@ -1476,7 +2356,7 @@ Item MacVentureEngine::removeOutlier(Layout &layout, bool flag, Common::Rect rec
 			max = flag ? 0x7fff : -0x8000;
 		}
 		if (first || oob) {
-			int center = childBounds.width() / 2;
+			int center = childBounds.left + childBounds.width() / 2;
 			bool over = false;
 			if (flag) {
 				over = (max >= center);
@@ -1495,8 +2375,9 @@ Item MacVentureEngine::removeOutlier(Layout &layout, bool flag, Common::Rect rec
 
 void MacVentureEngine::cleanUp(WindowReference reference) {
 	const WindowData &data = _gui->getWindowData(reference);
-	Common::Rect innerDims = _gui->findWindow(reference)->getInnerDimensions();
+	Common::Rect innerDims = isAmiga() ? _gui->getWindowContentBounds(reference) : _gui->findWindow(reference)->getInnerDimensions();
 	Common::Rect windowBounds(0, 0, innerDims.width(), innerDims.height());
+	windowBounds.translate(data.scrollPos.x, data.scrollPos.y);
 	Common::Array<Item> items;
 
 	Layout onScreen, offScreen;
@@ -1610,21 +2491,20 @@ void MacVentureEngine::cleanUp(WindowReference reference) {
 
 void MacVentureEngine::messUp(WindowReference reference) {
 	const WindowData &data = _gui->getWindowData(reference);
+	const Common::Rect inner = isAmiga() ? _gui->getWindowContentBounds(reference) : _gui->findWindow(reference)->getInnerDimensions();
 	Common::Array<Item> items;
 
 	for (auto &child : data.children) {
 		Common::Point childMeasures = _gui->getObjMeasures(child.obj);
-		int scale = data.bounds.height() - childMeasures.y;
+		int scale = inner.height() - childMeasures.y;
 		if (scale < 0)
 			scale = 0;
-		float f = randBetween(0, 10) / 10.0f;
-		int y = (int)(f * scale) + data.bounds.top;
+		int y = scaleSignedRandomWord(scale, int16(randBetween(0, 0xFFFF))) + data.scrollPos.y;
 
-		scale = data.bounds.width() - childMeasures.x;
+		scale = inner.width() - childMeasures.x;
 		if (scale < 0)
 			scale = 0;
-		f = randBetween(0, 10) / 10.0f;
-		int x = (int)(f * scale) + data.bounds.left;
+		int x = scaleSignedRandomWord(scale, int16(randBetween(0, 0xFFFF))) + data.scrollPos.x;
 
 		items.push_back(Item{child.obj, Common::Rect(Common::Point(x, y), childMeasures.x, childMeasures.y)});
 	}
@@ -1634,13 +2514,15 @@ void MacVentureEngine::messUp(WindowReference reference) {
 
 void MacVentureEngine::moveItems(Common::Array<Item> &items, WindowReference reference) {
 	for (auto &item : items) {
-		Common::Point pt = _gui->getObjMeasures(item.id);
+		Common::Point pt = getObjPosition(item.id);
 		if (pt.y != item.bounds.top || pt.x != item.bounds.left) {
 			_world->setObjAttr(item.id, kAttrPosX, item.bounds.left);
 			_world->setObjAttr(item.id, kAttrPosY, item.bounds.top);
+			gameChanged();
 		}
 	}
 
+	runObjQueue();
 	updateWindow(reference);
 }
 
@@ -1652,6 +2534,8 @@ void MacVentureEngine::updateControls() {
 }
 
 void MacVentureEngine::resetVars() {
+	_executingControl = kNoCommand;
+	_commandInProgress = false;
 	selectControl(kNoCommand);
 	_currentSelection.clear();
 	_destObject = 0;
@@ -1666,12 +2550,9 @@ void MacVentureEngine::unselectAll() {
 }
 
 void MacVentureEngine::selectObject(ObjID objID) {
-	if (!_currentSelection.empty()) {
-		if (findParentWindow(objID) != findParentWindow(_currentSelection[0])) {
-			// TODO: Needs further testing, but it doesn't seem necessary.
-			//unselectAll();
-		}
-	}
+	if (isAmiga() && isDejaVu2() && !_currentSelection.empty() &&
+		findParentWindow(objID) != findParentWindow(_currentSelection.front()))
+		unselectAll();
 	if (findObjectInArray(objID, _currentSelection) == -1) {
 		_currentSelection.push_back(objID);
 	}
@@ -1694,6 +2575,10 @@ void MacVentureEngine::unselectObject(ObjID objID) {
 
 
 void MacVentureEngine::updateExits() {
+	if (isAmiga()) {
+		static_cast<AmigaGui *>(_gui)->rebuildExits();
+		return;
+	}
 	_gui->clearExits();
 	_gui->unselectExits();
 
@@ -1726,10 +2611,18 @@ uint MacVentureEngine::getPrefixNdx(ObjID obj) {
 Common::String MacVentureEngine::getPrefixString(uint flag, ObjID obj) {
 	uint ndx = getPrefixNdx(obj);
 	ndx = ((ndx) >> flag) & 3;
-	return _decodingNamingArticles->getString(ndx);
+	if (isAmiga()) {
+		const char *articles[] = {"", "the ", "a ", "an "};
+		return articles[ndx];
+	}
+	return ndx ? _decodingNamingArticles->getString(ndx) : Common::String();
 }
 
 Common::String MacVentureEngine::getNoun(ObjID ndx) {
+	if (isAmiga()) {
+		const char *nouns[] = {"", "he", "she", "it", "zipnick"};
+		return ndx < ARRAYSIZE(nouns) ? nouns[ndx] : "";
+	}
 	return _decodingIndirectArticles->getString(ndx);
 }
 
@@ -1750,6 +2643,9 @@ void MacVentureEngine::markConsoleTextRestored() {
 
 	_consoleRowsSincePause = 0;
 	_consolePageStartRow = rowCount;
+	_consolePendingCharacters = 0;
+	_consolePaging = false;
+	_consoleExplicitPause = false;
 	_clickToContinue = false;
 	_enginePaused = false;
 	_gui->scrollConsoleToRow(rowCount);
@@ -1758,6 +2654,18 @@ void MacVentureEngine::markConsoleTextRestored() {
 	traceRuntime("console.restore", "rowCount=%u visibleRows=%u pageStart=%u rowsSincePause=%u",
 				 rowCount, _gui->getConsoleVisibleRows(), _consolePageStartRow, _consoleRowsSincePause);
 #endif
+}
+
+void MacVentureEngine::changeConsoleFont(uint16 font, uint16 size) {
+	_consolePageStartRow = _gui->setConsoleFont(font, size, _consolePageStartRow);
+	if (_consoleRowsSincePause) {
+		const uint rows = _gui->getConsoleRowCount();
+		_consoleRowsSincePause = rows > _consolePageStartRow ? rows - _consolePageStartRow - 1 : 0;
+	}
+	if (_clickToContinue)
+		_gui->scrollConsoleToPage(_consolePageStartRow);
+	else
+		_gui->scrollConsoleToRow(_gui->getConsoleRowCount());
 }
 
 void MacVentureEngine::highlightExit(ObjID objID) {
@@ -1788,12 +2696,18 @@ void MacVentureEngine::selectPrimaryObject(ObjID objID) {
 void MacVentureEngine::focusObjectWindow(ObjID objID) {
 	if (objID) {
 		WindowReference win = getObjWindow(objID);
-		if (win)
-			_pendingWindowFocus = win;
+		if (win) {
+			if (isAmiga())
+				_gui->bringToFront(win);
+			else
+				_pendingWindowFocus = win;
+		}
 	}
 }
 
 void MacVentureEngine::openObject(ObjID objID) {
+	if (isAmiga() && !objID)
+		return;
 	debugC(3, kMVDebugMain, "Open Object[%d] parent[%d] x[%d] y[%d]",
 		objID,
 		_world->getObjAttr(objID, kAttrParentObject),
@@ -1802,28 +2716,36 @@ void MacVentureEngine::openObject(ObjID objID) {
 
 	WindowReference existingWindow = getObjWindow(objID);
 	if (existingWindow) {
-		_pendingWindowFocus = existingWindow;
+		if (!isAmiga())
+			_pendingWindowFocus = existingWindow;
 		return;
 	}
 	if (objID == _world->getObjAttr(1, kAttrParentObject)) {
 		_gui->updateWindowInfo(kMainGameWindow, objID, _world->getChildren(objID, true));
 		_gui->updateWindow(kMainGameWindow, _world->getObjAttr(objID, kAttrContainerOpen));
 		updateExits();
-		_gui->setWindowTitle(kMainGameWindow, capitalize(_world->getText(objID, objID, objID))); // it ignores source and target in the original
+		const Common::String title = _world->getText(objID, objID, objID);
+		_gui->setWindowTitle(kMainGameWindow, isAmiga() ? title : capitalize(title));
 	} else { // Open inventory window
 		Common::Point p(_world->getObjAttr(objID, kAttrPosX), _world->getObjAttr(objID, kAttrPosY));
 		WindowReference invID = _gui->createInventoryWindow(objID);
 		Common::String title = _world->getText(objID, objID, objID);
 		_gui->setWindowTitle(invID, title);
 		_gui->updateWindowInfo(invID, objID, _world->getChildren(objID, true));
+		_gui->initializeInventoryScroll(invID);
 		_gui->updateWindow(invID, _world->getObjAttr(objID, kAttrContainerOpen));
-		_pendingWindowFocus = invID;
+		if (isAmiga())
+			_gui->bringToFront(invID);
+		else
+			_pendingWindowFocus = invID;
 	}
 }
 
 void MacVentureEngine::closeObject(ObjID objID) {
-	warning("closeObject: not fully implemented");
-	_gui->tryCloseWindow(getObjWindow(objID));
+	const WindowReference window = getObjWindow(objID);
+	if (_pendingWindowFocus == window)
+		_pendingWindowFocus = kNoWindow;
+	_gui->tryCloseWindow(window, true);
 }
 
 void MacVentureEngine::checkObject(QueuedObject old) {
@@ -1835,16 +2757,18 @@ void MacVentureEngine::checkObject(QueuedObject old) {
 		old.y);
 	ObjID id = old.object;
 	if (id == 1) {
-		if (old.parent != _world->getObjAttr(id, kAttrParentObject)) {
-			if (old.parent) {
+		const bool parentChanged = old.parent != _world->getObjAttr(id, kAttrParentObject);
+		if (parentChanged) {
+			if (!isAmiga() && old.parent) {
 				Common::Array<ObjID> oldParentChildren = _world->getChildren(old.parent, false);
 				for (uint i = 0; i < oldParentChildren.size(); i++)
 					enqueueObject(kUpdateObject, oldParentChildren[i]);
 			}
 			enqueueObject(kSetToPlayerParent, id);
 		}
-		if (old.offscreen != !!_world->getObjAttr(id, kAttrInvisible) ||
-			old.invisible != !!_world->getObjAttr(id, kAttrUnclickable)) {
+		if ((!isAmiga() || (!parentChanged && (isDejaVu2() || isShadowgate()))) &&
+			(old.offscreen != !!_world->getObjAttr(id, kAttrInvisible) ||
+			 old.invisible != !!_world->getObjAttr(id, kAttrUnclickable))) {
 			updateWindow(findParentWindow(id));
 		}
 	} else if (old.parent != _world->getObjAttr(id, kAttrParentObject) ||
@@ -1863,11 +2787,14 @@ void MacVentureEngine::checkObject(QueuedObject old) {
 		}
 	} else if (old.offscreen != !!_world->getObjAttr(id, kAttrInvisible) ||
 				old.invisible != !!_world->getObjAttr(id, kAttrUnclickable)) {
-		updateWindow(findParentWindow(id));
+		if (isAmiga())
+			static_cast<AmigaGui *>(_gui)->refreshObject(id);
+		else
+			updateWindow(findParentWindow(id));
 	}
 
 	if (_world->getObjAttr(id, kAttrIsExit)) {
-		if (hasChanged ||
+		if ((!isAmiga() && hasChanged) ||
 			old.hidden != !!_world->getObjAttr(id, kAttrHiddenExit) ||
 			old.exitx != _world->getObjAttr(id, kAttrExitX) ||
 			old.exity != _world->getObjAttr(id, kAttrExitY))
@@ -1907,29 +2834,61 @@ void MacVentureEngine::reflectSwap(ObjID fromID, ObjID toID) {
 	WindowReference tmp = to;
 	debugC(3, kMVDebugMain, "Swap Object[%d] to Object[%d], from win[%d] to win[%d] ",
 		fromID, toID, from, to);
+	if (isAmiga() && from && to)
+		_world->setObjAttr(fromID, kAttrContainerOpen, 0);
 
 	if (!to) {
 		tmp = from;
 	}
 	if (tmp) {
-		Common::String newTitle = _world->getText(toID, 0, 0); // Ignores src and targ in the original
-		_gui->setWindowTitle(tmp, newTitle);
-		_gui->updateWindowInfo(tmp, toID, _world->getChildren(toID, true));
-		updateWindow(tmp);
+		if (!isAmiga()) {
+			Common::String newTitle = _world->getText(toID, 0, 0); // Ignores src and targ in the original
+			_gui->setWindowTitle(tmp, newTitle);
+		}
+		if (isAmiga()) {
+			static_cast<AmigaGui *>(_gui)->transferWindowInfo(tmp, toID, _world->getChildren(toID, true));
+		} else {
+			_gui->updateWindowInfo(tmp, toID, _world->getChildren(toID, true));
+			updateWindow(tmp);
+		}
+	}
+	if (isAmiga()) {
+		const Common::Array<ObjID> children = _world->getChildren(fromID, true);
+		for (ObjID child : children)
+			_world->setObjAttr(child, kAttrParentObject, toID);
+		if (_world->getObjAttr(toID, kAttrIsExit))
+			static_cast<AmigaGui *>(_gui)->rebuildExits();
 	}
 }
 
 void MacVentureEngine::toggleExits() {
 	while (!_selectedObjs.empty()) {
-		ObjID obj = _selectedObjs.back();
-		_selectedObjs.pop_back();
+		ObjID obj;
+		if (isAmiga()) {
+			obj = _selectedObjs.front();
+			_selectedObjs.remove_at(0);
+		} else {
+			obj = _selectedObjs.back();
+			_selectedObjs.pop_back();
+		}
 		highlightExit(obj);
-		updateWindow(findParentWindow(obj));
+		const WindowReference reference = findParentWindow(obj);
+		updateWindow(reference);
+		if (CETestCLI::active()) {
+			QueuedObject request = {};
+			request.id = kHightlightExits;
+			request.object = obj;
+			observeObjectQueue(request, true, reference);
+		}
 	}
 }
 
 void MacVentureEngine::zoomObject(ObjID objID) {
-	warning("zoomObject: unimplemented");
+	if (isAmiga() && (isDejaVu() || isUninvited())) {
+		getObjWindow(objID);
+		return;
+	}
+	_gui->animateObject(objID);
 }
 
 bool MacVentureEngine::isObjEnqueued(ObjID objID) {
@@ -1986,6 +2945,10 @@ Common::String MacVentureEngine::getCommandsPausedString() const {
 }
 
 Common::Path MacVentureEngine::getFilePath(FilePathID id) const {
+	if (isAmiga()) {
+		const uint indices[] = {0, 0, isDejaVu() ? 8u : 7u, 11, 3, 4, 2, 1, 5};
+		return _amigaResources->path(indices[id]);
+	}
 	Common::Path path(_filenames->getString(id));
 
 	if (!strcmp(_gameDescription->gameId, "deja_vu") && !Common::File::exists(path)) {
@@ -2028,17 +2991,68 @@ const HuffmanLists *MacVentureEngine::getDecodingHuffman() const {
 }
 
 uint32 MacVentureEngine::randBetween(uint32 min, uint32 max) {
-	uint32 value = _rnd->getRandomNumber(max - min) + min;
+	assert(min <= max);
+	if (_soundManager)
+		_soundManager->service();
+	Common::StackLock lock(_randomMutex);
+	uint32 value;
+	if (_randomKind == 0) {
+		value = _rnd->getRandomNumber(max - min) + min;
+	} else if (_randomKind == 2) {
+		const uint64 range = uint64(max) - min + 1;
+		const uint16 word = _amigaRandom.next(range <= 0x10000 ? uint16(range) : 0);
+		value = min + (range <= 0x10000 ? uint32(word) : uint32((uint64(word) * range) >> 16));
+	} else {
+		value = min + uint32((uint64(_macRandom.nextWord()) * (uint64(max) - min + 1)) >> 16);
+	}
 #ifdef MACVENTURE_TRACE_BUILD
 	traceRuntime("engine.random", "min=%u max=%u result=%u", min, max, value);
 #endif
 	return value;
 }
 
+uint16 MacVentureEngine::randomForScript(uint16 bound) {
+	if (_randomKind != 2)
+		return scaleRandomWord(bound, uint16(randBetween(0, 0xffff)));
+	if (_soundManager)
+		_soundManager->service();
+	Common::StackLock lock(_randomMutex);
+	return _amigaRandom.next(bound);
+}
+
+uint16 MacVentureEngine::randomWordForSound() {
+	Common::StackLock lock(_randomMutex);
+	return _randomKind == 0 ? uint16(_rnd->getRandomNumber(0xffff)) : _randomKind == 2 ? _amigaRandom.next(0)
+																					   : _macRandom.nextWord();
+}
+
+uint32 MacVentureEngine::getRandomSeed() const {
+	Common::StackLock lock(_randomMutex);
+	return _randomKind == 0 ? _rnd->getSeed() : _randomKind == 2 ? _amigaRandom.getSeed()
+																 : _macRandom.getSeed();
+}
+
+uint16 MacVentureEngine::getRandomKind() const {
+	Common::StackLock lock(_randomMutex);
+	return _randomKind;
+}
+
+void MacVentureEngine::pauseEngineIntern(bool pause) {
+	if (_soundManager)
+		_soundManager->setPaused(pause);
+	Engine::pauseEngineIntern(pause);
+}
+
 uint32 MacVentureEngine::getInvolvedObjects() {
+	return getInvolvedObjects(_selectedControl);
+}
+
+uint32 MacVentureEngine::getInvolvedObjects(ControlAction control) {
 	// If there is no valid control selected, we return a number too big
 	// to be useful. There is no control that uses that many objects.
-	return (_selectedControl ? getGlobalSettings()._cmdArgCnts[_selectedControl - 1] : 3000);
+	const uint32 index = uint32(control) - 1;
+	const Common::Array<byte> &counts = getGlobalSettings()._cmdArgCnts;
+	return index < counts.size() ? counts[index] : 3000;
 }
 
 Common::Point MacVentureEngine::getObjPosition(ObjID objID) {
@@ -2080,7 +3094,50 @@ ObjID MacVentureEngine::getParent(ObjID objID) {
 	return _world->getObjAttr(objID, kAttrParentObject);
 }
 
+uint32 MacVentureEngine::getAmigaObjectDimensions(ObjID objID) {
+	const AmigaObjectBounds bounds = static_cast<AmigaGui *>(_gui)->getObjectBounds(objID);
+	return amigaPackedDimensions(bounds.left, bounds.top, bounds.right, bounds.bottom);
+}
+
+bool MacVentureEngine::isAmigaMovePositionAllowed(ObjID object, Common::Point delta) {
+	const AmigaObjectBounds bounds = static_cast<AmigaGui *>(_gui)->getObjectBounds(object);
+	if (!amigaMoveLeadingCoordinates(bounds.left, bounds.top, delta))
+		return false;
+	if (!isDejaVu() && !isUninvited())
+		return true;
+
+	const int16 left = amigaSignedWord(uint16(uint16(bounds.left) + uint16(delta.x)));
+	const int16 top = amigaSignedWord(uint16(uint16(bounds.top) + uint16(delta.y)));
+	const int16 right = amigaSignedWord(uint16(uint16(bounds.right) + uint16(delta.x)));
+	const int16 bottom = amigaSignedWord(uint16(uint16(bounds.bottom) + uint16(delta.y)));
+	return MAX<int16>(left, 4) < MIN<int16>(right, 162) && MAX<int16>(top, 10) < MIN<int16>(bottom, 110);
+}
+
+bool MacVentureEngine::isAmigaCommandSourceEligible(ObjID object) {
+	if (!isAmiga())
+		return _world->isObjActive(object);
+
+	if (!_world->getAncestor(object))
+		return false;
+	// Negative script words are window reasons or the pending-target sentinel.
+	if (getInvolvedObjects(_executingControl) >= 2 && _destObject > 0 && _destObject < 0x8000 && !_world->getAncestor(_destObject))
+		return false;
+	if (_executingControl != kMoveObject)
+		return true;
+	if (!_world->isObjDraggable(object))
+		return false;
+	if (_destObject != _world->getObjAttr(1, kAttrParentObject))
+		return true;
+	return isAmigaMovePositionAllowed(object, _deltaPoint);
+}
+
 Common::Rect MacVentureEngine::getObjBounds(ObjID objID) {
+	if (isAmiga()) {
+		const AmigaObjectBounds bounds = static_cast<AmigaGui *>(_gui)->getObjectBounds(objID);
+		if (bounds.right < bounds.left || bounds.bottom < bounds.top)
+			return Common::Rect();
+		return Common::Rect(bounds.left, bounds.top, bounds.right, bounds.bottom);
+	}
 	Common::Point pos = getObjPosition(objID);
 
 	Common::Point measures = _gui->getObjMeasures(objID);
@@ -2097,13 +3154,7 @@ uint MacVentureEngine::getOverlapPercent(ObjID one, ObjID other) {
 
 	Common::Rect oneBounds = getObjBounds(one);
 	Common::Rect otherBounds = getObjBounds(other);
-	if (otherBounds.intersects(oneBounds) ||
-		oneBounds.intersects(otherBounds)) {
-		uint areaOne = oneBounds.width() * oneBounds.height();
-		uint areaOther = otherBounds.width() * otherBounds.height();
-		return (areaOne != 0) ? (areaOther * 100 / areaOne) : 0;
-	}
-	return 0;
+	return intersectionPercent(oneBounds, otherBounds);
 }
 
 WindowReference MacVentureEngine::getObjWindow(ObjID objID) {
@@ -2131,6 +3182,10 @@ ObjID MacVentureEngine::getDestObject() {
 
 ControlAction MacVentureEngine::getSelectedControl() {
 	return _selectedControl;
+}
+
+ControlAction MacVentureEngine::getExecutingControl() const {
+	return _commandInProgress ? _executingControl : _selectedControl;
 }
 
 #ifdef MACVENTURE_TRACE_BUILD
@@ -2189,15 +3244,29 @@ bool MacVentureEngine::loadGlobalSettings() {
 }
 
 bool MacVentureEngine::loadTextHuffman() {
-	Common::MacResIDArray resArray;
-	Common::SeekableReadStream *res;
-
-	if ((resArray = _resourceManager->getResIDArray(MKTAG('G', 'N', 'R', 'L'))).size() == 0)
-		return false;
-
-	res = _resourceManager->getResource(MKTAG('G', 'N', 'R', 'L'), kTextHuffmanTableID);
+	Common::SeekableReadStream *res = nullptr;
+	if (isAmiga()) {
+		if (!isDejaVu2())
+			return false;
+		Common::File *file = new Common::File();
+		if (!file->open("text-huffman")) {
+			delete file;
+			return false;
+		}
+		res = file;
+	} else {
+		res = _resourceManager->getResource(MKTAG('G', 'N', 'R', 'L'), kTextHuffmanTableID);
+	}
 	if (res) {
+		if (res->size() < 4) {
+			delete res;
+			return false;
+		}
 		uint32 numEntries = res->readUint16BE();
+		if (!numEntries || numEntries > 256 || uint64(numEntries) * 4 + 2 > uint64(res->size())) {
+			delete res;
+			return false;
+		}
 		res->readUint16BE(); // Skip
 
 		uint32 *masks = new uint32[numEntries];
@@ -2262,6 +3331,8 @@ GlobalSettings::~GlobalSettings() {
 }
 
 void GlobalSettings::loadSettings(Common::SeekableReadStream *dataStream) {
+	if (!dataStream || dataStream->size() - dataStream->pos() < 28)
+		error("MacVenture: Truncated global settings");
 	_numObjects = dataStream->readUint16BE();
 	_numGlobals = dataStream->readUint16BE();
 	_numCommands = dataStream->readUint16BE();
@@ -2276,6 +3347,12 @@ void GlobalSettings::loadSettings(Common::SeekableReadStream *dataStream) {
 	_invOffsetX = dataStream->readSint16BE();
 	_defaultFont = dataStream->readUint16BE();
 	_defaultSize = dataStream->readUint16BE();
+	if (_numObjects < 2 || !_numGroups || _numGroups > 128 ||
+		uint64(_numAttributes) * 4 + uint64(_numCommands) * 2 > uint64(dataStream->size() - dataStream->pos()))
+		error("MacVenture: Invalid global settings");
+	_attrIndices.clear();
+	_attrMasks.clear();
+	_attrShifts.clear();
 
 	uint8 *attrIndices = new uint8[_numAttributes];
 	dataStream->read(attrIndices, _numAttributes);
@@ -2290,6 +3367,10 @@ void GlobalSettings::loadSettings(Common::SeekableReadStream *dataStream) {
 	dataStream->read(attrShifts, _numAttributes);
 	_attrShifts = Common::Array<uint8>(attrShifts, _numAttributes);
 	delete[] attrShifts;
+	for (uint i = 0; i < _numAttributes; ++i) {
+		if (_attrShifts[i] >= 16 || (!(_attrIndices[i] & 0x80) && _attrIndices[i] >= _numGroups))
+			error("MacVenture: Invalid attribute settings");
+	}
 
 	uint8 *cmdArgCnts = new uint8[_numCommands];
 	dataStream->read(cmdArgCnts, _numCommands);

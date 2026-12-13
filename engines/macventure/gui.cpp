@@ -28,7 +28,13 @@
  */
 
 #include "common/file.h"
+#include "common/config-manager.h"
+#include "common/formats/json.h"
+#include "common/ptr.h"
+#include "common/memstream.h"
+#include "common/savefile.h"
 #include "common/system.h"
+#include "common/translation.h"
 #include "common/debug-channels.h"
 #include "common/debug.h"
 #include "image/bmp.h"
@@ -36,16 +42,20 @@
 #include "graphics/macgui/macfontmanager.h"
 #include "graphics/macgui/mactextwindow.h"
 #include "gui/gui-manager.h"
+#include "gui/message.h"
 
 #include "macventure/gui.h"
+#include "macventure/inventory_layout.h"
+#include "macventure/menu_resources.h"
+#include "macventure/saveformat.h"
+#include "macventure/presentation.h"
+#include "macventure/console_document.h"
+#include "macventure/monochrome.h"
+#include "macventure/printing.h"
 #include "macventure/dialog.h"
+#include "macventure/about.h"
 
 namespace MacVenture {
-
-enum {
-	kCursorWidth = 2,
-	kCursorHeight = 2
-};
 
 enum {
 	kExitButtonWidth = 10,
@@ -61,7 +71,9 @@ enum {
 	kMenuAbout = 0,
 	kMenuFile = 1,
 	kMenuEdit = 2,
-	kMenuSpecial = 3
+	kMenuSpecial = 3,
+	kMenuFont = 4,
+	kMenuFontSize = 5
 };
 
 enum {
@@ -73,6 +85,20 @@ enum {
 };
 
 const bool kLoadStaticMenus = true;
+
+static const struct {
+	const char *name;
+	uint16 id;
+} consoleFonts[] = {
+	{"Chicago", Graphics::kMacFontSystem},
+	{"Courier", Graphics::kMacFontCourier},
+	{"Geneva", Graphics::kMacFontGeneva},
+	{"Helvetica", Graphics::kMacFontHelvetica},
+	{"Monaco", Graphics::kMacFontMonaco},
+	{"New York", Graphics::kMacFontNewYork},
+	{"Palatino", Graphics::kMacFontPalatino},
+	{"Symbol", Graphics::kMacFontSymbol},
+	{"Times", Graphics::kMacFontTimes}};
 
 static void moveRectTo(Common::Rect &rect, int left, int top) {
 	rect.translate(left - rect.left, top - rect.top);
@@ -165,33 +191,31 @@ static Common::SeekableReadStream *openRawResourceForkResource(const Common::Pat
 }
 
 static const Graphics::MacMenuData menuSubItems[] = {
-	{ kMenuHighLevel,	"File",				0, 0, false },
-	{ kMenuHighLevel,	"Edit",				0, 0, false },
-	{ kMenuHighLevel,	"Special",			0, 0, false },
-	{ kMenuHighLevel,	"Font",				0, 0, false },
-	{ kMenuHighLevel,	"FontSize",			0, 0, false },
+	{kMenuHighLevel, "File", 0, 0, false},
+	{kMenuHighLevel, "Edit", 0, 0, false},
+	{kMenuHighLevel, "Special", 0, 0, false},
+	{kMenuHighLevel, "Font", 0, 0, false},
+	{kMenuHighLevel, "FontSize", 0, 0, false},
 
-	{ kMenuFile,		"New",				kMenuActionNew, 0, true },
-	{ kMenuFile,		nullptr,				0, 0, false },
-	{ kMenuFile,		"Open...",			kMenuActionOpen, 0, true },
-	{ kMenuFile,		"Save",				kMenuActionSave, 0, true },
-	{ kMenuFile,		"Save as...",		kMenuActionSaveAs, 0, true },
-	{ kMenuFile,		nullptr,				0, 0, false },
-	{ kMenuFile,		"Quit",				kMenuActionQuit, 0, true },
+	{kMenuFile, "New", kMenuActionNew, 0, true},
+	{kMenuFile, nullptr, 0, 0, false},
+	{kMenuFile, "Open...", kMenuActionOpen, 'O', true},
+	{kMenuFile, "Save", kMenuActionSave, 'S', true},
+	{kMenuFile, "Save as...", kMenuActionSaveAs, 0, true},
+	{kMenuFile, nullptr, 0, 0, false},
+	{kMenuFile, "Quit", kMenuActionQuit, 'Q', true},
 
-	{ kMenuEdit,		"Undo",				kMenuActionUndo, 'Z', false },
-	{ kMenuEdit,		nullptr,				0, 0, false },
-	{ kMenuEdit,		"Cut",				kMenuActionCut, 'K', false },
-	{ kMenuEdit,		"Copy",				kMenuActionCopy, 'C', false },
-	{ kMenuEdit,		"Paste",			kMenuActionPaste, 'V', false },
-	{ kMenuEdit,		"Clear",			kMenuActionClear, 'B', false },
+	{kMenuEdit, "Undo", kMenuActionUndo, 'Z', false},
+	{kMenuEdit, nullptr, 0, 0, false},
+	{kMenuEdit, "Cut", kMenuActionCut, 'X', false},
+	{kMenuEdit, "Copy", kMenuActionCopy, 'C', false},
+	{kMenuEdit, "Paste", kMenuActionPaste, 'V', false},
+	{kMenuEdit, "Clear", kMenuActionClear, 0, false},
 
-	{ kMenuSpecial,		"Clean Up",			kMenuActionCleanUp, 0, true },
-	{ kMenuSpecial,		"Mess Up",			kMenuActionMessUp, 0, true },
+	{kMenuSpecial, "Clean Up", kMenuActionCleanUp, 0, true},
+	{kMenuSpecial, "Mess Up", kMenuActionMessUp, 0, true},
 
-	{ 0,				nullptr,				0, 0, false }
-};
-
+	{0, nullptr, 0, 0, false}};
 
 bool commandsWindowCallback(Graphics::WindowClick, Common::Event &event, void *gui);
 bool mainGameWindowCallback(Graphics::WindowClick, Common::Event &event, void *gui);
@@ -209,6 +233,19 @@ Gui::Gui(MacVentureEngine *engine, Common::MacResManager *resman) {
 	_windowData = nullptr;
 	_controlData = nullptr;
 	_dialog = nullptr;
+	_aboutPlaying = false;
+	const GlobalSettings &settings = _engine->getGlobalSettings();
+	_consoleFont = Graphics::MacFont(settings._defaultFont, settings._defaultSize);
+	if (ConfMan.hasKey("macventure_text_font")) {
+		const int configured = ConfMan.getInt("macventure_text_font");
+		for (const auto &font : consoleFonts) {
+			if (configured == font.id)
+				_consoleFont.setId(font.id);
+		}
+	}
+	if (ConfMan.hasKey("macventure_text_size"))
+		_consoleFont = Graphics::MacFont(_consoleFont.getId(), CLIP(ConfMan.getInt("macventure_text_size"), 9, 32));
+	_pendingDialogAction = kDANone;
 
 	_activeWinRef = kNoWindow;
 
@@ -216,11 +253,17 @@ Gui::Gui(MacVentureEngine *engine, Common::MacResManager *resman) {
 
 	_consoleText = new ConsoleText(this);
 	_needsRedraw = true;
+	_menusContinuation = false;
+	_closeBoxPressedWindow = kNoWindow;
+	_closeBoxPressedObject = 0;
+	_closeBoxReleasedWindow = kNoWindow;
 	_graphics = nullptr;
 	_diplomaImage = nullptr;
 	_diplomaWindow = nullptr;
 	_diplomaFontId = Graphics::kMacFontSystem;
 	_diplomaFontSize = 12;
+	_diplomaCaretTime = 0;
+	_diplomaCaretVisible = false;
 	_diplomaNameBounds = Common::Rect();
 
 	_lassoStart = Common::Point(0, 0);
@@ -319,7 +362,29 @@ void Gui::reloadInternals() {
 }
 
 void Gui::draw() {
+	updateDiplomaCaret();
+	const bool continuation = _engine->needsClickToContinue();
+	if (_menusContinuation != continuation) {
+		_menusContinuation = continuation;
+		_needsRedraw = true;
+	}
 	if (_needsRedraw) {
+		// The separator shares action zero with About; leave its state untouched.
+		Graphics::MacMenuItem *about = _menu->getSubMenuItem(_menu->getMenuItem(kMenuAbout), 0);
+		_wm.setMenuItemEnabled(about, !continuation);
+		const bool canSave = _engine->canSaveGameStateCurrently();
+		_menu->enableCommand(kMenuFile, kMenuActionSave, canSave);
+		_menu->enableCommand(kMenuFile, kMenuActionSaveAs, canSave);
+		const bool canCopy = _activeWinRef == kOutConsoleWindow && _outConsoleWindow && !_outConsoleWindow->getSelection().empty();
+		_menu->enableCommand(kMenuEdit, kMenuActionCopy, canCopy);
+		for (int index = 0; index < _menu->numberOfMenus(); ++index) {
+			Graphics::MacMenuItem *item = _menu->getMenuItem(index);
+			if (item) {
+				const bool inventory = _activeWinRef >= kInventoryStart && _activeWinRef < kCommandsWindow && findWindow(_activeWinRef);
+				const bool gameMenu = index == kMenuFile || index == kMenuEdit || index == kMenuSpecial;
+				_wm.setMenuItemEnabled(item, !isDialogOpen() && (!gameMenu || !continuation) && (index != kMenuSpecial || inventory));
+			}
+		}
 		_wm.setFullRefresh(true);
 
 		drawWindows();
@@ -344,6 +409,156 @@ void Gui::draw() {
 
 void Gui::markRedraw() {
 	_needsRedraw = true;
+}
+
+void Gui::observePresentedScene(uint32 millis) {
+	if (!_mainGameWindow)
+		return;
+	Common::Rect bounds = _mainGameWindow->getInnerDimensions();
+	bounds.clip(Common::Rect(_screen.w, _screen.h));
+	_sceneFrames.record(_screen.rawSurface(), bounds, kColorBlack, millis);
+}
+
+static Common::JSONValue *windowRectState(const Common::Rect &bounds) {
+	Common::JSONArray values;
+	values.push_back(new Common::JSONValue((long long)bounds.left));
+	values.push_back(new Common::JSONValue((long long)bounds.top));
+	values.push_back(new Common::JSONValue((long long)bounds.right));
+	values.push_back(new Common::JSONValue((long long)bounds.bottom));
+	return new Common::JSONValue(values);
+}
+
+Common::JSONValue *Gui::diagnosticState() {
+	using namespace Common;
+	JSONObject state;
+	state["snap_effects"] = new JSONValue((long long)_snapEffects);
+	state["close_effects"] = new JSONValue((long long)_closeEffects);
+	state["outline_frames"] = new JSONValue((long long)_outlineFrames);
+	JSONArray outlines;
+	for (const auto &bounds : _lastOutlineFrames)
+		outlines.push_back(windowRectState(bounds));
+	state["last_outline_frames"] = new JSONValue(outlines);
+	state["active_window"] = new JSONValue((long long)_activeWinRef);
+	state["dialog_open"] = new JSONValue(isDialogOpen());
+	state["about_playing"] = new JSONValue(_aboutPlaying);
+	if (_aboutPlayer)
+		state["about"] = _aboutPlayer->diagnosticState();
+	state["console_font"] = new JSONValue((long long)_consoleFont.getId());
+	state["console_font_size"] = new JSONValue((long long)_consoleFont.getSize());
+	state["console_scroll"] = new JSONValue((long long)(_outConsoleWindow ? _outConsoleWindow->getScrollPosition() : 0));
+	state["console_document_rows"] = new JSONValue((long long)(_outConsoleWindow ? getConsoleRowCount() : 0));
+	state["console_line_height"] = new JSONValue((long long)(_outConsoleWindow && _outConsoleWindow->getRowCount() ? _outConsoleWindow->getLineHeight(0) + _outConsoleWindow->getLineSpacing() : 0));
+	JSONArray sourceRows;
+	bool completeSourceRows = false;
+	if (_outConsoleWindow && _consoleHistory.size() <= 32768) {
+		Common::Array<uint32> starts;
+		const bool mapped = _outConsoleWindow->getSourceLineStarts(Common::U32String(_consoleHistory, Common::kUtf8), starts);
+		completeSourceRows = mapped && starts.size() <= 512;
+		for (uint i = 0; mapped && i < MIN<uint>(starts.size(), 512); ++i)
+			sourceRows.push_back(new JSONValue((long long)starts[i]));
+	}
+	state["console_source_line_starts"] = new JSONValue(sourceRows);
+	state["console_source_line_starts_complete"] = new JSONValue(completeSourceRows);
+	if (_engine->getGameState() == kGameStateWinning && _diplomaWindow) {
+		JSONObject diploma;
+		const Graphics::Font *font = _wm._fontMan->getFont(Graphics::MacFont(_diplomaFontId, _diplomaFontSize));
+		diploma["name"] = new JSONValue(_diplomaName);
+		diploma["font_id"] = new JSONValue((long long)_diplomaFontId);
+		diploma["font_size"] = new JSONValue((long long)_diplomaFontSize);
+		diploma["font_max_width"] = new JSONValue((long long)font->getMaxCharWidth());
+		diploma["font_height"] = new JSONValue((long long)font->getFontHeight());
+		diploma["text_width"] = new JSONValue((long long)font->getStringWidth(_diplomaName));
+		diploma["name_bounds"] = windowRectState(_diplomaNameBounds);
+		diploma["caret_bounds"] = windowRectState(diplomaCaretBounds());
+		diploma["caret_visible"] = new JSONValue(_diplomaCaretVisible);
+		state["diploma"] = new JSONValue(diploma);
+	}
+	JSONArray windowOrder;
+	if (_windowData) {
+		for (const auto *stackWindow : _wm.getWindowStack()) {
+			for (const auto &data : *_windowData) {
+				if (findWindow(data.refcon) == stackWindow && windowOrder.size() < 64)
+					windowOrder.push_back(new JSONValue((long long)data.refcon));
+			}
+		}
+	}
+	state["window_order"] = new JSONValue(windowOrder);
+	if (_dialog)
+		state["dialog"] = _dialog->diagnosticState();
+	JSONArray windows;
+	if (_windowData) {
+		for (const auto &data : *_windowData) {
+			Graphics::MacWindow *window = findWindow(data.refcon);
+			if (!window)
+				continue;
+			if (windows.size() == 64)
+				break;
+			JSONObject item;
+			item["reference"] = new JSONValue((long long)data.refcon);
+			item["object"] = new JSONValue((long long)data.objRef);
+			item["title"] = new JSONValue(U32String(window->getTitle()).substr(0, 256).encode());
+			item["visible"] = new JSONValue(window->isVisible());
+			item["active"] = new JSONValue(window->isActive());
+			item["bounds"] = windowRectState(window->getDimensions());
+			item["inner_bounds"] = windowRectState(window->getInnerDimensions());
+			JSONArray origin;
+			origin.push_back(new JSONValue((long long)data.scrollPos.x));
+			origin.push_back(new JSONValue((long long)data.scrollPos.y));
+			item["scroll_origin"] = new JSONValue(origin);
+			windows.push_back(new JSONValue(item));
+		}
+		state["windows_truncated"] = new JSONValue(_windowData->size() > 64);
+	}
+	state["windows"] = new JSONValue(windows);
+	JSONArray controls;
+	if (_controlData) {
+		for (const auto &data : *_controlData) {
+			if (controls.size() == 32)
+				break;
+			JSONObject item;
+			item["action"] = new JSONValue((long long)data.getData().refcon);
+			item["title"] = new JSONValue(data.getData().title);
+			item["bounds"] = windowRectState(data.getData().bounds);
+			controls.push_back(new JSONValue(item));
+		}
+		state["controls_truncated"] = new JSONValue(_controlData->size() > 32);
+	}
+	state["controls"] = new JSONValue(controls);
+	JSONArray menus;
+	if (_menu) {
+		for (int index = 0; index < _menu->numberOfMenus() && index < 16; ++index) {
+			const Graphics::MacMenuItem *menu = _menu->getMenuItem(index);
+			if (!menu)
+				continue;
+			JSONObject item;
+			item["title"] = new JSONValue(menu->unicode ? menu->unicodeText.encode() : Common::String(Common::U32String(menu->text, Common::kMacRoman)));
+			item["enabled"] = new JSONValue(menu->enabled);
+			item["bounds"] = windowRectState(menu->bbox);
+			JSONArray entries;
+			if (menu->submenu) {
+				item["dropdown_bounds"] = windowRectState(menu->submenu->bbox);
+				item["row_height"] = new JSONValue((long long)_menu->getDropdownItemHeight());
+				for (const auto *entry : menu->submenu->items) {
+					if (entries.size() == 64)
+						break;
+					JSONObject details;
+					details["title"] = new JSONValue(entry->unicode ? entry->unicodeText.encode() : Common::String(Common::U32String(entry->text, Common::kMacRoman)));
+					details["action"] = new JSONValue((long long)entry->action);
+					details["enabled"] = new JSONValue(entry->enabled);
+					details["checked"] = new JSONValue(entry->checked);
+					details["shortcut"] = new JSONValue((long long)(byte)entry->shortcut);
+					details["bounds"] = windowRectState(entry->bbox);
+					entries.push_back(new JSONValue(details));
+				}
+				item["entries_truncated"] = new JSONValue(menu->submenu->items.size() > 64);
+			}
+			item["entries"] = new JSONValue(entries);
+			menus.push_back(new JSONValue(item));
+		}
+		state["menus_truncated"] = new JSONValue(_menu->numberOfMenus() > 16);
+	}
+	state["menus"] = new JSONValue(menus);
+	return new JSONValue(state);
 }
 
 void Gui::drawMenu() {
@@ -599,6 +814,31 @@ void Gui::blitPictToScreen(const Graphics::Surface *surface, int left, int top, 
 }
 
 void Gui::showAbout() {
+	_menu->closeMenu();
+	markRedraw();
+	draw();
+	if (_engine->isShadowgate() || _engine->isUninvited() || _engine->isDejaVu2()) {
+		Common::MacResManager resources;
+		if (!resources.open(getAboutFileName())) {
+			warning("MacVenture: Cannot open the About resources");
+			return;
+		}
+		_aboutPlaying = true;
+		markRedraw();
+		draw();
+		{
+			AboutPlayer player(_engine, resources, _screen, getCurrentFont());
+			_aboutPlayer = &player;
+			const bool played = _engine->isUninvited() ? player.runUninvited() : _engine->isDejaVu2() ? player.runDejaVu2()
+																									  : player.run();
+			_aboutPlayer = nullptr;
+			if (!played)
+				warning("MacVenture: Unsupported or malformed About presentation");
+		}
+		_aboutPlaying = false;
+		markRedraw();
+		return;
+	}
 	if (!_engine->isDejaVu())
 		return;
 
@@ -629,6 +869,9 @@ void Gui::showAbout() {
 		}
 	}
 
+	_aboutPlaying = true;
+	markRedraw();
+	draw();
 	_wm.pushCursor(Graphics::kMacCursorOff);
 	bool keepGoing = true;
 
@@ -669,6 +912,7 @@ void Gui::showAbout() {
 	}
 
 	_wm.popCursor();
+	_aboutPlaying = false;
 	markRedraw();
 }
 
@@ -716,13 +960,17 @@ void Gui::initWindows() {
 	// In-game Output Console
 	bounds = getWindowData(kOutConsoleWindow).bounds;
 	bbs = borderBounds(findWindowData(kOutConsoleWindow).type);
-	_outConsoleWindow = _wm.addTextWindow(&getCurrentFont(), kColorBlack, kColorWhite,
+	_outConsoleWindow = _wm.addTextWindow(&_consoleFont, kColorBlack, kColorWhite,
 										  bounds.width() - bbs.rightScrollbarWidth, Graphics::kTextAlignLeft, _menu);
 	_outConsoleWindow->enableScrollbar(true);
+	_outConsoleWindow->setAllowBlankBelow(true);
+	_outConsoleWindow->setTextEditMode(true);
 	_outConsoleWindow->setEditable(false);
+	_outConsoleWindow->setSelectable(true);
 	loadBorders(_outConsoleWindow, findWindowData(kOutConsoleWindow).type);
 	_outConsoleWindow->setDimensions(bounds);
 	_outConsoleWindow->resizeInner(bounds.width() - bbs.rightScrollbarWidth, bounds.height() - bbs.bottomScrollbarHeight);
+	_outConsoleWindow->setTextInsetLeft(2);
 	_outConsoleWindow->move(bounds.left - bbs.leftOffset, bounds.top - bbs.topOffset);
 	_outConsoleWindow->setActive(false);
 	_outConsoleWindow->setCallback(outConsoleWindowCallback, this);
@@ -802,7 +1050,7 @@ void Gui::bringToFront(WindowReference winID) {
 
 	Graphics::MacMenuItem *specialItem = _menu->getMenuItem("Special");
 
-	if (winID >= kInventoryStart && winID < 0x80) { // if inventory window
+	if (!_engine->needsClickToContinue() && !isDialogOpen() && winID >= kInventoryStart && winID < kCommandsWindow) {
 		_wm.setMenuItemEnabled(specialItem, true);
 	} else {
 		_wm.setMenuItemEnabled(specialItem, false);
@@ -894,17 +1142,21 @@ WindowReference Gui::createInventoryWindow(ObjID objRef) {
 	}
 	newData.refcon = _objToInvRef[objRef];
 
-	int cascade = _inventoryWindows.size();
+	const Common::Point origin = inventoryWindowOrigin(
+		Common::Point(settings._invLeft, settings._invTop),
+		Common::Point(settings._invOffsetX, settings._invOffsetY),
+		_inventoryWindows.size(), Common::Rect(_screen.w, _screen.h), _engine->isUninvited());
 	newData.bounds = Common::Rect(
-		settings._invLeft + cascade * settings._invOffsetX,
-		settings._invTop + cascade * settings._invOffsetY,
-		settings._invLeft + cascade * settings._invOffsetX + settings._invWidth,
-		settings._invTop + cascade * settings._invOffsetY + settings._invHeight
-	);
+		origin.x,
+		origin.y,
+		origin.x + settings._invWidth,
+		origin.y + settings._invHeight);
 	newData.type = kInvWindow;
 	newData.hasCloseBox = true;
 	newData.visible = true;
 	newData.objRef = objRef;
+	newData.scrollPos = Common::Point();
+	newData.updateScroll = false;
 	_windowData->push_back(newData);
 
 	BorderBounds bbs = borderBounds(newData.type);
@@ -923,6 +1175,48 @@ WindowReference Gui::createInventoryWindow(ObjID objRef) {
 	return newData.refcon;
 }
 
+Common::Point Gui::minimumInventoryScroll(WindowReference ref) {
+	const WindowData &data = getWindowData(ref);
+	int minimumX = 32767;
+	int minimumY = 32767;
+	bool found = false;
+	for (const auto &child : data.children) {
+		if (child.obj == 1)
+			continue;
+		const Common::Point position = _engine->getObjPosition(child.obj);
+		minimumX = MIN(minimumX, int(position.x));
+		minimumY = MIN(minimumY, int(position.y));
+		found = true;
+	}
+	// The inventory's logical origin includes a margin around its contents.
+	return found ? Common::Point(MAX(-32768, minimumX - 8), MAX(-32768, minimumY - 8)) : Common::Point();
+}
+
+void Gui::initializeInventoryScroll(WindowReference ref) {
+	findWindowData(ref).scrollPos = minimumInventoryScroll(ref);
+	markRedraw();
+}
+
+void Gui::clampInventoryScroll(WindowReference ref) {
+	WindowData &data = findWindowData(ref);
+	const Common::Point minimum = minimumInventoryScroll(ref);
+	Graphics::MacWindow *window = findWindow(ref);
+	if (!window)
+		return;
+	const Common::Rect viewport = window->getInnerDimensions();
+	int maximumX = minimum.x;
+	int maximumY = minimum.y;
+	for (const auto &child : data.children) {
+		if (child.obj == 1)
+			continue;
+		const Common::Rect bounds = _engine->getObjBounds(child.obj);
+		maximumX = MAX(maximumX, bounds.right + 8 - viewport.width());
+		maximumY = MAX(maximumY, bounds.bottom + 8 - viewport.height());
+	}
+	data.scrollPos.x = CLIP<int>(data.scrollPos.x, minimum.x, MIN(32767, maximumX));
+	data.scrollPos.y = CLIP<int>(data.scrollPos.y, minimum.y, MIN(32767, maximumY));
+}
+
 void Gui::loadBorders(Graphics::MacWindow *target, MVWindowType type) {
 	loadBorder(target, type, false);
 	loadBorder(target, type, true);
@@ -935,11 +1229,11 @@ void Gui::loadBorder(Graphics::MacWindow *target, MVWindowType type, bool active
 	bool canHaveTitle = false;
 	bool canHaveScrollbar = false;
 
-	if (type == MacVenture::kInvWindow || type == MacVenture::kZoomDoc) {
+	if (type == MacVenture::kInvWindow || type == MacVenture::kZoomDoc || type == MacVenture::kDocument) {
 		canHaveScrollbar = true;
 	}
 
-	if (type == MacVenture::kInvWindow || type == MacVenture::kZoomDoc || type == MacVenture::kNoGrowDoc || type == MacVenture::kRDoc4) {
+	if (type == MacVenture::kInvWindow || type == MacVenture::kZoomDoc || type == MacVenture::kDocument || type == MacVenture::kNoGrowDoc || type == MacVenture::kRDoc4) {
 		canHaveTitle = true;
 	}
 
@@ -979,13 +1273,18 @@ void Gui::loadGraphics() {
 	_graphics = new Container(_engine->getFilePath(kGraphicPathID));
 }
 
-void Gui::loadDiploma() {
+bool Gui::loadDiploma() {
 	// Dialog
 	closeDialog();
 	_dialog = new Dialog(this, _resourceManager, kDialogBoxDiplomaID);
 	DialogElement *quitButton = _dialog->getElement("Quit");
-	quitButton->setAction(kDAQuit);
 	DialogElement *printButton = _dialog->getElement("Print");
+	if (!_dialog->isValid() || !quitButton || !printButton) {
+		warning("MacVenture: Invalid diploma dialog resources");
+		closeDialog();
+		return false;
+	}
+	quitButton->setAction(kDAQuit);
 	printButton->setAction(kDAPrintDiploma);
 
 	_diplomaName.clear();
@@ -1003,9 +1302,25 @@ void Gui::loadDiploma() {
 	// Image
 	if (!_diplomaImage) {
 		Common::Path diplomaFilePath = _engine->getDiplomaFileName();
+		_wm._fontMan->loadFonts(diplomaFilePath);
 		_resourceManager->open(diplomaFilePath);
 		Common::SeekableReadStream *stream = _resourceManager->getResource(MKTAG('P', 'P', 'I', 'C'), 0);
-		_diplomaImage = new ImageAsset(stream);
+		if (stream) {
+			_diplomaImage = new ImageAsset(stream);
+		} else {
+			// Older certificates include a one-pixel frame around the window bounds.
+			const Common::Rect bounds = getWindowData(kDiplomaWindow).bounds;
+			stream = Common::MacResManager::openFileOrDataFork(diplomaFilePath);
+			_diplomaImage = new ImageAsset(stream, bounds.width() + 2, bounds.height() + 2);
+		}
+		if (!_diplomaImage->getWidth() || !_diplomaImage->getHeight()) {
+			delete _diplomaImage;
+			_diplomaImage = nullptr;
+			closeDialog();
+			GUI::MessageDialog message(_("The certificate image could not be loaded."));
+			message.runModal();
+			return false;
+		}
 	}
 
 	// Diploma Window
@@ -1013,11 +1328,14 @@ void Gui::loadDiploma() {
 	_diplomaWindow = _wm.addWindow(false, false, false);
 	Common::Rect bounds = getWindowData(kDiplomaWindow).bounds;
 	BorderBounds bbs = borderBounds(findWindowData(kDiplomaWindow).type);
-	loadBorders(_diplomaWindow, findWindowData(kDiplomaWindow).type);
-	_diplomaWindow->resizeInner(bounds.width(), bounds.height());
+	// The certificate artwork supplies its own frame, outside the name field.
+	_diplomaWindow->disableBorder();
+	_diplomaWindow->resizeInner(_diplomaImage->getWidth(), _diplomaImage->getHeight());
 	_diplomaWindow->move(bounds.left - bbs.leftOffset, bounds.top - bbs.topOffset);
 	_diplomaWindow->setActive(true);
 	_diplomaWindow->setCallback(diplomaWindowCallback, this);
+	resetDiplomaCaret();
+	return true;
 }
 
 void Gui::clearAssets() {
@@ -1033,18 +1351,68 @@ void Gui::clearAssets() {
 	}
 }
 
+// Keep CE command dispatch and dynamic enablement while using game menu text.
+static bool applyMenuResource(Graphics::MacMenu &menu, int index, const MenuResource &resource) {
+	Graphics::MacMenuItem *top = menu.getMenuItem(index);
+	if (!top || !top->submenu || resource.id != 128 + index)
+		return false;
+	Graphics::MacMenuSubMenu *submenu = top->submenu;
+	if (resource.entries.size() != (index >= kMenuFont ? 0 : submenu->items.size()))
+		return false;
+	for (uint i = 0; i < resource.entries.size(); ++i) {
+		const MenuResourceEntry &entry = resource.entries[i];
+		const Graphics::MacMenuItem *item = submenu->items[i];
+		const bool separator = item->text.empty() && item->unicodeText.empty();
+		if (entry.icon || entry.mark || separator != (entry.title == Common::U32String("-")))
+			return false;
+	}
+	if (index != kMenuAbout) {
+		top->text = resource.title.encode(Common::kMacRoman);
+		top->unicodeText.clear();
+		top->unicode = false;
+	}
+	for (uint i = 0; i < resource.entries.size(); ++i) {
+		const MenuResourceEntry &entry = resource.entries[i];
+		Graphics::MacMenuItem *item = submenu->items[i];
+		// Bitmap menu fonts address their Macintosh glyphs by byte value.
+		item->text = entry.title == Common::U32String("-") ? Common::String() : entry.title.encode(Common::kMacRoman);
+		item->unicodeText.clear();
+		item->unicode = false;
+		item->style = entry.style;
+		item->shortcut = entry.shortcut;
+		item->shortcutPos = -1;
+	}
+	return true;
+}
+
 bool Gui::loadMenus() {
 
 	if (kLoadStaticMenus) {
 		// We assume that, if there are static menus, we don't need dynamic ones
 		_menu->addStaticMenus(menuSubItems);
-		if (_engine->isDejaVu()) {
+		initializeFontMenus();
+		if (_engine->isDejaVu() || _engine->isShadowgate() || _engine->isUninvited() || _engine->isDejaVu2()) {
 			Graphics::MacMenuSubMenu *aboutMenu = _menu->getSubmenu(nullptr, kMenuAbout);
 			if (!aboutMenu)
 				aboutMenu = _menu->addSubMenu(nullptr, kMenuAbout);
-			_menu->addMenuItem(aboutMenu, "About Deja Vu...", kMenuActionAbout, 0, 0, true);
+			const char *title = _engine->isShadowgate() ? "About Shadowgate..." : _engine->isUninvited() ? "About Uninvited..."
+																			  : _engine->isDejaVu2()     ? "About Deja Vu II..."
+																										 : "About Deja Vu...";
+			_menu->addMenuItem(aboutMenu, title, kMenuActionAbout, 0, 0, true);
+			_menu->addMenuItem(aboutMenu, "", 0, 0, 0, false);
 			_menu->calcDimensions();
 		}
+		for (int index = kMenuAbout; index <= kMenuFontSize; ++index) {
+			Common::ScopedPtr<Common::SeekableReadStream> stream(_resourceManager->getResource(MKTAG('M', 'E', 'N', 'U'), 128 + index));
+			if (!stream || stream->size() < 16 || stream->size() > 65536)
+				continue;
+			Common::Array<byte> data;
+			data.resize(stream->size());
+			MenuResource resource;
+			if (stream->read(data.data(), data.size()) != data.size() || !decodeMenuResource(data, resource) || !applyMenuResource(*_menu, index, resource))
+				warning("MacVenture: Unsupported menu resource %u; using default commands", 128 + index);
+		}
+		_menu->calcDimensions();
 		return true;
 	}
 
@@ -1064,6 +1432,54 @@ bool Gui::loadMenus() {
 	return true;
 }
 
+void Gui::initializeFontMenus() {
+	Graphics::MacMenuSubMenu *fonts = _menu->getSubmenu(nullptr, kMenuFont);
+	if (!fonts)
+		fonts = _menu->addSubMenu(nullptr, kMenuFont);
+	for (uint i = 0; i < ARRAYSIZE(consoleFonts); ++i)
+		_menu->addMenuItem(fonts, consoleFonts[i].name, kMenuActionFontFirst + i);
+	Graphics::MacMenuSubMenu *sizes = _menu->getSubmenu(nullptr, kMenuFontSize);
+	if (!sizes)
+		sizes = _menu->addSubMenu(nullptr, kMenuFontSize);
+	for (uint size = 9; size <= 32; ++size)
+		_menu->addMenuItem(sizes, size == 9 ? "9 point" : Common::String::format("%u", size), kMenuActionSizeFirst + size - 9);
+	updateFontMenuChecks();
+	_menu->calcDimensions();
+}
+
+void Gui::updateFontMenuChecks() {
+	const int menus[] = {kMenuFont, kMenuFontSize};
+	for (int index : menus) {
+		Graphics::MacMenuSubMenu *submenu = _menu->getSubmenu(nullptr, index);
+		if (!submenu)
+			continue;
+		for (auto *item : submenu->items) {
+			const int choice = item->action - (index == kMenuFont ? kMenuActionFontFirst : kMenuActionSizeFirst);
+			const bool checked = index == kMenuFont ? (choice >= 0 && uint(choice) < ARRAYSIZE(consoleFonts) && consoleFonts[choice].id == _consoleFont.getId()) : choice + 9 == _consoleFont.getSize();
+			_menu->setCheckMark(item, checked);
+		}
+	}
+}
+
+uint Gui::setConsoleFont(uint16 font, uint16 size, uint firstRow) {
+	if (!_outConsoleWindow || size < 9 || size > 32)
+		return firstRow;
+	const Common::U32String text(_consoleHistory, Common::kUtf8);
+	Common::Array<uint32> starts;
+	const bool mapped = _outConsoleWindow->getSourceLineStarts(text, starts);
+	const uint32 anchor = mapped ? starts[MIN<uint>(firstRow, starts.size() - 1)] : 0;
+	_consoleFont = Graphics::MacFont(font, size);
+	_outConsoleWindow->setTextWindowFont(&_consoleFont);
+	setConsoleText(_consoleHistory);
+	const uint newRow = mapped ? getConsoleRowAtCharacter(anchor) : MIN<uint>(firstRow, getConsoleRowCount());
+	ConfMan.setInt("macventure_text_font", font);
+	ConfMan.setInt("macventure_text_size", size);
+	ConfMan.flushToDisk();
+	updateFontMenuChecks();
+	markRedraw();
+	return newRow;
+}
+
 bool Gui::loadWindows() {
 	Common::MacResIDArray resArray;
 	Common::SeekableReadStream *res;
@@ -1074,7 +1490,6 @@ bool Gui::loadWindows() {
 	if ((resArray = _resourceManager->getResIDArray(MKTAG('W', 'I', 'N', 'D'))).size() == 0)
 		return false;
 
-	uint32 id = kCommandsWindow;
 	for (iter = resArray.begin(); iter != resArray.end(); ++iter) {
 		res = _resourceManager->getResource(MKTAG('W', 'I', 'N', 'D'), *iter);
 		WindowData data;
@@ -1093,7 +1508,7 @@ bool Gui::loadWindows() {
 		);
 		data.visible = res->readUint16BE();
 		data.hasCloseBox = res->readUint16BE();
-		data.refcon = (WindowReference)id; id++;
+		data.refcon = (WindowReference)*iter;
 		res->readUint32BE(); // Skip the true id. For some reason it's reading 0
 		data.titleLength = res->readByte();
 		if (data.titleLength) {
@@ -1174,8 +1589,8 @@ void Gui::drawWindows() {
 }
 
 void Gui::drawCommandsWindow() {
+	Graphics::ManagedSurface *srf = _controlsWindow->getWindowSurface();
 	if (_engine->needsClickToContinue()) {
-		Graphics::ManagedSurface *srf = _controlsWindow->getWindowSurface();
 		WindowData data = getWindowData(kCommandsWindow);
 		srf->fillRect(Common::Rect(0, 0, srf->w, srf->h), kColorWhite);
 		getCurrentFont().drawString(
@@ -1187,16 +1602,52 @@ void Gui::drawCommandsWindow() {
 			kColorBlack,
 			Graphics::kTextAlignCenter);
 	} else {
+		srf->clear(kColorBlack);
 		Common::Array<CommandButton>::const_iterator it = _controlData->begin();
 		for (; it != _controlData->end(); ++it) {
 			CommandButton button = *it;
-			if (button.getData().type != kControlExitBox)
-				button.draw(*_controlsWindow->getWindowSurface());
+			// Resource enumeration order is not the command's identity.
+			if (button.getData().refcon != kNoCommand)
+				button.draw(*srf);
 		}
 	}
 }
 
-void Gui::drawDiplomaWindow() {
+void Gui::resetDiplomaCaret() {
+	_diplomaCaretTime = g_system->getMillis();
+	_diplomaCaretVisible = true;
+}
+
+void Gui::updateDiplomaCaret() {
+	if (_engine->getGameState() != kGameStateWinning || !_diplomaWindow || _diplomaNameBounds.isEmpty())
+		return;
+
+	// Thirty-two Macintosh ticks, using the engine's nominal 60 Hz timebase.
+	const uint32 interval = 32 * 1000 / 60;
+	const uint32 periods = (g_system->getMillis() - _diplomaCaretTime) / interval;
+	if (periods) {
+		_diplomaCaretTime += periods * interval;
+		if (periods & 1) {
+			_diplomaCaretVisible = !_diplomaCaretVisible;
+			markRedraw();
+		}
+	}
+}
+
+Common::Rect Gui::diplomaCaretBounds() {
+	if (!_diplomaWindow || _diplomaNameBounds.isEmpty())
+		return Common::Rect();
+
+	const Graphics::Font *font = _wm._fontMan->getFont(Graphics::MacFont(_diplomaFontId, _diplomaFontSize));
+	const int width = font->getStringWidth(_diplomaName);
+	const int x = _diplomaNameBounds.left + (_diplomaNameBounds.width() - width) / 2 + width;
+	Common::Rect caret(x, _diplomaNameBounds.top, x + 1, _diplomaNameBounds.top + font->getFontHeight());
+	caret.clip(_diplomaNameBounds);
+	caret.clip(Common::Rect(_diplomaWindow->getWindowSurface()->w, _diplomaWindow->getWindowSurface()->h));
+	return caret;
+}
+
+void Gui::drawDiplomaWindow(bool drawCaret) {
 	_diplomaWindow->setDirty(true);
 
 	_diplomaImage->blitInto(
@@ -1215,6 +1666,8 @@ void Gui::drawDiplomaWindow() {
 			_diplomaNameBounds.width(),
 			kColorBlack,
 			Graphics::kTextAlignCenter);
+		if (drawCaret && _diplomaCaretVisible)
+			_diplomaWindow->getWindowSurface()->fillRect(diplomaCaretBounds(), kColorBlack);
 	}
 
 	findWindow(kDiplomaWindow)->setDirty(true);
@@ -1320,7 +1773,8 @@ void Gui::drawObjectsInWindow(const WindowData &targetData, Graphics::ManagedSur
 	createInnerSurface(&composeSurface, surface, border);
 	assert(composeSurface.w <= surface->w &&
 			composeSurface.h <= surface->h);
-	composeSurface.clear(kColorGreen);
+	// Raster operations must include the existing pixels beneath each sprite.
+	composeSurface.blitFrom(*surface);
 
 	for (uint i = 0; i < targetData.children.size(); i++) {
 		child = targetData.children[i].obj;
@@ -1502,8 +1956,8 @@ void Gui::updateWindow(WindowReference winID, bool containerOpen) {
 		if (winID == kMainGameWindow) {
 			drawMainGameWindow();
 		} else {
-			Graphics::MacWindow *winRef = findWindow(winID);
-			winRef->getWindowSurface()->fillRect(data.bounds, kColorGray80);
+			Graphics::ManagedSurface *surface = findWindow(winID)->getWindowSurface();
+			surface->fillRect(Common::Rect(surface->w, surface->h), kColorGray80);
 		}
 		if (data.type == kZoomDoc && data.updateScroll) {
 			warning("Unimplemented: update scroll");
@@ -1514,6 +1968,17 @@ void Gui::updateWindow(WindowReference winID, bool containerOpen) {
 void Gui::clearDraggedObjects() {
 	_draggedObjects.clear();
 	_draggedSurfaces.clear();
+}
+
+void Gui::cancelInteraction() {
+	_closeBoxPressedWindow = _closeBoxReleasedWindow = kNoWindow;
+	_closeBoxPressedObject = 0;
+	_cursor->reset();
+	clearDraggedObjects();
+	_lassoBeingDrawn = false;
+	_lassoWinRef = kNoWindow;
+	_lassoStart = _lassoEnd = Common::Point();
+	markRedraw();
 }
 
 void Gui::clearExits() {
@@ -1568,37 +2033,89 @@ void Gui::resetExitBackgroundPattern() {
 }
 
 Common::String Gui::getConsoleText() const {
-	return Common::String(_outConsoleWindow->getTextChunk(0, 0, -1, -1));
+	return _consoleHistory;
 }
 
 void Gui::setConsoleText(const Common::String &text) {
+	_consoleHistory = text;
 	_outConsoleWindow->clearText();
 
 	_outConsoleWindow->setEditable(true);
-	_outConsoleWindow->appendText(text);
+	_outConsoleWindow->appendText(Common::U32String(text, Common::kUtf8), &_consoleFont);
 	_outConsoleWindow->setEditable(false);
+	_outConsoleWindow->setSelectable(true);
 }
 
-void Gui::printText(const Common::String &text) {
-	debugC(1, kMVDebugGUI, "Print Text: %s", text.c_str());
-	// WORKAROUND: Make sure newly added line is visible by
-	// making the window editable for the moment
-	_outConsoleWindow->setEditable(true);
-	_outConsoleWindow->appendText(text + '\n');
-	_outConsoleWindow->setEditable(false);
-	_outConsoleWindow->scrollToBottom();
+uint Gui::appendConsoleText(const Common::U32String &text, bool startBlock) {
+	if (text.empty())
+		return 0;
+	Common::U32String document(_consoleHistory, Common::kUtf8);
+	Common::Array<uint32> starts;
+	ConsoleTrim trim;
+	int scroll = _outConsoleWindow->getScrollPosition();
+	if (document.empty()) {
+		starts.push_back(0);
+	} else if (!_outConsoleWindow->getSourceLineStarts(document, starts)) {
+		warning("MacVenture: Console layout cannot be mapped; retaining its existing prefix");
+	}
+	if (!starts.empty()) {
+		if (!planConsoleTrim(document, text.size(), starts, getConsoleFirstVisibleRow(), trim))
+			warning("MacVenture: Console has no bounded paragraph cut; retaining its existing prefix");
+	}
+	if (trim.characters) {
+		scroll = MAX<int>(0, scroll - _outConsoleWindow->getLineY(trim.rows));
+		document = document.substr(trim.characters);
+	}
+	if (startBlock)
+		MacVenture::appendConsoleReturn(document);
+	document += text;
+	setConsoleText(document.encode(Common::kUtf8));
+	_outConsoleWindow->restoreScrollPosition(scroll);
+	return trim.rows;
+}
+
+bool Gui::appendConsoleReturn() {
+	Common::U32String document(_consoleHistory, Common::kUtf8);
+	if (!MacVenture::appendConsoleReturn(document))
+		return false;
+	const int scroll = _outConsoleWindow->getScrollPosition();
+	setConsoleText(document.encode(Common::kUtf8));
+	_outConsoleWindow->restoreScrollPosition(scroll);
+	return true;
+}
+
+uint32 Gui::getConsoleCharacterCount() const {
+	return Common::U32String(_consoleHistory, Common::kUtf8).size();
+}
+
+uint Gui::getConsoleRowAtCharacter(uint32 character) {
+	const Common::U32String document(_consoleHistory, Common::kUtf8);
+	Common::Array<uint32> starts;
+	if (!_outConsoleWindow->getSourceLineStarts(document, starts)) {
+		warning("MacVenture: Console layout cannot be mapped to a source anchor");
+		return getConsoleFirstVisibleRow();
+	}
+	uint row = 0;
+	while (row + 1 < starts.size() && starts[row + 1] <= character)
+		++row;
+	return MIN<uint>(row, getConsoleRowCount());
+}
+
+uint Gui::getConsoleFirstVisibleRow() {
+	const int height = _outConsoleWindow->getLineHeight(0) + _outConsoleWindow->getLineSpacing();
+	return height > 0 ? MAX<int>(0, _outConsoleWindow->getScrollPosition()) / height : 0;
 }
 
 void Gui::scrollConsoleToRow(uint row) {
-	if (row >= (uint)_outConsoleWindow->getRowCount()) {
-		_outConsoleWindow->scrollToBottom();
-		return;
-	}
-	_outConsoleWindow->scrollTo(_outConsoleWindow->getLineY(row));
+	const uint rows = _outConsoleWindow->getRowCount();
+	_outConsoleWindow->scrollTo(rows ? _outConsoleWindow->getLineY(MIN<uint>(row, rows - 1)) : 0);
 }
 
 uint Gui::getConsoleRowCount() {
-	return _outConsoleWindow->getRowCount();
+	if (_consoleHistory.empty())
+		return 0;
+	const uint rows = _outConsoleWindow->getRowCount();
+	return rows && _consoleHistory.lastChar() == '\n' ? rows - 1 : rows;
 }
 
 uint Gui::getConsoleVisibleRows() {
@@ -1615,12 +2132,39 @@ void Gui::setWaitCursor(bool wait) {
 }
 
 void Gui::showPrebuiltDialog(PrebuiltDialogs type, const Common::String &title) {
+	_cursor->reset();
+	clearDraggedObjects();
+	_lassoBeingDrawn = false;
+	_lassoWinRef = kNoWindow;
+	_lassoStart = _lassoEnd = Common::Point();
 	closeDialog();
+	if (type == kSpeakDialog || type == kLoseGameDialog) {
+		Dialog *candidate = new Dialog(this, _resourceManager, type == kSpeakDialog ? 132 : 134, title);
+		if (candidate->isValid()) {
+			DialogElement *yes = candidate->getElement(type == kSpeakDialog ? "OK" : "Yes");
+			DialogElement *no = candidate->getElement(type == kSpeakDialog ? "Cancel" : "No");
+			DialogElement *load = type == kLoseGameDialog ? candidate->getElement("Yes, I'll use a saved game.") : nullptr;
+			if (yes && no && (type == kSpeakDialog || load)) {
+				yes->setAction(type == kSpeakDialog ? kDASubmit : kDANewGame);
+				no->setAction(type == kSpeakDialog ? kDACloseDialog : kDAQuit);
+				if (load)
+					load->setAction(kDALoadGame);
+				candidate->setKeyboardActions(type == kSpeakDialog ? kDASubmit : kDANewGame,
+											  type == kSpeakDialog ? kDACloseDialog : kDANone);
+				_dialog = candidate;
+				markRedraw();
+				return;
+			}
+		}
+		delete candidate;
+		warning("MacVenture: Cannot load the game dialog resources");
+	}
 	_dialog = new Dialog(this, type, title);
+	markRedraw();
 }
 
 bool Gui::isDialogOpen() {
-	return _dialog != nullptr;
+	return _dialog != nullptr || _aboutPlaying;
 }
 
 void Gui::setTextInput(const Common::String &str) {
@@ -1634,6 +2178,7 @@ void Gui::cancelTextInput() {
 void Gui::closeDialog() {
 	delete _dialog;
 	_dialog = nullptr;
+	markRedraw();
 }
 
 void Gui::getTextFromUser(Common::String &title) {
@@ -1641,17 +2186,109 @@ void Gui::getTextFromUser(Common::String &title) {
 }
 
 void Gui::loadGame() {
-	if (g_engine->canLoadGameStateCurrently())
-		_engine->scummVMSaveLoadDialog(false);
+	if (g_engine->canLoadGameStateCurrently() && !_engine->scummVMSaveLoadDialog(false) &&
+		_engine->getGameState() == kGameStateLosing)
+		showPrebuiltDialog(kLoseGameDialog);
 }
 
 void Gui::saveGame() {
-	if (g_engine->canSaveAutosaveCurrently())
+	if (_engine->canSaveGameStateCurrently())
 		_engine->scummVMSaveLoadDialog(true);
 }
 
+static bool readMacResourceText(Common::SeekableReadStream &stream, byte length, Common::String &text) {
+	if (stream.size() - stream.pos() < length)
+		return false;
+	char buffer[256];
+	if (stream.read(buffer, length) != length)
+		return false;
+	text = Common::U32String(Common::String(buffer, length), Common::kMacRoman).encode();
+	return true;
+}
+
+Dialog *Gui::createNewGameConfirmation() {
+	Common::ScopedPtr<Common::SeekableReadStream> alert(_resourceManager->getResource(MKTAG('A', 'L', 'R', 'T'), 131));
+	Common::ScopedPtr<Common::SeekableReadStream> strings(_resourceManager->getResource(MKTAG('S', 'T', 'R', '#'), 128));
+	if (!alert || alert->size() < 10 || !strings || strings->size() < 2 || strings->readUint16BE() < 8)
+		return nullptr;
+	Common::String operation;
+	for (uint index = 0; index < 8; ++index) {
+		if (strings->pos() >= strings->size() || !readMacResourceText(*strings, strings->readByte(), operation))
+			return nullptr;
+	}
+	const int top = alert->readSint16BE();
+	const int left = alert->readSint16BE();
+	const int bottom = alert->readSint16BE();
+	const int right = alert->readSint16BE();
+	const int width = right - left;
+	const int height = bottom - top;
+	if (width <= 0 || height <= 0 || width > _screen.w || height > _screen.h)
+		return nullptr;
+	Common::ScopedPtr<Common::SeekableReadStream> items(_resourceManager->getResource(MKTAG('D', 'I', 'T', 'L'), alert->readUint16BE()));
+	if (!items || items->size() < 2)
+		return nullptr;
+	const uint count = items->readUint16BE() + 1;
+	if (count != 4)
+		return nullptr;
+	Common::ScopedPtr<Dialog> dialog(new Dialog(this,
+												Common::Point((_screen.w - width) / 2, CLIP(top, 0, _screen.h - height)), width, height));
+	static const DialogAction actions[] = {kDAConfirmNewSave, kDAConfirmNewCancel, kDAConfirmNewDiscard};
+	for (uint index = 0; index < count; ++index) {
+		if (items->size() - items->pos() < 14)
+			return nullptr;
+		items->skip(4);
+		const int itemTop = items->readSint16BE();
+		const int itemLeft = items->readSint16BE();
+		const int itemBottom = items->readSint16BE();
+		const int itemRight = items->readSint16BE();
+		const byte type = items->readByte();
+		const byte length = items->readByte();
+		Common::String text;
+		if (itemLeft < 0 || itemTop < 0 || itemRight <= itemLeft || itemBottom <= itemTop ||
+			itemRight > width || itemBottom > height || !readMacResourceText(*items, length, text))
+			return nullptr;
+		if (length & 1) {
+			if (items->pos() >= items->size())
+				return nullptr;
+			items->skip(1);
+		}
+		const Common::Point position(itemLeft, itemTop);
+		if (index < ARRAYSIZE(actions) && type == 4) {
+			dialog->addButton(text, actions[index], position, itemRight - itemLeft, itemBottom - itemTop);
+		} else if (index == 3 && (type & 0x7F) == 8) {
+			const uint placeholder = text.find("^0");
+			if (placeholder != Common::String::npos)
+				text.replace(placeholder, 2, operation);
+			dialog->addText(text, position, itemRight - itemLeft, itemBottom - itemTop);
+		} else {
+			return nullptr;
+		}
+	}
+	if (items->err())
+		return nullptr;
+	dialog->setKeyboardActions(kDAConfirmNewSave, kDAConfirmNewCancel);
+	return dialog.release();
+}
+
 void Gui::newGame() {
-	_engine->newGame();
+	if (_engine->getGameState() == kGameStateLosing || _engine->getGameState() == kGameStateWinning) {
+		_engine->newGame();
+		return;
+	}
+	if (!_engine->canSaveGameStateCurrently())
+		return;
+	if (!_engine->hasUnsavedChanges()) {
+		_engine->newGame();
+		return;
+	}
+	closeDialog();
+	_dialog = createNewGameConfirmation();
+	if (!_dialog)
+		warning("MacVenture: Could not load the new-game confirmation resources");
+}
+
+void Gui::deferDialogAction(DialogAction action) {
+	_pendingDialogAction = action;
 }
 
 void Gui::quitGame() {
@@ -1725,7 +2362,7 @@ WindowData &Gui::findWindowData(WindowReference reference) {
 	error("GUI: Could not locate the desired window data");
 }
 
-Graphics::MacWindow *Gui::findWindow(WindowReference reference) {
+Graphics::MacWindow *Gui::findWindow(WindowReference reference) const {
 	if (reference < 0x80 && reference >= kInventoryStart) { // It's an inventory window
 		for (auto &invWindowData: _inventoryWindows) {
 			if (reference == invWindowData.ref)
@@ -1789,10 +2426,10 @@ WindowReference Gui::findObjWindow(ObjID objID) {
 	return kNoWindow;
 }
 
-void Gui::checkSelect(const WindowData &data, Common::Point pos, const Common::Rect &clickRect, WindowReference ref, bool shiftPressed, bool isDoubleClick) {
+void Gui::checkSelect(const WindowData &data, Common::Point pos, const Common::Point &clickPoint, WindowReference ref, bool shiftPressed, bool isDoubleClick) {
 	ObjID child = 0;
 	for (Common::Array<DrawableObject>::const_iterator it = data.children.begin(); it != data.children.end(); it++) {
-		if (canBeSelected(it->obj, clickRect, ref)) {
+		if (canBeSelected(it->obj, clickPoint, ref)) {
 			child = it->obj;
 		}
 	}
@@ -1804,32 +2441,36 @@ void Gui::checkSelect(const WindowData &data, Common::Point pos, const Common::R
 	}
 }
 
-bool Gui::canBeSelected(ObjID obj, const Common::Rect &clickRect, WindowReference ref) {
+bool Gui::canBeSelected(ObjID obj, const Common::Point &clickPoint, WindowReference ref) {
 	return (_engine->isObjClickable(obj) &&
-			isRectInsideObject(clickRect, obj));
+			isPointInsideObject(clickPoint, obj));
 }
 
-bool Gui::isRectInsideObject(Common::Rect target, ObjID obj) {
+bool Gui::isPointInsideObject(Common::Point point, ObjID obj) {
 	ensureAssetLoaded(obj);
 	Common::Rect bounds = _engine->getObjBounds(obj);
-	Common::Rect intersection = bounds.findIntersectingRect(target);
-	// We translate it to the image's coord system
-	intersection = Common::Rect(
-		intersection.left - bounds.left,
-		intersection.top - bounds.top,
-		intersection.left - bounds.left + intersection.width(),
-		intersection.top - bounds.top + intersection.height());
-
-	return _assets[obj]->isRectInside(intersection);
+	if (!bounds.contains(point))
+		return false;
+	point -= Common::Point(bounds.left, bounds.top);
+	return _assets[obj]->isPointInside(point);
 }
 
 void Gui::selectDraggable(ObjID child, WindowReference origin, Common::Point click) {
-	if (_engine->isObjClickable(child) && !_draggedObjects.size()) {
-		if (!_engine->getSelectedObjects().size()) {
-			_engine->getSelectedObjects().push_back(child);
+	if (child && _engine->isObjClickable(child) && !_draggedObjects.size()) {
+		Common::Array<ObjID> selection = _engine->getSelectedObjects();
+		bool childSelected = false;
+		for (ObjID selected : selection) {
+			if (selected == child)
+				childSelected = true;
+		}
+		// A new hit starts its own drag; a background miss cannot drag the
+		// previous selection, which may be the room's entire scene image.
+		if (!childSelected) {
+			selection.clear();
+			selection.push_back(child);
 		}
 
-		for (auto &selObj: _engine->getSelectedObjects()) {
+		for (ObjID selObj : selection) {
 			if (_engine->isObjDraggable(selObj)) {
 				DraggedObj obj;
 				obj.hasMoved = false;
@@ -1859,6 +2500,24 @@ void Gui::handleDragRelease(bool shiftPressed, bool isDoubleClick) {
 				if (obj.hasMoved) {
 					const WindowData &destinationWindowData = getWindowData(destinationWindow);
 					ObjID destObject = destinationWindowData.objRef;
+					// Non-object windows have script-facing identifiers, also used
+					// by getObjWindow(). Preserve them for game-script drop feedback.
+					switch (destinationWindow) {
+					case kCommandsWindow:
+						destObject = 0xffff;
+						break;
+					case kOutConsoleWindow:
+						destObject = 0xfffe;
+						break;
+					case kSelfWindow:
+						destObject = 0xfffd;
+						break;
+					case kExitsWindow:
+						destObject = 0xfffc;
+						break;
+					default:
+						break;
+					}
 					Common::Point dropPosition = obj.pos - obj.startPos;
 					dropPosition = localizeTravelledDistance(dropPosition, obj.startWin, destinationWindow);
 					debugC(3, kMVDebugGUI, "Drop the object %d at obj %d, pos (%d, %d)", obj.id, destObject, dropPosition.x, dropPosition.y);
@@ -1885,10 +2544,10 @@ void Gui::handleDragRelease(bool shiftPressed, bool isDoubleClick) {
 				return;
 
 			ObjID child = 0;
-			Common::Rect clickRect = calculateClickRect(_cursor->getPos() + data.scrollPos, win->getInnerDimensions());
+			Common::Point clickPoint = calculateClickPoint(_cursor->getPos() + data.scrollPos, win->getInnerDimensions());
 
 			for (Common::Array<DrawableObject>::const_iterator it = data.children.begin(); it != data.children.end(); it++) {
-				if (canBeSelected(it->obj, clickRect, destinationWindow)) {
+				if (canBeSelected(it->obj, clickPoint, destinationWindow)) {
 					child = it->obj;
 				}
 			}
@@ -1915,10 +2574,8 @@ Common::Rect Gui::calculateLassoRect(Graphics::MacWindow *win) {
 	return lassoRect;
 }
 
-Common::Rect Gui::calculateClickRect(Common::Point clickPos, Common::Rect windowBounds) {
-	int left = clickPos.x - windowBounds.left;
-	int top = clickPos.y - windowBounds.top;
-	return Common::Rect(left - kCursorWidth, top - kCursorHeight, left + kCursorWidth, top + kCursorHeight);
+Common::Point Gui::calculateClickPoint(Common::Point clickPos, Common::Rect windowBounds) {
+	return clickPos - Common::Point(windowBounds.left, windowBounds.top);
 }
 
 Common::Point Gui::localizeTravelledDistance(Common::Point point, WindowReference origin, WindowReference target) {
@@ -1963,12 +2620,23 @@ void Gui::removeInventoryWindow(WindowReference ref) {
 
 /* HANDLERS */
 void Gui::handleMenuAction(MenuAction action) {
+	if (action >= kMenuActionFontFirst && action <= kMenuActionFontLast) {
+		_engine->changeConsoleFont(consoleFonts[action - kMenuActionFontFirst].id, _consoleFont.getSize());
+		return;
+	}
+	if (action >= kMenuActionSizeFirst && action <= kMenuActionSizeLast) {
+		_engine->changeConsoleFont(_consoleFont.getId(), action - kMenuActionSizeFirst + 9);
+		return;
+	}
+	// Font changes remain available while the interpreter waits for a page click.
+	if (_engine->needsClickToContinue())
+		return;
 	switch (action)	{
 	case MacVenture::kMenuActionAbout:
 		showAbout();
 		break;
 	case MacVenture::kMenuActionNew:
-		_engine->newGame();
+		newGame();
 		break;
 	case MacVenture::kMenuActionOpen:
 		loadGame();
@@ -1989,7 +2657,8 @@ void Gui::handleMenuAction(MenuAction action) {
 		warning("Unimplemented MacVenture Menu Action: Cut");
 		break;
 	case MacVenture::kMenuActionCopy:
-		warning("Unimplemented MacVenture Menu Action: Copy");
+		if (_activeWinRef == kOutConsoleWindow && !_outConsoleWindow->getSelection().empty())
+			_wm.setTextInClipboard(_outConsoleWindow->getSelection(true, true));
 		break;
 	case MacVenture::kMenuActionPaste:
 		warning("Unimplemented MacVenture Menu Action: Paste");
@@ -2060,25 +2729,42 @@ void menuCommandsCallback(int action, Common::String &text, void *data) {
 	g->handleMenuAction((MenuAction)action);
 }
 
-
-void Gui::invertWindowColors(WindowReference winID) {
-	Graphics::ManagedSurface *srf = findWindow(winID)->getWindowSurface();
-	for (int y = 0; y < srf->h; y++) {
-		for (int x = 0; x < srf->w; x++) {
-			byte p = *(byte *)srf->getBasePtr(x, y);
-			*(byte *)srf->getBasePtr(x, y) =
-				(p == kColorWhite) ? kColorBlack : kColorGray80;
-		}
-	}
+bool Gui::invertWindowColors(WindowReference winID) {
+	Graphics::MacWindow *window = findWindow(winID);
+	if (!window || !invertMonochromePixels(*window->getWindowSurface(), kColorBlack, kColorWhite))
+		return false;
+	window->setDirty(true);
+	return true;
 }
 
-bool Gui::tryCloseWindow(WindowReference winID) {
+bool Gui::tryCloseWindow(WindowReference winID, bool animate) {
+	if (winID == kMainGameWindow) {
+		// Room transitions reuse the main viewport and its managed surfaces.
+		WindowData &data = findWindowData(winID);
+		data.objRef = 0;
+		data.children.clear();
+		return true;
+	}
 	//WindowData data = findWindowData(winID);
 	Graphics::MacWindow *win = findWindow(winID);
 	if (win) {
+		const Common::Rect closingBounds = win->getInnerDimensions();
+		Common::Rect objectBounds;
+		const ObjID object = getWindowData(winID).objRef;
+		const bool showOutline = animate && objectScreenBounds(object, objectBounds);
+		if (_activeWinRef == winID)
+			_activeWinRef = kNoWindow;
 		_wm.removeWindow(win);
-		if (winID < 0x80) {
+		if (winID < 0x80)
 			removeInventoryWindow(winID);
+		markRedraw();
+		if (showOutline) {
+			draw();
+			const Common::Point center((closingBounds.left + closingBounds.right) / 2, (closingBounds.top + closingBounds.bottom) / 2);
+			animateOutline(center, closingBounds, false);
+			animateOutline(center, objectBounds, true);
+			if (_closeEffects != 0xffffffffu)
+				++_closeEffects;
 		}
 	}
 	return true;
@@ -2086,6 +2772,14 @@ bool Gui::tryCloseWindow(WindowReference winID) {
 
 bool Gui::tryCloseWindowRec(WindowReference ref, bool runControl) {
 	WindowData data = findWindowData(ref);
+	if (runControl) {
+		// A close-box gesture is a normal game command, including its tick.
+		// The object queue closes descendants after the container changes.
+		_engine->unselectAll();
+		_engine->selectControl(kClose);
+		_engine->handleObjectSelect(data.objRef, ref, false, false);
+		return true;
+	}
 	if (data.children.size()) {
 		for (auto &child: data.children) {
 			if (_objToInvRef.contains(child.obj)) { // child is inv window
@@ -2096,23 +2790,155 @@ bool Gui::tryCloseWindowRec(WindowReference ref, bool runControl) {
 		}
 	}
 
-	if (runControl) {
-		// HACK: Run script with "close" action
-		ScriptEngine *scriptEngine = _engine->getScriptEngine();
-		scriptEngine->runControl(kClose, data.objRef, 0, {0, 0});
-	}
-
 	return tryCloseWindow(ref);
 }
 
-void Gui::resetWindows() {
-	for (auto &invWin: _inventoryWindows) {
-		tryCloseWindow(invWin.ref);
+bool Gui::objectScreenBounds(ObjID object, Common::Rect &bounds) {
+	const WindowReference parent = _engine->findParentWindow(object);
+	Graphics::MacWindow *window = findWindow(parent);
+	if (!window || !window->isVisible())
+		return false;
+	bounds = _engine->getObjBounds(object);
+	const Common::Point position = getGlobalScrolledSurfacePosition(parent);
+	bounds.translate(position.x, position.y);
+	return !bounds.isEmpty();
+}
+
+void Gui::animateObject(ObjID object) {
+	Common::Rect bounds;
+	if (!objectScreenBounds(object, bounds))
+		return;
+	markRedraw();
+	draw();
+	animateOutline(_cursor->getPos(), bounds, true);
+	if (_snapEffects != 0xffffffffu)
+		++_snapEffects;
+}
+
+void Gui::animateOutline(Common::Point origin, const Common::Rect &target, bool expanding) {
+	Graphics::ManagedSurface background;
+	background.copyFrom(_screen);
+	_lastOutlineFrames.clear();
+	for (uint step = 0; step < 10; ++step) {
+		_screen.copyFrom(background);
+		_lastOutlineFrames.push_back(outlineFrame(origin, target, expanding, step));
+		const uint first = step >= 2 ? step - 2 : 0;
+		for (uint trail = first; trail <= step; ++trail) {
+			const Common::Rect &r = _lastOutlineFrames[trail];
+			for (int y = MAX<int>(0, r.top); y < MIN<int>(_screen.h, r.bottom); ++y) {
+				for (int x = MAX<int>(0, r.left); x < MIN<int>(_screen.w, r.right); ++x) {
+					if ((y == r.top || y == r.bottom - 1 || x == r.left || x == r.right - 1) && !((x + y) & 1)) {
+						byte &pixel = *(byte *)_screen.getBasePtr(x, y);
+						pixel = _wm.inverter(pixel);
+					}
+				}
+			}
+		}
+		g_system->copyRectToScreen(_screen.getPixels(), _screen.pitch, 0, 0, _screen.w, _screen.h);
+		g_system->updateScreen();
+		if (_outlineFrames != 0xffffffffu)
+			++_outlineFrames;
 	}
+	_screen.copyFrom(background);
+	g_system->copyRectToScreen(_screen.getPixels(), _screen.pitch, 0, 0, _screen.w, _screen.h);
+	g_system->updateScreen();
+	markRedraw();
+}
+
+void Gui::captureSaveExtras(SaveExtras &state) {
+	state.font = _consoleFont.getId();
+	state.fontSize = _consoleFont.getSize();
+	state.consoleScroll = MAX(0, _outConsoleWindow->getScrollPosition());
+	state.activeReference = findWindow(_activeWinRef) ? _activeWinRef : kNoWindow;
+	state.activeObject = state.activeReference ? getWindowData(_activeWinRef).objRef : 0;
+	state.windows.clear();
+	for (const auto *stackWindow : _wm.getWindowStack()) {
+		for (const auto &data : *_windowData) {
+			Graphics::MacWindow *window = findWindow(data.refcon);
+			if (!window || window != stackWindow)
+				continue;
+			SavedWindowState saved;
+			saved.reference = data.refcon;
+			saved.object = data.objRef;
+			saved.bounds = window->getDimensions();
+			saved.scroll = data.scrollPos;
+			saved.visible = window->isVisible();
+			state.windows.push_back(saved);
+			break;
+		}
+	}
+}
+
+bool Gui::hasPendingInteraction() const {
+	if (!_draggedObjects.empty() || _lassoBeingDrawn || _closeBoxPressedWindow != kNoWindow)
+		return true;
+	if (_windowData) {
+		for (const auto &data : *_windowData) {
+			const Graphics::MacWindow *window = findWindow(data.refcon);
+			if (window && window->hasPendingInteraction())
+				return true;
+		}
+	}
+	return false;
+}
+
+void Gui::restoreSaveExtras(const SaveExtras &state) {
+	_engine->changeConsoleFont(state.font, state.fontSize);
+	for (const auto &saved : state.windows) {
+		WindowReference reference = (WindowReference)saved.reference;
+		if (reference < kCommandsWindow) {
+			reference = getObjWindow(saved.object);
+		}
+		Graphics::MacWindow *window = findWindow(reference);
+		if (!window)
+			continue;
+		WindowData &data = findWindowData(reference);
+		Common::Rect bounds = saved.bounds;
+		if (reference == kOutConsoleWindow && data.type == kDocument) {
+			Common::Rect legacyBounds = data.bounds;
+			legacyBounds.right += 2 * Graphics::kBorderWidth;
+			legacyBounds.bottom += 2 * Graphics::kBorderWidth;
+			// Older snapshots used the missing-border fallback for this exact default layout.
+			if (bounds == legacyBounds)
+				bounds = window->getDimensions();
+		}
+		if (window->getDimensions().width() != bounds.width() || window->getDimensions().height() != bounds.height())
+			window->setDimensions(bounds);
+		else
+			window->move(bounds.left, bounds.top);
+		window->setVisible(saved.visible);
+		data.scrollPos = saved.scroll;
+		if (saved.visible)
+			bringToFront(reference);
+	}
+	WindowReference active = (WindowReference)state.activeReference;
+	if (active && active < kCommandsWindow)
+		active = getObjWindow(state.activeObject);
+	if (active && findWindow(active))
+		bringToFront(active);
+	_outConsoleWindow->restoreScrollPosition(state.consoleScroll);
+	markRedraw();
+}
+
+void Gui::resetWindows() {
+	_closeBoxPressedWindow = _closeBoxReleasedWindow = kNoWindow;
+	_closeBoxPressedObject = 0;
+	_cursor->reset();
+	clearDraggedObjects();
+	_lassoBeingDrawn = false;
+	_lassoWinRef = kNoWindow;
+	_lassoStart = _lassoEnd = Common::Point();
+	while (!_inventoryWindows.empty())
+		tryCloseWindow(_inventoryWindows.back().ref);
 	// WORKAROUND: Set main game window data's objRef
 	// to zero, instead of destroying the window and its data.
 	WindowData &data = findWindowData(kMainGameWindow);
 	data.objRef = 0;
+	Common::ScopedPtr<Common::SeekableReadStream> strings(_resourceManager->getResource(MKTAG('S', 'T', 'R', '#'), 128));
+	Common::String title;
+	if (strings && strings->size() >= 3 && strings->readUint16BE() > 0 &&
+		readMacResourceText(*strings, strings->readByte(), title))
+		setWindowTitle(kOutConsoleWindow, title);
 }
 
 void Gui::closeAllWindows() {
@@ -2146,28 +2972,85 @@ void Gui::highlightExitButton(ObjID objID) {
 
 Common::Point Gui::getObjMeasures(ObjID obj) {
 	ensureAssetLoaded(obj);
-	int w = _assets[obj]->getWidth();
-	int h = _assets[obj]->getHeight();
-	return Common::Point(w, h);
+	// Window drawing uses mask bounds; detached objects use image bounds.
+	for (const auto &data : *_windowData) {
+		for (const auto &child : data.children) {
+			if (child.obj == obj)
+				return _assets[obj]->getBoundsSize(true);
+		}
+	}
+	return _assets[obj]->getBoundsSize(false);
 }
 
 bool Gui::processEvent(Common::Event &event) {
 	bool processed = false;
+	_closeBoxReleasedWindow = kNoWindow;
+	if (event.type == Common::EVENT_LBUTTONDOWN) {
+		_closeBoxPressedWindow = kNoWindow;
+		_closeBoxPressedObject = 0;
+	} else if (event.type == Common::EVENT_LBUTTONUP) {
+		const WindowReference released = findWindowAtPoint(event.mouse);
+		if (_closeBoxPressedWindow != kNoWindow && released == _closeBoxPressedWindow &&
+			getWindowData(released).objRef == _closeBoxPressedObject)
+			_closeBoxReleasedWindow = released;
+		_closeBoxPressedWindow = kNoWindow;
+		_closeBoxPressedObject = 0;
+	}
 
 	if (event.type != Common::EVENT_MOUSEMOVE)
 		markRedraw();
 
+	// The certificate has a button dialog but edits its name on the image.
+	if (event.type == Common::EVENT_KEYDOWN && _engine->getGameState() == kGameStateWinning && _diplomaWindow && processDiplomaKey(event))
+		return true;
+
 	if (_dialog) {
-		if (_dialog->processEvent(event) ||
+		const bool handled = _dialog->processEvent(event);
+		if (_pendingDialogAction != kDANone) {
+			const DialogAction decision = _pendingDialogAction;
+			const Common::String input = _dialog->getUserInput();
+			_pendingDialogAction = kDANone;
+			closeDialog();
+			markRedraw();
+			draw();
+			switch (decision) {
+			case kDASubmit:
+				setTextInput(input);
+				break;
+			case kDACloseDialog:
+				cancelTextInput();
+				break;
+			case kDASaveAs:
+				saveGame();
+				break;
+			case kDALoadGame:
+				loadGame();
+				break;
+			case kDANewGame:
+				newGame();
+				break;
+			case kDAQuit:
+				quitGame();
+				break;
+			case kDAConfirmNewDiscard:
+				_engine->newGame();
+				break;
+			case kDAConfirmNewSave:
+				if (_engine->scummVMSaveLoadDialog(true))
+					_engine->newGame();
+				break;
+			default:
+				break;
+			}
+			markRedraw();
+			return true;
+		}
+		if (handled ||
 			Common::isMouseEvent(event) ||
 			event.type == Common::EVENT_KEYDOWN ||
 			event.type == Common::EVENT_KEYUP) {
 			return true;
 		}
-	}
-
-	if (event.type == Common::EVENT_KEYDOWN && _diplomaWindow && processDiplomaKey(event)) {
-		return true;
 	}
 
 	if (event.type == Common::EVENT_KEYDOWN &&
@@ -2182,6 +3065,13 @@ bool Gui::processEvent(Common::Event &event) {
 		}
 	}
 
+	bool objectDrop = false;
+	if (event.type == Common::EVENT_LBUTTONUP) {
+		for (const auto &object : _draggedObjects) {
+			if (object.id && object.hasMoved)
+				objectDrop = true;
+		}
+	}
 	processed |= _cursor->processEvent(event);
 
 	if (event.type == Common::EVENT_MOUSEMOVE) {
@@ -2194,6 +3084,10 @@ bool Gui::processEvent(Common::Event &event) {
 		processed = true;
 	} else if (event.type == Common::EVENT_LBUTTONUP) {
 		clearDraggedObjects();
+		// The drop owns this release; destination controls must not also
+		// interpret it as a click and replace the queued game command.
+		if (objectDrop)
+			return true;
 	}
 
 	processed |= _wm.processEvent(event);
@@ -2274,11 +3168,8 @@ bool MacVenture::Gui::processSelfEvents(WindowClick click, Common::Event &event)
 	if (_engine->needsClickToContinue())
 		return true;
 
-	if (event.type == Common::EVENT_LBUTTONUP) {
+	if (event.type == Common::EVENT_LBUTTONUP)
 		bringToFront(kSelfWindow);
-
-		_engine->handleObjectSelect(1, kSelfWindow, false, false);
-	}
 	return true;
 }
 
@@ -2331,40 +3222,81 @@ void Gui::printDiploma() {
 		return;
 
 	Graphics::ManagedSurface diploma;
+	// The editable field's insertion caret is never part of the certificate.
+	drawDiplomaWindow(false);
 	diploma.copyFrom(*_diplomaWindow->getWindowSurface());
-	diploma.setPalette(_wm.getPalette(), 0, _wm.getPaletteSize());
+	Common::MemoryWriteStreamDynamic pdf(DisposeAfterUse::YES);
+	if (!writeCertificatePDF(pdf, diploma, kColorBlack, kColorWhite)) {
+		GUI::MessageDialog dialog(_("The certificate image could not be exported."));
+		dialog.runModal();
+		markRedraw();
+		return;
+	}
 
-	g_gui.printImage(diploma);
+	Common::SaveFileManager *manager = g_system->getSavefileManager();
+	Common::String filename;
+	for (uint index = 0; index < 100000; ++index) {
+		Common::String candidate = Common::String::format("%s-certificate-%05u.pdf", ConfMan.getActiveDomainName().c_str(), index);
+		if (!manager->exists(candidate)) {
+			filename = candidate;
+			break;
+		}
+	}
+	Common::ScopedPtr<Common::OutSaveFile> output(filename.empty() ? nullptr : manager->openForSaving(filename, false));
+	bool saved = false;
+	if (output) {
+		output->write(pdf.getData(), pdf.size());
+		output->finalize();
+		saved = !output->err();
+	}
+	output.reset();
+	if (saved) {
+		GUI::MessageDialog dialog(Common::U32String::format(_("Certificate saved as %s in the save folder."), filename.c_str()));
+		dialog.runModal();
+	} else {
+		GUI::MessageDialog dialog(_("Could not save the certificate PDF. Check that the save folder is writable."));
+		dialog.runModal();
+	}
 
 	markRedraw();
 }
 
 bool Gui::processDiplomaKey(Common::Event &event) {
-	if (_diplomaNameBounds.isEmpty())
+	if (_diplomaNameBounds.isEmpty() || (event.kbd.flags & (Common::KBD_CTRL | Common::KBD_ALT | Common::KBD_META)))
 		return false;
 
 	if (event.kbd.keycode == Common::KEYCODE_BACKSPACE) {
 		if (_diplomaName.empty())
 			return false;
 		_diplomaName.deleteLastChar();
+		resetDiplomaCaret();
 		return true;
 	}
 
-	if (event.kbd.ascii < 0x20 || event.kbd.ascii > 0x7f)
+	if (event.kbd.ascii < 0x20 || event.kbd.ascii == 0x7f)
 		return false;
 
+	const Common::U32String character(uint32(event.kbd.ascii));
+	const Common::String encoded = character.encode(Common::kMacRoman);
+	if (encoded.size() != 1 || Common::U32String(encoded, Common::kMacRoman) != character)
+		return true;
+
 	const Graphics::Font *font = _wm._fontMan->getFont(Graphics::MacFont(_diplomaFontId, _diplomaFontSize));
-	Common::String candidate = _diplomaName + (char)event.kbd.ascii;
+	Common::String candidate = _diplomaName + encoded;
 	if (font->getStringWidth(candidate) > _diplomaNameBounds.width())
 		return true;
 
 	_diplomaName = candidate;
+	resetDiplomaCaret();
 	return true;
 }
 
 bool Gui::processInventoryEvents(WindowReference ref, WindowClick click, Common::Event &event) {
 	if (click == kBorderCloseButton) {
-		if (event.type == Common::EVENT_LBUTTONUP) {
+		if (event.type == Common::EVENT_LBUTTONDOWN) {
+			_closeBoxPressedWindow = ref;
+			_closeBoxPressedObject = getWindowData(ref).objRef;
+		} else if (event.type == Common::EVENT_LBUTTONUP && _closeBoxReleasedWindow == ref) {
 			tryCloseWindowRec(ref, true);
 			return true;
 		}
@@ -2399,16 +3331,20 @@ bool Gui::processInventoryEvents(WindowReference ref, WindowClick click, Common:
 		}
 
 		if (click == kBorderScrollUp) {
-			data.scrollPos.y = MAX(0, data.scrollPos.y - kScrollAmount);
+			data.scrollPos.y = MAX(-32768, data.scrollPos.y - kScrollAmount);
 		}
 		if (click == kBorderScrollDown) {
-			data.scrollPos.y += kScrollAmount;
+			data.scrollPos.y = MIN(32767, data.scrollPos.y + kScrollAmount);
 		}
 		if (click == kBorderScrollLeft) {
-			data.scrollPos.x = MAX(0, data.scrollPos.x - kScrollAmount);
+			data.scrollPos.x = MAX(-32768, data.scrollPos.x - kScrollAmount);
 		}
 		if (click == kBorderScrollRight) {
-			data.scrollPos.x += kScrollAmount;
+			data.scrollPos.x = MIN(32767, data.scrollPos.x + kScrollAmount);
+		}
+		if (click == kBorderScrollUp || click == kBorderScrollDown || click == kBorderScrollLeft || click == kBorderScrollRight) {
+			clampInventoryScroll(ref);
+			markRedraw();
 		}
 	} else if (event.type == Common::EVENT_MOUSEMOVE) {
 		if (_lassoBeingDrawn)
@@ -2445,8 +3381,26 @@ bool Gui::processInventoryEvents(WindowReference ref, WindowClick click, Common:
 }
 
 bool Gui::isContentPoint(Common::Point point) {
-	WindowReference ref = findWindowAtPoint(point);
-	return ref != kNoWindow && findWindow(ref)->getInnerDimensions().contains(point);
+	const WindowReference ref = findWindowAtPoint(point);
+	// Commands, console selection and exit controls belong to their window
+	// handlers and must not seed an object double-click gesture.
+	const bool objectWindow = ref == kMainGameWindow || ref == kSelfWindow ||
+							  (ref >= kInventoryStart && ref < kCommandsWindow);
+	return objectWindow && findWindow(ref)->getInnerDimensions().contains(point);
+}
+
+uint64 Gui::contentTarget(Common::Point point) {
+	const WindowReference ref = findWindowAtPoint(point);
+	if (ref == kNoWindow)
+		return 0;
+	const WindowData &data = getWindowData(ref);
+	const Common::Point click = calculateClickPoint(point + data.scrollPos, findWindow(ref)->getInnerDimensions());
+	ObjID target = data.objRef;
+	for (const auto &child : data.children) {
+		if (canBeSelected(child.obj, click, ref))
+			target = child.obj;
+	}
+	return (uint64(ref) << 32) | target;
 }
 
 void Gui::select(Common::Point cursorPosition, bool shiftPressed, bool isDoubleClick) {
@@ -2465,8 +3419,8 @@ void Gui::select(Common::Point cursorPosition, bool shiftPressed, bool isDoubleC
 
 	WindowData &data = findWindowData((WindowReference)ref);
 
-	Common::Rect clickRect = calculateClickRect(cursorPosition + data.scrollPos, win->getInnerDimensions());
-	checkSelect(data, cursorPosition, clickRect, (WindowReference)ref, shiftPressed, isDoubleClick);
+	Common::Point clickPoint = calculateClickPoint(cursorPosition + data.scrollPos, win->getInnerDimensions());
+	checkSelect(data, cursorPosition, clickPoint, (WindowReference)ref, shiftPressed, isDoubleClick);
 }
 
 void Gui::handleSingleClick() {

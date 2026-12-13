@@ -35,7 +35,7 @@ namespace MacVenture {
 BorderBounds borderBounds(MVWindowType type) {
 	switch (type) {
 	case MacVenture::kDocument:
-		break;
+		return BorderBounds(2, 21, 17, 2, 15, 0);
 	case MacVenture::kDBox:
 		break;
 	case MacVenture::kPlainDBox:
@@ -92,6 +92,14 @@ Graphics::BorderOffsets borderOffsets(MVWindowType type) {
 
 	switch (type) {
 	case MacVenture::kDocument:
+		offsets.titleTop = 3;
+		offsets.titleBottom = 0;
+		offsets.titlePos = 25;
+		offsets.titlePadding = 12;
+		offsets.resizeButtonTop = 56;
+		offsets.resizeButtonHeight = 16;
+		offsets.upperScrollHeight = 16;
+		offsets.lowerScrollHeight = 16;
 		break;
 	case MacVenture::kDBox:
 		break;

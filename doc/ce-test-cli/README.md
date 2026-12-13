@@ -34,6 +34,12 @@ The engine-data directory must include the upstream `monkey4-patch.m4b` for MI4.
 It must contain trusted engine resources, not replacement game scripts.
 DLLs must accompany the executable, as in the normal portable package.
 
+On MSVC builds, test CLI processes route C runtime assertion reports to stderr
+and disable interactive abort reporting. These failures still terminate with a
+nonzero exit status; the controller must retain stderr and treat the run as failed.
+An abort may provide no diagnostic text. This reporting policy is enabled only
+for `--test-cli` launches.
+
 For software-audio qualification, `launch` accepts `music_driver:"adlib"`
 (the default remains `"null"`). These two in-process choices are accepted;
 SCI's existing Amiga/Macintosh selection uses its platform synthesizer for the
@@ -43,6 +49,30 @@ audio sink and capture the normal mixer output in the fixed owned-root file
 raw signed 16-bit samples using the configured mixer rate and channel count
 (normally 44100 Hz stereo); inspect the bytes and driver selection before
 claiming an audio pass. Recording does not establish original audio equivalence.
+
+MacVenture's read-only `macventure_frames` command returns bounded scene hashes
+observed at engine refreshes. Adjacent identical scenes share a record with
+first/last wrapping backend milliseconds and a refresh count. Bounds identify
+the visible main-window rectangle; pixels are canonicalized as black=1 and
+other palette indices=0 before MD5 hashing. At most 512 scene transitions are
+retained. A truncated result or rejected observation must not be treated as
+complete coverage. The observer runs only in test-CLI sessions, retains no asset
+images, and does not measure direct backend overlays or physical display timing.
+
+MacVenture's read-only `macventure_objects` command returns object IDs and their
+decoded names for normal-input route discovery. It rejects inventories larger
+than 2,048 objects and limits each name to 256 characters. It does not select
+objects, execute game commands or alter game state. Names come from game data;
+keep raw responses private when using restricted inputs.
+
+For focused Amiga certificate tests, `macventure_certificate_fixture` opens the
+normal certificate presentation from an idle, saveable state. It loads the
+installed certificate resource and accepts normal mouse/keyboard input. It
+does not execute the winning script, change world data or award completion;
+its response explicitly reports `gameplay_completion:false`. Saves and loads
+are unavailable while the presentation is open. This opt-in component fixture
+does not establish winning-route or ending-transition coverage. Close the
+isolated process normally after checking editing or PDF export.
 The Macintosh Hoyle I/II, SQ3 and Castle of Dr. Brain controls additionally
 accept `"auto"`, `"mac_sci_authentic"`, `"mac_sci_enhanced"` and
 `"mac_sci_enhanced_stereo"`. Their `"configured"` choice omits the command-line
@@ -86,6 +116,79 @@ events still use the normal CE pipeline. There is no live synchronization test.
 
 ## Protocol
 
+MacVenture exposes a bounded read-only snapshot through `inspect.adapter`
+(including pending input gestures, active audio and script audio waits):
+room identity, command selection and suspension flags, pending queue counts,
+random-source state (`random_seed` and `random_kind`: 0 for legacy CE saves,
+1 for Macintosh random words in fresh sessions),
+signed 16-bit globals and object attributes, and the existing script-frame,
+recent-call and text histories. Resource-driven arrays are limited to 2048
+objects, 1024 globals and 64 attributes; larger inputs return `inspection_limit`.
+These observations do not execute scripts or change interpreter state. Use
+normal mouse/keyboard input and bounded polling; `advance` is not implemented
+for MacVenture. Individual runtime observations do not establish interpreter-wide
+equivalence or complete gameplay coverage.
+
+The focused `devtools/ce/test_macventure_interactions.py` regression accepts
+`--exe`, `--data`, a fresh `--root` and `--game`. It exercises real controls,
+speech editing, submit/cancel and cold snapshot restoration. Installed data is
+required; no game assets or reference fixtures are bundled. Passing this contract
+does not qualify complete gameplay or original-interpreter fidelity.
+
+`macventure_coverage` is a read-only MacVenture command in this opt-in controller.
+It reports cumulative per-opcode dispatch counts, instruction-offset bitmaps and
+actual branch decisions for the current engine instance, retaining observations
+across game loads/restarts.
+Each hexadecimal bitmap byte uses bit 0 for the first offset in that group of
+eight. IDs may span 0–65535; at most 4096 script maps, 65536 offsets per script
+and one MiB of bitmap payload are retained. Counts continue after bitmap
+clipping. `branches` records each observed branch site's opcode, fall-through
+offset, signed target and saturating `taken_count`/`fallthrough_count`. Decisions
+come from execution, including a zero displacement whose two destinations
+coincide. Failed operand/condition reads and failed taken branches do not count
+as successful decisions. An untaken target is not validated by observing its
+fall-through outcome.
+
+Branch observations have a separate one-MiB payload budget and a 16384-site cap;
+`branch_record_bytes` charges each record and its key, not allocator overhead.
+Existing-site counters continue after the budget clips new sites. The script
+and site caps also bound map metadata. `dispatch_truncated` and
+`branches_truncated` report the respective clipping; `truncated` combines them.
+Repeated reads do not execute the VM or reset coverage. Observed outcomes do
+not establish unobserved reachability, original behavior or complete gameplay.
+Normal play does not collect them.
+
+Its `interface` snapshot reports actual window bounds/visibility/focus, command
+bounds and menu entries with enabled/checked states and shortcuts. It caps output
+at 64 windows, 32 controls, 16 menus and 64 entries per menu, with truncation flags.
+The snapshot also reports console font/size, console scroll position, inventory
+scroll origins, bounded window stacking order, `save_allowed` and pending
+sound-queue length. While the certificate is open, `interface.diploma` reports
+the name-field bounds, clipped insertion-caret bounds and current blink phase.
+These are presentation observations, not a font or printed-output qualification.
+The
+inspection and Shadowgate save-boundary tests exercise this observation contract
+and coherent snapshot integration; neither is full-game qualification.
+
+The certificate's Print button exports a monochrome PDF to the portable save
+folder as `<target>-certificate-00000.pdf`, selecting the first unused number.
+The PDF fits the rendered certificate proportionally within half-inch margins
+on a landscape Letter page, without the insertion caret or a physical-printer call.
+It uses the ordinary managed save-file path and reports success only after
+finalizing the file. Landscape fitting is an owner-approved CE presentation
+deviation. This is a CE print-to-file equivalent; per-title name-font,
+page-presentation and original-output qualification remain separate requirements.
+
+SCUMM exposes read-only room, cursor and input state, the first 512 global
+variables, the first 32 room variables and active script slots with their
+execution offsets. These bounded VM observations support native input tests;
+they do not provide script execution or state mutation. A running script or
+room number alone does not establish that a gameplay objective was completed.
+Its `advance` boundary counts completed SCUMM main-loop iterations. Treasure
+Hunt additionally reports disc, transition/save eligibility, current script,
+movie frame, cutscene depth, player availability and the manual slot-0 policy.
+See [Treasure Hunt](TREASUREHUNT.md) for layout and qualification scope.
+
 Living Books provides read-only `inspect.adapter` fields for mode, page,
 subpage, phase, cursor visibility, key binding count, focus, rollover, and item
 identity, bounds, loading/enabling/visibility, dragging, playback and timeline
@@ -112,7 +215,8 @@ Maximum request line is 64 KiB; maximum nesting is 32. Requests are serialized.
 | Command | Fields and behavior |
 | --- | --- |
 | `capabilities` | Protocol and command inventory, including the lifecycle boundary |
-| `launch` | `engine`, `game`, `platform`, `path`; starts normal detection/engine execution once |
+| `macventure_coverage` | MacVenture-only read-only dispatch counts, bounded offset bitmaps and taken/fall-through branch decisions |
+| `launch` | `engine`, `game`, `platform`, `path`; optional integer `save_slot` (0–999) uses normal command-line cold restore, subject to the engine's supported range; starts normal detection/engine execution once |
 | `status`, `inspect` | Common state, CE state, current keymap actions and optional adapter state |
 | `resource_messages` | AGI-only read-only preview of a logic resource's decoded messages; integer `logic`: 0–255 |
 | `input` | Explicit down/up event; see below; success acknowledges enqueueing |
@@ -154,7 +258,9 @@ Physical `kind:"button"` (`button` 0–31), `kind:"axis"` (`axis` 0–5,
 `position` -32768–32767), and keyboard events may set `map_physical:true` to run
 through the real keymapper before delivery. Otherwise the raw engine event is
 queued. Mouse commands use `kind:"mouse_move"` or `"mouse_button"`, game-space
-`x`, `y`, left/right `button` 1/2 and explicit phase. They never warp the OS cursor.
+`x`, `y`, left/right `button` 1/2 and explicit phase. While a ScummVM dialog is
+active, coordinates use its overlay surface instead. Bounds are checked against
+the active surface. These commands never warp the OS cursor.
 `mouse_move` also accepts signed `rel_x` and `rel_y` (-32768..32767) for
 engines that consume relative mouse-look motion.
 

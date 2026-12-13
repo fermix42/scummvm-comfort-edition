@@ -34,7 +34,10 @@ public:
 	virtual ~MacTextWindow();
 
 	void resize(int w, int h) override;
+	void resizeInner(int w, int h) override;
 	void setDimensions(const Common::Rect &r) override;
+	/** Inset text from the left content edge, including wrapping and selection. */
+	void setTextInsetLeft(uint16 inset);
 
 	bool processEvent(Common::Event &event) override;
 
@@ -50,12 +53,29 @@ public:
 	void clearText();
 	void setMarkdownText(const Common::U32String &str);
 
+	int getScrollPosition() const { return _mactext->_scrollPos; }
 	void scrollToBottom() { _mactext->_scrollPos = MAX<int>(0, _mactext->getTextHeight() - getInnerDimensions().height()); }
-	void scrollTo(int pos) { _mactext->_scrollPos = CLIP<int>(pos, 0, MAX<int>(0, _mactext->getTextHeight() - getInnerDimensions().height())); _mactext->setDirty(true); }
+	/** Allow final text rows at the top during programmatic and manual scrolling. */
+	void setAllowBlankBelow(bool allow) { _mactext->setAllowBlankBelow(allow); }
+	void setTextEditMode(bool enabled) { _mactext->setTextEditMode(enabled); }
+	bool getSourceLineStarts(const Common::U32String &source, Common::Array<uint32> &starts) { return _mactext->getSourceLineStarts(source, starts); }
+	/** Preserve an existing stored viewport within the complete rendered layout. */
+	void restoreScrollPosition(int position) {
+		const int lastHeight = getRowCount() ? getLineHeight(getRowCount() - 1) + getLineSpacing() : 0;
+		_mactext->_scrollPos = CLIP<int>(position, 0, MAX<int>(0, _mactext->getTextHeight() - lastHeight));
+		_mactext->setDirty(true);
+	}
+	void scrollTo(int pos) {
+		_mactext->_scrollPos = CLIP<int>(pos, 0, _mactext->getMaxScroll(getInnerDimensions().height()));
+		_mactext->setDirty(true);
+	}
 
 	void setEditable(bool editable) { _editable = editable; _mactext->setEditable(editable); }
 	void setActive(bool active) override { MacWindow::setActive(active); if (_editable) _mactext->setActive(active); }
-	void setSelectable(bool selectable) { _selectable = selectable; }
+	void setSelectable(bool selectable) {
+		_selectable = selectable;
+		_mactext->setSelectable(selectable);
+	}
 
 	const Common::U32String &getInput() { return _inputText; }
 	void clearInput();
@@ -116,6 +136,8 @@ public:
 
 private:
 	MacText *_mactext;
+	uint16 _textInsetLeft;
+	void updateTextDimensions();
 	const MacFont *_font;
 	const Font *_fontRef;
 

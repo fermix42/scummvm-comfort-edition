@@ -23,6 +23,17 @@ source scope if the intended release source differs.
 ## Player-visible changes
 
 Release source must contain each entry's implementation before publishing it.
+
+- MacVenture: add original-data Amiga support for Deja Vu, Deja Vu II,
+  Shadowgate and Uninvited, including native-style windows, commands, text
+  paging, audio, menus, save/restore and printable completion certificates.
+  The owner completed all four Amiga games and approved committing the work
+  on December 13, 2026. Retain the accepted Macintosh implementation through
+  explicit platform dispatch. Amiga Deja Vu deliberately advances one page
+  per complete mouse or key gesture; explicit ending pauses retain the final
+  page before certificate presentation. Add opt-in Amiga turn counters,
+  Shadowgate's eternal starting torch and Uninvited's disabled possession
+  timer. These changes are unreleased; original game data is not bundled.
 The Macintosh SCI and SQ5 recovery changes below are recorded from the approved
 implementation range above; integrating the public engineering/policy baseline
 alone does not merge those separate feature commits. Retain unmerged entries
@@ -59,6 +70,12 @@ when releasing another source, rather than claiming they shipped.
   playable room; this does not establish full-game or original-save compatibility.
 
 ## Meaningful engineering improvements
+
+- MacVenture validation: add focused native and component regressions for Amiga
+  input, paging, rendering, audio, saves, certificates and cheat boundaries.
+  Distinguish project window headers from direct Win32 dependencies in the
+  standards checker. These are internal engineering changes with no additional
+  player-facing option.
 
 - Establish permanent CE contributor, code-quality, portability, licensing and
   truthful-assistance conventions with focused changed-line/commit checks.

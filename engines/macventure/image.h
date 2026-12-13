@@ -31,8 +31,10 @@
 #define MACVENTURE_IMAGE_H
 
 #include "macventure/macventure.h"
+#include "macventure/amiga_bitmap.h"
 #include "macventure/container.h"
 #include "common/bitstream.h"
+#include "macventure/ppic.h"
 
 namespace MacVenture {
 
@@ -54,16 +56,13 @@ enum GraphicsEncoding {
 	kPPIC3 = 3
 };
 
-struct PPICHuff {
-	uint16 masks[17];
-	uint16 lens[17];
-	uint8 symbols[17];
-};
-
 class ImageAsset {
 public:
 	ImageAsset(ObjID original, Container *container);
+	/** Decode a resource and take ownership of its stream. */
 	ImageAsset(Common::SeekableReadStream *stream);
+	/** Decode a cropped MacPaint canvas and take ownership of its stream. */
+	ImageAsset(Common::SeekableReadStream *stream, uint width, uint height);
 	~ImageAsset();
 
 	void blitInto(Graphics::ManagedSurface *target, int x, int y, BlitMode mode);
@@ -71,8 +70,12 @@ public:
 	bool isPointInside(Common::Point point);
 	bool isRectInside(Common::Rect rect);
 
+	void setAmigaBitmapStyle(AmigaBitmapStyle style) { _amigaBitmapStyle = style; }
+
 	int getWidth();
 	int getHeight();
+	/** Return available bitmap bounds, preferring the mask when requested. */
+	Common::Point getBoundsSize(bool preferMask) const;
 
 private:
 	void decodePPIC(Common::SeekableReadStream *baseStream, Common::Array<byte> &data, uint &bitHeight, uint &bitWidth, uint &rowBytes);
@@ -95,12 +98,16 @@ private:
 	void calculateSectionInDirection(uint targetWhole, uint originWhole, int &originPosition, uint &startPosition, uint &blittedWhole);
 
 private:
+	bool _amiga = false;
+	AmigaBitmapStyle _amigaBitmapStyle = kAmigaDejaVuBitmap;
+	uint _planes = 1;
+	uint _maskPlanes = 1;
+	uint _decodedPlanes = 1;
 	ObjID _id;
 	ObjID _mask;
 	Container *_container;
 
-	uint16 _walkRepeat;
-	uint16 _walkLast;
+	PPICHuffmanDecoder _huffDecoder;
 
 	Common::Array<byte> _imgData;
 	uint16 _imgRowBytes;

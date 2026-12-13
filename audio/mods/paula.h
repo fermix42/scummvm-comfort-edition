@@ -77,8 +77,10 @@ public:
 		float rc[NUM_VOICES][5];
 	};
 
+	/** periodClock selects the sample-period clock independently of interrupt timing. */
 	Paula(bool stereo = false, int rate = 44100, uint interruptFreq = 0,
-	      FilterMode filterMode = kFilterModeDefault, int periodScaleDivisor = 1);
+		  FilterMode filterMode = kFilterModeDefault, int periodScaleDivisor = 1,
+		  uint32 periodClock = kPalPaulaClock);
 	~Paula();
 
 	bool playing() const { return _playing; }

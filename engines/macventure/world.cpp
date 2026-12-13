@@ -29,8 +29,11 @@
 
 #include "macventure/world.h"
 #include "macventure/macventure.h"
+#include "macventure/wordops.h"
 
 #include "common/file.h"
+#include "common/ptr.h"
+#include "common/memstream.h"
 
 namespace MacVenture {
 
@@ -42,10 +45,10 @@ World::World(MacVentureEngine *engine, Common::MacResManager *resMan) {
 
 	startNewGame();
 
-	_objectConstants = new Container(_engine->getFilePath(kObjectPathID));
+	_objectConstants = new Container(_engine->getFilePath(kObjectPathID), _engine->isAmiga());
 	calculateObjectRelations();
 
-	_gameText = new Container(_engine->getFilePath(kTextPathID));
+	_gameText = new Container(_engine->getFilePath(kTextPathID), _engine->isAmiga());
 }
 
 
@@ -78,7 +81,23 @@ void World::startNewGame() {
 #endif
 	Common::SeekableReadStream *saveGameRes = Common::MacResManager::openFileOrDataFork(_startGameFileName);
 
+	if (_engine->isAmiga()) {
+		const GlobalSettings &settings = _engine->getGlobalSettings();
+		const uint32 required = (uint32(settings._numObjects) * settings._numGroups + settings._numGlobals) * 2;
+		const uint32 objectBytes = uint32(settings._numObjects) * settings._numGroups * 2;
+		if (saveGameRes && saveGameRes->size() >= objectBytes && !(saveGameRes->size() & 1) &&
+			saveGameRes->size() < required && required - saveGameRes->size() <= 64) {
+			byte *data = static_cast<byte *>(calloc(required, 1));
+			if (!data)
+				error("Amiga MacVenture: Could not allocate initial world");
+			saveGameRes->read(data, saveGameRes->size());
+			delete saveGameRes;
+			saveGameRes = new Common::MemoryReadStream(data, required, DisposeAfterUse::YES);
+		}
+	}
 	_saveGame = new SaveGame(_engine, saveGameRes);
+	if (!_saveGame->isValid())
+		error("WORLD: Invalid initial game configuration");
 
 	calculateObjectRelations();
 
@@ -88,15 +107,24 @@ void World::startNewGame() {
 
 uint32 World::getObjAttr(ObjID objID, uint32 attrID) {
 	uint res;
-	uint32 index = _engine->getGlobalSettings()._attrIndices[attrID];
-	// HACK, but if I try to initialize it in the else clause, it goes out of scope and segfaults
-	Common::SeekableReadStream *objStream = _objectConstants->getItem(objID);
+	const GlobalSettings &settings = _engine->getGlobalSettings();
+	if (objID >= settings._numObjects || attrID >= settings._attrIndices.size())
+		error("WORLD: Invalid object attribute");
+	uint32 index = settings._attrIndices[attrID];
 	if (!(index & 0x80)) { // It's not a constant
 		res = _saveGame->getAttr(objID, index);
 	} else {
 		index &= 0x7F;
+		if (_engine->isAmiga() && objID >= _objectConstants->getItemCount())
+			return 0;
+		Common::ScopedPtr<Common::SeekableReadStream> objStream(_objectConstants->getItem(objID));
 		if (objStream->size() == 0) {
 			return 0;
+		}
+		if (uint64(index) * 2 + 2 > uint64(objStream->size())) {
+			if (_engine->isAmiga())
+				return 0;
+			error("WORLD: Truncated constant attribute");
 		}
 		// Look for the right attribute inside the object
 		objStream->skip(index * 2);
@@ -108,17 +136,25 @@ uint32 World::getObjAttr(ObjID objID, uint32 attrID) {
 	if (res & 0x8000)
 		res = -((int)((res ^ 0xffff) + 1));
 	debugC(5, kMVDebugMain, "Attribute %x from object %x is %x", attrID, objID, res);
-	delete objStream;
 	return res;
 }
 
 void World::setObjAttr(ObjID objID, uint32 attrID, Attribute value) {
-	if (attrID == kAttrPosX || attrID == kAttrPosY) {
-		// Round to scale
-		// Intentionally empty, we don't seem to require this functionality
-	}
-
 	Attribute oldLogical = getObjAttr(objID, attrID);
+	const uint32 idx = _engine->getGlobalSettings()._attrIndices[attrID];
+	if (idx & 0x80) {
+		if (_engine->isAmiga()) {
+			// A constant store still has the low-attribute observer boundary.
+			if (attrID < kAttrOtherDoor)
+				_engine->enqueueObject(kUpdateObject, objID);
+			return;
+		}
+		error("WORLD: Cannot write a constant attribute");
+	}
+	if (_engine->isAmiga() && attrID == kAttrParentObject && !isValidParentChange(objID, value)) {
+		warning("MacVenture: Rejected cyclic or invalid parent change");
+		return;
+	}
 
 	if (attrID == kAttrParentObject)
 		setParent(objID, value);
@@ -126,7 +162,6 @@ void World::setObjAttr(ObjID objID, uint32 attrID, Attribute value) {
 	if (attrID < kAttrOtherDoor)
 		_engine->enqueueObject(kUpdateObject, objID);
 
-	uint32 idx = _engine->getGlobalSettings()._attrIndices[attrID];
 	value <<= _engine->getGlobalSettings()._attrShifts[attrID];
 	value &= _engine->getGlobalSettings()._attrMasks[attrID];
 	Attribute oldVal = _saveGame->getAttr(objID, idx);
@@ -142,13 +177,14 @@ void World::setObjAttr(ObjID objID, uint32 attrID, Attribute value) {
 bool MacVenture::World::isObjActive(ObjID obj) {
 	ObjID destObj = _engine->getDestObject();
 	Common::Point p = _engine->getDeltaPoint();
-	ControlAction selectedControl = _engine->getSelectedControl();
+	ControlAction selectedControl = _engine->getExecutingControl();
+	const bool windowTarget = selectedControl == kMoveObject &&
+							  ((destObj >= 0xfffc && destObj <= 0xffff) ||
+							   (_engine->isAmiga() && _engine->isDejaVu2() && (destObj == 0xfffb || destObj == 0xfff7)));
 	if (!getAncestor(obj)) {
 		return false; // If our ancestor is the garbage (obj 0), we're inactive
 	}
-	if (_engine->getInvolvedObjects() >= 2 &&	// If (we need > 1 objs for the command) &&
-		destObj > 0 &&			// we have a destination object &&
-		!getAncestor(destObj)) {	// but that destination object is in the garbage
+	if (_engine->getInvolvedObjects(selectedControl) >= 2 && destObj > 0 && !windowTarget && !getAncestor(destObj)) {
 		return false;
 	}
 	if (selectedControl != kMoveObject) {
@@ -161,10 +197,9 @@ bool MacVenture::World::isObjActive(ObjID obj) {
 	if (getObjAttr(1, kAttrParentObject) != destObj) {
 		return true; // if the target is not the player's parent, we can go
 	}
-	Common::Rect rect(kScreenWidth, kScreenHeight);
-	rect.top -= getObjAttr(obj, kAttrPosY) + p.y;
-	rect.left -= getObjAttr(obj, kAttrPosX) + p.x;
-	return intersects(obj, rect);
+	if (_engine->isAmiga() && _engine->isDejaVu2())
+		return _engine->isAmigaMovePositionAllowed(obj, p);
+	return translatedRectIntersects(_engine->getObjBounds(obj), p, Common::Rect(kScreenWidth, kScreenHeight));
 }
 
 ObjID World::getAncestor(ObjID objID) {
@@ -184,17 +219,25 @@ Common::Array<ObjID> World::getFamily(ObjID objID, bool recursive) {
 
 Common::Array<ObjID> World::getChildren(ObjID objID, bool recursive) {
 	Common::Array<ObjID> res;
+	const bool breadthFirst = !recursive && _engine->usesBreadthFirstChildren();
 	ObjID child = _relations[objID * 2];
 	while (child) {
 		res.push_back(child);
-		if (!recursive)
+		if (!recursive && !breadthFirst)
 			res.push_back(getChildren(child, false));
 		child = _relations[child * 2 + 1];
+	}
+	if (breadthFirst) {
+		// Append each generation after the preceding one; true selects direct children.
+		for (uint i = 0; i < res.size(); ++i)
+			res.push_back(getChildren(res[i], true));
 	}
 	return res;
 }
 
 Attribute World::getGlobal(uint32 attrID) {
+	if (attrID >= _saveGame->getGlobals().size())
+		error("WORLD: Invalid global index");
 	return _saveGame->getGlobals()[attrID];
 }
 
@@ -210,6 +253,10 @@ void World::setGlobal(uint32 attrID, Attribute value) {
 }
 
 void World::updateObj(ObjID objID) {
+	if (_engine->isAmiga() && (_engine->isDejaVu2() || _engine->isShadowgate())) {
+		_engine->forceAmigaMainUpdate(objID);
+		return;
+	}
 	WindowReference win;
 	if (getObjAttr(1, kAttrParentObject) == objID) {
 		win = kMainGameWindow;
@@ -228,8 +275,12 @@ void World::captureChildren(ObjID objID) {
 	Common::Array<ObjID> children = getChildren(getObjAttr(objID, 0), true);
 
 	for (auto &child: children) {
-		if (objID < child && _engine->getOverlapPercent(child, objID) >= 40)
-			captured.push_back(child);
+		if (objID < child && _engine->getOverlapPercent(child, objID) >= 40) {
+			if (_engine->isAmiga())
+				setObjAttr(child, 0, objID);
+			else
+				captured.push_back(child);
+		}
 	}
 	while (captured.size()) {
 		ObjID popped = captured.back();
@@ -268,10 +319,6 @@ bool World::isObjDraggable(ObjID objID) {
 			getObjAttr(objID, kAttrUndraggable) == 0);
 }
 
-bool World::intersects(ObjID objID, Common::Rect rect) {
-	return _engine->getObjBounds(objID).intersects(rect);
-}
-
 void World::calculateObjectRelations() {
 	_relations.clear();
 	ObjID val, next;
@@ -290,7 +337,28 @@ void World::calculateObjectRelations() {
 	}
 }
 
+bool World::isValidParentChange(ObjID child, ObjID newParent) const {
+	const uint count = _relations.size() / 2;
+	if (child >= count || newParent >= count)
+		return false;
+	if (!child)
+		return !newParent;
+	ObjID current = newParent;
+	for (uint visited = 0; visited < count; ++visited) {
+		if (current == child)
+			return false;
+		if (!current)
+			return true;
+		current = _saveGame->getAttr(current, kAttrParentObject);
+		if (current >= count)
+			return false;
+	}
+	return false;
+}
+
 void World::setParent(ObjID child, ObjID newParent) {
+	if (child >= _relations.size() / 2 || newParent >= _relations.size() / 2)
+		error("WORLD: Invalid parent index");
 	ObjID old = _saveGame->getAttr(child, kAttrParentObject);
 	if (newParent == child)
 		return;
@@ -312,16 +380,12 @@ void World::setParent(ObjID child, ObjID newParent) {
 	_relations[oldNdx] = child;
 }
 
-void World::loadGameFrom(Common::InSaveFile *file) {
-	if (_saveGame) {
-		delete _saveGame;
-	}
-	_saveGame = new SaveGame(_engine, file);
+void World::loadGameFrom(SaveGame *snapshot) {
+	assert(snapshot && snapshot->isValid());
+	delete _saveGame;
+	_saveGame = snapshot;
 	_engine->setConsoleText(_saveGame->getText());
 	calculateObjectRelations();
-#ifdef MACVENTURE_TRACE_BUILD
-	_engine->traceRuntime("world.load_game", "consoleTextBytes=%u", (uint)_saveGame->getText().size());
-#endif
 }
 
 void World::saveGameInto(Common::OutSaveFile *file) {
@@ -329,13 +393,52 @@ void World::saveGameInto(Common::OutSaveFile *file) {
 }
 
 // SaveGame
-SaveGame::SaveGame(MacVentureEngine *engine, Common::SeekableReadStream *res) {
-	_groups = Common::Array<AttributeGroup>();
+SaveGame::SaveGame(MacVentureEngine *engine, Common::SeekableReadStream *res) : _valid(false) {
+	const GlobalSettings &settings = engine->getGlobalSettings();
+	const uint64 words = uint64(settings._numGroups) * settings._numObjects + settings._numGlobals;
+	if (!res || !settings._numGroups || settings._numObjects < 2 || res->pos() < 0 ||
+		res->size() < res->pos() || words * 2 > uint64(res->size() - res->pos()))
+		return;
 	loadGroups(engine, res);
-	_globals = Common::Array<uint16>();
 	loadGlobals(engine, res);
-	_text = Common::String();
-	loadText(engine, res);
+	const AttributeGroup &parents = _groups[0];
+	Common::Array<byte> visited;
+	visited.resize(parents.size());
+	for (uint i = 0; i < visited.size(); ++i) {
+		visited[i] = 0;
+		if (parents[i] >= parents.size())
+			return;
+	}
+	if (parents[0] != 0)
+		return;
+	visited[0] = 2;
+	for (uint i = 1; i < parents.size(); ++i) {
+		uint current = i;
+		while (!visited[current]) {
+			visited[current] = 1;
+			current = parents[current];
+		}
+		if (visited[current] == 1)
+			return;
+		current = i;
+		while (visited[current] == 1) {
+			visited[current] = 2;
+			current = parents[current];
+		}
+	}
+	// Original initial-state files may end directly after the world words.
+	if (res->pos() == res->size()) {
+		_valid = !res->err();
+		return;
+	}
+	for (uint32 i = 0; i <= 1024 * 1024 && res->pos() < res->size(); ++i) {
+		const byte value = res->readByte();
+		if (!value) {
+			_valid = !res->err();
+			return;
+		}
+		_text += char(value);
+	}
 }
 
 SaveGame::~SaveGame() {
@@ -343,10 +446,14 @@ SaveGame::~SaveGame() {
 
 
 Attribute SaveGame::getAttr(ObjID objID, uint32 attrID) {
+	if (attrID >= _groups.size() || objID >= _groups[attrID].size())
+		error("WORLD: Invalid saved attribute");
 	return _groups[attrID][objID];
 }
 
 void SaveGame::setAttr(uint32 attrID, ObjID objID, Attribute value) {
+	if (attrID >= _groups.size() || objID >= _groups[attrID].size())
+		error("WORLD: Invalid saved attribute");
 	_groups[attrID][objID] = value;
 }
 
@@ -360,6 +467,8 @@ const AttributeGroup *SaveGame::getGroup(uint32 groupID) {
 }
 
 void SaveGame::setGlobal(uint32 attrID, Attribute value) {
+	if (attrID >= _globals.size())
+		error("WORLD: Invalid global index");
 	_globals[attrID] = value;
 }
 
@@ -410,9 +519,6 @@ void SaveGame::loadGlobals(MacVentureEngine *engine, Common::SeekableReadStream 
 	}
 }
 
-void SaveGame::loadText(MacVentureEngine *engine, Common::SeekableReadStream *res) {
-	_text = res->readString();
-}
 
 
 } // End of namespace MacVenture

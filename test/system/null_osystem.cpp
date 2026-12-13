@@ -9,8 +9,26 @@
 #endif
 #include "../backends/saves/savefile.cpp"
 #include "backends/saves/default/default-saves.h"
+#include "backends/graphics/null/null-graphics.h"
+#include "backends/timer/default/default-timer.h"
 #include "audio/mixer_intern.h"
 #include "backends/mixer/mixer.h"
+
+class GraphicsAcceptanceSystem : public OSystem_NULL {
+public:
+	GraphicsAcceptanceSystem() : OSystem_NULL(true) {}
+	void initBackend() override {
+		OSystem_NULL::initBackend();
+		_graphicsManager = new NullGraphicsManager();
+		_graphicsManager->initSize(320, 200);
+		_timerManager = new DefaultTimerManager();
+	}
+};
+
+void Common::install_null_g_system_for_graphics_tests() {
+	g_system = new GraphicsAcceptanceSystem();
+	g_system->initBackend();
+}
 
 class AcceptanceMixerManager : public MixerManager {
 public:

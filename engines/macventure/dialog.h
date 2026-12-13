@@ -31,6 +31,7 @@
 #define MACVENTURE_DIALOG_H
 
 #include "graphics/macgui/macwindowmanager.h"
+#include "graphics/macgui/macfontmanager.h"
 
 #include "macventure/macventure.h"
 #include "macventure/prebuilt_dialogs.h"
@@ -47,7 +48,7 @@ class DialogElement;
 
 class Dialog {
 public:
-	Dialog(Gui *gui, Common::MacResManager *resourceManager, uint16 resID);
+	Dialog(Gui *gui, Common::MacResManager *resourceManager, uint16 resID, const Common::String &substitution = "");
 	Dialog(Gui *gui, Common::Point pos, uint width, uint height);
 	Dialog(Gui *gui, PrebuiltDialogs prebuilt, const Common::String &title);
 
@@ -57,6 +58,8 @@ public:
 	void draw();
 	void localize(Common::Point &point);
 	void handleDialogAction(DialogElement *trigger, DialogAction action);
+	void setKeyboardActions(DialogAction defaultAction, DialogAction cancelAction);
+	Common::JSONValue *diagnosticState();
 
 	Graphics::MacWindowManager *getMacWindowManager() const;
 	const Graphics::Font &getFont();
@@ -66,6 +69,8 @@ public:
 	void addTextInput(Common::Point position, int width, int height, Graphics::TextAlign alignment = Graphics::kTextAlignLeft);
 
 	void setUserInput(Common::String content);
+	const Common::String &getUserInput() const { return _userInput; }
+	bool isValid() const { return _valid; }
 	DialogElement *getElement(Common::String elementID);
 
 private:
@@ -79,18 +84,23 @@ private:
 	Common::String _userInput;
 	Common::Array<DialogElement*> _elements;
 	Common::Rect _bounds;
+	DialogAction _defaultAction = kDANone;
+	DialogAction _cancelAction = kDANone;
+	bool _valid = true;
 };
 
 class DialogElement {
 public:
 	DialogElement(Dialog *dialog, Common::String title, DialogAction action, Common::Point position, uint width = 0, uint height = 0, Graphics::TextAlign alignment = Graphics::kTextAlignLeft);
-	virtual ~DialogElement() {}
+	virtual ~DialogElement();
 
 	bool processEvent(Dialog *dialog, Common::Event event);
 	void draw(MacVenture::Dialog *dialog, Graphics::ManagedSurface &target);
 	const Common::String &getText();
 
 	void setAction(DialogAction action) { _action = action; }
+	DialogAction getAction() const { return _action; }
+	const Common::Rect &getBounds() const { return _bounds; }
 
 private:
 	virtual bool doProcessEvent(Dialog *dialog, Common::Event event) = 0;
@@ -133,23 +143,12 @@ public:
 	DialogTextInput(Dialog *dialog, Gui *gui, Common::Point position, uint width, uint height, Graphics::TextAlign alignment = Graphics::kTextAlignLeft);
 	~DialogTextInput() override;
 
-	void updateCursorPos();
-	void undrawCursor();
-
-	Common::Point _cursorPos;
-	bool _cursorState;
-	bool _cursorDirty;
-
 private:
 	bool doProcessEvent(Dialog *dialog, Common::Event event) override;
 	void doDraw(MacVenture::Dialog *dialog, Graphics::ManagedSurface &target) override;
 
-	int getCursorHeight() const;
-
-	Gui *_gui;
-
-	Common::Rect _cursorRect;
-	Graphics::ManagedSurface *_cursorSurface;
+	Graphics::MacFont _inputFont;
+	bool _selecting;
 };
 
 } // End of namespace MacVenture

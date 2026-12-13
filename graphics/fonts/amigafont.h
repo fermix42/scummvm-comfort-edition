@@ -57,6 +57,10 @@ class AmigaFont : public Font {
 #include "common/pack-end.h"
 
 public:
+	enum ClassicTopaz8Builtin {
+		kClassicTopaz8Builtin
+	};
+
 	enum Topaz9Builtin {
 		kTopaz9Builtin
 	};
@@ -72,14 +76,15 @@ private:
 	byte			*_cp;
 	uint32			_pitch;
 	int             _maxCharWidth;
+	bool _useDefaultChar = false;
 
 private:
 	void initFromData(const byte *data, uint32 dataSize, uint32 fontOffset);
 	bool isProportional() const;
-	int16 getCharSpace(byte c) const;
-	int16 getCharKern(byte c) const;
-	uint16 getPixels(byte c) const;
-	uint16 getOffset(byte c) const;
+	int16 getCharSpace(uint c) const;
+	int16 getCharKern(uint c) const;
+	uint16 getPixels(uint c) const;
+	uint16 getOffset(uint c) const;
 
 	uint32 mapChar(uint32 c) const;
 
@@ -89,9 +94,12 @@ public:
 	 *
 	 * @param stream  Stream with the font data. If NULL, then the built-in
 	 *				  Topaz 8 font is used.
+	 * @param useDefaultChar Use the font's trailing default glyph for characters
+	 *                       outside its declared range. The font must include it.
 	 */
-	AmigaFont(Common::SeekableReadStream *stream = NULL);
+	AmigaFont(Common::SeekableReadStream *stream = NULL, bool useDefaultChar = false);
 	AmigaFont(Topaz9Builtin);
+	AmigaFont(ClassicTopaz8Builtin);
 	virtual ~AmigaFont();
 
 	int getFontHeight() const override;

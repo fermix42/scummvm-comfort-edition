@@ -62,6 +62,7 @@ MacTextWindow::MacTextWindow(MacWindowManager *wm, const Font *font, int fgcolor
 }
 
 void MacTextWindow::init() {
+	_textInsetLeft = 0;
 	_inputTextHeight = 0;
 
 	_inputIsDirty = true;
@@ -101,7 +102,31 @@ void MacTextWindow::resize(int w, int h) {
 	MacWindow::resize(w, h);
 
 	_maxWidth = getInnerDimensions().width();
-	_mactext->resize(_maxWidth, getInnerDimensions().height());
+	if (_textInsetLeft)
+		updateTextDimensions();
+	else
+		_mactext->resize(_maxWidth, getInnerDimensions().height());
+}
+
+void MacTextWindow::resizeInner(int w, int h) {
+	MacWindow::resizeInner(w, h);
+	if (_textInsetLeft)
+		updateTextDimensions();
+}
+
+void MacTextWindow::setTextInsetLeft(uint16 inset) {
+	_textInsetLeft = inset;
+	updateTextDimensions();
+}
+
+void MacTextWindow::updateTextDimensions() {
+	const int width = MAX<int>(1, _innerDims.width());
+	const int left = MIN<int>(_textInsetLeft, width - 1);
+	_mactext->resize(width - left, _innerDims.height());
+	const Common::Rect bounds(left, 0, width, _innerDims.height());
+	if (_mactext->getDimensions() != bounds)
+		_mactext->setDimensions(bounds);
+	_contentIsDirty = true;
 }
 
 void MacTextWindow::setDimensions(const Common::Rect &r) {
@@ -112,7 +137,10 @@ void MacTextWindow::setDimensions(const Common::Rect &r) {
 	_contentIsDirty = true;
 	_wm->setFullRefresh(true);
 
-	_mactext->setDimensions(Common::Rect(_innerDims.width(), _innerDims.height()));
+	if (_textInsetLeft)
+		updateTextDimensions();
+	else
+		_mactext->setDimensions(Common::Rect(_innerDims.width(), _innerDims.height()));
 }
 
 void MacTextWindow::appendText(const Common::U32String &str, const MacFont *macFont, bool skipAdd) {
@@ -315,18 +343,14 @@ void MacTextWindow::calcScrollBar() {
 	if (_wm->_mode & kWMModeWin95 && displayHeight > maxText && !_editable)
 		return;
 
-	int maxScroll = 0;
 	// identical to MacText scroll() logic
-	if (_editable)
-		maxScroll = maxText - kConScrollStep;
-	else
-		maxScroll = maxText - displayHeight;
+	const int maxScroll = _mactext->getMaxScroll(_editable ? kConScrollStep : displayHeight);
 
 	float contentHeight = (float)(maxText + displayHeight);
 	float scrollSize = (float)(maxScrollbar * displayHeight) / contentHeight;
 	int range = maxScrollbar - (int)scrollSize - 1;
 
-	float ratio = CLIP<float>((float)_mactext->_scrollPos / (float)maxScroll, 0.0f, 1.0f);
+	float ratio = maxScroll > 0 ? CLIP<float>((float)_mactext->_scrollPos / (float)maxScroll, 0.0f, 1.0f) : 0.0f;
 	float scrollPos = ratio * (float)range;
 	setScroll(scrollPos, scrollSize);
 }
@@ -350,10 +374,10 @@ void MacTextWindow::calcWin95Scroll(int &scrollAreaTop, int &scrollAreaHeight, i
 	float winRatio = (float)winHeight / (float)contentHeight;
 	barHeight = MAX<int>(8, (int)(scrollAreaHeight * winRatio)); // 8 the min height of scrollBar
 
-	int maxTextScroll = contentHeight - winHeight;
+	int maxTextScroll = _mactext->getMaxScroll(winHeight);
 	int maxBarScroll = scrollAreaHeight - barHeight;
 
-	float scrollAmount = (float)_mactext->_scrollPos / (float)maxTextScroll;
+	float scrollAmount = maxTextScroll > 0 ? (float)_mactext->_scrollPos / (float)maxTextScroll : 0.0f;
 
 	barY = scrollAreaTop + (int)(maxBarScroll * scrollAmount);
 }
@@ -412,7 +436,7 @@ bool MacTextWindow::processEvent(Common::Event &event) {
 			int diffY = relMouseY - _dragStartY;
 
 			if (diffY != 0) {
-				int maxTextScroll = _mactext->getTextHeight() - getInnerDimensions().height();
+				int maxTextScroll = _mactext->getMaxScroll(getInnerDimensions().height());
 				int maxBarScroll = scrollAreaHeight - barHeight;
 
 				if (maxBarScroll > 0) {

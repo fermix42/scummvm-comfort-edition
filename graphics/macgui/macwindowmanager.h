@@ -237,6 +237,8 @@ public:
 	void setActiveWindow(int id);
 
 	int getActiveWindow() { return _activeWindow; }
+	/** Borrow the current windows in back-to-front order. */
+	const Common::List<BaseMacWindow *> &getWindowStack() const { return _windowStack; }
 
 	/**
 	 * Return Top Window containing a point

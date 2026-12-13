@@ -42,7 +42,10 @@ enum DialogAction {
 	kDALoadGame,
 	kDAQuit,
 	kDANewGame,
-	kDAPrintDiploma
+	kDAPrintDiploma,
+	kDAConfirmNewSave,
+	kDAConfirmNewDiscard,
+	kDAConfirmNewCancel
 };
 
 enum PrebuiltDialogs {

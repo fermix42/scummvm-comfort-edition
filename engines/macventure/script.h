@@ -31,6 +31,7 @@
 #define MACVENTURE_SCRIPT_H
 
 #include "macventure/container.h"
+#include "macventure/coverage.h"
 #include "macventure/world.h"
 #include "macventure/macventure.h"
 #include "macventure/controls.h"
@@ -50,6 +51,7 @@ public:
 	void reset();
 	uint8 fetch();
 	bool hasNext();
+	bool failed() const { return _failed; }
 	void branch(int16 amount);
 
 	ObjID getId();
@@ -68,42 +70,65 @@ private:
 
 	Common::Array<uint8> _instructions;
 	uint32 _ip; // Instruction pointer
+	bool _failed;
 };
 
 class EngineState {
 public:
 	EngineState() {
+		for (int i = 0; i < kStackCapacity; ++i)
+			stack[i] = 0;
 		clear();
 	}
 
 	void push(int16 data) {
+		if (sp <= 0) {
+			_failed = true;
+			return;
+		}
 		sp--;
 		stack[sp] = unneg16(data);
 	}
 
 	int16 pop() {
+		if (sp >= kStackCapacity) {
+			_failed = true;
+			return 0;
+		}
 		int16 v = stack[sp];
 		sp++;
 		return v;
 	}
 
+	/** Address an allocated frame cell relative to the live cursor, including retained cells. */
 	int16 peek(int16 off) {
-		return stack[sp + off];
+		const int32 index = int32(sp) + off;
+		if (index < 0 || index >= kStackCapacity) {
+			_failed = true;
+			return 0;
+		}
+		return stack[index];
 	}
 
 	void poke(int16 off, int16 val) {
-		stack[sp + off] = unneg16(val);
-	}
-
-	void clear() {
-		sp = 0x80;
-		for (int i = 0; i < sp; i++) {
-			stack[i] = 0;
+		const int32 index = int32(sp) + off;
+		if (index < 0 || index >= kStackCapacity) {
+			_failed = true;
+			return;
 		}
+		stack[index] = unneg16(val);
 	}
 
-	int16 size() {
-		return 0x80 - sp;
+	/** Reset the live cursor without erasing the operand frame's written cells. */
+	void clear() {
+		sp = kStackCapacity;
+		_failed = false;
+	}
+
+	bool failed() const { return _failed; }
+
+	int16 size() const {
+		return kStackCapacity - sp;
 	}
 
 #ifdef MACVENTURE_TRACE_BUILD
@@ -131,16 +156,17 @@ private:
 	}
 
 private:
-
-	int16 stack[0x80];
+	static const int kStackCapacity = 256;
+	int16 stack[kStackCapacity];
 	int16 sp;
+	bool _failed;
 };
 
 struct FunCall {
 	int16 func;
-	int16 rank;
+	uint16 rank;
 
-	FunCall(int16 f, int16 r) {
+	FunCall(int16 f, uint16 r) {
 		func = f;
 		rank = r;
 	}
@@ -155,7 +181,8 @@ struct EngineFrame {
 	EngineState state;
 	Common::List<ScriptAsset> scripts;
 	Common::Array<FunCall> saves;
-	uint32 familyIdx;
+	uint32 familyIdx = 0;
+	Common::Array<ObjID> family;
 
 	bool haltedInFirst;
 	bool haltedInFamily;
@@ -172,7 +199,9 @@ public:
 	bool resume(bool execAll);
 	void reset();
 	bool cancelPendingDialogResult();
+	bool hasPendingExecution() const { return !_frames.empty(); }
 	Common::JSONValue *diagnosticState();
+	Common::JSONValue *coverageState() const;
 
 private:
 	bool execFrame(bool execAll);
@@ -186,8 +215,9 @@ private:
 	int16 neg16(int16 val);
 	int16 neg8(int16 val);
 	int16 sumChildrenAttr(int16 obj, int16 attr, bool recursive);
-	void ensureNonzeroDivisor(int16 divisor, byte opcode);
+	bool ensureNonzeroDivisor(uint16 divisor, byte opcode);
 	void recordDiagnosticText(EngineFrame *frame, int16 text);
+	void applyBranch(EngineState *state, ScriptAsset *script, uint32 offset, byte opcode, int16 delta, bool taken);
 
 	// Opcodes
 	void op80GATT(EngineState *state, EngineFrame *frame);	//get attribute
@@ -317,6 +347,10 @@ private:
 	World *_world;
 	Common::List<EngineFrame> _frames;
 	Container *_scripts;
+	uint16 _fibonacciValue;
+	bool _scriptFailed;
+	ScriptCoverage _coverage;
+	bool _collectCoverage;
 	struct DiagnosticText {
 		uint32 script, offset, room;
 		int action, source, target, text;
