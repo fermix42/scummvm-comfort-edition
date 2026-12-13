@@ -47,6 +47,7 @@ jobs:
         id: vcpkg
         with:
           vcpkgGitCommitId: ${{ env.GIT_VCPKG_COMMIT }}
+          vcpkgDirectory: ${{ runner.temp }}/ce-vcpkg
       - name: Restore dependency cache
         id: dependency-cache
         uses: actions/cache/restore@v4
@@ -90,6 +91,12 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           vcpkg install --triplet x64-windows
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Verify clean source after dependency preparation
+        env:
+          EXPECTED_SOURCE: ${{ inputs.source_commit }}
+        run: |
+          python -B devtools/ce/check_release_source.py --sha "$env:EXPECTED_SOURCE"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Cache installed dependencies once per dependency configuration
         if: success() && steps.dependency-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -106,6 +113,12 @@ jobs:
           Set-Location build-scummvm
           ../build-create-project/Release/create_project.exe .. --msvc --vcpkg --msvc-version 17 --use-windows-unicode --enable-gif --enable-engine=monkey4,nox,gooka,snatcher
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Verify clean source before compilation
+        env:
+          EXPECTED_SOURCE: ${{ inputs.source_commit }}
+        run: |
+          python -B devtools/ce/check_release_source.py --sha "$env:EXPECTED_SOURCE"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: microsoft/setup-msbuild@v2
       - name: Build Windows x64 Release
         run: |
@@ -114,6 +127,12 @@ jobs:
       - name: Classify compiler warnings
         run: |
           python -B devtools/ce/check_build_warnings.py --log build-scummvm/compiler-build.log --profile windows-msvc-x64-release --output build-scummvm/compiler-warnings.json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Verify clean source before packaging
+        env:
+          EXPECTED_SOURCE: ${{ inputs.source_commit }}
+        run: |
+          python -B devtools/ce/check_release_source.py --sha "$env:EXPECTED_SOURCE"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Package and verify portable build
         id: package

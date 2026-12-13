@@ -236,3 +236,10 @@ c6d0f92722a SCI: Guard SQ5 probe recovery by turn
 eabbc1a3c64 SCI: Expose native Macintosh music modes
 ee11356b403 CI: Make full Windows builds opt-in
 ```
+
+## Internal release infrastructure
+
+- Keep hosted vcpkg tooling outside the source checkout and check immutable
+  source cleanliness after dependencies, before compilation and before
+  packaging. Bounded status diagnostics expose unexpected generated files.
+  No player-facing change or compiler/build configuration change.
