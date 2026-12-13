@@ -27,7 +27,6 @@
 
 namespace Graphics {
 
-
 // Topaz 8
 // For the data source and license look into gui/themes/fonts/topaz in ScummVM distribution
 static const byte amigaTopaz8Font[2600] = {
