@@ -26,6 +26,8 @@ Internal engineering: reconcile consolidated development and published main
 through a normal merge preserving both histories. Adopt commit-message checks
 prospectively from the standards introduction while checking the entire source
 delta. Keep ordinary development and publication on one main-tracking lineage.
+Record the reviewed Amiga archive-unmount call in the storage-site inventory;
+it removes an in-memory search registration and performs no filesystem write.
 No player-facing behavior change, release, version bump or deployment.
 
 Release source must contain each entry's implementation before publishing it.

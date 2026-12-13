@@ -721,6 +721,9 @@
   "engines/macs2/macs2.cpp": [
     "SearchMan.remove(\"macs2amiga\");"
   ],
+  "engines/macventure/amiga_original.cpp": [
+    "SearchMan.remove(\"macventure-amiga-original\");"
+  ],
   "engines/macventure/macventure.cpp": [
     "return layout.remove(outlier);",
     "line.append(onScreen.remove(minIdx));",
