@@ -2,6 +2,8 @@
 
 This file tracks user-facing changes maintained in ScummVM Comfort Edition.
 
+- 2026-12-13: Release CE v0.1.12 with four Amiga MacVenture adventures, unified two-disc Blue’s Treasure Hunt, Macintosh adventure improvements and save/compatibility fixes. See doc/ce-release/0.1.12.md.
+
 - 2026-11-26: AGS: Restore the upstream missing-sprite drawing fallback: log a warning and use sprite 0 instead of terminating the game. Fixes Indiana Rodent's crash after the intro with original game files. Queued for the next release; see doc/ce-release/0.1.11.md.
 
 - 2026-11-25: Release CE v0.1.10: Made Living Books: The Cat in the Hat fully playable; corrected AGI CGA RGB colors and dithering; fixed initial SDL Surface window sizing. See doc/ce-release/0.1.10.md.
