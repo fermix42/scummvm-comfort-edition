@@ -12,6 +12,8 @@ from pathlib import Path
 import subprocess
 import sys
 
+from test_macventure_amiga_contracts import extract_function
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -23,9 +25,7 @@ def main():
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     source = Path(__file__).resolve().parents[2] / 'engines/macventure/sound.cpp'
-    text = source.read_text(encoding='utf-8')
-    start = text.index('void SoundAsset::decode12(')
-    function = text[start:text.index('\nvoid SoundAsset::decode18(', start)]
+    function = extract_function(source, 'void SoundAsset::decode12(')
     support = r'''
 #include <cstdint>
 #include <cstdio>

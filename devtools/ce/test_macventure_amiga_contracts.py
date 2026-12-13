@@ -32,10 +32,12 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     engine = repo / 'engines/macventure'
     specifications = [('script.cpp', 'void ScriptEngine::opceVERS('),
+                      ('world.cpp', 'bool World::isValidParentChange('),
                       ('world.cpp', 'void World::setObjAttr('),
                       ('image.cpp', 'void ImageAsset::decodePPIC(ObjID'),
                       ('macventure.cpp', 'void MacVentureEngine::enqueueObject(')]
     functions = [extract_function(engine / name, signature) for name, signature in specifications]
+    queue_ids = extract_function(engine / 'macventure.h', 'enum ObjectQueueID') + ';'
     harness = r'''
 #ifdef NDEBUG
 #undef NDEBUG
@@ -58,11 +60,10 @@ struct SeekableReadStream {
 };
 }
 namespace MacVenture {
-constexpr uint kAttrOtherDoor = 12, kAttrParentObject = 0, kUpdateObject = 7;
-constexpr uint kUpdateWindow = 8, kHightlightExits = 9;
+constexpr uint kAttrOtherDoor = 12, kAttrParentObject = 0;
+QUEUE_IDENTIFIERS
 constexpr uint kAttrPosX = 1, kAttrPosY = 2, kAttrExitX = 9, kAttrExitY = 10;
 constexpr uint kAttrHiddenExit = 11, kAttrInvisible = 3, kAttrUnclickable = 4;
-using ObjectQueueID = uint;
 struct QueuedObject {
     uint id, target, object, parent, x, y, exitx, exity;
     bool hidden, offscreen, invisible;
@@ -92,11 +93,16 @@ struct ScriptEngine {
 };
 struct RecordingSave {
     Attribute word = 0x5a5a; uint writes = 0;
-    Attribute getAttr(ObjID, uint32) const { return word; }
+    std::vector<ObjID> parents;
+    Attribute getAttr(ObjID obj, uint32 index) const {
+        return !parents.empty() && index == kAttrParentObject ? Attribute(parents.at(obj)) : word;
+    }
     void setAttr(uint32, ObjID, Attribute value) { word = value; ++writes; }
 };
 struct World {
     MacVentureEngine *_engine; RecordingSave *_saveGame; uint parentWrites = 0;
+    Common::Array<ObjID> _relations;
+    bool isValidParentChange(ObjID, ObjID) const;
     Attribute getObjAttr(ObjID, uint32) const { return _saveGame->word; }
     void setParent(ObjID, Attribute) { ++parentWrites; }
     void setObjAttr(ObjID, uint32, Attribute);
@@ -178,9 +184,39 @@ int main() {
     ImageAsset image{&mac}; Common::Array<byte> data; uint h = 0, w = 0, row = 0;
     image.decodePPIC(ObjID(0), data, h, w, row);
     assert(image.decoded == 1 && image.terminal == 1 && data == std::vector<byte>({7, 8, 9}));
-    puts("PASS: platform versions, constant-store boundaries, alias ownership/bounds and repeated copied snapshots; Macintosh guards");
+    for (bool amiga : {false, true}) {
+        MacVentureEngine engine; engine.amiga = amiga;
+        engine.settings._attrIndices.assign(32, 0);
+        engine.settings._attrShifts.assign(32, 0);
+        engine.settings._attrMasks.assign(32, 0xffff);
+        RecordingSave save; save.parents = {0, 0, 1, 2};
+        World world{&engine, &save}; engine._world = &world;
+        world._relations.resize(8);
+        assert(world.isValidParentChange(3, 0));
+        assert(!world.isValidParentChange(1, 3));
+        assert(!world.isValidParentChange(3, 3));
+        assert(!world.isValidParentChange(4, 0));
+        assert(!world.isValidParentChange(3, 4));
+        world.setObjAttr(1, kAttrParentObject, 3);
+        assert(save.writes == (amiga ? 0U : 1U));
+        assert(world.parentWrites == (amiga ? 0U : 1U));
+        assert(engine.changes == (amiga ? 0U : 1U));
+        assert(engine.notifications == (amiga ? 0U : 1U));
+        assert(engine._objQueue.size() == (amiga ? 0U : 1U));
+        engine._objQueue.clear(); save.writes = 0; world.parentWrites = 0;
+        world.setObjAttr(3, kAttrParentObject, 0);
+        assert(save.writes == 1 && world.parentWrites == 1 && engine._objQueue.size() == 1);
+        engine._objQueue.clear();
+        save.word = 7;
+        engine.enqueueObject(kFocusWindow, 3);
+        engine.enqueueObject(kFocusWindow, 65538);
+        assert(engine._objQueue.size() == 2 && engine._objQueue.front().object == 3);
+        assert(engine._objQueue.back().object == (amiga ? 2U : 65538U));
+        assert(engine._objQueue.back().parent == (amiga ? 0U : 7U));
+    }
+    puts("PASS: platform versions, constant-store and parent-validation boundaries, alias ownership/bounds and copied snapshots; Macintosh guards");
 }
-'''.replace('PRODUCTION_FUNCTIONS', '\n'.join(functions))
+'''.replace('PRODUCTION_FUNCTIONS', '\n'.join(functions)).replace('QUEUE_IDENTIFIERS', queue_ids)
     (out / 'probe.cpp').write_text(harness)
     (out / 'CMakeLists.txt').write_text(
         'cmake_minimum_required(VERSION 3.16)\n'
@@ -193,6 +229,7 @@ int main() {
     subprocess.run([str(cmake), '--build', str(out / 'build'), '--config', 'Release'], check=True)
     result = subprocess.run([str(out / 'build/Release/probe.exe')], check=True, capture_output=True, text=True)
     receipt = {'result': 'PASS', 'gaps': ['G06', 'G19', 'G20'], 'stdout': result.stdout,
+               'queue_identifiers_sha256': hashlib.sha256(queue_ids.encode()).hexdigest(),
                'source_sha256': {name: hashlib.sha256((engine / name).read_bytes()).hexdigest()
                                  for name, _ in specifications},
                'limits': 'Compiled production functions with recording boundaries; G19 queue integration remains G29. Not whole-engine runtime or original-equivalence qualification.'}

@@ -38,6 +38,8 @@ def main():
              ('amiga_gui.cpp', 'void AmigaGui::setScriptControl('),
              ('amiga_gui.cpp', 'void AmigaGui::clearControls(')]
     functions = [extract_function(engine / name, signature) for name, signature in specs]
+    ending_signature = 'bool isSessionEnding() const'
+    ending_function = extract_function(engine / 'macventure.h', ending_signature)
     harness = r'''
 #ifdef NDEBUG
 #undef NDEBUG
@@ -63,6 +65,7 @@ template<class T> struct Array : std::vector<T> {
 }
 namespace MacVenture {
 constexpr uint kAttrParentObject = 0;
+enum GameState { kGameStatePlaying, kGameStateQuitting };
 struct EngineState {
     std::vector<int16> words;
     void push(int16 value) { words.push_back(value); }
@@ -85,6 +88,10 @@ struct StringTable { Common::String getString(ObjID id) { return "mac" + std::to
 struct World;
 struct MacVentureEngine {
     bool amiga = true, uninvited = false, breadth = true;
+    GameState _gameState = kGameStatePlaying;
+    bool quitRequested = false;
+    bool shouldQuit() const { return quitRequested; }
+    SESSION_ENDING_FUNCTION
     uint prepared = 0, events = 0; ControlAction selected = 7;
     AmigaGui *_gui = nullptr; World *world = nullptr;
     StringTable *_decodingIndirectArticles = nullptr;
@@ -123,12 +130,23 @@ struct ScriptEngine {
     std::list<EngineFrame> _frames;
     std::vector<ObjID> loaded; uint resumes = 0;
     ObjID pauseId = 999; bool pauseOnce = true, _scriptFailed = false;
+    ObjID endOnLoad = 999;
+    bool endOnResume = false, pauseOnResume = false, quitOnEnd = false;
+    void endSession() {
+        if (quitOnEnd) _engine->quitRequested = true;
+        else _engine->_gameState = kGameStateQuitting;
+    }
     bool loadScript(EngineFrame *, ObjID id) {
         loaded.push_back(id);
+        if (id == endOnLoad) endSession();
         if (pauseOnce && id == pauseId) { pauseOnce = false; return true; }
         return false;
     }
-    bool resumeFunc(EngineFrame *) { ++resumes; return false; }
+    bool resumeFunc(EngineFrame *) {
+        ++resumes;
+        if (endOnResume) endSession();
+        return pauseOnResume;
+    }
     bool execFrame(bool); bool resume(bool); void reset(); bool cancelPendingDialogResult();
     std::vector<int> _diagnosticTexts, _diagnosticCalls;
     void ope3UPOB(EngineState *, EngineFrame *);
@@ -206,9 +224,64 @@ int main() {
         script._frames.emplace_back(); script._frames.front().family = {2, 3, 4};
         script.reset(); assert(script._frames.empty() && !script.resume(false));
     }
-    puts("PASS: traversal/CC stack, immediate capture/order, retained family across wait, D5/D6/E3 and Macintosh guards");
+    // Exercise the actual resume boundary before dispatch, after a yielding
+    // load/resume, and after a completed frame with another frame queued.
+    for (bool amiga : {false, true}) {
+        for (bool quitRequested : {false, true}) {
+            for (uint phase = 0; phase < 4; ++phase) {
+                for (bool ending : {false, true}) {
+                    MacVentureEngine engine; engine.amiga = amiga;
+                    assert(!engine.isSessionEnding());
+                    Save save; save.parent = {0, 0};
+                    World world{&engine, &save}; engine.world = &world;
+                    world._relations.resize(4); world._relations[0] = 1;
+                    ScriptEngine script{&engine, &world};
+                    script.quitOnEnd = quitRequested;
+                    script.pauseId = 0;
+                    script._frames.emplace_back();
+                    script._frames.front().state.words = {123};
+                    script._frames.emplace_back();
+                    script._frames.back().state.words = {456};
+                    script._frames.back().haltedInFirst = true;
+                    if (phase >= 2) {
+                        assert(script.resume(true));
+                        assert(script._frames.size() == 2 && engine.prepared == 1);
+                        script.loaded.clear();
+                        script.pauseOnResume = phase == 2;
+                    }
+                    if (ending) {
+                        if (phase == 0) script.endSession();
+                        else if (phase == 1) script.endOnLoad = 0;
+                        else script.endOnResume = true;
+                    }
+                    const bool halted = script.resume(phase < 2);
+                    assert(engine.isSessionEnding() == ending);
+                    if (ending && amiga) {
+                        assert(!halted && script._frames.empty());
+                        if (phase == 0) {
+                            assert(script.loaded.empty() && !script.resumes && !engine.prepared);
+                        } else if (phase == 1) {
+                            assert(script.loaded == std::vector<ObjID>{0} && !script.resumes);
+                        } else {
+                            assert(script.resumes == 1);
+                            assert(script.loaded == (phase == 2 ? std::vector<ObjID>{} : std::vector<ObjID>{0, 1}));
+                        }
+                    } else if (phase < 3) {
+                        assert(halted && script._frames.size() == 2);
+                        assert(script._frames.front().state.words == std::vector<int16>{123});
+                        assert(script._frames.back().state.words == std::vector<int16>{456});
+                        assert(script.loaded == (phase == 2 ? std::vector<ObjID>{} : std::vector<ObjID>{0}));
+                    } else {
+                        assert(!halted && script._frames.empty() && script.resumes == 2);
+                        assert(script.loaded == std::vector<ObjID>({0, 1, 0, 1}));
+                    }
+                }
+            }
+        }
+    }
+    puts("PASS: traversal/CC stack, immediate capture/order, retained family across wait, D5/D6/E3, ending/non-ending resume and Macintosh guards");
 }
-'''.replace('PRODUCTION_FUNCTIONS', '\n'.join(functions))
+'''.replace('PRODUCTION_FUNCTIONS', '\n'.join(functions)).replace('SESSION_ENDING_FUNCTION', ending_function)
     (out / 'probe.cpp').write_text(harness)
     (out / 'CMakeLists.txt').write_text('cmake_minimum_required(VERSION 3.16)\nproject(amiga_dispatch LANGUAGES CXX)\nadd_executable(probe probe.cpp)\ntarget_compile_features(probe PRIVATE cxx_std_11)\n')
     cmake = Path('C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe')
@@ -218,6 +291,7 @@ int main() {
     (out / 'receipt.json').write_text(json.dumps({
         'result': 'PASS', 'gaps': ['G10', 'G13', 'G14', 'G15', 'G26', 'G37', 'G41'], 'stdout': result.stdout,
         'functions': {signature: hashlib.sha256(body.encode()).hexdigest() for (_, signature), body in zip(specs, functions)},
+        'session_ending_function': hashlib.sha256(ending_function.encode()).hexdigest(),
         'limits': 'Compiled production functions with recording boundaries. Does not establish native rendering/overlap geometry, actual dialog input or full engine/reference equivalence.'
     }, indent=2) + '\n')
     print(result.stdout)

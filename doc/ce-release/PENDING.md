@@ -30,6 +30,13 @@ Record the reviewed Amiga archive-unmount call in the storage-site inventory;
 it removes an in-memory search registration and performs no filesystem write.
 No player-facing behavior change, release, version bump or deployment.
 
+Internal test maintenance: restore committed MacVenture dispatch, input-wait,
+world-contract and sampled-sound probes against current production interfaces.
+Cover ending/non-ending dispatch, host quit requests, retained frames and
+Macintosh guards. Reuse production predicates, queue identifiers and parent
+validation; remove a stale decoder extraction delimiter. Production engine
+behavior is unchanged. No player-facing release note is required.
+
 Release source must contain each entry's implementation before publishing it.
 
 - MacVenture: add original-data Amiga support for Deja Vu, Deja Vu II,

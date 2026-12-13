@@ -21,6 +21,7 @@ source = repo / 'engines/macventure/macventure.cpp'
 delivery = extract_function(source, 'void MacVentureEngine::processEvents(')
 signature = 'bool MacVentureEngine::isAmigaSoundInputBlocked() const'
 barrier = extract_function(source, signature) if signature in source.read_text() else ''
+ending = extract_function(repo / 'engines/macventure/macventure.h', 'bool isSessionEnding() const')
 cpp = r'''
 #include <cstdio>
 #include <cstdlib>
@@ -49,6 +50,7 @@ struct AmigaGui {
 struct MacVentureEngine {
  bool amiga=true,playing=false,_waitingForSound=true,_commandInProgress=false,_clickToContinue=false;
  bool _deathRequesterPending=false,_amigaInputFromMainPort=false;
+ bool quitRequested=false;
  int title=1,_gameState=kGameStatePlaying,_consolePendingCharacters=0,_inputModifiers=0;
  std::vector<int> _textQueue;
  struct DeferredAmigaInput {Common::Event event;int modifiers;bool fromMainPort=false;};
@@ -57,7 +59,9 @@ struct MacVentureEngine {
  Common::Queue<DeferredAmigaInput>&_consoleFeedbackInput=_amigaDeferredInput;
  Events events;Events *_eventMan=&events;AmigaGui gui{this};AmigaGui *_gui=&gui;
  bool isAmiga()const{return amiga;}bool isDejaVu()const{return title==0;}
- bool isSoundPlaying()const{return playing;}bool isSessionEnding()const{return _gameState==kGameStateQuitting;}
+ bool isSoundPlaying()const{return playing;}
+ bool shouldQuit()const{return quitRequested;}
+ SESSION_ENDING
  void showLoseGameDialogIfReady(){++gui.deaths;gui.dialog=true;}
  bool isAmigaSoundInputBlocked()const;
  void processEvents();
@@ -100,9 +104,23 @@ int main(){
  CHECK(mac._amigaDeferredInput.empty()&&mac.gui.delivered==std::vector<int>({4}));
  MacVentureEngine quit;input(quit);quit.events.pending.push_back({Common::EVENT_QUIT,5,0});quit.processEvents();
  CHECK(quit.isSessionEnding()&&quit._amigaDeferredInput.empty());
- std::puts("PASS: audio input barriers, FIFO/modifier preservation, main-port ownership, modal retirement and Macintosh isolation");
+ for(bool amiga:{false,true}){
+  for(int state:{kGameStatePlaying,kGameStateLosing,kGameStateQuitting}){
+   for(bool requested:{false,true}){
+    MacVentureEngine e;e.amiga=amiga;e._waitingForSound=false;
+    e._gameState=state;e.quitRequested=requested;
+    const bool ending=state==kGameStateQuitting||requested;
+    CHECK(e.isSessionEnding()==ending);
+    e._amigaDeferredInput.push({{Common::EVENT_KEYDOWN,7,4},4,true});
+    e.processEvents();
+    CHECK(e._amigaDeferredInput.empty()&&!e._amigaInputFromMainPort);
+    CHECK(e.gui.delivered==(amiga&&ending?std::vector<int>{}:std::vector<int>{7}));
+   }
+  }
+ }
+ std::puts("PASS: audio input barriers, FIFO/modifier preservation, main-port ownership, ending/non-ending retirement and Macintosh isolation");
 }
-'''.replace('BARRIER', barrier).replace('DELIVERY', delivery)
+'''.replace('BARRIER', barrier).replace('DELIVERY', delivery).replace('SESSION_ENDING', ending)
 out = args.out.resolve()
 out.mkdir(parents=True, exist_ok=True)
 (out / 'probe.cpp').write_text(cpp)
@@ -117,6 +135,7 @@ result = subprocess.run([str(out / 'build/Release/probe.exe')], capture_output=T
     'stdout': result.stdout, 'stderr': result.stderr,
     'delivery_sha256': hashlib.sha256(delivery.encode()).hexdigest(),
     'barrier_sha256': hashlib.sha256(barrier.encode()).hexdigest(),
+    'session_ending_sha256': hashlib.sha256(ending.encode()).hexdigest(),
     'scope': 'Actual CE event delivery with recording mixer, event manager and GUI ownership boundaries.'}, indent=2))
 print(result.stdout, result.stderr)
 result.check_returncode()
