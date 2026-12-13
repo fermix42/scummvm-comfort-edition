@@ -31,6 +31,7 @@
 #include "scumm/actor.h"
 #include "scumm/charset.h"
 #include "scumm/he/intern_he.h"
+#include "scumm/he/treasurehunt.h"
 #include "scumm/object.h"
 #include "scumm/resource.h"
 #include "scumm/scumm.h"
@@ -191,6 +192,8 @@ void ScummEngine_v80he::o80_readConfigFile() {
 	case SO_DWORD: // number
 		if (!strcmp((char *)option, "Benchmark"))
 			push(2);
+		else if (_game.id == GID_TREASUREHUNT && !strcmp((char *)option, "SwitchCount"))
+			push(2);
 		else if (!strcmp((char *)option, "hostip"))
 			push(ConfMan.getBool("host_game"));
 		else
@@ -252,6 +255,9 @@ void ScummEngine_v80he::o80_writeConfigFile() {
 		// load the incorrect map.
 		memcpy(string, "66\0", 3);
 	}
+
+	if (_game.id == GID_TREASUREHUNT)
+		static_cast<ScummEngineTreasureHunt *>(this)->noteConfigWrite((char *)section, (char *)option, (char *)string);
 
 	Common::INIFile iniFile;
 	Common::SeekableReadStream *iniStream = openSaveFileForReading(filename);

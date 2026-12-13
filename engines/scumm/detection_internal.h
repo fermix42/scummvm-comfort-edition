@@ -32,6 +32,7 @@
 
 #include "scumm/detection_tables.h"
 #include "scumm/scumm-md5.h"
+#include "scumm/treasurehunt_detection.h"
 #include "scumm/file_nes.h"
 
 // Includes some shared functionalities, which is required by multiple TU's.
@@ -503,7 +504,7 @@ static bool computeRebel1MacResourceForkMD5(const DetectorDesc &desc, const Comm
 	return !md5.empty();
 }
 
-static void detectGames(const Common::FSList &fslist, Common::List<DetectorResult> &results, const char *gameid) {
+static void detectGamesInDirectory(const Common::FSList &fslist, Common::List<DetectorResult> &results, const char *gameid) {
 	DescMap fileMD5Map;
 	DetectorResult dr;
 
@@ -712,6 +713,41 @@ static void detectGames(const Common::FSList &fslist, Common::List<DetectorResul
 			// with the file(s) we are seeing.
 			if (testGame(g, fileMD5Map, file))
 				results.push_back(dr);
+		}
+	}
+}
+
+static void detectGames(const Common::FSList &fslist, Common::List<DetectorResult> &results, const char *gameid) {
+	Common::List<DetectorResult> localResults;
+	detectGamesInDirectory(fslist, localResults, gameid);
+	for (const auto &result : localResults) {
+		if (result.game.id != GID_TREASUREHUNT)
+			results.push_back(result);
+	}
+	if (fslist.empty() || (gameid && scumm_stricmp(gameid, "BluesTreasureHunt")))
+		return;
+	TreasureHuntInstallation installation;
+	if (!installation.open(fslist.begin()->getParent()))
+		return;
+	Common::List<DetectorResult> discResults[2];
+	for (int i = 0; i < 2; ++i) {
+		Common::FSList files;
+		if (!installation.discs[i].getChildren(files, Common::FSNode::kListAll))
+			return;
+		detectGamesInDirectory(files, discResults[i], "BluesTreasureHunt");
+	}
+	for (const auto &first : discResults[0]) {
+		if (!Common::String(first.fp.pattern).hasSuffixIgnoreCase("-Disc1") || !findInMD5Table(first.md5.c_str()))
+			continue;
+		for (const auto &second : discResults[1]) {
+			if (!Common::String(second.fp.pattern).hasSuffixIgnoreCase("-Disc2") ||
+				!findInMD5Table(second.md5.c_str()) || first.fp.genMethod != second.fp.genMethod || first.language != second.language)
+				continue;
+			DetectorResult complete = first;
+			complete.extra = "Complete two-disc installation";
+			complete.game.platform = installation.macintosh ? Common::kPlatformMacintosh : Common::kPlatformWindows;
+			results.push_back(complete);
+			return;
 		}
 	}
 }

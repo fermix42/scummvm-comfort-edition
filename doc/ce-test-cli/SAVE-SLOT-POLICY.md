@@ -63,6 +63,7 @@ MacVenture, Gooka, Operation Stealth (Cine), and Castle Master (Freescape).
 | Gooka | 0 | 1â€“99 | Added explicit policy and normal-API guard |
 | Operation Stealth / Cine | 0 | 1â€“99 | Original picker already excluded 0; modern/API aligned |
 | Castle Master / Freescape | 0 | 1â€“99 | Session banks, load handles and legacy .000/.999 preserved |
+| Blue's Treasure Hunt / SCUMM HE | 0 | 1–99 | English Windows owner acceptance covers playability, saving/loading in each hunt and automatic disc changes; native boundary, player/session, list/grid reservation and I/O rollback checks pass; internal temporary slot 255 retained; see TREASUREHUNT.md |
 | Nox Classic | Disabled | 1â€“2 | Original two-slot policy retained |
 | Nox Modern | Disabled | 0â€“999 | Slot 0 is a normal manual slot; no autosave exists |
 | Macintosh Hoyle I | Disabled | None (setup/preferences only) | Snapshot writes rejected by normal API and script backend; original setup files retained |

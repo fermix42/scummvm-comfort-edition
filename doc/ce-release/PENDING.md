@@ -22,6 +22,20 @@ source scope if the intended release source differs.
 
 ## Player-visible changes
 
+- Blue's Treasure Hunt (English Windows): support a complete two-disc
+  installation as one launcher entry, with automatic internal disc changes
+  in both directions and preserved player/progress/Play Session identity.
+  Add CE manual saves in slots 1–99, protected Autosave slot 0, safe periodic
+  autosaving and cross-disc restoration, including cold starts. Preserve
+  supported existing snapshots and native player/progress files; provide a
+  conflict-safe migration helper for previous separate-disc targets and
+  retain recovery data when writes or transitions fail. The owner confirmed
+  full playability, saving/loading in each hunt and automatic CD swapping
+  on December 13, 2026 ([issue #2](https://github.com/fermix42/scummvm-comfort-edition/issues/2)).
+  Macintosh and other media revisions remain unqualified. Original game data
+  is required and is not bundled. Accepted for the next release; not yet
+  released.
+
 Internal engineering: require zero unreviewed compiler warnings. Record the four
 owner-accepted Snatcher vendor diagnostics with revision/source context guards;
 classify canonical Windows and manual Release candidate logs, and report absent

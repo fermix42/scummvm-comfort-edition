@@ -761,6 +761,10 @@ void Engine::warnMissingExtractedCDAudio() {
 	dialog.runModal();
 }
 
+void Engine::resetAutosaveTimer() {
+	_lastAutosaveTime = _system->getMillis();
+}
+
 void Engine::handleAutoSave() {
 #ifdef ENABLE_EVENTRECORDER
 	if (!g_eventRec.processAutosave())

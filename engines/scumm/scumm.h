@@ -608,6 +608,8 @@ public:
 
 	void errorString(const char *buf_input, char *buf_output, int buf_output_size) override;
 	bool hasFeature(EngineFeature f) const override;
+	/** Bounded, read-only VM observations for the opt-in native test controller. */
+	Common::JSONValue *testCLIState() override;
 	bool gameSupportsQuitDialogOverride() const;
 	void syncSoundSettings() override;
 
@@ -620,6 +622,7 @@ public:
 	void pauseEngineIntern(bool pause) override;
 
 protected:
+	virtual void quitGameFromScript() { quitGame(); }
 	virtual void setupScumm(const Common::Path &macResourceFile);
 	virtual void resetScumm();
 
@@ -1014,7 +1017,7 @@ protected:
 	bool saveState(Common::SeekableWriteStream *out, bool writeHeader = true);
 	bool saveState(int slot, bool compat, Common::String &fileName);
 	bool loadState(int slot, bool compat);
-	bool loadState(int slot, bool compat, Common::String &fileName);
+	virtual bool loadState(int slot, bool compat, Common::String &fileName);
 	void saveLoadWithSerializer(Common::Serializer &s) override;
 	void saveResource(Common::Serializer &ser, ResType type, ResId idx);
 	void loadResource(Common::Serializer &ser, ResType type, ResId idx);

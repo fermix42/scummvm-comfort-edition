@@ -25,6 +25,7 @@
 #include "common/macresman.h"
 #include "common/md5.h"
 #include "common/events.h"
+#include "common/formats/json.h"
 #include "common/str.h"
 #include "common/system.h"
 #include "common/translation.h"
@@ -33,6 +34,7 @@
 #include "backends/keymapper/keymapper.h"
 
 #include "engines/util.h"
+#include "engines/ce_test_cli.h"
 
 #include "gui/message.h"
 
@@ -121,6 +123,49 @@
 using Common::File;
 
 namespace Scumm {
+
+Common::JSONValue *ScummEngine::testCLIState() {
+	if (!CETestCLI::active())
+		return CETestCLI::unsupported();
+	using namespace Common;
+	JSONObject state;
+	state["ok"] = new JSONValue(true);
+	state["room"] = new JSONValue((long long)_currentRoom);
+	state["he_version"] = new JSONValue((long long)_game.heversion);
+	state["user_input"] = new JSONValue((long long)_userPut);
+	state["cursor_state"] = new JSONValue((long long)_cursor.state);
+	state["mouse_x"] = new JSONValue((long long)_virtualMouse.x);
+	state["mouse_y"] = new JSONValue((long long)_virtualMouse.y);
+	JSONArray globals;
+	if (_scummVars) {
+		for (int i = 0; i < MIN<int>(_numVariables, 512); ++i)
+			globals.push_back(new JSONValue((long long)_scummVars[i]));
+	}
+	state["globals"] = new JSONValue(globals);
+	JSONArray roomVariables;
+	if (_roomVars) {
+		for (int i = 0; i < MIN<int>(_numRoomVariables, 32); ++i)
+			roomVariables.push_back(new JSONValue((long long)_roomVars[i]));
+	}
+	state["room_variables"] = new JSONValue(roomVariables);
+	JSONArray scripts;
+	if (_scummVars) {
+		for (int i = 0; i < NUM_SCRIPT_SLOT; ++i) {
+			const ScriptSlot &slot = vm.slot[i];
+			if (slot.status == ssDead)
+				continue;
+			JSONObject script;
+			script["slot"] = new JSONValue((long long)i);
+			script["number"] = new JSONValue((long long)slot.number);
+			script["offset"] = new JSONValue((long long)slot.offs);
+			script["status"] = new JSONValue((long long)slot.status);
+			script["where"] = new JSONValue((long long)slot.where);
+			scripts.push_back(new JSONValue(script));
+		}
+	}
+	state["scripts"] = new JSONValue(scripts);
+	return new JSONValue(state);
+}
 
 // Use g_scumm from error() ONLY
 ScummEngine *g_scumm = nullptr;
@@ -2930,6 +2975,7 @@ Common::Error ScummEngine::go() {
 		// Run the main loop
 		if (!isPaused()) {
 			scummLoop(delta);
+			CETestCLI::frame();
 
 			// The Mac GUI is updated after the engine has had a
 			// chance to update the screen. That way, it can draw

@@ -801,6 +801,9 @@ protected:
 	 * Syncs the engine's mixer using the default volume syncing behavior.
 	 */
 	void defaultSyncSoundSettings();
+
+	/** Start a fresh autosave interval after an engine-managed restoration. */
+	void resetAutosaveTimer();
 };
 
 

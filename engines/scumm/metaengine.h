@@ -36,6 +36,7 @@ class ScummMetaEngine : public MetaEngine {
 	int getMaximumSaveSlot() const override;
 	bool removeSaveState(const char *target, int slot) const override;
 	SaveStateDescriptor querySaveMetaInfos(const char *target, int slot) const override;
+	bool isSaveSlotAllowed(const char *target, int slot) const override;
 
 	const ExtraGuiOptions getExtraGuiOptions(const Common::String &target) const override;
 	void registerDefaultSettings(const Common::String &) const override;

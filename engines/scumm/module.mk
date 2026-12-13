@@ -250,6 +250,7 @@ MODULE_OBJS += \
 	he/script_v90he.o \
 	he/script_v100he.o \
 	he/sprite_he.o \
+	he/treasurehunt.o \
 	he/wiz_he.o \
 	he/wizwarp_he.o \
 	he/localizer.o \

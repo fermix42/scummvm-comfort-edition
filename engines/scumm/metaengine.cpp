@@ -36,6 +36,9 @@
 #include "backends/keymapper/standard-actions.h"
 
 #include "scumm/he/intern_he.h"
+#ifdef ENABLE_HE
+#include "scumm/he/treasurehunt.h"
+#endif
 #include "scumm/scumm_v0.h"
 #include "scumm/scumm_v8.h"
 #include "scumm/dialogs.h"
@@ -283,6 +286,13 @@ Common::Error ScummMetaEngine::createInstance(OSystem *syst, Engine **engine,
 	// the correct new game ID (and platform, if specified).
 	Engines::upgradeTargetIfNecessary(obsoleteGameIDsTable);
 
+	if (!scumm_stricmp(gameid, "BluesTreasureHunt")) {
+		TreasureHuntInstallation installation;
+		Common::FSNode path(ConfMan.getPath("path"));
+		if (!installation.open(path) && installation.open(path.getParent()))
+			ConfMan.setPath("path", path.getParent().getPath());
+	}
+
 	// Fetch the list of files in the current directory.
 	Common::FSList fslist;
 	Common::FSNode dir(ConfMan.getPath("path"));
@@ -351,6 +361,17 @@ Common::Error ScummMetaEngine::createInstance(OSystem *syst, Engine **engine,
 
 	// Simply use the first match.
 	DetectorResult res(*(results.begin()));
+#ifdef ENABLE_HE
+	if (res.game.id == GID_TREASUREHUNT) {
+		int disc = ScummEngineTreasureHunt::preferredDisc(ConfMan.getActiveDomainName());
+		if (ConfMan.hasKey("save_slot")) {
+			disc = ScummEngineTreasureHunt::savedDisc(ConfMan.getActiveDomainName(), ConfMan.getInt("save_slot"));
+			if (!disc)
+				return Common::kReadingFailed;
+		}
+		res.fp.pattern = disc == 2 ? "Blue'sTreasureHunt-Disc2" : "Blue'sTreasureHunt-Disc1";
+	}
+#endif
 	debug(1, "Using gameid %s, variant %s, extra %s", res.game.gameid, res.game.variant, res.extra);
 	debug(1, "  SCUMM version %d, HE version %d", res.game.version, res.game.heversion);
 
@@ -498,7 +519,10 @@ Common::Error ScummMetaEngine::createInstance(OSystem *syst, Engine **engine,
 			*engine = new ScummEngine_v100he(syst, res);
 			break;
 		case 99:
-			*engine = new ScummEngine_v99he(syst, res);
+			if (res.game.id == GID_TREASUREHUNT)
+				*engine = new ScummEngineTreasureHunt(syst, res);
+			else
+				*engine = new ScummEngine_v99he(syst, res);
 			break;
 		case 98:
 		case 95:
@@ -590,7 +614,10 @@ SaveStateList ScummMetaEngine::listSaves(const char *target) const {
 			Common::InSaveFile *in = saveFileMan->openForLoading(*file);
 			if (in) {
 				Scumm::getSavegameName(in, saveDesc, 0);	// FIXME: heversion?!?
-				saveList.push_back(SaveStateDescriptor(this, slotNum, saveDesc));
+				if (ConfMan.get("gameid", target).equalsIgnoreCase("BluesTreasureHunt"))
+					saveList.push_back(querySaveMetaInfos(target, slotNum));
+				else
+					saveList.push_back(SaveStateDescriptor(this, slotNum, saveDesc));
 				delete in;
 			}
 		}
@@ -602,11 +629,23 @@ SaveStateList ScummMetaEngine::listSaves(const char *target) const {
 }
 
 bool ScummMetaEngine::removeSaveState(const char *target, int slot) const {
+	if (slot < 0 || slot > getMaximumSaveSlot())
+		return false;
 	Common::String filename = ScummEngine::makeSavegameName(target, slot, false);
 	return g_system->getSavefileManager()->removeSavefile(filename);
 }
 
+bool ScummMetaEngine::isSaveSlotAllowed(const char *target, int slot) const {
+	if (ConfMan.get("gameid", target).equalsIgnoreCase("BluesTreasureHunt"))
+		return slot >= 1 && slot <= getMaximumSaveSlot();
+	return MetaEngine::isSaveSlotAllowed(target, slot);
+}
+
 SaveStateDescriptor ScummMetaEngine::querySaveMetaInfos(const char *target, int slot) const {
+	if (slot < 0 || slot > getMaximumSaveSlot())
+		return SaveStateDescriptor();
+	const bool treasureAutosave = slot == 0 &&
+								  ConfMan.get("gameid", target).equalsIgnoreCase("BluesTreasureHunt");
 	Common::String saveDesc;
 	Graphics::Surface *thumbnail = nullptr;
 	SaveStateMetaInfos infos;
@@ -615,10 +654,28 @@ SaveStateDescriptor ScummMetaEngine::querySaveMetaInfos(const char *target, int 
 
 	// FIXME: heversion?!?
 	if (!ScummEngine::querySaveMetaInfos(target, slot, 0, saveDesc, thumbnail, infoPtr)) {
+		if (treasureAutosave) {
+			SaveStateDescriptor empty(this, slot, _("Autosave"));
+			empty.setAutosave(true);
+			empty.setWriteProtectedFlag(true);
+			empty.setDeletableFlag(false);
+			return empty;
+		}
 		return SaveStateDescriptor();
 	}
 
 	SaveStateDescriptor desc(this, slot, saveDesc);
+	if (treasureAutosave) {
+#ifdef ENABLE_HE
+		bool autosave = false;
+		if (ScummEngineTreasureHunt::savedDisc(target, slot, &autosave) && autosave) {
+			desc.setDescription(_("Autosave"));
+			desc.setAutosave(true);
+		}
+#endif
+		desc.setWriteProtectedFlag(true);
+		desc.setDeletableFlag(true);
+	}
 	desc.setThumbnail(thumbnail);
 
 	if (infoPtr) {

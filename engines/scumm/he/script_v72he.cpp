@@ -1442,7 +1442,7 @@ void ScummEngine_v72he::o72_systemOps() {
 		confirmExitDialog();
 		break;
 	case SO_QUIT_QUIT:
-		quitGame();
+		quitGameFromScript();
 		break;
 	case SO_START_SYSTEM_STRING:
 		copyScriptString(string, sizeof(string));
