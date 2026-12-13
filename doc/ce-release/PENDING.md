@@ -22,6 +22,12 @@ source scope if the intended release source differs.
 
 ## Player-visible changes
 
+Internal engineering: reconcile consolidated development and published main
+through a normal merge preserving both histories. Adopt commit-message checks
+prospectively from the standards introduction while checking the entire source
+delta. Keep ordinary development and publication on one main-tracking lineage.
+No player-facing behavior change, release, version bump or deployment.
+
 Release source must contain each entry's implementation before publishing it.
 
 - MacVenture: add original-data Amiga support for Deja Vu, Deja Vu II,

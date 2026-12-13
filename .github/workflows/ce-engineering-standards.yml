@@ -44,4 +44,14 @@ jobs:
             test -n "$base"
             git merge-base --is-ancestor "$base" HEAD
           fi
-          python3 -B devtools/ce/check_standards.py --base "$base" --commits "$base..HEAD" --clang-format clang-format
+          python3 -B devtools/ce/check_standards.py --base "$base" --clang-format clang-format
+          # Preserve pre-standards history when reconciling independently
+          # published branches. Check every newly introduced later message.
+          adoption=$(git log --reverse --first-parent --format=%H --diff-filter=A HEAD -- devtools/ce/check_standards.py | head -n 1)
+          test -n "$adoption"
+          git merge-base --is-ancestor "$adoption" HEAD
+          git rev-list --no-merges "$base..HEAD" --not "$adoption" > "$RUNNER_TEMP/ce-message-commits.txt"
+          while IFS= read -r revision; do
+            git show -s --format=%B "$revision" > "$RUNNER_TEMP/ce-commit-message.txt"
+            python3 -B devtools/ce/check_standards.py --message-file "$RUNNER_TEMP/ce-commit-message.txt"
+          done < "$RUNNER_TEMP/ce-message-commits.txt"

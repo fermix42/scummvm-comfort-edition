@@ -46,6 +46,23 @@ campaigns or release administration between routine development iterations.
 
 ### Authorized commits and pushes
 
+The authoritative consolidated development checkout tracks `origin/main`.
+Ordinary completed development uses this unified history. Before an authorized
+push, fetch origin, inspect outgoing commits and the cumulative source diff,
+review newly reachable history under the publication policy, and reconcile
+remote changes through normal ancestry-preserving integration. Push normally;
+never reconstruct an independent publication history for ordinary development.
+
+Separate feature branches are appropriate for scoped parallel or incomplete
+work. Integrate their ancestry into main and reconcile the authoritative
+checkout after publication. Equivalent patches or a closed pull request do not
+establish synchronization. A special publication boundary must have an explicit
+handoff and reconciliation plan; do not silently leave development and public
+histories diverged. Preserve unrelated working files and historical refs.
+Verify the authoritative branch and `origin/main` have zero commits ahead and
+behind after publication. These requirements add no routine pull-request,
+release, deployment or owner-approval gate.
+
 Owner-authored CE development does not routinely require pull requests. Use the
 established local development, testing, authorized commit and official-release
 workflow. Pull requests remain appropriate for external contributions or
