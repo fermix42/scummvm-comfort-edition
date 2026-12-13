@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "accepted_by": "CE owner",
+  "accepted_on": "2026-12-13",
+  "review": "COMPILER-WARNINGS.md",
+  "vendors": {
+    "nuked_opn2": {
+      "revision_file": "engines/snatcher/nuked_opn2/UPSTREAM.json",
+      "revision_key": "commit",
+      "revision": "335747d78cb0abbc3b55b004e62dad9763140115",
+      "sources_sha256_lf": {
+        "engines/snatcher/nuked_opn2/ym3438.c": "8fa385546f0f2d1c975d097002af00cd729ae2ae097c068e9c883ce08ddf3a76",
+        "engines/snatcher/nuked_opn2/ym3438.h": "8e60e35f77049d0e600ad1a47bfc3dfc8b832483e614104473a83c1f33cd7189"
+      }
+    },
+    "libchdr": {
+      "revision_file": "engines/snatcher/libchdr/SOURCE-MANIFEST.json",
+      "revision_key": "upstream_commit",
+      "revision": "93d8c239ff0d4e8d7722985992649fce12d2463b",
+      "sources_sha256_lf": {
+        "engines/snatcher/libchdr/src/libchdr_huffman.c": "20c96a9f4b42377f6f5d739d9ee1ad3340b01987da5b81d96e3e7f0f325a40b3",
+        "engines/snatcher/libchdr/include/libchdr/huffman.h": "b54c61c52274f25c56f543f2ce194ade3b28274400e1872d1fa04092a7941cca",
+        "engines/snatcher/libchdr/src/libchdr_chd.c": "7a818a07754aee350b6901dcdd710ed4ef4fc418a7e3d6641e0c129d94e5c355",
+        "engines/snatcher/libchdr/src/libchdr_codec_huff.c": "ca71cb88148b3279f1f5e572428f4b481c5e594d5967b0a1e859d1b57d3a72ac"
+      }
+    }
+  },
+  "diagnostics": [
+    {
+      "id": "nuked-operator-address",
+      "vendor": "nuked_opn2",
+      "source": "engines/snatcher/nuked_opn2/ym3438.c",
+      "line": 248,
+      "code": "C4389",
+      "message": "'==': signed/unsigned mismatch",
+      "expression": "if (op_offset[slot] == (chip->address & 0x107))",
+      "profiles": [
+        "windows-msvc-x64-release"
+      ]
+    },
+    {
+      "id": "nuked-channel-address",
+      "vendor": "nuked_opn2",
+      "source": "engines/snatcher/nuked_opn2/ym3438.c",
+      "line": 298,
+      "code": "C4389",
+      "message": "'==': signed/unsigned mismatch",
+      "expression": "if (ch_offset[channel] == (chip->address & 0x103))",
+      "profiles": [
+        "windows-msvc-x64-release"
+      ]
+    },
+    {
+      "id": "chdr-lookup-allocation",
+      "vendor": "libchdr",
+      "source": "engines/snatcher/libchdr/src/libchdr_huffman.c",
+      "line": 135,
+      "code": "C4334",
+      "message": "'<<': result of 32-bit shift implicitly converted to 64 bits (was 64-bit shift intended?)",
+      "expression": "decoder->lookup = (lookup_value*)malloc(sizeof(lookup_value) * (1 << maxbits));",
+      "profiles": [
+        "windows-msvc-x64-release"
+      ]
+    },
+    {
+      "id": "chdr-lookup-end",
+      "vendor": "libchdr",
+      "source": "engines/snatcher/libchdr/src/libchdr_huffman.c",
+      "line": 541,
+      "code": "C4334",
+      "message": "'<<': result of 32-bit shift implicitly converted to 64 bits (was 64-bit shift intended?)",
+      "expression": "const lookup_value* lookupend = &decoder->lookup[(1u << decoder->maxbits)];",
+      "profiles": [
+        "windows-msvc-x64-release"
+      ]
+    }
+  ]
+}

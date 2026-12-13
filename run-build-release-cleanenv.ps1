@@ -9,6 +9,7 @@ $buildDirectory = if ($UnitTests) { 'build-tests' } elseif ($EngineeringVerifica
 $buildLogName = if ($UnitTests) { 'msbuild-tests.log' } elseif ($EngineeringVerification) { 'msbuild-engineering.log' } elseif ($NoxFocused) { 'msbuild-nox-focused.log' } elseif ($WithoutNox) { 'msbuild-release-no-nox.log' } else { 'msbuild-release.log' }
 
 $repoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
+$buildPython = Join-Path $env:USERPROFILE '.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe'
 $workspaceRoot = Split-Path -Parent $repoRoot
 if ($VerificationWorkspaceRoot) {
     $workspaceRoot = (Resolve-Path -LiteralPath $VerificationWorkspaceRoot).Path
@@ -212,12 +213,17 @@ if ($GenerateOnly) { exit 0 }
 if ($AnalyzeSnatcher) {
     if ($UnitTests -or $NoxFocused -or $WithoutNox) { throw 'AnalyzeSnatcher requires the standard Release configuration.' }
     & 'C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\amd64\MSBuild.exe' "$buildDirectory\snatcher.vcxproj" /t:Rebuild /p:RunCodeAnalysis=true /p:EnableMicrosoftCodeAnalysis=true /p:Configuration=Release /p:Platform=x64 /p:VcpkgEnabled=false /p:VcpkgEnableManifest=false /p:VcpkgManifestInstall=false /v:normal "/flp:logfile=$repoRoot\msbuild-snatcher-analysis.log;verbosity=detailed"
+    $analysisExitCode = $LASTEXITCODE
+    & $buildPython -B devtools/ce/check_build_warnings.py --log "$repoRoot\msbuild-snatcher-analysis.log" --profile windows-msvc-x64-release --root $repoRoot --output "$buildDirectory\msbuild-snatcher-analysis.warnings.json"
+    if ($analysisExitCode -ne 0) { exit $analysisExitCode }
     exit $LASTEXITCODE
 }
 
 $buildTarget = if ($Clean) { '/t:Rebuild' } else { '/t:Build' }
 & 'C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\amd64\MSBuild.exe' "$buildDirectory\$solutionName.sln" $buildTarget /m:1 /p:Configuration=Release /p:Platform=x64 /p:VcpkgEnabled=false /p:VcpkgEnableManifest=false /p:VcpkgManifestInstall=false /p:VcpkgRoot=S:\vcpkg\ /p:VcpkgTriplet=x64-windows /p:VcpkgInstalledDir="$substVcpkgInstalled" /p:PreferredToolArchitecture=x64 /v:normal "/flp:logfile=$repoRoot\$buildLogName;verbosity=detailed"
 $buildExitCode = $LASTEXITCODE
+& $buildPython -B devtools/ce/check_build_warnings.py --log "$repoRoot\$buildLogName" --profile windows-msvc-x64-release --root $repoRoot --output "$buildDirectory\compiler-warnings.json"
+if ($buildExitCode -eq 0 -and $LASTEXITCODE -ne 0) { $buildExitCode = $LASTEXITCODE }
 
 if ($buildExitCode -eq 0) {
 	$vcpkgBinPath = "$substVcpkgInstalled\x64-windows\bin"

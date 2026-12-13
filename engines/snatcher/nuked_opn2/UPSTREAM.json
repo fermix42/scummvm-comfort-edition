@@ -9,6 +9,7 @@
     "ym3438.c": "8fa385546f0f2d1c975d097002af00cd729ae2ae097c068e9c883ce08ddf3a76",
     "ym3438.h": "8e60e35f77049d0e600ad1a47bfc3dfc8b832483e614104473a83c1f33cd7189"
   },
-  "modifications": "None; ym3438.c, ym3438.h, LICENSE and README.md are exact upstream bytes",
-  "scope": "Standalone FM sound generator only. No Sega CD BIOS, CPU, disc, PCM, graphics, emulator frontend or game implementation. Native sequence scheduling and resource semantics remain independently implemented."
+  "modifications": "No source or license text changes; LICENSE, README.md and ym3438.c have CRLF line endings in the imported Git blobs, while upstream uses LF. ym3438.h matches upstream bytes.",
+  "scope": "Standalone FM sound generator only. No Sega CD BIOS, CPU, disc, PCM, graphics, emulator frontend or game implementation. Native sequence scheduling and resource semantics remain independently implemented.",
+  "hash_convention": "files_sha256 preserves the original upstream LF-byte hashes. Compare imported files after CRLF-to-LF normalization; do not rewrite the upstream hashes or imported files."
 }

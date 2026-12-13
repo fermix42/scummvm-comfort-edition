@@ -14,6 +14,13 @@ research materials, substantive reference findings and
 local paths out of public updates unless specifically authorized under that
 policy. All existing instructions below remain in force.
 
+Require zero unreviewed compiler warnings under the permanent
+[warning policy and individual reviews](doc/ce-development/COMPILER-WARNINGS.md).
+Investigate new or changed diagnostics; counts alone do not establish acceptance.
+Vendor revisions and relevant source changes invalidate prior acceptance.
+Report disappearing warnings without automatically failing a build. Do not
+suppress warnings, weaken compiler settings or modify vendor source to pass.
+
 ## Policy authority and workflow
 
 This file is authoritative for CE development workflow, approval and release

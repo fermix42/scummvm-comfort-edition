@@ -109,7 +109,11 @@ jobs:
       - uses: microsoft/setup-msbuild@v2
       - name: Build Windows x64 Release
         run: |
-          msbuild build-scummvm/scummvm.sln /m:2 /p:Configuration=Release /p:Platform=x64 /p:VcpkgEnableManifest=true /p:PreferredToolArchitecture=x64 /v:minimal
+          msbuild build-scummvm/scummvm.sln /m:2 /p:Configuration=Release /p:Platform=x64 /p:VcpkgEnableManifest=true /p:PreferredToolArchitecture=x64 /v:minimal /fl '/flp:logfile=build-scummvm/compiler-build.log;verbosity=normal'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Classify compiler warnings
+        run: |
+          python -B devtools/ce/check_build_warnings.py --log build-scummvm/compiler-build.log --profile windows-msvc-x64-release --output build-scummvm/compiler-warnings.json
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Package and verify portable build
         id: package

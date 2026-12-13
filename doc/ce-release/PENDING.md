@@ -22,6 +22,14 @@ source scope if the intended release source differs.
 
 ## Player-visible changes
 
+Internal engineering: require zero unreviewed compiler warnings. Record the four
+owner-accepted Snatcher vendor diagnostics with revision/source context guards;
+classify canonical Windows and manual Release candidate logs, and report absent
+warnings without automatically failing. Add regression coverage and clarify the
+existing Nuked CRLF import versus original upstream LF hashes. Vendor sources,
+licenses, compiler settings and player behavior are unchanged. No player-facing
+release note is required.
+
 Internal engineering: reconcile consolidated development and published main
 through a normal merge preserving both histories. Adopt commit-message checks
 prospectively from the standards introduction while checking the entire source

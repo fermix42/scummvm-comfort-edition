@@ -121,6 +121,26 @@ current repository AGENTS.md workflow. Changed C/C++ checks require formatter
 18.1.8; message-only and non-C/C++ checks need no formatter. The CLI validates
 the formatter version rather than trusting its executable name.
 
+## Compiler warning policy
+
+CE requires **zero unreviewed compiler warnings**. Investigate every new or
+changed diagnostic; a warning count alone is not acceptance evidence. Preserve
+compiler warning settings and vendor source. Do not suppress diagnostics or add
+cosmetic casts to satisfy this policy. Fix a demonstrated defect, or record the
+investigation, bounded source-specific justification and applicable acceptance
+under the current workflow. This policy adds no approval gates beyond AGENTS.md.
+No historical warning is automatically grandfathered.
+
+[Compiler warning reviews](COMPILER-WARNINGS.md) records accepted diagnostics,
+their exact context, vendor revisions, limits and re-review conditions. The
+machine registry fingerprints that context; vendor pin or source changes
+invalidate the previous acceptance. Never refresh fingerprints merely to pass.
+Use `devtools/ce/check_build_warnings.py` on the actual build log. The canonical
+Windows wrapper and manual Release candidate workflow run it automatically.
+Other build paths and toolchains still require warning review; the Windows
+classifier does not qualify them. Disappearing warnings are reported without
+automatic failure. Incremental or partial builds cannot prove resolution.
+
 ## Reviewed dependency boundaries
 
 Snatcher's existing standalone C++11 semantic core retains STL containers,

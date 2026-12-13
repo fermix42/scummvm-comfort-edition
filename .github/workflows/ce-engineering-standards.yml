@@ -19,6 +19,8 @@ jobs:
         run: python3 -m pip install clang-format==18.1.8
       - name: Test standards checker
         run: python3 -B devtools/ce/test_standards.py
+      - name: Test compiler warning classification
+        run: python3 -B devtools/ce/test_build_warnings.py
       - name: Verify generated Windows STL policy
         run: |
           cmake -S devtools/create_project/cmake -B build-create-project

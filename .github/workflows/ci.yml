@@ -69,4 +69,9 @@ jobs:
         run: |
           cd build-scummvm
           ls
-          msbuild scummvm.sln /m /p:VcpkgEnableManifest=true /p:BuildInParallel=true /p:Configuration=${{ env.CONFIGURATION }} /p:PreferredToolArchitecture=x64 /p:Platform=x64 /v:minimal
+          msbuild scummvm.sln /m /p:VcpkgEnableManifest=true /p:BuildInParallel=true /p:Configuration=${{ env.CONFIGURATION }} /p:PreferredToolArchitecture=x64 /p:Platform=x64 /v:minimal /fl '/flp:logfile=compiler-build.log;verbosity=normal'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Classify compiler warnings
+        run: |
+          python -B devtools/ce/check_build_warnings.py --log build-scummvm/compiler-build.log --profile windows-msvc-x64-debug --output build-scummvm/compiler-warnings.json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
