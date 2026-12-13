@@ -2,6 +2,7 @@
 """Package and check this Windows x64 Comfort Edition build on a Windows runner."""
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -12,6 +13,13 @@ import subprocess
 
 
 SUBPROCESS_TEXT_KWARGS = {"text": True, "encoding": "utf-8", "errors": "replace"}
+
+
+def verify_macventure_data(root, path):
+    spec = importlib.util.spec_from_file_location('macventure_data', root / 'devtools/create_macventure/create_macventure.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.verify_bundle(path)
 
 
 def distributed_engine_data(root):
@@ -65,6 +73,7 @@ def main():
         copy(copyright_file, Path("LICENSES/dependencies") / (copyright_file.parent.name + ".txt"))
     # Include every distributed engine data file, including the optional large
     # assets, so the portable test does not depend on another installation.
+    verify_macventure_data(root, root / "dists/engine-data/macventure.dat")
     for path in distributed_engine_data(root):
         copy(path)
     for name in ("scummmodern.zip", "scummclassic.zip", "scummremastered.zip", "residualvm.zip",

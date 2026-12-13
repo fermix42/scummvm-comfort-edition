@@ -57,10 +57,6 @@ class AmigaFont : public Font {
 #include "common/pack-end.h"
 
 public:
-	enum ClassicTopaz8Builtin {
-		kClassicTopaz8Builtin
-	};
-
 	enum Topaz9Builtin {
 		kTopaz9Builtin
 	};
@@ -99,7 +95,8 @@ public:
 	 */
 	AmigaFont(Common::SeekableReadStream *stream = NULL, bool useDefaultChar = false);
 	AmigaFont(Topaz9Builtin);
-	AmigaFont(ClassicTopaz8Builtin);
+	/** Copy validated font data with a disk-font header at offset zero. */
+	AmigaFont(const byte *data, uint32 dataSize, bool useDefaultChar);
 	virtual ~AmigaFont();
 
 	int getFontHeight() const override;

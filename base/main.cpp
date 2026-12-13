@@ -32,6 +32,7 @@
 
 #include "engines/engine.h"
 #include "engines/metaengine.h"
+#include "engines/ce_test_cli.h"
 #include "base/commandLine.h"
 #include "base/plugins.h"
 #include "base/version.h"
@@ -866,6 +867,10 @@ extern "C" int scummvm_main(int argc, const char * const argv[]) {
 
 			// Did an error occur ?
 			if (result.getCode() != Common::kNoError && result.getCode() != Common::kUserCanceled) {
+				if (CETestCLI::active()) {
+					CETestCLI::launchFailed(result.getDesc());
+					break;
+				}
 				// Shows an informative error dialog if starting the selected game failed.
 				GUI::displayErrorDialog(result, _("Error running game:"));
 			}
@@ -918,6 +923,11 @@ extern "C" int scummvm_main(int argc, const char * const argv[]) {
 			PluginManager::instance().loadDetectionPlugin(); // only for uncached manager
 		} else {
 			DebugMan.removeAllDebugChannels();
+
+			if (CETestCLI::active()) {
+				CETestCLI::launchFailed(result.getDesc());
+				break;
+			}
 
 			GUI::displayErrorDialog(result, _("Error running game:"));
 

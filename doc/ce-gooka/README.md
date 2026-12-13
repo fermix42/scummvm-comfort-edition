@@ -1,6 +1,6 @@
 # Gooka in Comfort Edition
 
-CE imports the maintained experimental Gooka engine from
+CE imports the maintained Gooka engine from
 [fermix42/scummvm](https://github.com/fermix42/scummvm), with original provenance
 from [Kungergely/scummvm](https://github.com/Kungergely/scummvm), initially at
 `66b8f9703e73fa7a2c9bd8e81ea312a824e97fdf` (November 4, 2026).
@@ -8,8 +8,8 @@ Only `engines/gooka` is imported; the fork's ScummVM core is not merged.
 The upstream GPL notices and engine credits are preserved.
 
 The current detector recognizes the Czech Windows CD release v1.0.3.0,
-using `0.BIN` and `1.BIN`. Game data is not included. Upstream marks the
-game unstable; integration does not establish that it is completable.
+using `0.BIN` and `1.BIN`. Game data is not included. CE removes the upstream
+unstable designation by owner decision; this does not extend edition coverage.
 
 ## Updating
 
@@ -39,7 +39,8 @@ the engine directory. Run the offline checks before building.
 
 The checked-in Windows release and layout workflows explicitly enable Gooka;
 other builds can use `--enable-engine=gooka`. The upstream build-by-default
-setting and unstable detection flag remain intact.
+setting remains intact. CE removes the unstable detection flag while retaining
+the Czech CD identity and English language option.
 
 ## Czech and English (development after v0.1.4)
 
@@ -122,9 +123,9 @@ playback or completion of the game. The initial unattended pilot timed out at
 100 seconds during the opening video; the bounded regression uses an ordinary
 Escape event instead of disabling video support.
 
-Upstream still marks Gooka unstable and includes incomplete shared NPC/room
-behavior (including rooms 1200, 2000, 2037 and 2049). Keep the unstable flag and
-experimental release-note status. Final candidate hashes and fresh results
+Upstream includes incomplete shared NPC/room behavior (including rooms 1200,
+2000, 2037 and 2049). These documented limitations remain applicable after CE
+removes the experimental designation. Final candidate hashes and fresh results
 belong in the CE v0.1.4 readiness report, not the historical November 7 results.
 
 ## External English data

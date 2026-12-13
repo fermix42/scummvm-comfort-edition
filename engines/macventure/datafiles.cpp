@@ -32,6 +32,7 @@
 
 #include "macventure/macventure.h"
 #include "macventure/windows.h"
+#include "macventure/amiga_engine_data.h"
 
 #include "common/compression/unzip.h"
 
@@ -75,6 +76,16 @@ void MacVentureEngine::loadDataBundle() {
 	if (!_dataBundle) {
 		error("ENGINE: Couldn't load data bundle '%s'.", MACVENTURE_DATA_BUNDLE);
 	}
+}
+
+bool MacVentureEngine::loadAmigaDataBundle(Common::String &failure) {
+	_dataBundle = Common::makeZipArchive(MACVENTURE_DATA_BUNDLE);
+	if (!_dataBundle) {
+		failure = "Missing or unreadable macventure.dat. Copy the file supplied with this CE build beside the executable or into the configured extra-data directory.";
+		return false;
+	}
+	_amigaEngineData = new AmigaEngineData();
+	return _amigaEngineData->load(*_dataBundle, failure);
 }
 
 Common::SeekableReadStream *MacVentureEngine::getBorderFile(MVWindowType windowType, bool isActive) {

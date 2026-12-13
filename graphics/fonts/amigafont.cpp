@@ -27,7 +27,6 @@
 
 namespace Graphics {
 
-#include "graphics/fonts/amiga_classic_topaz.h"
 
 // Topaz 8
 // For the data source and license look into gui/themes/fonts/topaz in ScummVM distribution
@@ -1794,8 +1793,8 @@ AmigaFont::AmigaFont(Topaz9Builtin)
 	initFromData(amigaTopaz9Font, sizeof(amigaTopaz9Font), 0);
 }
 
-AmigaFont::AmigaFont(ClassicTopaz8Builtin) : _useDefaultChar(true) {
-	initFromData(amigaClassicTopaz8Font, sizeof(amigaClassicTopaz8Font), 0);
+AmigaFont::AmigaFont(const byte *data, uint32 dataSize, bool useDefaultChar) : _useDefaultChar(useDefaultChar) {
+	initFromData(data, dataSize, 0);
 }
 
 AmigaFont::~AmigaFont() {

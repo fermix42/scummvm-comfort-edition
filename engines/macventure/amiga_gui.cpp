@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "macventure/amiga_gui.h"
+#include "macventure/amiga_engine_data.h"
 #include "macventure/amiga_drag.h"
 #include "macventure/amiga_transition.h"
 #include "macventure/amiga_font.h"
@@ -75,7 +76,8 @@ AmigaGui::AmigaGui(MacVentureEngine *engine) : _engine(engine) {
 		error("Amiga MacVenture: Missing game font");
 	_smallFont = new Graphics::AmigaFont(&font, true);
 	font.close();
-	_font = new Graphics::AmigaFont(Graphics::AmigaFont::kClassicTopaz8Builtin);
+	const auto &engineData = engine->getAmigaEngineData();
+	_font = new Graphics::AmigaFont(engineData.font.data(), engineData.font.size(), true);
 	Common::File about;
 	if (about.open("about-menu") && about.size() <= 4096) {
 		bool people = false;
@@ -101,7 +103,7 @@ AmigaGui::AmigaGui(MacVentureEngine *engine) : _engine(engine) {
 	g_system->getPaletteManager()->setPalette(palette.data(), 0, 16);
 	CursorMan.disableCursorPalette(false);
 	CursorMan.showMouse(true);
-	_pointers[0] = makeAmigaNormalPointer();
+	_pointers[0] = engineData.pointer;
 	Common::File busy;
 	if (!busy.open("cursor-busy") || !readAmigaPointer(busy, _pointers[1]))
 		error("Amiga MacVenture: Cannot read original busy pointer");

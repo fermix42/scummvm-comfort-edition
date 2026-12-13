@@ -20,6 +20,8 @@ void pump();
 void frame();
 int finish(int result);
 void fatal(const char *message);
+// Report initialization failure without opening an unattended modal dialog.
+void launchFailed(const Common::String &message);
 Common::JSONValue *unsupported();
 Common::JSONValue *error(const char *code);
 Common::JSONValue *ok();

@@ -17,6 +17,9 @@ if ($VerificationWorkspaceRoot) {
         throw 'Verification checkout must be beneath its workspace root.'
     }
 }
+& $buildPython -B (Join-Path $repoRoot 'devtools/create_macventure/create_macventure.py') --verify
+if ($LASTEXITCODE -ne 0) { throw 'MacVenture engine data is stale; regenerate it from the checked-in resource sources.' }
+
 $repoName = Split-Path -Leaf $repoRoot
 $localVcpkgInstalled = Join-Path $repoRoot 'vcpkg_installed'
 

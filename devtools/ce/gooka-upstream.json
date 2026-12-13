@@ -176,7 +176,7 @@
     "engines/gooka/credits.pl": "5750596de84fd6981ba88985448b0aa0d0f565fed47da6c66f3a31f61e168dd6",
     "engines/gooka/detection.cpp": "b247ff199a3ac71737a91270298d76fa25ab3eac38583b60c5aadad449f9d040",
     "engines/gooka/detection.h": "1b91a05f580236b39c48bdcdaf034dfa7f7371a19f40279ccf75b183ac473b6b",
-    "engines/gooka/detection_tables.h": "f01443c4d0a7dec13a2b44ad19cad770b117406e845d2a3f369f407e43c48116",
+    "engines/gooka/detection_tables.h": "632c0846717cbc4ac75b6fff440ef49440f29412d20c0a2752d4174e1835aabb",
     "engines/gooka/devtools.cpp": "5e7fcb6675eb900df18a439b38087bcd2fc72e8781c9f8de602c2c6f65f26a9f",
     "engines/gooka/effects.cpp": "acecd798faa803ca9f863d926aef4c7dfbe67670975393f5dc2798ae6f02a79e",
     "engines/gooka/effects.h": "fdef79b0146cbc460f381868fca5fca136119559ab9fedca37166e0523b9327d",
@@ -345,6 +345,12 @@
         "engines/gooka/gooka.h",
         "engines/gooka/metaengine.cpp",
         "engines/gooka/saveload.cpp"
+      ]
+    },
+    "support_status": {
+      "reason": "Owner-directed removal of the CE experimental/unstable designation; preserve edition identity and English option",
+      "files": [
+        "engines/gooka/detection_tables.h"
       ]
     }
   }

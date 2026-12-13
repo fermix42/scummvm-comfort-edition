@@ -16,6 +16,10 @@ Game-specific busy pointers, command artwork, menu strings, certificate fields
 and text tables are read from supported original interpreter versions in memory.
 
 The public font source and its original license notice are in `LICENSES/Topaz.txt`.
-The font and pointer are compiled into CE, so they require no extra download or
-installation step. Unsupported or incomplete game inputs produce an actionable
+The CE Classic Topaz 8 font and normal pointer are members of `macventure.dat`,
+which must match the executable and is included in the complete CE distribution.
+Keep it beside the executable or in the configured extra-data directory. Older
+Macintosh-only bundles are rejected for Amiga games with replacement instructions.
+The original game font and interpreter resources remain required; no system
+resource download or extraction step is introduced. Unsupported or incomplete game inputs produce an actionable
 error identifying the missing original game data.

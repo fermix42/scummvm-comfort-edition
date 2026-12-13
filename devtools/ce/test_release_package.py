@@ -18,7 +18,7 @@ class ReleaseTests(unittest.TestCase):
     def test_custom_engine_data_is_packaged_beside_kyra(self):
         spec=importlib.util.spec_from_file_location('layout_packager',ROOT/'devtools/create_project/scripts/package-window-layout.py')
         module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
-        required={'kyra.dat','gooka.dat','snatcher-decensor.dat'}
+        required={'kyra.dat','gooka.dat','snatcher-decensor.dat','macventure.dat'}
         paths={p.name:p for p in module.distributed_engine_data(ROOT)}
         self.assertTrue(required <= paths.keys())
         with tempfile.TemporaryDirectory() as temp:
@@ -29,6 +29,9 @@ class ReleaseTests(unittest.TestCase):
             with zipfile.ZipFile(Path(temp)/'engine-data.zip') as z:
                 self.assertEqual(set(z.namelist()),{'CE/'+name for name in required})
                 for name in required:self.assertEqual(z.read('CE/'+name),paths[name].read_bytes())
+            (folder/'macventure.dat').write_bytes(b'old Macintosh-only data')
+            with self.assertRaisesRegex(SystemExit,'macventure.dat'):verify_feature_data(folder)
+            shutil.copy2(paths['macventure.dat'],folder/'macventure.dat')
             (folder/'gooka.dat').write_bytes(b'stale')
             with self.assertRaisesRegex(SystemExit,'gooka.dat'):verify_feature_data(folder)
             (folder/'snatcher-decensor.dat').unlink()

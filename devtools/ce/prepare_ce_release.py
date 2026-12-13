@@ -21,7 +21,7 @@ def digest(path):
 
 def verify_feature_data(folder, source_root=ROOT):
     # These features must work in the package without another installation.
-    for name in ('kyra.dat', 'gooka.dat', 'snatcher-decensor.dat'):
+    for name in ('kyra.dat', 'gooka.dat', 'snatcher-decensor.dat', 'macventure.dat'):
         packaged = folder/name
         original = source_root/'dists/engine-data'/name
         if not packaged.is_file() or digest(packaged) != digest(original):

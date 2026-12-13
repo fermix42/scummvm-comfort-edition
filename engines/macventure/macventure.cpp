@@ -48,6 +48,7 @@
 #include "macventure/amiga_original.h"
 #include "macventure/amiga_geometry.h"
 #include "macventure/amiga_gui.h"
+#include "macventure/amiga_engine_data.h"
 #include "macventure/wordops.h"
 
 // To move
@@ -245,6 +246,7 @@ MacVentureEngine::~MacVentureEngine() {
 
 	if (_gui)
 		delete _gui;
+	delete _amigaEngineData;
 
 	if (_world)
 		delete _world;
@@ -303,6 +305,9 @@ Common::Error MacVentureEngine::run() {
 #endif
 
 	if (isAmiga()) {
+		Common::String bundleFailure;
+		if (!loadAmigaDataBundle(bundleFailure))
+			return Common::Error(Common::kReadingFailed, bundleFailure);
 		_amigaResources = new AmigaResources();
 		if (!_amigaResources->load())
 			return Common::Error(Common::kReadingFailed, _amigaResources->failure());

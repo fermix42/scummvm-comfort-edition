@@ -15,12 +15,26 @@ Latest official release verified read-only on November 29, 2026:
 published 2026-11-29 05:55:05 UTC (November 28, 22:55:05 America/Phoenix).
 Annotated tag object: `4cbc92f268545002fb0cbec10089c31ffbdbd831`.
 Peeled source: `5fde0ef659f2daea49eded50b94bdc4a4a504645`.
-Reconciled committed range: v0.1.11..ee11356b40366a20d88f48fce2bf6ce44628f231.
+Release scope: accumulated committed changes after v0.1.11 on main.
+Historical checkpoints below are not an exhaustive commit inventory; resolve
+the final source commit during official release preparation.
 Entries below record the committed integration scope, not a new release request
 or a claim of exhaustive platform/title compatibility. Recheck approval and
 source scope if the intended release source differs.
 
 ## Player-visible changes
+
+- Distribute the CE Amiga Classic Topaz 8 font and normal pointer through
+  versioned Amiga members of macventure.dat. Preserve their accepted pixels
+  and metrics and every existing Macintosh member. Include reproducible source
+  generation, stale/corrupt-data diagnostics and package/deployment checks.
+  Original game resources and Macintosh rendering remain unchanged.
+
+- Remove experimental designations from Snatcher and Gooka, the unstable
+  detection flags from all four Amiga MacVenture games, and testing flags
+  from Macintosh MacVenture releases and demos, by owner direction.
+  Preserve supported editions, detection identities, language/game options,
+  demo flags and existing compatibility limitations. Apple IIgs status is unchanged.
 
 - Blue's Treasure Hunt (English Windows): support a complete two-disc
   installation as one launcher entry, with automatic internal disc changes
@@ -61,6 +75,14 @@ behavior is unchanged. No player-facing release note is required.
 
 Release source must contain each entry's implementation before publishing it.
 
+- Macintosh MacVenture: improve the existing four games' application/About
+  presentation, window and inventory interaction, text/command handling, sound,
+  completion certificates and restoration of additional interface state. Preserve
+  the owner's completed gameplay acceptance; this is improved existing support.
+- Shared save chooser: retain visible, locked occupied slots belonging to other
+  Play Sessions when saving. Enforce protected/reserved slots for list, grid and
+  keyboard activation. This is separate from the v0.1.11 initial Load-row fix.
+
 - MacVenture: add original-data Amiga support for Deja Vu, Deja Vu II,
   Shadowgate and Uninvited, including native-style windows, commands, text
   paging, audio, menus, save/restore and printable completion certificates.
@@ -71,10 +93,8 @@ Release source must contain each entry's implementation before publishing it.
   page before certificate presentation. Add opt-in Amiga turn counters,
   Shadowgate's eternal starting torch and Uninvited's disabled possession
   timer. These changes are unreleased; original game data is not bundled.
-The Macintosh SCI and SQ5 recovery changes below are recorded from the approved
-implementation range above; integrating the public engineering/policy baseline
-alone does not merge those separate feature commits. Retain unmerged entries
-when releasing another source, rather than claiming they shipped.
+The Macintosh SCI and SQ5 recovery implementations below are present in the
+reconciled main history. Their documented compatibility limits remain applicable.
 
 
 - Early Macintosh SCI: restore coherent Hoyle I interpreter selection, physical

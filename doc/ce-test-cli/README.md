@@ -208,8 +208,12 @@ bounded polling of inspected state. See
 Send one UTF-8 JSON object per line. Requests can carry an `id`; replies echo it.
 Errors have `ok:false` and an error code. Unknown/unsupported commands are
 recoverable. Failed assertions and bounded waits make the final exit status 2.
-Startup/usage errors return 64; engine errors return a nonzero status. Production
-diagnostics go to stderr/the isolated log, never the JSON response pipe.
+Startup/usage errors return 64. Engine initialization failures emit
+`engine_start_failed` with the actionable error message and exit with status 2
+without opening an unattended modal dialog. If launch was already acknowledged,
+this is an unsolicited error without a request ID. Ordinary interactive error
+dialogs remain unchanged outside test CLI mode. Production diagnostics go to
+stderr/the isolated log, never the JSON response pipe.
 Maximum request line is 64 KiB; maximum nesting is 32. Requests are serialized.
 
 | Command | Fields and behavior |

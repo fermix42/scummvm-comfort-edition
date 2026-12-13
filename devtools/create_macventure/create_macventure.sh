@@ -1,8 +1,3 @@
-printf "Creating border file...\n"
-
-zip -r macventure.zip *.bmp
-mv macventure.zip macventure.dat
-
-echo done
-
-ls -l macventure.dat
+#!/bin/sh
+set -eu
+exec python3 "$(dirname "$0")/create_macventure.py" "$@"

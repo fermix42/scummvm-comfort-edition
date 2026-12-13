@@ -11,8 +11,8 @@ const PlainGameDescriptor kSnatcherGames[] = {
 	{"snatcher", "Snatcher"}, {nullptr, nullptr}};
 DetectedGame description() {
 	DetectedGame game("snatcher", "snatcher", "Snatcher", Common::EN_ANY,
-					  Common::kPlatformSegaCD, "USA / experimental native engine");
-	game.gameSupportLevel = kUnstableGame;
+					  Common::kPlatformSegaCD, "USA / native engine");
+	game.gameSupportLevel = kStableGame;
 	game.preferredTarget = "snatcher-us-segacd";
 	game.canBeAdded = true;
 	return game;

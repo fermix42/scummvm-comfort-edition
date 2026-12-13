@@ -20,7 +20,7 @@ especially ultra-wide desktop setups.
 This repository keeps ScummVM's licensing, credits, and upstream history intact.
 For the original ScummVM project README, see [UPSTREAM-README.md](UPSTREAM-README.md).
 
-The experimental [Gooka engine](doc/ce-gooka/README.md) is included in CE Windows
+The [Gooka engine](doc/ce-gooka/README.md) is included in CE Windows
 builds, with a pinned upstream snapshot and a manual update tool.
 
 The standard CE source build includes the native [Nox Archaist engine]

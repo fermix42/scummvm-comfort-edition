@@ -11,34 +11,6 @@ struct AmigaPointer {
 	Common::Array<byte> palette, pixels;
 };
 
-// Independently drawn 16-by-11 classic system arrow, indexed by semantic pens.
-inline AmigaPointer makeAmigaNormalPointer() {
-	static const char *const rows[] = {
-		"BBBBBB..........",
-		"BpppppB.........",
-		"BRRRRpB.........",
-		"BRRRpB..........",
-		"BRRRRpB.........",
-		"BRRBRRpB........",
-		".BB.BRRpB.......",
-		".....BRRpB......",
-		"......BRRpB.....",
-		".......BRB......",
-		"........B......."};
-	AmigaPointer pointer;
-	pointer.width = 16;
-	pointer.height = 11;
-	const byte palette[] = {0, 0, 0, 238, 17, 17, 0, 0, 0, 255, 204, 170};
-	pointer.palette.assign(palette, palette + sizeof(palette));
-	for (const char *row : rows) {
-		for (uint x = 0; x < pointer.width; ++x)
-			pointer.pixels.push_back(row[x] == 'R' ? 1 : row[x] == 'B' ? 2
-													 : row[x] == 'p'   ? 3
-																	   : 0);
-	}
-	return pointer;
-}
-
 inline bool readAmigaPointer(Common::SeekableReadStream &stream, AmigaPointer &output) {
 	if (stream.size() < 24 || stream.size() > 1048 || !stream.seek(0) || stream.readUint32BE() != MKTAG('M', 'V', 'C', 'P'))
 		return false;

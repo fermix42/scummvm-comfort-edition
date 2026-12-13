@@ -8,7 +8,8 @@ License: GPL with font exception, as stated in the original README below.
 
 CE converts each pair of identical scanlines into one native Amiga scanline,
 retains the Latin-1 character layout and uses an independently drawn placeholder.
-The font is compiled into the shared Graphics::AmigaFont implementation.
+The exact font data is distributed as amiga/classic-topaz8.font inside
+macventure.dat and rendered by the shared Graphics::AmigaFont implementation.
 The normal pointer is independently drawn CE code under GPL-3.0-or-later.
 
 CE retains the upstream font exception for this modified font:

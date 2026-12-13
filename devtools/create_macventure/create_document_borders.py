@@ -9,6 +9,7 @@ import argparse
 from pathlib import Path
 import struct
 import zipfile
+from create_macventure import archive_bytes
 
 
 def document_frame(data, active):
@@ -79,16 +80,9 @@ def main():
         temporary = args.bundle.with_suffix('.document-tmp.dat')
         created = False
         try:
-            with zipfile.ZipFile(temporary, 'x') as archive:
+            with temporary.open('xb') as stream:
                 created = True
-                for item in entries:
-                    if item.filename not in frames:
-                        archive.writestr(item, contents[item.filename])
-                for name, data in frames.items():
-                    item = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
-                    item.compress_type = zipfile.ZIP_DEFLATED
-                    item.external_attr = 0o644 << 16
-                    archive.writestr(item, data)
+                stream.write(archive_bytes(dict(contents, **frames)))
             with zipfile.ZipFile(temporary) as archive:
                 for name, data in contents.items():
                     if name not in frames and archive.read(name) != data:

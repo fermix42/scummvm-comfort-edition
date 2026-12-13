@@ -34,14 +34,12 @@ static const ADGameDescription gameDescriptions[] = {
 		// Detection line for GAME.EXE, for reference: "GAME.EXE", "01b8d6541ba82dec14bd6067a6520bef", 289792,
 		// MD5 checksum generation with md5sum < <(head -c5000 "filename")
 		AD_ENTRY2s("0.BIN", "b9579c10827278aff76cfd954844a87d", 68677632,
-					"1.BIN","01055407c2d36d44cfba42df11f324aa", 6123520),
+				   "1.BIN", "01055407c2d36d44cfba42df11f324aa", 6123520),
 		Common::CS_CZE,
 		Common::kPlatformWindows,
-		ADGF_UNSTABLE | ADGF_ADDENGLISH,
-		GUIO2(GUIO_MIDIGM, GUIO_GAMEOPTIONS1)
-	},
+		ADGF_ADDENGLISH,
+		GUIO2(GUIO_MIDIGM, GUIO_GAMEOPTIONS1)},
 
-	AD_TABLE_END_MARKER
-};
+	AD_TABLE_END_MARKER};
 
 } // End of namespace Gooka

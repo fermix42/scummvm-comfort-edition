@@ -84,6 +84,18 @@ static void reply(JSONValue *request, JSONValue *response) {
 	s_write(line.c_str(), line.size());
 	delete response;
 }
+void launchFailed(const String &message) {
+	if (!active())
+		return;
+	JSONObject response;
+	response["ok"] = new JSONValue(false);
+	put(response, "error", "engine_start_failed");
+	put(response, "message", message);
+	reply(s_pending, new JSONValue(response));
+	delete s_pending;
+	s_pending = nullptr;
+	s_failed = true;
+}
 static JSONValue *next() {
 	char buf[4096];
 	int count = s_read(buf, sizeof(buf));

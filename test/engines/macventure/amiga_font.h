@@ -38,8 +38,17 @@ class AmigaFontTestSuite : public CxxTest::TestSuite {
 	}
 
 public:
-	void testClassicBuiltinMetricsAndDefaultGlyph() {
-		Graphics::AmigaFont font(Graphics::AmigaFont::kClassicTopaz8Builtin);
+	void testExternalRawMetricsAndDefaultGlyph() {
+		const Common::Array<byte> disk = sample();
+		Common::Array<byte> bytes;
+		bytes.assign(disk.begin() + 110, disk.end());
+		WRITE_BE_UINT32(bytes.data() + 14, 32);
+		WRITE_BE_UINT32(bytes.data() + 20, 48);
+		for (uint row = 0; row < 8; ++row)
+			bytes[32 + row * 2] = 0xaa;
+		Graphics::AmigaFont font(bytes.data(), bytes.size(), true);
+		// The reader owns a copy; releasing the archive buffer cannot change glyphs.
+		bytes.clear();
 		TS_ASSERT_EQUALS(font.getFontHeight(), 8);
 		TS_ASSERT_EQUALS(font.getMaxCharWidth(), 8);
 		TS_ASSERT_EQUALS(font.getStringWidth("Amiga"), 40);

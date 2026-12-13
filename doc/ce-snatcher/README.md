@@ -1,6 +1,6 @@
 # Snatcher in ScummVM Comfort Edition
 
-Snatcher is a normal experimental CE engine. The standard Windows x64 Release
+Snatcher is a normal CE engine. The standard Windows x64 Release
 build includes it through ScummVM's existing `--enable-engine=snatcher`
 configuration, alongside Nox and the other CE engines. No separate launcher,
 installation or distribution is required.
@@ -22,9 +22,9 @@ target `snatcher-us-segacd`. Supported inputs include original CHD and supported
 single/multi-BIN CUE resources. Optional uncensored data remains an external,
 owner-provided resource; the option is off by default.
 
-Detection reports `kUnstableGame`. Engine creation uses ScummVM's existing
-unsupported-game warning and its normal preference. The experimental designation
-does not establish ordinary-use safety: severe system-wide Windows slowdown,
+Detection reports `kStableGame` following the owner-directed removal of the
+experimental designation. This status change does not resolve documented
+runtime limitations: severe system-wide Windows slowdown,
 including reported effects after process exit, remains unresolved. Prior
 investigations and evidence are preserved. Automated regression work uses bounded
 SDL dummy-device tests; do not run uncontrolled real-device Snatcher tests on

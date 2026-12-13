@@ -41,7 +41,8 @@ class DeploymentTests(unittest.TestCase):
         package = root / 'package'
         package.mkdir()
         for name, data in {'scummvm.exe': b'new executable', 'runtime.dll': b'dependency',
-                           'engine.dat': b'resource', 'scummvm.ini': b'fresh default'}.items():
+                           'engine.dat': b'resource', 'macventure.dat': b'updated Amiga and Macintosh resources',
+                           'scummvm.ini': b'fresh default'}.items():
             (package / name).write_bytes(data)
         files = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in package.iterdir()}
         (package / 'BUILD-MANIFEST.json').write_text(json.dumps({'source_sha': 'a' * 40, 'files': files}))
@@ -57,6 +58,7 @@ class DeploymentTests(unittest.TestCase):
                 destination = root / key
                 destination.mkdir()
                 (destination / executable).write_bytes(b'old executable')
+                (destination / 'macventure.dat').write_bytes(b'old Macintosh-only resources')
                 (destination / 'scummvm.ini').write_text(key + ' personal configuration')
                 (destination / 'saves').mkdir()
                 (destination / 'saves/campaign.sav').write_text(key + ' save')
@@ -68,6 +70,10 @@ class DeploymentTests(unittest.TestCase):
                 self.assertEqual((destination / executable).read_bytes(), b'new executable')
                 self.assertEqual((destination / 'runtime.dll').read_bytes(), b'dependency')
                 self.assertEqual((destination / 'engine.dat').read_bytes(), b'resource')
+                self.assertEqual((destination / 'macventure.dat').read_bytes(), b'updated Amiga and Macintosh resources')
+                resource_backups = list((root / ('backup-' + key)).glob('*macventure.dat'))
+                self.assertEqual(len(resource_backups), 1)
+                self.assertEqual(resource_backups[0].read_bytes(), b'old Macintosh-only resources')
                 self.assertEqual((destination / 'scummvm.ini').read_text(), key + ' personal configuration')
                 self.assertEqual((destination / 'saves/campaign.sav').read_text(), key + ' save')
                 self.assertEqual((destination / 'ce-achievements.json').read_text(), key + ' achievements')

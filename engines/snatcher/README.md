@@ -1,4 +1,4 @@
-# Experimental independent native Snatcher engine
+# Independent native Snatcher engine
 
 Approach C: independently implemented C++ interprets original resources through
 ScummVM CE services. There is no CPU interpreter, original executable translation,

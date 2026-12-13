@@ -79,6 +79,7 @@ namespace MacVenture {
 
 class SaveFileManager;
 class AmigaResources;
+struct AmigaEngineData;
 class PlatformGui;
 
 class Console;
@@ -284,6 +285,7 @@ public:
 
 	// datafiles.cpp
 	void loadDataBundle();
+	bool loadAmigaDataBundle(Common::String &failure);
 	Common::SeekableReadStream *getBorderFile(MVWindowType windowType, bool isActive);
 
 	void requestQuit();
@@ -393,6 +395,7 @@ public:
 	bool shouldPreserveAmigaInitialTorch(uint32 currentScriptID, int16 targetScriptID, int16 objectID, int16 globalID) const;
 	bool isAmiga() const;
 	const AmigaResources &getAmigaResources() const { return *_amigaResources; }
+	const AmigaEngineData &getAmigaEngineData() const { return *_amigaEngineData; }
 	bool isDejaVu() const;
 	bool isDejaVu2() const;
 	bool isShadowgate() const;
@@ -503,6 +506,7 @@ private: // Attributes
 
 	PlatformGui *_gui;
 	AmigaResources *_amigaResources = nullptr;
+	AmigaEngineData *_amigaEngineData = nullptr;
 	ObjID _textSource = 0;
 	ObjID _textTarget = 0;
 	World *_world;
